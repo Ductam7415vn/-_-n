@@ -1,0 +1,326 @@
+{
+  "app": "Nextcloud 35.0.0",
+  "apk_sha256": "2d08059c9a0a94ef4316e5c8491e3c6aee99a87b58bb796163c44e08deb1615c",
+  "labeled_on": "2026-10-04",
+  "labeled_from": "03_benchmark/ket-qua-test/m1_holdout2/nc.json",
+  "note": "Holdout đợt 2: luật đóng băng ở commit a84dc9e, KHÔNG dùng để chỉnh luật. Phạm vi quét = package trong manifest.",
+  "definition": "Định nghĩa: TP = cảnh báo chỉ đúng một điểm yếu bảo mật có thật (đối chiếu mã/manifest). FP = không phải lỗ hổng; fp_type: 'pattern' = khớp mẫu sai, 'intended' = hành vi cố ý/bắt buộc của app.",
+  "labels": [
+    {
+      "rule_id": "NET-CLEAR",
+      "file": "AndroidManifest.xml",
+      "evidence": "android:usesCleartextTraffic=\"true\"",
+      "label": "TP",
+      "reason": "Cho phép HTTP cleartext toàn cục (NSC base-config cũng true). Cố ý (tương thích máy chủ tự host/feed http) nhưng là điểm yếu thật — gán TP nhất quán với K-9 Mail"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "file": "AndroidManifest.xml",
+      "evidence": "com.nextcloud.ui.composeActivity.ComposeActivity",
+      "label": "FP",
+      "fp_type": "intended",
+      "reason": "ComposeActivity (Assistant) — chức năng đã công khai qua activity-alias PROCESS_TEXT; exported trực tiếp không mở thêm dữ liệu"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "file": "AndroidManifest.xml",
+      "evidence": "com.owncloud.android.providers.FileContentProvider",
+      "label": "TP",
+      "reason": "Provider exported không permission; isCallerNotAllowed() trả 'được phép' cho URI gốc/file/dir (bảng filelist) → app khác query/insert/delete metadata tệp đồng bộ. Độ tin cậy trung bình: cần kiểm thử động (chỉ trên app có phép)"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "file": "AndroidManifest.xml",
+      "evidence": "com.owncloud.android.services.AccountManagerService",
+      "label": "FP",
+      "fp_type": "intended",
+      "reason": "Dịch vụ SSO cho app Nextcloud khác; mỗi lời gọi xác thực token (SHA-512) gắn với package gọi — kiểm tra trong mã"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "file": "AndroidManifest.xml",
+      "evidence": "com.owncloud.android.ui.activity.SsoGrantPermissionActivity",
+      "label": "FP",
+      "fp_type": "intended",
+      "reason": "Màn hình xin người dùng cấp quyền SSO cho app gọi — bắt buộc exported, người dùng quyết định"
+    },
+    {
+      "rule_id": "NET-NSC",
+      "file": "res/xml/network_security_config.xml",
+      "evidence": "cleartextTrafficPermitted=\"true\"",
+      "label": "TP",
+      "reason": "base-config cleartextTrafficPermitted=true (cùng gốc NET-CLEAR). Cố ý (tương thích máy chủ tự host/feed http) nhưng là điểm yếu thật — gán TP nhất quán với K-9 Mail"
+    },
+    {
+      "rule_id": "NET-TRUST",
+      "file": "res/xml/network_security_config.xml",
+      "evidence": "user certificates trusted",
+      "label": "TP",
+      "reason": "base-config tin CA do người dùng cài cho mọi kết nối → MITM được. Cố ý (tương thích máy chủ tự host/feed http) nhưng là điểm yếu thật — gán TP nhất quán với K-9 Mail"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/database/migrations/DatabaseMigrationUtil.java",
+      "evidence": "public static final String KEYWORD_NOT_NULL = \"NOT NULL\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/database/migrations/DatabaseMigrationUtil.java",
+      "evidence": "public static final String TYPE_INTEGER_PRIMARY_KEY = \"INTEGER PRIMARY KEY\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/migrations/MigrationsDb.java",
+      "evidence": "public static final String DB_KEY_APPLIED_MIGRATIONS = \"applied_migrations\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/migrations/MigrationsDb.java",
+      "evidence": "public static final String DB_KEY_FAILED = \"failed\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/migrations/MigrationsDb.java",
+      "evidence": "public static final String DB_KEY_FAILED_MIGRATION_ERROR_MESSAGE = \"failed_migration_error\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/migrations/MigrationsDb.java",
+      "evidence": "public static final String DB_KEY_FAILED_MIGRATION_ID = \"failed_migration_id\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/migrations/MigrationsDb.java",
+      "evidence": "public static final String DB_KEY_LAST_MIGRATED_VERSION = \"last_migrated_version\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/preferences/AppPreferencesImpl.java",
+      "evidence": "private static final String PREF__KEYS_MIGRATION = \"keysMigration\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/preferences/AppPreferencesImpl.java",
+      "evidence": "private static final String PREF__KEYS_REINIT = \"keysReinit\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/preferences/AppPreferencesImpl.java",
+      "evidence": "private static final String PREF__PASSCODE_DELAY_IN_SECONDS = \"passcode_delay_in_seconds\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/preferences/AppPreferencesImpl.java",
+      "evidence": "private static final String PREF__PUSH_TOKEN = \"pushToken\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-HASH",
+      "file": "com/nextcloud/client/utils/HashUtil.java",
+      "evidence": "MessageDigest messageDigest = MessageDigest.getInstance(\"MD5\");",
+      "label": "FP",
+      "fp_type": "intended",
+      "reason": "MD5 tên tài khoản để làm root ID cho DocumentsProvider, không dùng cho bảo mật"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/jobs/MediaFoldersDetectionWork.java",
+      "evidence": "private static final String KEY_MEDIA_FOLDERS = \"media_folders\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/jobs/MediaFoldersDetectionWork.java",
+      "evidence": "public static final String KEY_MEDIA_FOLDER_PATH = \"KEY_MEDIA_FOLDER_PATH\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/jobs/MediaFoldersDetectionWork.java",
+      "evidence": "public static final String KEY_MEDIA_FOLDER_TYPE = \"KEY_MEDIA_FOLDER_TYPE\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/jobs/NotificationWork.java",
+      "evidence": "public static final String KEY_NOTIFICATION_ACCOUNT = \"KEY_NOTIFICATION_ACCOUNT\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/jobs/NotificationWork.java",
+      "evidence": "private static final String KEY_NOTIFICATION_ACTION_LINK = \"KEY_NOTIFICATION_ACTION_LINK\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/jobs/NotificationWork.java",
+      "evidence": "private static final String KEY_NOTIFICATION_ACTION_TYPE = \"KEY_NOTIFICATION_ACTION_TYPE\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/jobs/NotificationWork.java",
+      "evidence": "public static final String KEY_NOTIFICATION_SIGNATURE = \"signature\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/jobs/NotificationWork.java",
+      "evidence": "public static final String KEY_NOTIFICATION_SUBJECT = \"subject\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-WEAK",
+      "file": "com/nextcloud/client/jobs/NotificationWork.java",
+      "evidence": "Cipher cipher = Cipher.getInstance(\"RSA/ECB/OAEPWithSHA-1AndMGF1Padding\");",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "RSA/ECB/OAEPWithSHA-1AndMGF1Padding: 'ECB' với RSA chỉ là tên gọi, OAEP là padding an toàn — luật khớp chữ ECB"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/jobs/TestJob.java",
+      "evidence": "private static final String PROGRESS_KEY = \"progress\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/jobs/ContactsBackupWork.java",
+      "evidence": "public static final String KEY_ACCOUNT = \"account\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/jobs/ContactsBackupWork.java",
+      "evidence": "public static final String KEY_FORCE = \"force\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/jobs/download/SendShareDownloader.java",
+      "evidence": "private static final String KEY_FILE_WAITING_TO_SEND = \"KEY_FILE_WAITING_TO_SEND\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/account/UserAccountManager.java",
+      "evidence": "public static final String ACCOUNT_USES_STANDARD_PASSWORD = \"ACCOUNT_USES_STANDARD_PASSWORD\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/player/util/PlayerUtil.java",
+      "evidence": "private static final String PLAYBACK_FILE_KEY = \"playback_file\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/player/model/PlaybackSettings.java",
+      "evidence": "private static final String REPEAT_MODE_ID_KEY = \"repeat_mode_id\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/player/model/PlaybackSettings.java",
+      "evidence": "private static final String SHUFFLE_KEY = \"shuffle\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/player/media3/resumption/PlaybackResumptionConfigStore.java",
+      "evidence": "private static final String COLLECTION_KEY = \"collection\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/player/media3/resumption/PlaybackResumptionConfigStore.java",
+      "evidence": "private static final String CURRENT_FILE_ID_KEY = \"current_file_id\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/player/media3/resumption/PlaybackResumptionConfigStore.java",
+      "evidence": "private static final String FILE_TYPE_KEY = \"file_type\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "com/nextcloud/client/player/media3/resumption/PlaybackResumptionConfigStore.java",
+      "evidence": "private static final String FOLDER_ID_KEY = \"folder_id\";",
+      "label": "FP",
+      "fp_type": "pattern",
+      "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    }
+  ]
+}

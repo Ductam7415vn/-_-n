@@ -80,6 +80,22 @@
   - Giới hạn: đường dẫn ghép qua nhiều dòng (biến trung gian) bị bỏ sót; rà 3 app thật không thấy tệp nào vừa
     lấy thư mục ngoài vừa ghi tệp. Không theo dõi biến vì sẽ đưa lại FP (`StoredFileHelper` của NewPipe).
 
+- **2026-10-04 — holdout đợt 2: AntennaPod 3.12.2 + Nextcloud 35.0.0** (luật đóng băng ở `a84dc9e`)
+  - Gán nhãn tay 169 cảnh báo → `ground-truth/antennapod_labels.json` (5 TP/129), `nextcloud_labels.json` (4 TP/40).
+  - **Precision holdout: AntennaPod 3,9%, Nextcloud 10,0% → gộp 5,3% (9/169).** Tập phát triển (NewPipe/Tusky/K-9)
+    vẫn 35,7% → luật lọc M1 KHÔNG tổng quát hoá như số trên tập phát triển gợi ý.
+  - Nguyên nhân chính: `CRY-KEYLIT` (chưa từng bị thử thách trên 3 app trước) báo nhầm 141/160 FP — khớp chữ
+    key/pass/token trong TÊN hằng (`KEY_*`, tên cột DB, khoá SharedPreferences). Bỏ riêng luật này: 32,1% (9/28)
+    — chỉ là phân tích, chưa phải kết quả đo của công cụ.
+  - FP khác trên holdout: NET-HTTP 5 (namespace RSS thiếu trong URL_IGNORE), CRY-HASH 5 (MD5/SHA-1 không dùng cho
+    bảo mật), CFG-EXPORT 4 (SSO/tự động hoá có kiểm tra trong mã), LOG-SENS 2, CRY-WEAK 1 (RSA/ECB/OAEP), STO-EXT 1,
+    CFG-BACKUP 1 (có backupAgent riêng).
+  - TP đáng chú ý: Nextcloud `FileContentProvider` exported, bỏ kiểm tra người gọi cho bảng `filelist`; AntennaPod
+    chép DB hỏng (có mật khẩu feed) ra external, mặc định thêm `http://`.
+  - FN đã biết: AntennaPod nhúng cứng API key/secret PodcastIndex (BuildConfig + literal trong lời gọi) — CRY-KEYLIT
+    không bắt. Ghi ở `known_false_negatives` trong file nhãn.
+  - Recall IB 6/6 giữ nguyên. → `ket-qua-test/m1_holdout2/` (`test_output_all.txt`, `test_output_holdout.txt`)
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [ ] Trao đổi GVHD (TRAO_DOI_GVHD.md).
