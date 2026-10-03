@@ -8,6 +8,8 @@
 | `com.fsck.k9_39045.apk` | K-9 Mail 23.1 | `f-droid.org/repo/com.fsck.k9_39045.apk` | `a9a6d4219fe44bfb4e47693efa973c0c173741074193d8e9d7e37a354e7aafca` |
 | `de.danoeh.antennapod_3120295.apk` | AntennaPod 3.12.2 | `f-droid.org/repo/de.danoeh.antennapod_3120295.apk` | `3f43a4337a693cdb49141afe06cb596e88c796009ed77bff51e9444ce2d1ebfc` |
 | `com.nextcloud.client_350000090.apk` | Nextcloud 35.0.0 | `f-droid.org/repo/com.nextcloud.client_350000090.apk` | `2d08059c9a0a94ef4316e5c8491e3c6aee99a87b58bb796163c44e08deb1615c` |
+| `eu.siacs.conversations_4218104.apk` | Conversations 2.20.4+free | `f-droid.org/repo/eu.siacs.conversations_4218104.apk` | `3fae646e33b59b95f049ce9bd828022e2edbb374fa82e517bd782aced71ba980` |
+| `org.jellyfin.mobile_2070399.apk` | Jellyfin 2.7.3 | `f-droid.org/repo/org.jellyfin.mobile_2070399.apk` | `f9f4b3ab46cc9434df811194c2d4351417f4db83a4c1a0facd0a662d69533f7f` |
 
 Giải nén lại (thư mục `OUT_*` không commit). Tusky/K-9 giải nén bằng apktool 3.0.3 + JADX 1.5.6:
 
@@ -18,4 +20,6 @@ apktool d -f -o OUT_TU/apktool com.keylesspalace.tusky_142.apk && jadx -d OUT_TU
 apktool d -f -o OUT_K9/apktool com.fsck.k9_39045.apk && jadx -d OUT_K9/jadx com.fsck.k9_39045.apk
 apktool d -f -o OUT_AP/apktool de.danoeh.antennapod_3120295.apk && jadx -d OUT_AP/jadx de.danoeh.antennapod_3120295.apk
 apktool d -f -o OUT_NC/apktool com.nextcloud.client_350000090.apk && jadx -d OUT_NC/jadx com.nextcloud.client_350000090.apk
+apktool d -f -o OUT_CV/apktool eu.siacs.conversations_4218104.apk && jadx -d OUT_CV/jadx eu.siacs.conversations_4218104.apk
+apktool d -f -o OUT_JF/apktool org.jellyfin.mobile_2070399.apk && jadx -d OUT_JF/jadx org.jellyfin.mobile_2070399.apk
 ```

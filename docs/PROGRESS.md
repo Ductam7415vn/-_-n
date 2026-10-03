@@ -106,6 +106,18 @@
     44,4% (4/9). **Gộp 5 app thật: 34,9% (15/43)**, macro 35,1%. → `ket-qua-test/m1_cry-keylit/`
   - Lưu ý phương pháp: cả 5 app thật đều đã dùng để chỉnh luật → cần holdout mới để đo tổng quát hoá.
 
+- **2026-10-04 — holdout đợt 3: Conversations 2.20.4 + Jellyfin 2.7.3** (luật đóng băng ở `19f2943`)
+  - Gán nhãn tay 85 cảnh báo → `ground-truth/conversations_labels.json` (6 TP/75), `jellyfin_labels.json` (7 TP/10).
+    Thêm trường `borderline` cho nhận định có thể tranh luận (5 TP: 4 WEB-IFACE Jellyfin, 1 STO-EXT Conversations).
+  - **Precision holdout 3: Conversations 8,0%, Jellyfin 70,0% → gộp 15,3% (13/85); chặt (borderline→FP) 9,4% (8/85).**
+    So với holdout 2 trước khi sửa luật: 5,3%. Gộp cả 7 app thật: 21,9% (28/128), macro 36,2%.
+  - FP holdout 3 theo luật: NET-HTTP 42 (namespace XMPP `jabber.org/protocol/...` — cùng lớp lỗi namespace như
+    RSS ở AntennaPod: danh sách URL_IGNORE liệt kê tay không tổng quát hoá), CRY-KEYHARD 11 (khoá sinh lúc chạy:
+    SCRAM/HMAC, OMEMO), STO-EXT 10, LOG-SENS 3, CRY-HASH 2, CFG-EXPORT 2, CFG-BACKUP 1, WEB-JS 1.
+  - TP đáng chú ý: Conversations log ICE password (toString của Credentials), CanHub CropImageActivity exported
+    (lần 2, sau Tusky); Jellyfin backup cả cookie/localStorage WebView không mã hoá, JS bridge mở cho nội dung server.
+  - Phạm vi: Conversations có 430 tệp ở `im.conversations.android` không được quét. → `ket-qua-test/m1_holdout3/`
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [ ] Trao đổi GVHD (TRAO_DOI_GVHD.md).
