@@ -16,6 +16,8 @@
 | `org.quantumbadger.redreader_118.apk` | RedReader 1.26 | `f-droid.org/repo/org.quantumbadger.redreader_118.apk` | `641512cee55154cd0c811e435d5f60b9b9e6d65a2103e0a34389c9fe5b4484f2` |
 | `com.kunzisoft.keepass.libre_45500.apk` | KeePassDX 4.5.5 | `f-droid.org/repo/com.kunzisoft.keepass.libre_45500.apk` | `e8a118a0660fc89ca92c53041765631e72a580fb5e63477b400a5305eac5d633` |
 | `org.breezyweather_60202.apk` | Breezy Weather 6.2.2 | `f-droid.org/repo/org.breezyweather_60202.apk` | `1369d817d426498715f8ccb6750baff19dadd78e85f707088e9bca43977570c0` |
+| `nodomain.freeyourgadget.gadgetbridge_253.apk` | Gadgetbridge 0.94.0 | `f-droid.org/repo/nodomain.freeyourgadget.gadgetbridge_253.apk` | `c0912ea6647bcad3f0b8f1f3be5181de7bdf0eafbd43cf930ab54572082aa165` |
+| `org.wikipedia_50606.apk` | Wikipedia r/50606 | `f-droid.org/repo/org.wikipedia_50606.apk` | `eba82a0f77940d8a6be5bd2e53723675a59859a6c8a51be5e50bd034fc77101f` |
 
 Giải nén lại (thư mục `OUT_*` không commit). Tusky/K-9 giải nén bằng apktool 3.0.3 + JADX 1.5.6:
 
@@ -34,4 +36,6 @@ apktool d -f -o OUT_AG/apktool com.beemdevelopment.aegis_82.apk && jadx -d OUT_A
 apktool d -f -o OUT_RR/apktool org.quantumbadger.redreader_118.apk && jadx -d OUT_RR/jadx org.quantumbadger.redreader_118.apk
 apktool d -f -o OUT_KP/apktool com.kunzisoft.keepass.libre_45500.apk && jadx -d OUT_KP/jadx com.kunzisoft.keepass.libre_45500.apk
 apktool d -f -o OUT_BW/apktool org.breezyweather_60202.apk && jadx -d OUT_BW/jadx org.breezyweather_60202.apk
+apktool d -f -o OUT_GB/apktool nodomain.freeyourgadget.gadgetbridge_253.apk && jadx -d OUT_GB/jadx nodomain.freeyourgadget.gadgetbridge_253.apk
+apktool d -f -o OUT_WP/apktool org.wikipedia_50606.apk && jadx -d OUT_WP/jadx org.wikipedia_50606.apk
 ```

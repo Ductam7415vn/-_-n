@@ -204,6 +204,19 @@
   - ⚠️ Toàn bộ quy tắc được đặt SAU khi đã thấy nhãn 13 app (kể cả holdout 6) → số trên là tập PHÁT TRIỂN; cần
     holdout 7 (luật + điểm tin cậy đóng băng) để kiểm chứng. → `ket-qua-test/m2_conf_per_alert/`
 
+- **2026-10-04 — holdout đợt 7: Gadgetbridge 0.94.0 + Wikipedia** (luật + điểm tin cậy theo từng cảnh báo đóng băng `9c71644`)
+  - Gán nhãn tay 107 cảnh báo → `gadgetbridge_labels.json` (3 TP/100), `wikipedia_labels.json` (0 TP/7).
+  - **Holdout 7: tất cả 2,8% (3/107); ≥ medium 7,1% (3/42); high 40,0% (2/5); low 0/65 TP.**
+    Gộp 15 app: high 80,0% (24/30), ≥ medium 42,0% (47/112), low 1,9% (3/162), tất cả 18,2% (50/274).
+  - Kết luận M2: tầng LOW là bộ lọc nhiễu đáng tin (holdout 6: 0/49 TP, holdout 7: 0/65 TP — bỏ low không mất TP);
+    tầng HIGH tương đối ổn (80% trên 15 app); tầng MEDIUM phụ thuộc mạnh miền app → mục tiêu ≥50% ở ≥ medium
+    KHÔNG đạt trên holdout (7,1%).
+  - FP mới theo miền (Gadgetbridge): mật mã do giao thức thiết bị của hãng (AES/ECB, IV 0, khoá Gree công khai — 3 cái
+    ở tầng high), 13 activity cấu hình exported chỉ mở UI, namespace GPX `xmlschemas`. Wikipedia: activity-alias
+    LAUNCHER chưa được luật CFG-EXPORT xét.
+  - TP: Gadgetbridge `ImageEditActivity` trả ảnh đã giải mã qua setResult (cùng lớp lỗi CanHub cropper).
+    → `ket-qua-test/m2_holdout7/`
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [ ] Trao đổi GVHD (TRAO_DOI_GVHD.md).
