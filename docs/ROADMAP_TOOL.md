@@ -29,7 +29,7 @@ benchmark tĩnh.
 - **Ràng buộc:** sau khi lọc, **recall trên InsecureBankv2 phải vẫn = 100%** (test tự động).
 - Đo lại precision trên NewPipe (kỳ vọng tăng rõ).
 
-### M2 — Điểm tin cậy + cấu hình
+### M2 — Điểm tin cậy + cấu hình  (điểm tin cậy ✅ 2026-10-04; còn YAML config/suppression)
 - Mỗi cảnh báo có `confidence` (cao/trung bình/thấp) theo độ chắc của dấu hiệu.
 - File cấu hình YAML: bật/tắt quy tắc, danh sách suppression, ngưỡng.
 - Phân biệt "lỗ hổng" vs "bề mặt cần rà soát" trong báo cáo.
@@ -60,4 +60,4 @@ benchmark tĩnh.
 | **Precision holdout** (app chưa dùng để chỉnh luật) | đợt 5 (Aegis, RedReader): **31,8% (7/22)**, chặt 27,3% — đợt 4: 40,0%, đợt 3: 15,3%, đợt 2: 5,3% | ≥ 50% |
 | Precision gộp 9 app thật (tập phát triển) | 41,8% (38/91) | ≥ 50% |
 | Một lệnh ra báo cáo | chưa (2 script rời) | có |
-| Điểm tin cậy | chưa | có |
+| Điểm tin cậy | có (M2): high 86,4%, ≥ medium 53,1% trên 11 app (cần holdout 6) | có |

@@ -49,6 +49,7 @@ class Issue:
     location: str         # tệp:dòng hoặc thành phần
     evidence: str = ""    # trích đoạn làm bằng chứng
     note: str = ""        # ghi chú (vd dễ báo nhầm)
+    confidence: str = ""  # high / medium / low — độ chắc của bằng chứng, độc lập với severity
 
 
 OWASP_TITLE = {
@@ -206,10 +207,14 @@ def scan_manifest(apktool_dir: str, sent_actions: set[str] | None = None) -> tup
                             "Bản phát hành không được để true."))
     # allowBackup
     if re.search(r'android:allowBackup="true"', xml):
+        curated = re.search(r'android:(fullBackupContent|dataExtractionRules|backupAgent)=', xml)
         issues.append(Issue("CFG-BACKUP", "M8", "Cho phép sao lưu dữ liệu ứng dụng",
                             "medium", f"AndroidManifest.xml:{line_of('allowBackup=.true.')}",
                             'android:allowBackup="true"',
-                            "Cho phép trích xuất dữ liệu qua adb backup trên máy đã cắm."))
+                            "Cho phép trích xuất dữ liệu qua adb backup trên máy đã cắm."
+                            + (" Có quy tắc backup/backupAgent — cần đọc quy tắc để biết dữ liệu nào bị sao lưu."
+                               if curated else ""),
+                            "medium" if curated else "high"))
     # cleartext
     if re.search(r'android:usesCleartextTraffic="true"', xml):
         issues.append(Issue("NET-CLEAR", "M5", "Cho phép lưu lượng HTTP không mã hoá",
@@ -657,6 +662,27 @@ def scan_code(jadx_dir: str, app_pkg: str | None) -> tuple[list[Issue], list[str
 SEV_RANK = {"high": 3, "medium": 2, "low": 1, "info": 0}
 
 
+# Mức tin cậy theo LOẠI BẰNG CHỨNG của luật (đặt trước, không suy từ precision đo được):
+#   high   — bằng chứng trực tiếp chứng minh điểm yếu (cờ/cấu hình, giá trị literal, luồng từ hằng).
+#   medium — dấu hiệu mạnh nhưng mã có thể có kiểm tra/bối cảnh mà phân tích tĩnh không thấy.
+#   low    — bề mặt rủi ro, tự nó chưa phải lỗ hổng (cần thêm điều kiện mới khai thác được).
+RULE_CONFIDENCE = {
+    "CFG-DEBUG": "high", "NET-CLEAR": "high", "NET-NSC": "high", "NET-TRUST": "high", "NET-SDK": "high",
+    "CRY-IV0": "high", "CRY-KEYHARD": "high", "STO-PREF-WORLD": "high",
+    "CFG-EXPORT": "medium", "CRY-KEYLIT": "medium", "CRY-WEAK": "medium", "LOG-SENS": "medium",
+    "NET-HTTP": "medium", "API-HIDDEN": "medium", "WEB-IFACE": "medium",
+    "STO-EXT": "low", "WEB-JS": "low", "CRY-HASH": "low", "KEY-SERVICE": "low",
+}
+CONF_RANK = {"high": 3, "medium": 2, "low": 1}
+
+
+def assign_confidence(issues: list[Issue]) -> list[Issue]:
+    for it in issues:
+        if not it.confidence:
+            it.confidence = RULE_CONFIDENCE.get(it.rule_id, "medium")
+    return issues
+
+
 def to_html(issues: list[Issue], endpoints: list[str], meta: dict, surface: list[dict] | None = None) -> str:
     by = {}
     for it in issues:
@@ -668,11 +694,12 @@ def to_html(issues: list[Issue], endpoints: list[str], meta: dict, surface: list
 
     rows = []
     for code in sorted(by, key=lambda c: (c != "N/A", c)):
-        fs = sorted(by[code], key=lambda x: -SEV_RANK.get(x.severity, 0))
+        fs = sorted(by[code], key=lambda x: (-CONF_RANK.get(x.confidence, 0), -SEV_RANK.get(x.severity, 0)))
         rows.append(f'<tr class="g"><td colspan="4"><b>{code}</b> — {html.escape(OWASP_TITLE.get(code, "?"))} ({len(fs)})</td></tr>')
         for it in fs:
             rows.append("<tr>"
-                        f"<td>{badge(it.severity)}</td>"
+                        f"<td>{badge(it.severity)}<br><span style='font-size:11px;color:#475467'>tin cậy: "
+                        f"{html.escape(it.confidence)}</span></td>"
                         f"<td>{html.escape(it.title)}</td>"
                         f"<td style='font-family:monospace;font-size:12px'>{html.escape(it.location)}</td>"
                         f"<td style='font-size:12px;color:#475467'>{html.escape((it.evidence or '')[:90])}"
@@ -698,7 +725,7 @@ tr.g td{{background:#f0f4f9}}.box{{background:#fff;border:1px solid #e4e7ec;bord
 .foot{{color:#98a2b3;font-size:12px;margin-top:16px}}</style></head><body><div class="w">
 <h1>Báo cáo phân tích tĩnh Android — {html.escape(meta.get('app','—'))}</h1>
 <div class="s">Phân tích CHỈ ĐỌC tệp APK · {len(issues)} cảnh báo · {len(endpoints)} endpoint · {html.escape(meta.get('time',''))}</div>
-<table><thead><tr><th>Mức</th><th>Cảnh báo</th><th>Vị trí</th><th>Bằng chứng / ghi chú</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
+<table><thead><tr><th>Mức / tin cậy</th><th>Cảnh báo</th><th>Vị trí</th><th>Bằng chứng / ghi chú</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
 {surf_box}
 <div class="box"><b>Bản đồ endpoint phát hiện trong mã</b> (dùng định hướng kiểm thử có phép; bản thân chưa phải lỗ hổng)<ul>{eps}</ul></div>
 <p class="foot">Công cụ dựa trên dấu hiệu tĩnh, có thể báo nhầm — mọi cảnh báo cần người kiểm tra xác minh theo tệp:dòng.
@@ -712,6 +739,8 @@ def main(argv=None):
     p.add_argument("--app-pkg", help="Gói ứng dụng (vd com.android.insecurebankv2); để trống sẽ tự đoán")
     p.add_argument("--out-json", default="static_result.json")
     p.add_argument("--out-html", default="static_result.html")
+    p.add_argument("--min-confidence", choices=("low", "medium", "high"), default="low",
+                   help="Chỉ xuất cảnh báo có độ tin cậy từ mức này trở lên (mặc định: tất cả)")
     a = p.parse_args(argv)
 
     import datetime
@@ -719,7 +748,9 @@ def main(argv=None):
     man_issues, surface = scan_manifest(a.apktool, collect_sent_actions(a.jadx, app_pkg))
     nsc_issues = scan_nsc(a.apktool)
     code_issues, endpoints = scan_code(a.jadx, app_pkg)
-    issues = man_issues + nsc_issues + code_issues
+    issues = assign_confidence(man_issues + nsc_issues + code_issues)
+    all_count = len(issues)
+    issues = [i for i in issues if CONF_RANK[i.confidence] >= CONF_RANK[a.min_confidence]]
 
     meta = {"app": app_pkg or "?", "time": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")}
     with open(a.out_json, "w", encoding="utf-8") as f:
@@ -734,6 +765,9 @@ def main(argv=None):
     bys = Counter(i.severity for i in issues)
     print(f"Gói ứng dụng: {app_pkg}")
     print(f"Tổng cảnh báo: {len(issues)}  |  theo mức: {dict(bys)}")
+    print(f"Theo độ tin cậy: {dict(Counter(i.confidence for i in issues))}"
+          + (f"  (đã lọc --min-confidence {a.min_confidence}: {all_count - len(issues)} cảnh báo ẩn)"
+             if a.min_confidence != "low" else ""))
     print(f"Theo OWASP: {dict(sorted(byo.items()))}")
     print(f"Bề mặt tiếp nhận intent (không tính cảnh báo): {len(surface)}")
     print(f"Endpoint phát hiện: {len(endpoints)}")

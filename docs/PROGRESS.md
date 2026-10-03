@@ -161,6 +161,18 @@
   - TP: RedReader backup token OAuth không mã hoá (adb), cleartext toàn cục, PreviewActivity lọt release (lần 2),
     ảnh tải qua http. → `ket-qua-test/m1_holdout5/`
 
+- **2026-10-04 — M2: điểm tin cậy** (`static_scan.py`: trường `confidence`, `--min-confidence`, cột trong HTML)
+  - Mức theo LOẠI BẰNG CHỨNG của luật (bảng `RULE_CONFIDENCE`), không suy từ precision đo được: high = cờ/cấu hình,
+    literal, luồng từ hằng; medium = dấu hiệu mạnh nhưng mã có thể có kiểm tra ẩn; low = bề mặt rủi ro.
+    CFG-BACKUP: high khi không có quy tắc backup/backupAgent, medium khi có. Phát hiện không đổi trên 12 app.
+  - **11 app thật: high 86,4% (19/22); ≥ medium 53,1% (43/81); tất cả 39,8% (45/113)**. Riêng medium 40,7%, low 6,2%.
+    Holdout 5 (Aegis, RedReader — app duy nhất chưa dùng chỉnh luật phát hiện): high 1/3, ≥ medium 41,2% (7/17).
+  - Recall IB: ≥ medium vẫn 6/6; chỉ high còn 2/6 → ngưỡng khuyến nghị cho báo cáo: **≥ medium**.
+  - ⚠️ Lưu ý: (1) 17/22 cảnh báo high là cấu hình mạng/backup — nhóm có quyết định gán nhãn TP gây tranh luận;
+    nếu coi là FP thì tầng high sụp. (2) Bảng mức tin cậy được đặt SAU khi đã thấy nhãn 11 app → cần holdout 6
+    để kiểm chứng độc lập. (3) CRY-IV0 high sai 2/2 trên Aegis (IV 0 trong bộ nhập định dạng app khác).
+    → `ket-qua-test/m2_confidence/`
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [ ] Trao đổi GVHD (TRAO_DOI_GVHD.md).

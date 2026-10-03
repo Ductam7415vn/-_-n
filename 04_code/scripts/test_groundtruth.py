@@ -90,13 +90,14 @@ def evaluate_precision(name, issues, labels_path):
     with open(labels_path, encoding="utf-8") as f:
         labels = json.load(f)["labels"]
     tp = fp = 0
-    unlabeled, used = [], set()
+    unlabeled, used, scored = [], set(), []
     for i in issues:
         lb = match_label(i, labels, used)
         if lb is None:
             unlabeled.append(i)
             continue
         used.add(id(lb))
+        scored.append((i.get("confidence", ""), lb["label"]))
         if lb["label"] == "TP":
             tp += 1
         else:
@@ -119,7 +120,23 @@ def evaluate_precision(name, issues, labels_path):
             print(f"    - {i['rule_id']} {i['location']} | {i.get('evidence', '')[:90]}")
     for lb in lost_tp:
         print(f"  [MẤT TP] {lb['rule_id']} {lb['file']} | {lb['evidence'][:80]}")
-    return lost_tp, tp, fp, len(unlabeled)
+    return lost_tp, tp, fp, len(unlabeled), scored
+
+
+def print_confidence_breakdown(title, scored):
+    """Precision theo từng mức tin cậy và cộng dồn (≥ mức) trên các cảnh báo đã gán nhãn."""
+    if not scored or not any(c for c, _ in scored):
+        return
+    print(f"\n=== {title} — PRECISION THEO ĐỘ TIN CẬY ===")
+    print("  mức      | riêng mức            | từ mức này trở lên")
+    for level, floor in (("high", 3), ("medium", 2), ("low", 1)):
+        rank = {"high": 3, "medium": 2, "low": 1}
+        only = [lab for c, lab in scored if c == level]
+        upto = [lab for c, lab in scored if rank.get(c, 0) >= floor]
+        def fmt(xs):
+            t = xs.count("TP")
+            return f"{t / len(xs) * 100:5.1f}% ({t}/{len(xs)})" if xs else "   —"
+        print(f"  {level:<8} | {fmt(only):<20} | {fmt(upto)}")
 
 
 def main():
@@ -146,6 +163,7 @@ def main():
         print(f"  [{'+  ' if pred(ib) else '-  '}] (thêm) {name}")
 
     lost = evaluate_precision("InsecureBankv2", ib, a.ib_labels)[0]
+    real_scored = []
     runs = list(a.eval)
     if a.newpipe_json:
         runs.insert(0, (a.newpipe_json, a.newpipe_labels))
@@ -153,8 +171,9 @@ def main():
     for result_json, labels_json in runs:
         with open(labels_json, encoding="utf-8") as f:
             app = json.load(f).get("app", result_json)
-        lost_tp, tp, fp, unl = evaluate_precision(app, load(result_json), labels_json)
+        lost_tp, tp, fp, unl, scored = evaluate_precision(app, load(result_json), labels_json)
         lost += lost_tp
+        real_scored += scored
         real.append((app, tp, fp, unl))
 
     if len(real) > 1:
@@ -165,6 +184,7 @@ def main():
             print(f"  => Precision gộp (micro): {tp / (tp + fp) * 100:.1f}%  ({tp}/{tp + fp})")
             per_app = [r[1] / (r[1] + r[2]) for r in real if r[1] + r[2]]
             print(f"  => Precision trung bình theo app (macro): {sum(per_app) / len(per_app) * 100:.1f}%")
+    print_confidence_breakdown(f"{len(real)} APP THẬT" if len(real) > 1 else (real[0][0] if real else ""), real_scored)
 
     failed = False
     if missed:

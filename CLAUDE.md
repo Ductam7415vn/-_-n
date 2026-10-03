@@ -76,7 +76,7 @@ Dùng **OWASP Mobile Top 10 – 2024** và **API Security Top 10 – 2023**. KH�
 ## TODO (xem roadmap chi tiết ở `docs/ROADMAP_TOOL.md`)
 
 - [ ] M1: Hợp nhất `static_scan.py` + `pipeline.py` thành CLI `apiscan`, thêm lọc FP đã biết.
-- [ ] M2: Điểm tin cậy + luật suppression + cấu hình YAML.
+- [~] M2: ✅ điểm tin cậy (high 86,4%, ≥ medium 53,1% trên 11 app); còn suppression + cấu hình YAML.
 - [ ] M3: Batch scan nhiều APK + dashboard tổng hợp.
 - [ ] M4: Tích hợp động (chỉ app có phép).
 - [ ] M5: Đóng gói + tài liệu + demo; viết Chương 3 hoàn chỉnh từ số liệu thật.
