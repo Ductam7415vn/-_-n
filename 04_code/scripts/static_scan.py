@@ -409,24 +409,60 @@ def is_hardcoded_secret(line: str) -> bool:
 
 
 HTTP_LIT = re.compile(r'"http://[^"]*"')
-STR_OP_ON_BARE_HTTP = re.compile(
-    r'\b(startsWith|endsWith|replace|replaceFirst|replaceAll|contains|equals|equalsIgnoreCase|'
-    r'indexOf|lastIndexOf|regionMatches|removePrefix|matches)\w*(\$default)?\([^;]*?"http://"')
+STR_OPS = ('startsWith|endsWith|replace|replaceFirst|replaceAll|contains|equals|equalsIgnoreCase|'
+           'indexOf|lastIndexOf|regionMatches|removePrefix|matches')
+STR_OP_CALL = re.compile(rf'({STR_OPS})\w*(\$default)?$')
+STR_OP_ON_LITERAL = re.compile(rf'\.({STR_OPS})\(')
+IDENTIFIER_CALL = re.compile(r'(Child|Feature|Namespace|Attribute|Extension|Element|Tag|Node)', re.I)
+SPEC_URI = re.compile(r'#|/(protocol|ns|schemas?|xmlns|dtds?|drafts?)/|\.(dtd|xsd)"', re.I)
+NAMESPACE_CONTEXT = re.compile(r'xmlns|"urn:|\b\w*(NSURI|NAMESPACE|XMLNS|SCHEMA)\w*\s*=|\b(NS|NS_\w+|\w+_NS)\s*=', re.I)
+BROWSER_INTENT = re.compile(r'android\.intent\.action\.VIEW|ACTION_VIEW')
 HTTPS_TO_HTTP = re.compile(r'"https://"\s*,\s*"http://"')
 
 
-def has_cleartext_http(line: str) -> bool:
-    """Dòng có chuỗi http:// thật sự dùng để kết nối hay không.
-
-    Bỏ qua URI namespace/schema (không phải kết nối mạng) và chuỗi "http://" trơn làm đối số
-    của hàm xử lý chuỗi — mẫu kiểm tra/nâng cấp URL lên https. Riêng replace("https://", "http://")
-    là hạ cấp giao thức nên vẫn giữ.
-    """
-    for m in HTTP_LIT.finditer(line):
-        lit = m.group(0)
-        if URL_IGNORE.search(lit):
+def enclosing_calls(line: str) -> dict[int, str]:
+    """Vị trí bắt đầu mỗi literal chuỗi -> tên hàm trực tiếp bao quanh nó ("" nếu không nằm trong lời gọi)."""
+    calls, stack, i = {}, [], 0
+    while i < len(line):
+        c = line[i]
+        if c == '"':
+            m = STR_LIT.match(line, i)
+            if not m:
+                break
+            calls[i] = stack[-1] if stack else ""
+            i = m.end()
             continue
-        if lit == '"http://"' and STR_OP_ON_BARE_HTTP.search(line) and not HTTPS_TO_HTTP.search(line):
+        if c == "(":
+            name = re.search(r'([\w$]+)\s*$', line[:i])
+            stack.append(name.group(1) if name else "")
+        elif c == ")" and stack:
+            stack.pop()
+        i += 1
+    return calls
+
+
+def has_cleartext_http(line: str) -> bool:
+    """Dòng có chuỗi http:// thật sự dùng để kết nối hay không — xét theo NGỮ CẢNH của literal.
+
+    Bỏ qua literal là định danh chứ không phải địa chỉ kết nối: đối số của hàm XML/namespace
+    (findChild, hasFeature, setAttribute…) hoặc hàm so sánh chuỗi; URI dạng đặc tả (có #, /protocol/,
+    /ns/, .dtd…); hằng namespace / dòng có xmlns, urn:; link mở bằng trình duyệt ngoài (intent VIEW);
+    "http://" trơn đi cùng "https://" (chuẩn hoá scheme). Hạ cấp replace("https://", "http://") vẫn giữ.
+    """
+    if HTTPS_TO_HTTP.search(line):
+        return True
+    if NAMESPACE_CONTEXT.search(line) or BROWSER_INTENT.search(line):
+        return False
+    calls = enclosing_calls(line)
+    for m in HTTP_LIT.finditer(line):
+        lit, call = m.group(0), calls.get(m.start(), "")
+        if URL_IGNORE.search(lit) or SPEC_URI.search(lit):
+            continue
+        if STR_OP_CALL.search(call) or STR_OP_ON_LITERAL.match(line, m.end()):
+            continue
+        if call and IDENTIFIER_CALL.search(call):
+            continue
+        if lit == '"http://"' and '"https://"' in line:
             continue
         return True
     return False

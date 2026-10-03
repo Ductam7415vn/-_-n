@@ -118,6 +118,15 @@
     (lần 2, sau Tusky); Jellyfin backup cả cookie/localStorage WebView không mã hoá, JS bridge mở cho nội dung server.
   - Phạm vi: Conversations có 430 tệp ở `im.conversations.android` không được quét. → `ket-qua-test/m1_holdout3/`
 
+- **2026-10-04 — M1: `NET-HTTP` theo ngữ cảnh** (Conversations/Jellyfin từ đây thành tập PHÁT TRIỂN)
+  - Thay danh sách domain bằng ngữ cảnh literal: hàm bao quanh là hàm XML/namespace (findChild, hasFeature,
+    setAttribute…) hoặc so sánh chuỗi; URI dạng đặc tả (#, /protocol/, /ns/, /drafts/, .dtd…); hằng namespace,
+    dòng có xmlns/urn:; link mở bằng trình duyệt (intent VIEW); "http://" trơn cùng "https://" (chuẩn hoá scheme).
+    Hạ cấp https→http, `protocol = "http://"`, `"http://" + url` vẫn bị bắt.
+  - NET-HTTP FP: Conversations 42→0, AntennaPod 5→0, Tusky 1→0; còn 1 (K-9 danh sách link thư viện). TP giữ đủ 4.
+  - Recall IB 6/6. **Gộp 7 app thật: 21,9% → 35,0% (28/80)**, macro 40,3%. Conversations 8,0% → 18,2%.
+    → `ket-qua-test/m1_net-http-ctx/`. Cả 7 app đã dùng để chỉnh luật → cần holdout đợt 4.
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [ ] Trao đổi GVHD (TRAO_DOI_GVHD.md).

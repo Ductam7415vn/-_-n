@@ -58,6 +58,6 @@ benchmark tĩnh.
 | Precision gộp 3 app thật (NewPipe, Tusky, K-9) | 35,7% (5/14) — khi mới thêm 2 app: 17,2% (5/29) | ≥ 50% |
 | Số app thật đã chạy | 7 (NewPipe, Tusky, K-9, AntennaPod, Nextcloud + holdout 3: Conversations, Jellyfin) | ≥ 3 |
 | **Precision holdout** (app chưa dùng để chỉnh luật) | đợt 3 (Conversations, Jellyfin): **15,3% (13/85)**, chặt 9,4% — đợt 2: 5,3% (9/169) | ≥ 50% |
-| Precision gộp 5 app thật (tập phát triển) | 34,9% (15/43) | ≥ 50% |
+| Precision gộp 7 app thật (tập phát triển) | 35,0% (28/80) | ≥ 50% |
 | Một lệnh ra báo cáo | chưa (2 script rời) | có |
 | Điểm tin cậy | chưa | có |
