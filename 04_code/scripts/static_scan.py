@@ -204,7 +204,7 @@ CODE_RULES = [
      "Cần kiểm tra keyBytes có bắt nguồn từ chuỗi viết cứng không."),
     ("NET-HTTP", "M5", "Chuỗi http:// trong mã (cleartext)", "medium",
      re.compile(r'"http://[^"]*"'),
-     "Có thể là endpoint gọi không mã hoá; cần loại trừ URL schema/namespace."),
+     "Có thể là endpoint gọi không mã hoá (đã loại URI namespace và mã kiểm tra/nâng cấp http→https)."),
     ("LOG-SENS", "M9", "Ghi log có thể chứa dữ liệu nhạy cảm", "medium",
      re.compile(r'Log\.[dveiw]\([^)]*(password|passwd|pwd|token|secret|username|credential)', re.I),
      "App phát hành nên loại bỏ log nhạy cảm."),
@@ -233,6 +233,29 @@ URL_PAT = re.compile(r'"https?://([a-zA-Z0-9.\-]+)(?::\d+)?(/[^"]*)?"')
 URL_IGNORE = re.compile(r'(w3\.org|xmlpull\.org|apache\.org|android\.com|'
                         r'schemas\.android|googleapis\.com/auth|json-schema\.org|example\.com)', re.I)
 
+HTTP_LIT = re.compile(r'"http://[^"]*"')
+STR_OP_ON_BARE_HTTP = re.compile(
+    r'\b(startsWith|endsWith|replace|replaceFirst|replaceAll|contains|equals|equalsIgnoreCase|'
+    r'indexOf|lastIndexOf|regionMatches|removePrefix|matches)\w*(\$default)?\([^;]*?"http://"')
+HTTPS_TO_HTTP = re.compile(r'"https://"\s*,\s*"http://"')
+
+
+def has_cleartext_http(line: str) -> bool:
+    """Dòng có chuỗi http:// thật sự dùng để kết nối hay không.
+
+    Bỏ qua URI namespace/schema (không phải kết nối mạng) và chuỗi "http://" trơn làm đối số
+    của hàm xử lý chuỗi — mẫu kiểm tra/nâng cấp URL lên https. Riêng replace("https://", "http://")
+    là hạ cấp giao thức nên vẫn giữ.
+    """
+    for m in HTTP_LIT.finditer(line):
+        lit = m.group(0)
+        if URL_IGNORE.search(lit):
+            continue
+        if lit == '"http://"' and STR_OP_ON_BARE_HTTP.search(line) and not HTTPS_TO_HTTP.search(line):
+            continue
+        return True
+    return False
+
 
 def scan_code(jadx_dir: str, app_pkg: str | None) -> tuple[list[Issue], list[str]]:
     issues: list[Issue] = []
@@ -257,6 +280,8 @@ def scan_code(jadx_dir: str, app_pkg: str | None) -> tuple[list[Issue], list[str
         for i, ln in enumerate(lines, 1):
             for rid, owasp, title, sev, rx, note in CODE_RULES:
                 if rx.search(ln):
+                    if rid == "NET-HTTP" and not has_cleartext_http(ln):
+                        continue
                     issues.append(Issue(rid, owasp, title, sev, f"{loc}:{i}",
                                         ln.strip()[:160], note))
             # khoá dịch vụ công khai (ghi chú báo nhầm)

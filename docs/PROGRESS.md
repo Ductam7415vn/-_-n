@@ -30,6 +30,14 @@
     NewPipe **5,3% (1/19)** — thay cho 58% của công thức cũ. → `m0_baseline/test_output.txt`
   - Đính chính `realworld_newpipe.md` (17/146/≈6% cũ không tái lập được → 19/145/5,3%).
 
+- **2026-10-03 (phiên 3) — M1: lọc FP `NET-HTTP`**
+  - `static_scan.py`: `NET-HTTP` bỏ qua URI namespace/schema (dùng lại `URL_IGNORE`) và chuỗi `"http://"` trơn
+    làm đối số hàm xử lý chuỗi (`startsWith`/`replace`/…, mẫu kiểm tra/nâng cấp http→https); vẫn giữ
+    `replace("https://","http://")` (hạ cấp). Luật tổng quát, không dựa vào tên class của app.
+  - Recall IB 6/6 giữ nguyên; precision IB 100% (24/24); NewPipe **5,3% (1/19) → 7,7% (1/13)**: hết 6/6 FP
+    NET-HTTP, không mất TP, không phát sinh cảnh báo chưa nhãn; endpoint map không đổi (6 / 145).
+    → `03_benchmark/ket-qua-test/m1_net-http/`
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [ ] Trao đổi GVHD (TRAO_DOI_GVHD.md).
