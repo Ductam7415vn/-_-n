@@ -10,6 +10,8 @@
 | `com.nextcloud.client_350000090.apk` | Nextcloud 35.0.0 | `f-droid.org/repo/com.nextcloud.client_350000090.apk` | `2d08059c9a0a94ef4316e5c8491e3c6aee99a87b58bb796163c44e08deb1615c` |
 | `eu.siacs.conversations_4218104.apk` | Conversations 2.20.4+free | `f-droid.org/repo/eu.siacs.conversations_4218104.apk` | `3fae646e33b59b95f049ce9bd828022e2edbb374fa82e517bd782aced71ba980` |
 | `org.jellyfin.mobile_2070399.apk` | Jellyfin 2.7.3 | `f-droid.org/repo/org.jellyfin.mobile_2070399.apk` | `f9f4b3ab46cc9434df811194c2d4351417f4db83a4c1a0facd0a662d69533f7f` |
+| `at.bitfire.davdroid_405200005.apk` | DAVx5 4.5.20-ose | `f-droid.org/repo/at.bitfire.davdroid_405200005.apk` | `df387d8b3ddc3730d88d2bfea939aadb8906cc6cff7de46385a7751d1b536462` |
+| `com.nononsenseapps.feeder_4113.apk` | Feeder 2.23.2 | `f-droid.org/repo/com.nononsenseapps.feeder_4113.apk` | `0aa5eb094f94ca29ab7956d75b9e5d7c19785ebdac74b9ae512930084338bf3c` |
 
 Giải nén lại (thư mục `OUT_*` không commit). Tusky/K-9 giải nén bằng apktool 3.0.3 + JADX 1.5.6:
 
@@ -22,4 +24,6 @@ apktool d -f -o OUT_AP/apktool de.danoeh.antennapod_3120295.apk && jadx -d OUT_A
 apktool d -f -o OUT_NC/apktool com.nextcloud.client_350000090.apk && jadx -d OUT_NC/jadx com.nextcloud.client_350000090.apk
 apktool d -f -o OUT_CV/apktool eu.siacs.conversations_4218104.apk && jadx -d OUT_CV/jadx eu.siacs.conversations_4218104.apk
 apktool d -f -o OUT_JF/apktool org.jellyfin.mobile_2070399.apk && jadx -d OUT_JF/jadx org.jellyfin.mobile_2070399.apk
+apktool d -f -o OUT_DX/apktool at.bitfire.davdroid_405200005.apk && jadx -d OUT_DX/jadx at.bitfire.davdroid_405200005.apk
+apktool d -f -o OUT_FD/apktool com.nononsenseapps.feeder_4113.apk && jadx -d OUT_FD/jadx com.nononsenseapps.feeder_4113.apk
 ```

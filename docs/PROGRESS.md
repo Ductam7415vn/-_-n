@@ -127,6 +127,20 @@
   - Recall IB 6/6. **Gộp 7 app thật: 21,9% → 35,0% (28/80)**, macro 40,3%. Conversations 8,0% → 18,2%.
     → `ket-qua-test/m1_net-http-ctx/`. Cả 7 app đã dùng để chỉnh luật → cần holdout đợt 4.
 
+- **2026-10-04 — holdout đợt 4: DAVx5 4.5.20-ose + Feeder 2.23.2** (luật đóng băng ở `3fd2ccb`)
+  - Gán nhãn tay 25 cảnh báo → `ground-truth/davx5_labels.json` (3 TP/6), `feeder_labels.json` (7 TP/19, 2 borderline).
+  - **Precision holdout 4: DAVx5 50,0%, Feeder 36,8% → gộp 40,0% (10/25); chặt 32,0% (8/25).**
+    Xu hướng holdout: đợt 2 5,3% → đợt 3 15,3% → đợt 4 40,0%. Gộp 9 app thật: 36,2% (38/105), macro 41,0%.
+  - Mẫu nhỏ (25 cảnh báo). Feeder không sinh FP namespace RSS nhưng vì parser RSS nằm ngoài package app → chưa phải
+    bằng chứng đầy đủ cho NET-HTTP theo ngữ cảnh.
+  - FP holdout 4: NET-HTTP 6 (new URL("http://") làm placeholder/kiểm tra cú pháp), CRY-KEYHARD 3, CFG-EXPORT 4
+    (1 do R8 gộp mã thư viện UnifiedPush vào package app → heuristic 'app tự gửi action' sai), WEB-JS/IFACE 2 (trang cục bộ).
+  - TP đáng chú ý: Feeder nhúng cứng Basic Auth server đồng bộ; PreviewActivity (debug) lọt vào release.
+  - ⚠️ **DAVx5 / cert4android `TrustCertificateActivity`**: exported, đọc extra `trusted` → `registerDecision()` ghi chứng
+    chỉ vào userKeyStore không cần người dùng chấp nhận (phân tích tĩnh, độ tin cậy trung bình). **Cần công bố có trách
+    nhiệm cho bitfire (nhà phát triển DAVx5) trước khi đưa chi tiết vào luận văn/slide công khai.** Không kiểm chứng động
+    (theo nguyên tắc đồ án: app bên thứ ba chỉ phân tích tĩnh). → `ket-qua-test/m1_holdout4/`
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [ ] Trao đổi GVHD (TRAO_DOI_GVHD.md).

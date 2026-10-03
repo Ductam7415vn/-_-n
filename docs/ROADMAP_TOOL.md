@@ -56,8 +56,8 @@ benchmark tĩnh.
 | Recall tĩnh trên InsecureBankv2 | 100% | giữ 100% |
 | Precision trên NewPipe (nhãn gán tay) | 33,3% (1/3) — baseline M0: 5,3% (1/19) | ≥ 50% |
 | Precision gộp 3 app thật (NewPipe, Tusky, K-9) | 35,7% (5/14) — khi mới thêm 2 app: 17,2% (5/29) | ≥ 50% |
-| Số app thật đã chạy | 7 (NewPipe, Tusky, K-9, AntennaPod, Nextcloud + holdout 3: Conversations, Jellyfin) | ≥ 3 |
-| **Precision holdout** (app chưa dùng để chỉnh luật) | đợt 3 (Conversations, Jellyfin): **15,3% (13/85)**, chặt 9,4% — đợt 2: 5,3% (9/169) | ≥ 50% |
+| Số app thật đã chạy | 9 (NewPipe, Tusky, K-9, AntennaPod, Nextcloud, Conversations, Jellyfin + holdout 4: DAVx5, Feeder) | ≥ 3 |
+| **Precision holdout** (app chưa dùng để chỉnh luật) | đợt 4 (DAVx5, Feeder): **40,0% (10/25)**, chặt 32,0% — đợt 3: 15,3%, đợt 2: 5,3% | ≥ 50% |
 | Precision gộp 7 app thật (tập phát triển) | 35,0% (28/80) | ≥ 50% |
 | Một lệnh ra báo cáo | chưa (2 script rời) | có |
 | Điểm tin cậy | chưa | có |

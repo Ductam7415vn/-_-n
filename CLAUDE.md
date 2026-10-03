@@ -18,7 +18,7 @@ OUTPUT dùng được**:
 
 1. Một lệnh: `apiscan scan app.apk` → ra báo cáo + endpoint map + JSON.
 2. **Giữ recall 100%** trên nhóm lỗ hổng tĩnh của InsecureBankv2 (đáp án V01–V12).
-3. **Tăng precision trên app thật**: baseline NewPipe 5,3% = 1/19 theo nhãn gán tay, hiện 33,3% = 1/3 sau lọc `NET-HTTP` + `CFG-EXPORT` + `LOG-SENS` + `STO-EXT`; gộp 3 app thật (+Tusky, K-9 Mail) 35,7% = 5/14; holdout đợt 2 (AntennaPod, Nextcloud) chỉ 5,3% = 9/169 do CRY-KEYLIT → sau sửa CRY-KEYLIT gộp 5 app 34,9% = 15/43 (tập phát triển); **holdout đợt 3 (Conversations, Jellyfin) 15,3% = 13/85, chặt 9,4%** → sau NET-HTTP theo ngữ cảnh gộp 7 app 35,0% = 28/80 (tập phát triển). Mục tiêu ≥ 50% sau khi
+3. **Tăng precision trên app thật**: baseline NewPipe 5,3% = 1/19 theo nhãn gán tay, hiện 33,3% = 1/3 sau lọc `NET-HTTP` + `CFG-EXPORT` + `LOG-SENS` + `STO-EXT`; gộp 3 app thật (+Tusky, K-9 Mail) 35,7% = 5/14; holdout đợt 2 (AntennaPod, Nextcloud) chỉ 5,3% = 9/169 do CRY-KEYLIT → sau sửa CRY-KEYLIT gộp 5 app 34,9% = 15/43 (tập phát triển); **holdout đợt 3 (Conversations, Jellyfin) 15,3% = 13/85, chặt 9,4%** → sau NET-HTTP theo ngữ cảnh gộp 7 app 35,0% = 28/80 (tập phát triển); **holdout đợt 4 (DAVx5, Feeder) 40,0% = 10/25, chặt 32,0%**. Mục tiêu ≥ 50% sau khi
    thêm lọc + điểm tin cậy.
 4. Chạy được batch nhiều APK, có bảng tổng hợp.
 5. (Tùy chọn, chỉ khi có phép chủ app) tích hợp quét động qua `pipeline.py` (MobSF + ZAP).
@@ -69,6 +69,8 @@ Dùng **OWASP Mobile Top 10 – 2024** và **API Security Top 10 – 2023**. KH�
 - [2026-10-03] Precision đo bằng **nhãn gán tay** (`03_benchmark/ground-truth/*_labels.json`), không còn
   công thức `(tổng − FP đã liệt kê)/tổng` (cho ra 58% sai). Số NewPipe cũ 17/146/6% không tái lập được →
   dùng 19 cảnh báo / 145 endpoint / 5,3%. Recall InsecureBankv2 ghi là "6/6 mục tĩnh", không phải "V01–V12".
+- [2026-10-04] Phát hiện nghi lỗ hổng trong cert4android/DAVx5 (`TrustCertificateActivity` exported nhận extra `trusted`) →
+  công bố có trách nhiệm cho nhà phát triển trước khi công khai chi tiết.
 - [ ] **CẦN LÀM NGAY:** trao đổi với thầy Phạm Duy Trung về việc đổi trọng tâm (khác đề cương đã duyệt).
 
 ## TODO (xem roadmap chi tiết ở `docs/ROADMAP_TOOL.md`)
