@@ -60,4 +60,4 @@ benchmark tĩnh.
 | **Precision holdout** (app chưa dùng để chỉnh luật) | đợt 6 (KeePassDX, Breezy): **3,7% (2/54)**, ≥ medium 3,8% — đợt 5: 31,8%, đợt 4: 40,0%, đợt 3: 15,3%, đợt 2: 5,3% | ≥ 50% |
 | Precision gộp 9 app thật (tập phát triển) | 41,8% (38/91) | ≥ 50% |
 | Một lệnh ra báo cáo | chưa (2 script rời) | có |
-| Điểm tin cậy | có (M2): 13 app high 82,6%, ≥ medium 33,6%; holdout 6 không kiểm chứng được (≥ medium 3,8%) | có |
+| Điểm tin cậy | theo từng cảnh báo: 13 app high 88,0%, **≥ medium 62,9% (44/70)**, mất 3/47 TP (tập phát triển — cần holdout 7) | có |

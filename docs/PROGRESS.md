@@ -188,6 +188,22 @@
     tín hiệu theo TỪNG CẢNH BÁO (vd giá trị có dạng bí mật/entropy, biến thật sự giữ dữ liệu nhạy cảm).
     → `ket-qua-test/m2_holdout6/`
 
+- **2026-10-04 — M2: điểm tin cậy THEO TỪNG CẢNH BÁO** (bảng mức theo luật giữ làm mặc định)
+  - LOG-SENS: high khi in biến/field/getter có danh từ chính nhạy cảm (`this.password`, `distinctCredentials`);
+    medium khi chuỗi KẾT THÚC bằng từ khoá rồi nối giá trị; low khi từ khoá chỉ ở tên lớp/TAG/giữa câu.
+    CRY-KEYLIT: high = khoá ngẫu nhiên (≥16 ký tự, entropy ≥3.5, chữ+số) hoặc tiền tố khoá đã biết; low = nhãn chữ,
+    snake/UPPER_SNAKE, bảng mã, <8 ký tự; còn lại medium. CRY-IV0: high chỉ khi dùng trong IvParameterSpec/GCM.
+    CFG-EXPORT: low khi là LAUNCHER hoặc mã có kiểm tra người gọi. NET-HTTP: low khi new URL("http://") rỗng.
+    STO-EXT: medium khi tên tệp dữ liệu/có ghi. WEB-IFACE: low khi hàm tự viết không đối số / chỉ nạp asset.
+    CRY-WEAK: low với RSA/ECB.
+  - Bỏ quy tắc "component không đọc intent → low": sai nguyên lý (DoTransfer của IB — màn hình đặc quyền mở thẳng được
+    là lỗ hổng dù không nhận dữ liệu); phát hiện vì recall IB @≥medium tụt 5/6.
+  - **13 app thật: high 88,0% (22/25); ≥ medium 62,9% (44/70); riêng low 3,1% (3/97).** TP bị hạ xuống low: 3/47
+    (Nextcloud provider có getCallingUid nhưng kiểm tra thiếu; Conversations media legacy; Feeder Basic Auth dạng
+    snake_case). Recall IB @≥medium 6/6, @high 2/6. Holdout 6: ≥ medium 40,0% (2/5).
+  - ⚠️ Toàn bộ quy tắc được đặt SAU khi đã thấy nhãn 13 app (kể cả holdout 6) → số trên là tập PHÁT TRIỂN; cần
+    holdout 7 (luật + điểm tin cậy đóng băng) để kiểm chứng. → `ket-qua-test/m2_conf_per_alert/`
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [ ] Trao đổi GVHD (TRAO_DOI_GVHD.md).

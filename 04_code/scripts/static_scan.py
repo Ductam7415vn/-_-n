@@ -172,7 +172,8 @@ def classify_exported(xml: str, target_sdk: int | None, sent_actions: set[str]):
     for tag, name, how, actions, categories in found:
         internal = [a for a in actions if a in sent_actions and not a.startswith("android.")]
         if not actions or internal:
-            issues.append((tag, name, how, internal))
+            launcher = "android.intent.action.MAIN" in actions and bool(categories & LAUNCHER_CATEGORIES)
+            issues.append((tag, name, how, internal, launcher))
             continue
         custom = [a for a in actions if not a.startswith("android.")]
         if custom:
@@ -232,7 +233,7 @@ def scan_manifest(apktool_dir: str, sent_actions: set[str] | None = None) -> tup
                             "Từ Android 9 (SDK 28) cleartext mới bị chặn mặc định."))
 
     exported, surface = classify_exported(xml, target_sdk, sent_actions or set())
-    for tag, comp, how, internal in exported:
+    for tag, comp, how, internal, launcher in exported:
         line = line_of(f'android:name="{re.escape(comp)}"')
         if internal:
             note = (f"Nhận action {', '.join(internal)} mà chính app tự gửi — kênh nội bộ, "
@@ -241,9 +242,12 @@ def scan_manifest(apktool_dir: str, sent_actions: set[str] | None = None) -> tup
             note = "Không có intent-filter: không có lý do để app khác gọi trực tiếp."
         if how == "ngầm định":
             note += f" Exported ngầm định do targetSdk={target_sdk}."
+        if launcher:
+            note += " Thành phần là LAUNCHER (vốn bắt buộc exported)."
         issues.append(Issue("CFG-EXPORT", "M8",
                             f"Thành phần exported không bảo vệ: {comp.split('.')[-1]}",
-                            "high", f"AndroidManifest.xml:{line}", comp, note))
+                            "high", f"AndroidManifest.xml:{line}", comp, note,
+                            "low" if launcher else ""))
     for s in surface:
         line = line_of('android:name="' + re.escape(s["component"]) + '"')
         s["location"] = f"AndroidManifest.xml:{line}"
@@ -635,7 +639,7 @@ def scan_code(jadx_dir: str, app_pkg: str | None) -> tuple[list[Issue], list[str
                     if rid == "CRY-KEYHARD" and i not in key_hits:
                         continue
                     issues.append(Issue(rid, owasp, title, sev, f"{loc}:{i}",
-                                        ln.strip()[:160], note))
+                                        ln.strip()[:160], note, code_alert_confidence(rid, ln, text)))
             if build_config:
                 continue
             # khoá dịch vụ công khai (ghi chú báo nhầm)
@@ -674,6 +678,110 @@ RULE_CONFIDENCE = {
     "STO-EXT": "low", "WEB-JS": "low", "CRY-HASH": "low", "KEY-SERVICE": "low",
 }
 CONF_RANK = {"high": 3, "medium": 2, "low": 1}
+
+
+SENSITIVE_HEAD = re.compile(r'(password|passwd|pwd|passphrase|token|secret|credentials?)$', re.I)
+LITERAL_ENDS_WITH_SECRET_WORD = re.compile(
+    r'(password|passwd|pwd|token|secret|credentials?|username)\w*\s*[=:]?\s*[\'"]?\s*(%[sdx])?\s*"$', re.I)
+KNOWN_KEY_PREFIX = re.compile(r'(AIza|AKIA|ASIA|ghp_|gho_|ghs_|sk_live_|rk_live_|xox[abp]-|glpat-)')
+CHARSETS = {"UTF-8", "UTF8", "UTF-16", "US-ASCII", "ASCII", "ISO-8859-1"}
+DATA_FILE_LITERAL = re.compile(r'\.(db|sqlite|html?|txt|json|xml|csv|log|key|pem|p12|bak)"', re.I)
+FILE_WRITE_API = re.compile(r'FileWriter|FileOutputStream|BufferedWriter|copyFile|openFileOutput|writeText|writeBytes')
+CALLER_CHECK_API = re.compile(r'getCallingPackage|getCallingUid|getCallingPid|checkCallingPermission|'
+                              r'checkCallingOrSelfPermission|enforceCallingPermission|enforceCallingOrSelfPermission')
+
+
+def _camel_words(name: str) -> list[str]:
+    return re.findall(r'[A-Z]?[a-z0-9]+|[A-Z]+(?![a-z])', name)
+
+
+def _shannon(value: str) -> float:
+    from math import log2
+    n = len(value)
+    return -sum(c / n * log2(c / n) for c in (value.count(ch) for ch in set(value))) if n else 0.0
+
+
+def log_confidence(line: str) -> str:
+    """high: in ra biến/field/getter có danh từ chính nhạy cảm; medium: chuỗi KẾT THÚC bằng từ khoá rồi
+    nối/định dạng giá trị; low: từ khoá chỉ ở tên lớp/TAG hoặc giữa câu."""
+    level = "low"
+    for call in LOG_CALL.finditer(line):
+        args = log_call_args(line, call.end())
+        code = STR_LIT.sub('""', args)
+        for m in re.finditer(r'(?<![\w$])([A-Za-z_$][\w$]*)', code):
+            tok = m.group(1)
+            if tok[0].isupper() or tok == "TAG":
+                continue
+            words = _camel_words(re.sub(r'^(get|is)(?=[A-Z])', '', tok))
+            if words and SENSITIVE_HEAD.fullmatch(words[-1].lower()):
+                return "high"
+        for lit in STR_LIT.finditer(args):
+            joined = LIT_JOINED_TO_VALUE.match(args, lit.end() - 1) or FORMAT_PLACEHOLDER.search(lit.group(0))
+            if joined and LITERAL_ENDS_WITH_SECRET_WORD.search(lit.group(0)):
+                level = "medium"
+    return level
+
+
+def secret_value_confidence(value: str) -> str:
+    """Độ giống bí mật của GIÁ TRỊ literal: khoá ngẫu nhiên/tiền tố khoá → high; nhãn chữ, tên định danh,
+    bảng mã, chuỗi ngắn → low; còn lại (passphrase…) → medium."""
+    if KNOWN_KEY_PREFIX.match(value):
+        return "high"
+    if (len(value) < 8 or value.upper() in CHARSETS
+            or re.fullmatch(r'[A-Za-z]+(?:[ \-][A-Za-z]+){0,2}', value)
+            or re.fullmatch(r'[a-z0-9]+(?:[_.\-][a-z0-9]+)+', value)
+            or re.fullmatch(r'[A-Z0-9]+(?:_[A-Z0-9]+)+', value)):
+        return "low"
+    if (len(value) >= 16 and " " not in value and _shannon(value) >= 3.5
+            and re.search(r'\d', value) and re.search(r'[A-Za-z]', value)):
+        return "high"
+    return "medium"
+
+
+def code_alert_confidence(rid: str, line: str, text: str) -> str:
+    """Độ tin cậy theo tín hiệu của TỪNG cảnh báo trong mã; "" = dùng mặc định của luật."""
+    if rid == "LOG-SENS":
+        return log_confidence(line)
+    if rid == "CRY-KEYLIT":
+        m = STRING_DECL.search(line)
+        return secret_value_confidence(m.group(2)) if m else ""
+    if rid == "CRY-IV0":
+        m = re.search(r'byte\[\]\s*([\w$]+)\s*=', line)
+        used_as_iv = "ParameterSpec(" in line or (
+            m and re.search(rf'(IvParameterSpec|GCMParameterSpec)\([^;]*\b{re.escape(m.group(1))}\b', text))
+        return "high" if used_as_iv else "low"
+    if rid == "NET-HTTP":
+        return "low" if re.search(r'(new URL|Uri\.parse)\(\s*"http://"\s*\)', line) else ""
+    if rid == "STO-EXT":
+        return "medium" if DATA_FILE_LITERAL.search(line) or FILE_WRITE_API.search(line) else "low"
+    if rid == "WEB-IFACE":
+        if re.search(r'addJavascriptInterface\(\s*\)', line):
+            return "low"
+        loads = re.findall(r'loadUrl\(\s*"([^"]*)"', text)
+        return "low" if loads and all(u.startswith("file:///android_asset") for u in loads) else ""
+    if rid == "CRY-WEAK":
+        return "low" if re.search(r'"RSA/ECB/', line) else ""
+    return ""
+
+
+def refine_export_confidence(issues: list[Issue], jadx_dir: str) -> None:
+    """CFG-EXPORT: đọc mã lớp của component — có kiểm tra danh tính app gọi → low.
+
+    Không hạ mức khi mã chỉ "không đọc intent": màn hình đặc quyền mở thẳng được (bỏ qua đăng nhập) vẫn
+    là lỗ hổng dù không nhận dữ liệu (vd DoTransfer của InsecureBankv2).
+    """
+    root = os.path.join(jadx_dir, "sources")
+    if not os.path.isdir(root):
+        root = jadx_dir
+    for it in issues:
+        if it.rule_id != "CFG-EXPORT" or it.confidence:
+            continue
+        src = read(os.path.join(root, *it.evidence.split("$")[0].split(".")) + ".java")
+        if not src:
+            continue
+        if CALLER_CHECK_API.search(src):
+            it.confidence = "low"
+            it.note += " Mã có kiểm tra danh tính app gọi."
 
 
 def assign_confidence(issues: list[Issue]) -> list[Issue]:
@@ -748,6 +856,7 @@ def main(argv=None):
     man_issues, surface = scan_manifest(a.apktool, collect_sent_actions(a.jadx, app_pkg))
     nsc_issues = scan_nsc(a.apktool)
     code_issues, endpoints = scan_code(a.jadx, app_pkg)
+    refine_export_confidence(man_issues, a.jadx)
     issues = assign_confidence(man_issues + nsc_issues + code_issues)
     all_count = len(issues)
     issues = [i for i in issues if CONF_RANK[i.confidence] >= CONF_RANK[a.min_confidence]]
