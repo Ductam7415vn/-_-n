@@ -219,6 +219,18 @@
 
 - **2026-10-04 — viết lại khung Chương 3** theo hướng công cụ `apiscan` (`05_bao-cao/Chuong3_khung.md`); khung cũ ở commit `e34b943`.
 
+- **2026-10-04 — M1: lệnh một bước + tự suy phạm vi mã + bộ test hồi quy**
+  - `04_code/scripts/apiscan.py scan app.apk [-o DIR] [--min-confidence medium] [--app-pkg …]`: tính SHA-256,
+    tự chạy apktool + JADX (`--no-res`) vào `~/.cache/apiscan/<sha>` (dùng lại lần sau), xuất report.html/json.
+    InsecureBankv2: 14 giây từ APK tới báo cáo; 24 cảnh báo, recall 6/6, khớp 24/24 nhãn TP.
+  - `infer_app_packages()`: phạm vi = package Manifest (nếu có mã) + namespace lớp Application + namespace
+    component (ngoài danh sách thư viện) có LAUNCHER hoặc ≥ 2 component. Sửa KeePassDX (mặc định 1 → 50 cảnh
+    báo), K-9 (thêm app.k9mail, net.thunderbird), Nextcloud (thêm com.owncloud → +37 cảnh báo CHƯA gán nhãn).
+    Chưa suy được namespace không có component (vd im.conversations.android) → dùng `--app-pkg`.
+  - Refactor `analyze()`/`write_reports()`; với `--app-pkg` như cũ kết quả 16/16 app giống hệt trước.
+  - `04_code/tests/test_static_scan.py`: 18 nhóm test (~120 ca) từ các tình huống thật + ca tích hợp IB (bỏ qua
+    nếu chưa có OUT_IB). Chạy `python3 -m unittest discover -s 04_code/tests -v`. Đã thử làm hỏng luật → test bắt.
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [x] Trao đổi GVHD — thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).

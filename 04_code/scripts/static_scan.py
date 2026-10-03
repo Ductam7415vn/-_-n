@@ -76,20 +76,18 @@ def read(path: str) -> str:
         return ""
 
 
-def iter_java(jadx_dir: str, app_pkg: str | None):
-    """Duyệt các tệp .java; nếu có app_pkg thì chỉ duyệt gói ứng dụng."""
+def iter_java(jadx_dir: str, app_pkg: str | list[str] | None):
+    """Duyệt các tệp .java trong phạm vi mã của app (một hoặc nhiều package); không có thư mục nào → toàn bộ."""
     root = os.path.join(jadx_dir, "sources")
     if not os.path.isdir(root):
         root = jadx_dir
-    sub = root
-    if app_pkg:
-        cand = os.path.join(root, *app_pkg.split("."))
-        if os.path.isdir(cand):
-            sub = cand
-    for dp, _, files in os.walk(sub):
-        for fn in files:
-            if fn.endswith(".java"):
-                yield os.path.join(dp, fn)
+    pkgs = [app_pkg] if isinstance(app_pkg, str) else list(app_pkg or [])
+    subs = [d for d in (os.path.join(root, *p.split(".")) for p in pkgs) if os.path.isdir(d)] or [root]
+    for sub in subs:
+        for dp, _, files in os.walk(sub):
+            for fn in files:
+                if fn.endswith(".java"):
+                    yield os.path.join(dp, fn)
 
 
 def rel(path: str, base: str) -> str:
@@ -105,6 +103,79 @@ def rel(path: str, base: str) -> str:
 def guess_app_pkg(apktool_dir: str) -> str | None:
     m = re.search(r'package="([^"]+)"', read(os.path.join(apktool_dir, "AndroidManifest.xml")))
     return m.group(1) if m else None
+
+
+# Namespace của thư viện phổ biến — không coi là mã của app khi suy phạm vi từ component trong Manifest.
+LIBRARY_NAMESPACES = (
+    "android.", "androidx.", "com.google.", "kotlin.", "kotlinx.", "org.jetbrains.", "com.squareup.", "okhttp3.",
+    "retrofit2.", "io.reactivex.", "org.acra.", "com.jakewharton.", "com.canhub.", "net.openid.", "org.unifiedpush.",
+    "com.bumptech.", "org.bouncycastle.", "com.facebook.", "com.journeyapps.", "com.mikepenz.", "org.chromium.",
+    "io.sentry.", "com.github.", "leakcanary.", "dagger.", "com.firebase.", "j$.", "org.osmdroid.",
+)
+
+
+def _common_prefix(a: list[str], b: list[str]) -> list[str]:
+    out = []
+    for x, y in zip(a, b):
+        if x != y:
+            break
+        out.append(x)
+    return out
+
+
+def infer_app_packages(apktool_dir: str, jadx_dir: str) -> list[str]:
+    """Suy phạm vi mã của app từ Manifest: package (nếu có mã), namespace của lớp Application, và namespace
+    của component ngoài thư viện đã biết khi namespace đó có activity LAUNCHER hoặc từ 2 component trở lên.
+
+    package trong Manifest là applicationId — có thể khác namespace mã (vd hậu tố ".libre") hoặc chỉ là một
+    trong nhiều namespace của app (K-9 Mail: com.fsck.k9 + app.k9mail + net.thunderbird).
+    """
+    root = os.path.join(jadx_dir, "sources")
+    if not os.path.isdir(root):
+        root = jadx_dir
+    try:
+        man = ET.parse(os.path.join(apktool_dir, "AndroidManifest.xml")).getroot()
+    except (ET.ParseError, OSError):
+        return []
+    pkg = (man.get("package") or "").split(".")
+    app = man.find("application")
+
+    def namespace(cls: str) -> str | None:
+        if cls.startswith("."):
+            cls = ".".join(pkg) + cls
+        if "." not in cls or cls.startswith(LIBRARY_NAMESPACES):
+            return None
+        parts = cls.split(".")[:-1]
+        common = _common_prefix(parts, pkg)
+        return ".".join(common if len(common) >= 2 else parts[:2])
+
+    cands = {".".join(pkg)} if pkg != [""] else set()
+    counts, launchers = {}, set()
+    if app is not None:
+        if app.get(ANDROID_NS + "name") and namespace(app.get(ANDROID_NS + "name")):
+            cands.add(namespace(app.get(ANDROID_NS + "name")))
+        for comp in app:
+            if comp.tag not in COMPONENT_TAGS:
+                continue
+            ns_ = namespace(comp.get(ANDROID_NS + "name") or "")
+            if not ns_:
+                continue
+            counts[ns_] = counts.get(ns_, 0) + 1
+            for f in comp.findall("intent-filter"):
+                acts = {a.get(ANDROID_NS + "name") for a in f.findall("action")}
+                cats = {c.get(ANDROID_NS + "name") for c in f.findall("category")}
+                if "android.intent.action.MAIN" in acts and cats & LAUNCHER_CATEGORIES:
+                    launchers.add(ns_)
+    cands |= {n for n, c in counts.items() if c >= 2 or n in launchers}
+
+    def has_code(p: str) -> bool:
+        for dp, _, files in os.walk(os.path.join(root, *p.split("."))):
+            if any(f.endswith(".java") and f != "R.java" and not f.startswith("R$") for f in files):
+                return True
+        return False
+
+    kept = sorted(c for c in cands if c and has_code(c))
+    return [c for c in kept if not any(c != o and c.startswith(o + ".") for o in kept)]
 
 
 SENT_ACTION_PAT = re.compile(r'(?:setAction\(|new Intent\()"([^"]+)"')
@@ -840,46 +911,64 @@ tr.g td{{background:#f0f4f9}}.box{{background:#fff;border:1px solid #e4e7ec;bord
 Công cụ không thực hiện tấn công và không gửi yêu cầu mạng tới máy chủ ứng dụng.</p></div></body></html>"""
 
 
+def analyze(apktool_dir: str, jadx_dir: str, app_pkgs: list[str] | None = None,
+            min_confidence: str = "low") -> dict:
+    """Chạy toàn bộ phân tích trên APK đã giải nén. app_pkgs rỗng → tự suy phạm vi mã từ Manifest."""
+    import datetime
+    manifest_pkg = guess_app_pkg(apktool_dir)
+    scope = app_pkgs or infer_app_packages(apktool_dir, jadx_dir) or ([manifest_pkg] if manifest_pkg else [])
+    scan_scope = scope[0] if len(scope) == 1 else scope
+    man_issues, surface = scan_manifest(apktool_dir, collect_sent_actions(jadx_dir, scan_scope))
+    nsc_issues = scan_nsc(apktool_dir)
+    code_issues, endpoints = scan_code(jadx_dir, scan_scope)
+    refine_export_confidence(man_issues, jadx_dir)
+    issues = assign_confidence(man_issues + nsc_issues + code_issues)
+    shown = [i for i in issues if CONF_RANK[i.confidence] >= CONF_RANK[min_confidence]]
+    meta = {"app": manifest_pkg or "?", "scope": scope,
+            "time": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")}
+    if min_confidence != "low":
+        meta["min_confidence"] = min_confidence
+    return {"meta": meta, "issues": shown, "hidden": len(issues) - len(shown),
+            "attack_surface": surface, "endpoints": endpoints}
+
+
+def write_reports(result: dict, out_json: str, out_html: str) -> None:
+    with open(out_json, "w", encoding="utf-8") as f:
+        json.dump({"meta": result["meta"], "issues": [asdict(i) for i in result["issues"]],
+                   "attack_surface": result["attack_surface"], "endpoints": result["endpoints"]},
+                  f, ensure_ascii=False, indent=2)
+    with open(out_html, "w", encoding="utf-8") as f:
+        f.write(to_html(result["issues"], result["endpoints"], result["meta"], result["attack_surface"]))
+
+
+def print_summary(result: dict) -> None:
+    from collections import Counter
+    issues, meta = result["issues"], result["meta"]
+    print(f"Gói ứng dụng: {meta['app']}  |  phạm vi mã: {', '.join(meta['scope']) or '(toàn bộ)'}")
+    print(f"Tổng cảnh báo: {len(issues)}  |  theo mức: {dict(Counter(i.severity for i in issues))}")
+    print(f"Theo độ tin cậy: {dict(Counter(i.confidence for i in issues))}"
+          + (f"  (đã lọc --min-confidence {meta['min_confidence']}: {result['hidden']} cảnh báo ẩn)"
+             if meta.get("min_confidence") else ""))
+    print(f"Theo OWASP: {dict(sorted(Counter(i.owasp for i in issues).items()))}")
+    print(f"Bề mặt tiếp nhận intent (không tính cảnh báo): {len(result['attack_surface'])}")
+    print(f"Endpoint phát hiện: {len(result['endpoints'])}")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description="Phân tích cấu hình & mã tĩnh Android (chỉ đọc).")
     p.add_argument("--apktool", required=True, help="Thư mục apktool đã giải nén")
     p.add_argument("--jadx", required=True, help="Thư mục JADX đã dịch ngược")
-    p.add_argument("--app-pkg", help="Gói ứng dụng (vd com.android.insecurebankv2); để trống sẽ tự đoán")
+    p.add_argument("--app-pkg", action="append", default=[],
+                   help="Package mã của app (lặp lại được); để trống sẽ tự suy từ Manifest")
     p.add_argument("--out-json", default="static_result.json")
     p.add_argument("--out-html", default="static_result.html")
     p.add_argument("--min-confidence", choices=("low", "medium", "high"), default="low",
                    help="Chỉ xuất cảnh báo có độ tin cậy từ mức này trở lên (mặc định: tất cả)")
     a = p.parse_args(argv)
-
-    import datetime
-    app_pkg = a.app_pkg or guess_app_pkg(a.apktool)
-    man_issues, surface = scan_manifest(a.apktool, collect_sent_actions(a.jadx, app_pkg))
-    nsc_issues = scan_nsc(a.apktool)
-    code_issues, endpoints = scan_code(a.jadx, app_pkg)
-    refine_export_confidence(man_issues, a.jadx)
-    issues = assign_confidence(man_issues + nsc_issues + code_issues)
-    all_count = len(issues)
-    issues = [i for i in issues if CONF_RANK[i.confidence] >= CONF_RANK[a.min_confidence]]
-
-    meta = {"app": app_pkg or "?", "time": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")}
-    with open(a.out_json, "w", encoding="utf-8") as f:
-        json.dump({"meta": meta, "issues": [asdict(i) for i in issues],
-                   "attack_surface": surface, "endpoints": endpoints}, f, ensure_ascii=False, indent=2)
-    with open(a.out_html, "w", encoding="utf-8") as f:
-        f.write(to_html(issues, endpoints, meta, surface))
-
-    # tóm tắt ra màn hình
-    from collections import Counter
-    byo = Counter(i.owasp for i in issues)
-    bys = Counter(i.severity for i in issues)
-    print(f"Gói ứng dụng: {app_pkg}")
-    print(f"Tổng cảnh báo: {len(issues)}  |  theo mức: {dict(bys)}")
-    print(f"Theo độ tin cậy: {dict(Counter(i.confidence for i in issues))}"
-          + (f"  (đã lọc --min-confidence {a.min_confidence}: {all_count - len(issues)} cảnh báo ẩn)"
-             if a.min_confidence != "low" else ""))
-    print(f"Theo OWASP: {dict(sorted(byo.items()))}")
-    print(f"Bề mặt tiếp nhận intent (không tính cảnh báo): {len(surface)}")
-    print(f"Endpoint phát hiện: {len(endpoints)}")
+    pkgs = [x.strip() for v in a.app_pkg for x in v.split(",") if x.strip()]
+    result = analyze(a.apktool, a.jadx, pkgs, a.min_confidence)
+    write_reports(result, a.out_json, a.out_html)
+    print_summary(result)
     print(f"Đã ghi: {a.out_json}, {a.out_html}")
     return 0
 

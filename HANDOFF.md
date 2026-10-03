@@ -77,6 +77,13 @@ Các FP điển hình trên NewPipe (dùng để viết luật lọc ở M1/M2):
    trên InsecureBankv2 (có test tự động trong `docs/LOOP_BRIEF.md`).
 3. Theo `docs/ROADMAP_TOOL.md` các mốc M2–M5.
 
+## 5b. Chạy công cụ (2026-10-04)
+
+```bash
+python3 04_code/scripts/apiscan.py scan 04_code/target-app/InsecureBankv2.apk --min-confidence medium
+python3 -m unittest discover -s 04_code/tests -v
+```
+
 ## 6. Giới hạn môi trường
 
 - Container cloud của Claude: có Java, chạy được JADX/apktool/`static_scan.py`, KHÔNG có Docker

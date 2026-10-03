@@ -36,7 +36,8 @@ OUTPUT dùng được**:
 
 | Hạng mục | Trạng thái | File |
 |---|---|---|
-| `static_scan.py` — quét tĩnh (Manifest + mã), gắn nhãn OWASP, trích endpoint | ✅ chạy thật | `04_code/scripts/static_scan.py` |
+| `apiscan.py scan app.apk` — một lệnh: tự giải nén, tự suy phạm vi mã, gọi bộ luật `static_scan.py`, xuất HTML/JSON + điểm tin cậy | ✅ chạy thật | `04_code/scripts/apiscan.py`, `static_scan.py` |
+| Bộ test hồi quy luật (`python3 -m unittest discover -s 04_code/tests -v`) | ✅ 18 nhóm test | `04_code/tests/test_static_scan.py` |
 | `pipeline.py` — tích hợp MobSF + ZAP, báo cáo hợp nhất | ⚠️ **file KHÔNG còn trên máy** (kiểm 2026-10-03) — cần tìm lại hoặc viết lại | `04_code/scripts/pipeline.py` |
 | Kiểm chứng trên InsecureBankv2 | ✅ recall 100% nhóm tĩnh, precision ~100% | `03_benchmark/ket-qua-test/validation_insecurebankv2.md` |
 | Chạy thật trên NewPipe (app mã nguồn mở) | ✅ precision 5,3% (1/19, nhãn gán tay) → phát hiện nghiên cứu chính | `03_benchmark/ket-qua-test/realworld_newpipe.md` |
@@ -76,7 +77,7 @@ Dùng **OWASP Mobile Top 10 – 2024** và **API Security Top 10 – 2023**. KH�
 
 ## TODO (xem roadmap chi tiết ở `docs/ROADMAP_TOOL.md`)
 
-- [ ] M1: Hợp nhất `static_scan.py` + `pipeline.py` thành CLI `apiscan`, thêm lọc FP đã biết.
+- [x] M1 (phần tĩnh): CLI `apiscan.py scan`, lọc FP, tự suy phạm vi mã, test hồi quy. Còn: `batch`, `dynamic`.
 - [~] M2: điểm tin cậy theo từng cảnh báo — holdout 7: ≥ medium 7,1%, nhưng tầng low không chứa TP (0/65) → dùng
   được như bộ lọc nhiễu; mục tiêu ≥50% chưa đạt trên app mới. Còn suppression + cấu hình YAML.
 - [ ] M3: Batch scan nhiều APK + dashboard tổng hợp.
