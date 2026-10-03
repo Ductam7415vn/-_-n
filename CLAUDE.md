@@ -18,7 +18,7 @@ OUTPUT dùng được**:
 
 1. Một lệnh: `apiscan scan app.apk` → ra báo cáo + endpoint map + JSON.
 2. **Giữ recall 100%** trên nhóm lỗ hổng tĩnh của InsecureBankv2 (đáp án V01–V12).
-3. **Tăng precision trên app thật**: baseline NewPipe 5,3% = 1/19 theo nhãn gán tay, hiện 33,3% = 1/3 sau lọc `NET-HTTP` + `CFG-EXPORT` + `LOG-SENS` + `STO-EXT`; gộp 3 app thật (+Tusky, K-9 Mail) 35,7% = 5/14; holdout đợt 2 (AntennaPod, Nextcloud) chỉ 5,3% = 9/169 do CRY-KEYLIT → sau sửa CRY-KEYLIT gộp 5 app 34,9% = 15/43 (tập phát triển); **holdout đợt 3 (Conversations, Jellyfin) 15,3% = 13/85, chặt 9,4%** → sau NET-HTTP theo ngữ cảnh gộp 7 app 35,0% = 28/80 (tập phát triển); **holdout đợt 4 (DAVx5, Feeder) 40,0% = 10/25, chặt 32,0%** → sau CRY-KEYHARD gộp 9 app 41,8% = 38/91 (tập phát triển); **holdout đợt 5 (Aegis, RedReader) 31,8% = 7/22, chặt 27,3%**. Mục tiêu ≥ 50% sau khi
+3. **Tăng precision trên app thật**: baseline NewPipe 5,3% = 1/19 theo nhãn gán tay, hiện 33,3% = 1/3 sau lọc `NET-HTTP` + `CFG-EXPORT` + `LOG-SENS` + `STO-EXT`; gộp 3 app thật (+Tusky, K-9 Mail) 35,7% = 5/14; holdout đợt 2 (AntennaPod, Nextcloud) chỉ 5,3% = 9/169 do CRY-KEYLIT → sau sửa CRY-KEYLIT gộp 5 app 34,9% = 15/43 (tập phát triển); **holdout đợt 3 (Conversations, Jellyfin) 15,3% = 13/85, chặt 9,4%** → sau NET-HTTP theo ngữ cảnh gộp 7 app 35,0% = 28/80 (tập phát triển); **holdout đợt 4 (DAVx5, Feeder) 40,0% = 10/25, chặt 32,0%** → sau CRY-KEYHARD gộp 9 app 41,8% = 38/91 (tập phát triển); holdout đợt 5 (Aegis, RedReader) 31,8% = 7/22; **holdout đợt 6 (KeePassDX, Breezy) 3,7% = 2/54** — điểm tin cậy M2 chưa kiểm chứng được. Mục tiêu ≥ 50% sau khi
    thêm lọc + điểm tin cậy.
 4. Chạy được batch nhiều APK, có bảng tổng hợp.
 5. (Tùy chọn, chỉ khi có phép chủ app) tích hợp quét động qua `pipeline.py` (MobSF + ZAP).
@@ -76,7 +76,7 @@ Dùng **OWASP Mobile Top 10 – 2024** và **API Security Top 10 – 2023**. KH�
 ## TODO (xem roadmap chi tiết ở `docs/ROADMAP_TOOL.md`)
 
 - [ ] M1: Hợp nhất `static_scan.py` + `pipeline.py` thành CLI `apiscan`, thêm lọc FP đã biết.
-- [~] M2: ✅ điểm tin cậy (high 86,4%, ≥ medium 53,1% trên 11 app); còn suppression + cấu hình YAML.
+- [~] M2: điểm tin cậy đã có nhưng holdout 6 không kiểm chứng được (≥ medium 3,8%); còn suppression + cấu hình YAML.
 - [ ] M3: Batch scan nhiều APK + dashboard tổng hợp.
 - [ ] M4: Tích hợp động (chỉ app có phép).
 - [ ] M5: Đóng gói + tài liệu + demo; viết Chương 3 hoàn chỉnh từ số liệu thật.

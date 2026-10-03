@@ -57,7 +57,7 @@ benchmark tĩnh.
 | Precision trên NewPipe (nhãn gán tay) | 33,3% (1/3) — baseline M0: 5,3% (1/19) | ≥ 50% |
 | Precision gộp 3 app thật (NewPipe, Tusky, K-9) | 35,7% (5/14) — khi mới thêm 2 app: 17,2% (5/29) | ≥ 50% |
 | Số app thật đã chạy | 11 (… + DAVx5, Feeder + holdout 5: Aegis, RedReader) | ≥ 3 |
-| **Precision holdout** (app chưa dùng để chỉnh luật) | đợt 5 (Aegis, RedReader): **31,8% (7/22)**, chặt 27,3% — đợt 4: 40,0%, đợt 3: 15,3%, đợt 2: 5,3% | ≥ 50% |
+| **Precision holdout** (app chưa dùng để chỉnh luật) | đợt 6 (KeePassDX, Breezy): **3,7% (2/54)**, ≥ medium 3,8% — đợt 5: 31,8%, đợt 4: 40,0%, đợt 3: 15,3%, đợt 2: 5,3% | ≥ 50% |
 | Precision gộp 9 app thật (tập phát triển) | 41,8% (38/91) | ≥ 50% |
 | Một lệnh ra báo cáo | chưa (2 script rời) | có |
-| Điểm tin cậy | có (M2): high 86,4%, ≥ medium 53,1% trên 11 app (cần holdout 6) | có |
+| Điểm tin cậy | có (M2): 13 app high 82,6%, ≥ medium 33,6%; holdout 6 không kiểm chứng được (≥ medium 3,8%) | có |

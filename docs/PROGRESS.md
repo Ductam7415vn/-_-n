@@ -173,6 +173,21 @@
     để kiểm chứng độc lập. (3) CRY-IV0 high sai 2/2 trên Aegis (IV 0 trong bộ nhập định dạng app khác).
     → `ket-qua-test/m2_confidence/`
 
+- **2026-10-04 — holdout đợt 6: KeePassDX 4.5.5 + Breezy Weather 6.2.2** (luật + bảng độ tin cậy đóng băng `226af5a`)
+  - KeePassDX: package manifest `com.kunzisoft.keepass.libre` (applicationIdSuffix) chỉ chứa R.java → công cụ mặc định
+    chỉ ra 1 cảnh báo (bỏ sót toàn bộ mã). Holdout dùng `--app-pkg com.kunzisoft.keepass`. → LỖI CÔNG CỤ cần sửa:
+    suy namespace mã (vd từ `android:name` của <application>/activity), không dùng applicationId.
+  - Gán nhãn tay 54 cảnh báo → `keepassdx_labels.json` (1 TP borderline/50), `breezyweather_labels.json` (1 TP/4).
+  - **Precision holdout 6: 3,7% (2/54); theo độ tin cậy: high 0/1, ≥ medium 3,8% (2/53) → điểm tin cậy KHÔNG được
+    kiểm chứng trên holdout.** Gộp 13 app: high 82,6% (19/23), ≥ medium 33,6% (45/134), tất cả 28,1% (47/167).
+  - Nguyên nhân: app quản lý mật khẩu có TỪ VỰNG MIỀN chứa đúng từ khoá (password/token/secret/key) →
+    LOG-SENS 34 FP (khớp tên lớp/TAG `MasterCredential`, `PasswordLauncherViewModel`; thông điệp có từ khoá nối với
+    giá trị không nhạy cảm), CRY-KEYLIT 13 FP (nhãn trường "Password", "Token", "Private key"). CRY-IV0 (high) khớp
+    `ZERO_FIVE` (chữ IV trong FIVE). Breezy: CFG-EXPORT heuristic action nội bộ trên LAUNCHER.
+  - Bài học: luật dựa từ khoá có precision phụ thuộc mạnh vào miền của app; điểm tin cậy theo LUẬT không đủ — cần
+    tín hiệu theo TỪNG CẢNH BÁO (vd giá trị có dạng bí mật/entropy, biến thật sự giữ dữ liệu nhạy cảm).
+    → `ket-qua-test/m2_holdout6/`
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [ ] Trao đổi GVHD (TRAO_DOI_GVHD.md).

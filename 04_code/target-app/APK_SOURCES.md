@@ -14,6 +14,8 @@
 | `com.nononsenseapps.feeder_4113.apk` | Feeder 2.23.2 | `f-droid.org/repo/com.nononsenseapps.feeder_4113.apk` | `0aa5eb094f94ca29ab7956d75b9e5d7c19785ebdac74b9ae512930084338bf3c` |
 | `com.beemdevelopment.aegis_82.apk` | Aegis 3.4.3 | `f-droid.org/repo/com.beemdevelopment.aegis_82.apk` | `0eecec45de0da3ff1358004b51e2960d9178551643a6ed44f6496ea9ec999c19` |
 | `org.quantumbadger.redreader_118.apk` | RedReader 1.26 | `f-droid.org/repo/org.quantumbadger.redreader_118.apk` | `641512cee55154cd0c811e435d5f60b9b9e6d65a2103e0a34389c9fe5b4484f2` |
+| `com.kunzisoft.keepass.libre_45500.apk` | KeePassDX 4.5.5 | `f-droid.org/repo/com.kunzisoft.keepass.libre_45500.apk` | `e8a118a0660fc89ca92c53041765631e72a580fb5e63477b400a5305eac5d633` |
+| `org.breezyweather_60202.apk` | Breezy Weather 6.2.2 | `f-droid.org/repo/org.breezyweather_60202.apk` | `1369d817d426498715f8ccb6750baff19dadd78e85f707088e9bca43977570c0` |
 
 Giải nén lại (thư mục `OUT_*` không commit). Tusky/K-9 giải nén bằng apktool 3.0.3 + JADX 1.5.6:
 
@@ -30,4 +32,6 @@ apktool d -f -o OUT_DX/apktool at.bitfire.davdroid_405200005.apk && jadx -d OUT_
 apktool d -f -o OUT_FD/apktool com.nononsenseapps.feeder_4113.apk && jadx -d OUT_FD/jadx com.nononsenseapps.feeder_4113.apk
 apktool d -f -o OUT_AG/apktool com.beemdevelopment.aegis_82.apk && jadx -d OUT_AG/jadx com.beemdevelopment.aegis_82.apk
 apktool d -f -o OUT_RR/apktool org.quantumbadger.redreader_118.apk && jadx -d OUT_RR/jadx org.quantumbadger.redreader_118.apk
+apktool d -f -o OUT_KP/apktool com.kunzisoft.keepass.libre_45500.apk && jadx -d OUT_KP/jadx com.kunzisoft.keepass.libre_45500.apk
+apktool d -f -o OUT_BW/apktool org.breezyweather_60202.apk && jadx -d OUT_BW/jadx org.breezyweather_60202.apk
 ```
