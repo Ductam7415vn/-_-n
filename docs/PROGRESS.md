@@ -61,6 +61,15 @@
     cleartext toàn cục + tin CA người dùng.
   - Giới hạn: K-9 có mã ở `app.k9mail.*`, `net.thunderbird.*` nhưng chỉ quét `com.fsck.k9` (package manifest).
 
+- **2026-10-03 (phiên 6) — M1: lọc FP `LOG-SENS`**
+  - Chỉ cảnh báo khi log in ra GIÁ TRỊ nhạy cảm: biến/biểu thức ngoài chuỗi mang tên nhạy cảm, hoặc chuỗi
+    chứa từ khoá được nối với giá trị (`"token=" + x`) / có placeholder (`"password %s"`). Bỏ qua thông điệp
+    cố định chỉ chứa từ khoá. Tách đối số bằng khớp ngoặc (sửa lỗi `[^)]*` dừng ở `)` đầu tiên).
+  - Recall IB 6/6 (V10 `DoLogin` vẫn bắt); precision IB 100%. NewPipe 14,3% → 16,7% (1/6), Tusky 16,7% (không
+    đổi), K-9 18,8% → **42,9% (3/7)**. **Gộp 3 app thật: 17,2% → 26,3% (5/19)**, macro 25,4%.
+    Không phát sinh cảnh báo mới; endpoint không đổi. → `ket-qua-test/m1_log-sens/`
+  - Giới hạn: chỉ xét `Log.*` trên một dòng; chưa xét Timber/println/logger tuỳ biến.
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [ ] Trao đổi GVHD (TRAO_DOI_GVHD.md).

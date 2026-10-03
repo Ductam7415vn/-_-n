@@ -293,8 +293,8 @@ CODE_RULES = [
      re.compile(r'"http://[^"]*"'),
      "Có thể là endpoint gọi không mã hoá (đã loại URI namespace và mã kiểm tra/nâng cấp http→https)."),
     ("LOG-SENS", "M9", "Ghi log có thể chứa dữ liệu nhạy cảm", "medium",
-     re.compile(r'Log\.[dveiw]\([^)]*(password|passwd|pwd|token|secret|username|credential)', re.I),
-     "App phát hành nên loại bỏ log nhạy cảm."),
+     re.compile(r'\bLog\.(?:[dveiw]|wtf)\(.*(password|passwd|pwd|token|secret|username|credential)', re.I),
+     "Log in ra giá trị nhạy cảm (không tính thông điệp cố định chỉ chứa từ khoá); bản phát hành nên loại bỏ."),
     ("STO-EXT", "M9", "Ghi dữ liệu ra bộ nhớ ngoài", "medium",
      re.compile(r'getExternalStorage|getExternalFilesDir|EXTERNAL_STORAGE'),
      "Bộ nhớ ngoài có thể bị app khác đọc trên thiết bị cũ."),
@@ -319,6 +319,44 @@ URL_PAT = re.compile(r'"https?://([a-zA-Z0-9.\-]+)(?::\d+)?(/[^"]*)?"')
 # loại bỏ các URL namespace/schema phổ biến không phải endpoint
 URL_IGNORE = re.compile(r'(w3\.org|xmlpull\.org|apache\.org|android\.com|'
                         r'schemas\.android|googleapis\.com/auth|json-schema\.org|example\.com)', re.I)
+
+SENSITIVE_WORD = re.compile(r'password|passwd|pwd|token|secret|username|credential', re.I)
+LOG_CALL = re.compile(r'\bLog\.(?:[dveiw]|wtf)\(')
+STR_LIT = re.compile(r'"(?:\\.|[^"\\])*"')
+LIT_JOINED_TO_VALUE = re.compile(r'"\s*\+\s*[A-Za-z_(]')
+FORMAT_PLACEHOLDER = re.compile(r'%[sdx]|\{\}')
+
+
+def log_call_args(line: str, start: int) -> str:
+    """Phần đối số của lời gọi log, khớp ngoặc và bỏ qua ngoặc nằm trong chuỗi."""
+    depth, i = 1, start
+    while i < len(line) and depth:
+        if line[i] == '"':
+            m = STR_LIT.match(line, i)
+            i = m.end() if m else len(line)
+            continue
+        depth += {"(": 1, ")": -1}.get(line[i], 0)
+        i += 1
+    return line[start:i - 1] if depth == 0 else line[start:]
+
+
+def logs_sensitive_value(line: str) -> bool:
+    """Lời gọi log có in ra GIÁ TRỊ nhạy cảm hay chỉ có từ khoá trong thông điệp cố định.
+
+    Tính là nhạy cảm khi biến/biểu thức (ngoài chuỗi literal) mang tên nhạy cảm, hoặc chuỗi chứa
+    từ khoá được nối với một giá trị ("token=" + x) hay có placeholder định dạng ("password %s").
+    """
+    for call in LOG_CALL.finditer(line):
+        args = log_call_args(line, call.end())
+        if SENSITIVE_WORD.search(STR_LIT.sub('""', args)):
+            return True
+        for lit in STR_LIT.finditer(args):
+            if not SENSITIVE_WORD.search(lit.group(0)):
+                continue
+            if FORMAT_PLACEHOLDER.search(lit.group(0)) or LIT_JOINED_TO_VALUE.match(args, lit.end() - 1):
+                return True
+    return False
+
 
 HTTP_LIT = re.compile(r'"http://[^"]*"')
 STR_OP_ON_BARE_HTTP = re.compile(
@@ -368,6 +406,8 @@ def scan_code(jadx_dir: str, app_pkg: str | None) -> tuple[list[Issue], list[str
             for rid, owasp, title, sev, rx, note in CODE_RULES:
                 if rx.search(ln):
                     if rid == "NET-HTTP" and not has_cleartext_http(ln):
+                        continue
+                    if rid == "LOG-SENS" and not logs_sensitive_value(ln):
                         continue
                     issues.append(Issue(rid, owasp, title, sev, f"{loc}:{i}",
                                         ln.strip()[:160], note))
