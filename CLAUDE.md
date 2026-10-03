@@ -18,7 +18,7 @@ OUTPUT dùng được**:
 
 1. Một lệnh: `apiscan scan app.apk` → ra báo cáo + endpoint map + JSON.
 2. **Giữ recall 100%** trên nhóm lỗ hổng tĩnh của InsecureBankv2 (đáp án V01–V12).
-3. **Tăng precision trên app thật**: hiện NewPipe chỉ ~6% (nhiều báo nhầm). Mục tiêu ≥ 50% sau khi
+3. **Tăng precision trên app thật**: hiện NewPipe chỉ 5,3% = 1/19 theo nhãn gán tay (nhiều báo nhầm). Mục tiêu ≥ 50% sau khi
    thêm lọc + điểm tin cậy.
 4. Chạy được batch nhiều APK, có bảng tổng hợp.
 5. (Tùy chọn, chỉ khi có phép chủ app) tích hợp quét động qua `pipeline.py` (MobSF + ZAP).
@@ -37,9 +37,9 @@ OUTPUT dùng được**:
 | Hạng mục | Trạng thái | File |
 |---|---|---|
 | `static_scan.py` — quét tĩnh (Manifest + mã), gắn nhãn OWASP, trích endpoint | ✅ chạy thật | `04_code/scripts/static_scan.py` |
-| `pipeline.py` — tích hợp MobSF + ZAP, báo cáo hợp nhất | ✅ viết xong, mới test dữ liệu mẫu | `04_code/scripts/pipeline.py` |
+| `pipeline.py` — tích hợp MobSF + ZAP, báo cáo hợp nhất | ⚠️ **file KHÔNG còn trên máy** (kiểm 2026-10-03) — cần tìm lại hoặc viết lại | `04_code/scripts/pipeline.py` |
 | Kiểm chứng trên InsecureBankv2 | ✅ recall 100% nhóm tĩnh, precision ~100% | `03_benchmark/ket-qua-test/validation_insecurebankv2.md` |
-| Chạy thật trên NewPipe (app mã nguồn mở) | ✅ precision ~6% → phát hiện nghiên cứu chính | `03_benchmark/ket-qua-test/realworld_newpipe.md` |
+| Chạy thật trên NewPipe (app mã nguồn mở) | ✅ precision 5,3% (1/19, nhãn gán tay) → phát hiện nghiên cứu chính | `03_benchmark/ket-qua-test/realworld_newpipe.md` |
 | Benchmark 7 tool | 🔶 mới có JADX + apktool (số thật) | `03_benchmark/so-sanh-tool/test_case_matrix_da_dien.xlsx` |
 | Luận văn Chương 1, 2 | ✅ xong | `05_bao-cao/Báo cáo đợt 1/2.docx` |
 | Luận văn Chương 3 | 🔶 có khung + số liệu tĩnh | `05_bao-cao/Chuong3_khung.md` |
@@ -65,6 +65,10 @@ Dùng **OWASP Mobile Top 10 – 2024** và **API Security Top 10 – 2023**. KH�
   cứng + IV tĩnh). Cần sửa trong luận văn.
 - [2026-10-03] **ĐỔI TRỌNG TÂM sang xây công cụ `apiscan`.** Viết `static_scan.py`, kiểm chứng trên
   InsecureBankv2 (recall 100%), chạy thật NewPipe (precision 6% → bài học precision).
+- [2026-10-03] Tách repo git riêng cho `Đồ án/` (trước đó git root là `~/Desktop`, 0 file được track).
+- [2026-10-03] Precision đo bằng **nhãn gán tay** (`03_benchmark/ground-truth/*_labels.json`), không còn
+  công thức `(tổng − FP đã liệt kê)/tổng` (cho ra 58% sai). Số NewPipe cũ 17/146/6% không tái lập được →
+  dùng 19 cảnh báo / 145 endpoint / 5,3%. Recall InsecureBankv2 ghi là "6/6 mục tĩnh", không phải "V01–V12".
 - [ ] **CẦN LÀM NGAY:** trao đổi với thầy Phạm Duy Trung về việc đổi trọng tâm (khác đề cương đã duyệt).
 
 ## TODO (xem roadmap chi tiết ở `docs/ROADMAP_TOOL.md`)

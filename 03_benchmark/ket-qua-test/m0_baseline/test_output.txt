@@ -5,10 +5,16 @@
   [OK ] V06 exported
   [OK ] V07 cửa hậu devlogin
   [OK ] V11 allowBackup
-  => Recall tĩnh: 100%  (6/6)
+  => Recall tĩnh: 100%  (6/6 mục tĩnh của đáp án)
+  [+  ] (thêm) V04 lưu trữ không an toàn
+  [+  ] (thêm) V10 rò rỉ qua log
 
-=== NewPipe — PRECISION (theo dõi, cần tăng) ===
-  Tổng cảnh báo: 19  |  báo nhầm đã biết còn lại: 8
-  => Precision ước lượng: 58%
+=== InsecureBankv2 — PRECISION (theo nhãn gán tay) ===
+  Tổng cảnh báo: 24  |  TP: 24  FP: 0  chưa gán nhãn: 0
+  => Precision trên phần đã gán nhãn: 100.0%  (24/24)
 
-PASS: recall InsecureBankv2 = 100%.
+=== NewPipe 0.29.1 — PRECISION (theo nhãn gán tay) ===
+  Tổng cảnh báo: 19  |  TP: 1  FP: 18  chưa gán nhãn: 0
+  => Precision trên phần đã gán nhãn: 5.3%  (1/19)
+
+PASS: recall InsecureBankv2 = 100%, không mất TP đã gán nhãn.

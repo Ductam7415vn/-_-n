@@ -6,8 +6,8 @@
 ## Trạng thái tổng (2026-10-03)
 
 - Giai đoạn: **M0 xong → bắt đầu M1** (hợp nhất CLI + lọc FP).
-- Công cụ: `static_scan.py` (tĩnh, chạy thật), `pipeline.py` (động, test mẫu).
-- Số liệu thật: InsecureBankv2 (recall 100% tĩnh), NewPipe (precision ~6%).
+- Công cụ: `static_scan.py` (tĩnh, chạy thật). `pipeline.py` (động) **không còn trên máy** — cần tìm lại.
+- Số liệu thật: InsecureBankv2 (recall 100% tĩnh), NewPipe (precision 5,3% = 1/19, nhãn gán tay).
 - Chặn ngoài: cần máy Mac cho MobSF/ZAP/emulator; cần trao đổi GVHD về đổi hướng.
 
 ## Nhật ký
@@ -19,6 +19,16 @@
   - Chạy thật NewPipe 0.29.1: 17 cảnh báo, 146 endpoint, precision ~6%; FP gồm mã http→https, log
     easter egg, exported hợp lệ, bộ nhớ ngoài. → `.../realworld_newpipe.md`
   - Chốt đổi trọng tâm sang xây công cụ `apiscan`. Lập bộ handoff + harness.
+
+- **2026-10-03 (phiên 2)**
+  - `git init` riêng cho `Đồ án/` + `.gitignore` (bỏ `OUT_*`, `*.apk`); SHA-256 APK ghi ở
+    `04_code/target-app/APK_SOURCES.md`.
+  - Chạy lại `static_scan.py` trên 2 app → trùng khớp 100% với `m0_baseline/` (24 & 19 cảnh báo).
+  - Gán nhãn tay từng cảnh báo (đối chiếu mã/manifest) → `03_benchmark/ground-truth/*_labels.json`.
+  - Viết lại `test_groundtruth.py`: precision từ nhãn, báo cảnh báo chưa nhãn, FAIL khi mất TP; V02/V06
+    chấm chặt hơn (V06 đòi đủ 6 thành phần). Kết quả: recall IB 6/6, precision IB 100% (24/24),
+    NewPipe **5,3% (1/19)** — thay cho 58% của công thức cũ. → `m0_baseline/test_output.txt`
+  - Đính chính `realworld_newpipe.md` (17/146/≈6% cũ không tái lập được → 19/145/5,3%).
 
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 

@@ -15,9 +15,9 @@ Cải thiện `apiscan` qua từng vòng, tối ưu hai chỉ số **cùng lúc*
 - **InsecureBankv2**: 6 lỗ hổng tĩnh phải luôn bắt được: V01 (khoá cứng, `CryptoClass.java:22`),
   V02 (cleartext/targetSdk), V05 (IV tĩnh, `CryptoClass.java:23`), V06 (exported), V07 (`/devlogin`),
   V11 (allowBackup). Có thể bắt thêm V04, V10.
-- **NewPipe 0.29.1**: các cảnh báo ĐÚNG là báo nhầm (phải bị lọc): mã http→https, log "secret
-  unicorn", 6 component exported hợp lệ, 5 truy cập bộ nhớ ngoài (chức năng chính). Cảnh báo thật
-  giữ lại: allowBackup.
+- **NewPipe 0.29.1**: nhãn TP/FP gán tay cho từng cảnh báo ở `03_benchmark/ground-truth/newpipe_labels.json`
+  (1 TP = allowBackup, 18 FP). Precision = TP/(TP+FP) theo nhãn. Cảnh báo MỚI chưa có nhãn → phải gán tay
+  (đối chiếu mã) trước khi báo số; KHÔNG viết luật lọc dựa vào tên class cụ thể của app (overfit).
 
 Viết sẵn một script test (`04_code/scripts/test_groundtruth.py`) khẳng định hai điều trên — chạy mỗi
 vòng, FAIL nếu recall InsecureBankv2 < 100%.

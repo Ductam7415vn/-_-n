@@ -54,7 +54,7 @@ benchmark tĩnh.
 | Chỉ số | Hiện tại | Mục tiêu |
 |---|---|---|
 | Recall tĩnh trên InsecureBankv2 | 100% | giữ 100% |
-| Precision trên NewPipe | ~6% | ≥ 50% |
+| Precision trên NewPipe (nhãn gán tay) | 5,3% (1/19) | ≥ 50% |
 | Số app thật đã chạy | 1 (NewPipe) | ≥ 3 |
 | Một lệnh ra báo cáo | chưa (2 script rời) | có |
 | Điểm tin cậy | chưa | có |

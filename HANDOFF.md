@@ -15,7 +15,7 @@ Android/API thật, có output dùng được"*, tên `apiscan`. Nền tảng đ
 ## 2. Vì sao đổi hướng (bối cảnh để tự tin trả lời hội đồng)
 
 - Hướng benchmark thuần không có đóng góp mới, giá trị thực tế thấp.
-- Khi chạy thật, công cụ tĩnh đạt **precision ~100% trên app có chủ đích nhưng rớt còn ~6% trên app
+- Khi chạy thật, công cụ tĩnh đạt **precision ~100% trên app có chủ đích nhưng rớt còn 5,3% trên app
   thật** (NewPipe) — có cả trường hợp gắn cờ nhầm chính mã bảo mật tốt (code nâng cấp http→https).
 - → Giá trị thật nằm ở việc **xây một công cụ biết tự giảm báo nhầm** và cho **output dùng được**
   (báo cáo + bản đồ endpoint), chứ không phải một bảng so sánh.
@@ -27,6 +27,8 @@ Android/API thật, có output dùng được"*, tên `apiscan`. Nền tảng đ
   (khoá cứng, IV tĩnh, mã hoá yếu, cleartext, exported, allowBackup, debuggable, log nhạy cảm, bộ
   nhớ ngoài, WebView, endpoint ẩn), gắn nhãn OWASP Mobile 2024, trích bản đồ endpoint. Xuất JSON+HTML.
   CHỈ ĐỌC FILE, không chạm mạng.
+- ⚠️ `pipeline.py`, `README_pipeline.md`, `pipeline_demo_report.html` **không còn trên máy** (kiểm
+  2026-10-03) — mô tả dưới là của bản cũ, cần tìm lại hoặc viết lại.
 - `pipeline.py` — tích hợp MobSF (REST) + OWASP ZAP (REST), gộp finding, gắn nhãn OWASP, xuất báo
   cáo HTML hợp nhất. Có chế độ `--*-json` để gộp offline. Đã test dữ liệu mẫu.
 - `README_pipeline.md` — hướng dẫn chạy pipeline.
@@ -35,7 +37,11 @@ Android/API thật, có output dùng được"*, tên `apiscan`. Nền tảng đ
 **Kết quả thật (`03_benchmark/ket-qua-test/`):**
 - `static_findings.md` — finding tĩnh JADX/apktool trên InsecureBankv2 (kèm tệp:dòng).
 - `validation_insecurebankv2.md` — kiểm chứng: recall 100% nhóm tĩnh, precision ~100%, 1 FP đã sửa.
-- `realworld_newpipe.md` — chạy NewPipe: 17 cảnh báo, 146 endpoint, precision ~6%, phân tích FP.
+- `realworld_newpipe.md` — chạy NewPipe: 19 cảnh báo, 145 endpoint, precision 5,3% (1/19), phân tích FP.
+
+**Nhãn gán tay (`03_benchmark/ground-truth/`):** `insecurebankv2_labels.json` (24/24 TP),
+`newpipe_labels.json` (1 TP / 18 FP). `test_groundtruth.py` tính precision từ đây; cảnh báo mới chưa có
+nhãn sẽ được liệt kê để gán thêm.
 - `ib_static_report.html`, `newpipe_report.html` — báo cáo HTML xem được.
 
 **Benchmark (`03_benchmark/so-sanh-tool/`):**
@@ -52,10 +58,10 @@ Android/API thật, có output dùng được"*, tên `apiscan`. Nền tảng đ
 | | InsecureBankv2 (có chủ đích) | NewPipe 0.29.1 (app thật, mã nguồn mở) |
 |---|---|---|
 | APK SHA-256 | `b18af2a0…94a4` | `1d66d19e…b7e8` |
-| Tổng cảnh báo | 24 | 17 |
+| Tổng cảnh báo | 24 | 19 |
 | Recall nhóm tĩnh | 6/6 = 100% (+ bonus V04, V10) | — |
-| Precision như "lỗ hổng" | ~100% (sau khi sửa 1 FP) | ~6% |
-| Endpoint trích được | 6 | 146 |
+| Precision như "lỗ hổng" (nhãn gán tay) | 100% (24/24) | 5,3% (1/19) |
+| Endpoint trích được | 6 | 145 |
 | Missed | V03 (thiếu pinning — lỗi "vắng mặt") | — |
 
 Các FP điển hình trên NewPipe (dùng để viết luật lọc ở M1/M2):
