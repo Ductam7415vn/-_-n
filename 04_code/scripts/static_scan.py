@@ -1,0 +1,359 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+static_scan.py — Trình phân tích cấu hình & chất lượng mã TĨNH cho ứng dụng Android.
+
+Mục đích (phòng thủ, học thuật): đọc một tệp APK đã được giải nén sẵn bằng apktool
+(Manifest + smali) và dịch ngược bằng JADX (mã Java), rồi rà soát các DẤU HIỆU bảo mật
+đã được tài liệu hoá công khai (OWASP Mobile Top 10 – 2024). Công cụ:
+
+  * CHỈ ĐỌC tệp trên đĩa. Không cài app, không chạy app, không gửi bất kỳ yêu cầu mạng
+    nào tới máy chủ của ứng dụng. Đây không phải công cụ tấn công.
+  * Mỗi cảnh báo đều kèm tệp:dòng để người kiểm tra tự xác minh (đúng / báo nhầm).
+  * Xuất kết quả ra JSON + báo cáo HTML gắn nhãn OWASP.
+
+Dùng cho đồ án: kiểm chứng độ chính xác trên ứng dụng có đáp án (InsecureBankv2),
+sau đó áp dụng để phân tích tĩnh ứng dụng mã nguồn mở (đối chiếu được với mã gốc).
+
+Cách dùng:
+    # Bước 1 (ngoài script): giải nén APK trước
+    #   apktool d -f -o OUT/apktool  app.apk
+    #   jadx     -d OUT/jadx         app.apk
+    # Bước 2: chạy phân tích
+    python3 static_scan.py --apktool OUT/apktool --jadx OUT/jadx \
+        --app-pkg com.android.insecurebankv2 \
+        --out-json result.json --out-html result.html
+
+Nếu không truyền --app-pkg, script tự đoán gói ứng dụng từ Manifest.
+"""
+from __future__ import annotations
+import argparse
+import html
+import json
+import os
+import re
+import sys
+from dataclasses import dataclass, asdict, field
+
+
+# --------------------------------------------------------------------------- #
+#  Mô hình cảnh báo
+# --------------------------------------------------------------------------- #
+@dataclass
+class Issue:
+    rule_id: str          # mã quy tắc nội bộ
+    owasp: str            # mã OWASP Mobile 2024
+    title: str            # mô tả ngắn
+    severity: str         # high / medium / low / info
+    location: str         # tệp:dòng hoặc thành phần
+    evidence: str = ""    # trích đoạn làm bằng chứng
+    note: str = ""        # ghi chú (vd dễ báo nhầm)
+
+
+OWASP_TITLE = {
+    "M1": "Improper Credential Usage",
+    "M2": "Inadequate Supply Chain Security",
+    "M3": "Insecure Authentication/Authorization",
+    "M4": "Insufficient Input/Output Validation",
+    "M5": "Insecure Communication",
+    "M7": "Insufficient Binary Protections",
+    "M8": "Security Misconfiguration",
+    "M9": "Insecure Data Storage",
+    "M10": "Insufficient Cryptography",
+}
+
+
+# --------------------------------------------------------------------------- #
+#  Tiện ích đọc tệp
+# --------------------------------------------------------------------------- #
+def read(path: str) -> str:
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read()
+    except OSError:
+        return ""
+
+
+def iter_java(jadx_dir: str, app_pkg: str | None):
+    """Duyệt các tệp .java; nếu có app_pkg thì chỉ duyệt gói ứng dụng."""
+    root = os.path.join(jadx_dir, "sources")
+    if not os.path.isdir(root):
+        root = jadx_dir
+    sub = root
+    if app_pkg:
+        cand = os.path.join(root, *app_pkg.split("."))
+        if os.path.isdir(cand):
+            sub = cand
+    for dp, _, files in os.walk(sub):
+        for fn in files:
+            if fn.endswith(".java"):
+                yield os.path.join(dp, fn)
+
+
+def rel(path: str, base: str) -> str:
+    try:
+        return os.path.relpath(path, base)
+    except ValueError:
+        return path
+
+
+# --------------------------------------------------------------------------- #
+#  1) Phân tích AndroidManifest  (M8, M5)
+# --------------------------------------------------------------------------- #
+def scan_manifest(apktool_dir: str) -> tuple[list[Issue], str | None]:
+    issues: list[Issue] = []
+    mpath = os.path.join(apktool_dir, "AndroidManifest.xml")
+    xml = read(mpath)
+    if not xml:
+        return issues, None
+
+    # đoán gói ứng dụng
+    m = re.search(r'package="([^"]+)"', xml)
+    app_pkg = m.group(1) if m else None
+
+    def line_of(substr_regex: str) -> int:
+        for i, ln in enumerate(xml.splitlines(), 1):
+            if re.search(substr_regex, ln):
+                return i
+        return 0
+
+    # debuggable
+    if re.search(r'android:debuggable="true"', xml):
+        issues.append(Issue("CFG-DEBUG", "M8", "Ứng dụng bật cờ debuggable",
+                            "high", f"AndroidManifest.xml:{line_of('debuggable=.true.')}",
+                            'android:debuggable="true"',
+                            "Bản phát hành không được để true."))
+    # allowBackup
+    if re.search(r'android:allowBackup="true"', xml):
+        issues.append(Issue("CFG-BACKUP", "M8", "Cho phép sao lưu dữ liệu ứng dụng",
+                            "medium", f"AndroidManifest.xml:{line_of('allowBackup=.true.')}",
+                            'android:allowBackup="true"',
+                            "Cho phép trích xuất dữ liệu qua adb backup trên máy đã cắm."))
+    # cleartext
+    if re.search(r'android:usesCleartextTraffic="true"', xml):
+        issues.append(Issue("NET-CLEAR", "M5", "Cho phép lưu lượng HTTP không mã hoá",
+                            "high", f"AndroidManifest.xml:{line_of('usesCleartextTraffic=.true.')}",
+                            'android:usesCleartextTraffic="true"'))
+    # targetSdk thấp => cleartext mặc định cho phép (apktool.yml dạng YAML: "targetSdkVersion: 22")
+    yml = read(os.path.join(apktool_dir, "apktool.yml"))
+    mt = re.search(r'targetSdkVersion:\s*["\']?(\d+)', yml) \
+        or re.search(r'targetSdkVersion="(\d+)"', xml)
+    if mt and int(mt.group(1)) < 28:
+        issues.append(Issue("NET-SDK", "M5",
+                            f"targetSdk={mt.group(1)} (<28): cleartext HTTP được phép mặc định",
+                            "medium", "apktool.yml", f"targetSdkVersion={mt.group(1)}",
+                            "Từ Android 9 (SDK 28) cleartext mới bị chặn mặc định."))
+
+    # exported components không có permission
+    for m2 in re.finditer(r'<(activity|service|receiver|provider)\b[^>]*android:exported="true"[^>]*>', xml):
+        tag = m2.group(0)
+        if "android:permission" in tag:
+            continue
+        nm = re.search(r'android:name="([^"]+)"', tag)
+        comp = nm.group(1) if nm else m2.group(1)
+        issues.append(Issue("CFG-EXPORT", "M8",
+                            f"Thành phần exported không bảo vệ: {comp.split('.')[-1]}",
+                            "high", f"AndroidManifest.xml:{line_of(re.escape(comp[:40]))}",
+                            comp, "Thành phần khác trên máy có thể gọi trực tiếp."))
+    return issues, app_pkg
+
+
+# --------------------------------------------------------------------------- #
+#  2) network_security_config  (M5)
+# --------------------------------------------------------------------------- #
+def scan_nsc(apktool_dir: str) -> list[Issue]:
+    issues: list[Issue] = []
+    for dp, _, files in os.walk(os.path.join(apktool_dir, "res")):
+        for fn in files:
+            if "network" in fn.lower() and fn.endswith(".xml"):
+                p = os.path.join(dp, fn)
+                xml = read(p)
+                if 'cleartextTrafficPermitted="true"' in xml:
+                    issues.append(Issue("NET-NSC", "M5",
+                                        "network_security_config cho phép cleartext",
+                                        "medium", rel(p, apktool_dir),
+                                        'cleartextTrafficPermitted="true"'))
+                if "<trust-anchors>" in xml and "user" in xml:
+                    issues.append(Issue("NET-TRUST", "M5",
+                                        "Tin cậy CA do người dùng cài (user trust anchor)",
+                                        "medium", rel(p, apktool_dir), "user certificates trusted"))
+    return issues
+
+
+# --------------------------------------------------------------------------- #
+#  3) Rà soát mã Java  (M1, M5, M9, M10, M4, API ẩn)
+# --------------------------------------------------------------------------- #
+# Mỗi quy tắc: (rule_id, owasp, title, severity, regex, note)
+CODE_RULES = [
+    ("CRY-WEAK", "M10", "Thuật toán/chế độ mã hoá yếu", "high",
+     re.compile(r'getInstance\("(DES|DESede|RC4|AES/ECB|.*ECB.*|.*/ECB/.*)"', re.I),
+     "ECB/DES/RC4 bị coi là yếu."),
+    ("CRY-HASH", "M10", "Hàm băm yếu cho dữ liệu nhạy cảm", "medium",
+     re.compile(r'MessageDigest\.getInstance\("(MD5|SHA-1|SHA1)"', re.I),
+     "MD5/SHA-1 không nên dùng để băm mật khẩu."),
+    ("CRY-IV0", "M10", "IV tĩnh (mảng byte khởi tạo bằng số 0)", "high",
+     re.compile(r'(IvParameterSpec\([^)]*\{\s*0\s*,)|'
+                r'(byte\[\]\s*\w*[iI][vV]\w*\s*=\s*\{\s*0\s*,\s*0)'),
+     "IV cố định làm mất tính ngẫu nhiên của CBC."),
+    ("CRY-KEYLIT", "M1", "Khoá/bí mật viết cứng dạng chuỗi", "high",
+     re.compile(r'(String|final\s+String)\s+\w*(key|secret|pass|pwd|token)\w*\s*=\s*'
+                r'"(?![^"]*[(\[{^$\\])[^"]{4,}"', re.I),
+     "Chuỗi bí mật nhúng thẳng trong mã (đã loại biểu thức chính quy / hằng PATTERN)."),
+    ("CRY-KEYHARD", "M1", "Dùng SecretKeySpec (xem lại nguồn khoá)", "medium",
+     re.compile(r'SecretKeySpec\('),
+     "Cần kiểm tra keyBytes có bắt nguồn từ chuỗi viết cứng không."),
+    ("NET-HTTP", "M5", "Chuỗi http:// trong mã (cleartext)", "medium",
+     re.compile(r'"http://[^"]*"'),
+     "Có thể là endpoint gọi không mã hoá; cần loại trừ URL schema/namespace."),
+    ("LOG-SENS", "M9", "Ghi log có thể chứa dữ liệu nhạy cảm", "medium",
+     re.compile(r'Log\.[dveiw]\([^)]*(password|passwd|pwd|token|secret|username|credential)', re.I),
+     "App phát hành nên loại bỏ log nhạy cảm."),
+    ("STO-EXT", "M9", "Ghi dữ liệu ra bộ nhớ ngoài", "medium",
+     re.compile(r'getExternalStorage|getExternalFilesDir|EXTERNAL_STORAGE'),
+     "Bộ nhớ ngoài có thể bị app khác đọc trên thiết bị cũ."),
+    ("STO-PREF-WORLD", "M9", "SharedPreferences chế độ WORLD_READABLE/WRITEABLE", "high",
+     re.compile(r'getSharedPreferences\([^,]+,\s*(1|2|MODE_WORLD)'),
+     "Mode 1/2 cho app khác đọc/ghi."),
+    ("WEB-JS", "M4", "WebView bật JavaScript", "low",
+     re.compile(r'setJavaScriptEnabled\(true\)'),
+     "Rủi ro khi kết hợp tải nội dung không tin cậy / file://."),
+    ("WEB-IFACE", "M4", "WebView addJavascriptInterface", "medium",
+     re.compile(r'addJavascriptInterface\('),
+     "Có thể cho JS gọi vào mã native."),
+    ("API-HIDDEN", "M8", "Dấu hiệu endpoint dev/test/ẩn", "medium",
+     re.compile(r'"/(devlogin|dev/|internal/|staging/|test/)[a-z0-9/_\-]*"', re.I),
+     "Có thể là endpoint lẽ ra không xuất hiện ở bản phát hành."),
+]
+
+# Mẫu khoá công khai dễ gây BÁO NHẦM — chỉ ghi chú, vẫn liệt kê để người xem quyết định
+API_KEY_PAT = re.compile(r'"(AIza[0-9A-Za-z_\-]{20,}|AKIA[0-9A-Z]{16}|sk_live_[0-9A-Za-z]{10,}|ghp_[0-9A-Za-z]{20,})"')
+
+URL_PAT = re.compile(r'"https?://([a-zA-Z0-9.\-]+)(?::\d+)?(/[^"]*)?"')
+# loại bỏ các URL namespace/schema phổ biến không phải endpoint
+URL_IGNORE = re.compile(r'(w3\.org|xmlpull\.org|apache\.org|android\.com|'
+                        r'schemas\.android|googleapis\.com/auth|json-schema\.org|example\.com)', re.I)
+
+
+def scan_code(jadx_dir: str, app_pkg: str | None) -> tuple[list[Issue], list[str]]:
+    issues: list[Issue] = []
+    endpoints: set[str] = set()
+    base = os.path.join(jadx_dir, "sources")
+    if not os.path.isdir(base):
+        base = jadx_dir
+
+    PATH_LIT = re.compile(r'"(/[a-zA-Z][a-zA-Z0-9/_\-]{1,60})"')
+    NET_HINT = re.compile(r'HttpPost|HttpGet|HttpURLConnection|okhttp|Retrofit|@(GET|POST|PUT|DELETE)\b|\.url\(')
+
+    for jf in iter_java(jadx_dir, app_pkg):
+        bn = os.path.basename(jf)
+        if bn in ("BuildConfig.java", "R.java") or bn.startswith("R$"):
+            continue  # tệp sinh tự động, nhiều nhiễu
+        text = read(jf)
+        if not text:
+            continue
+        loc = rel(jf, base)
+        lines = text.splitlines()
+        file_is_net = bool(NET_HINT.search(text))
+        for i, ln in enumerate(lines, 1):
+            for rid, owasp, title, sev, rx, note in CODE_RULES:
+                if rx.search(ln):
+                    issues.append(Issue(rid, owasp, title, sev, f"{loc}:{i}",
+                                        ln.strip()[:160], note))
+            # khoá dịch vụ công khai (ghi chú báo nhầm)
+            for km in API_KEY_PAT.finditer(ln):
+                issues.append(Issue("KEY-SERVICE", "M1",
+                                    "Chuỗi giống API key dịch vụ", "low", f"{loc}:{i}",
+                                    km.group(1)[:12] + "…",
+                                    "RẤT DỄ BÁO NHẦM: khoá Firebase/Maps thường được phép công khai."))
+            # thu thập endpoint cho bản đồ API
+            for um in URL_PAT.finditer(ln):
+                hostpath = um.group(1) + (um.group(2) or "")
+                if not URL_IGNORE.search(um.group(0)):
+                    endpoints.add(hostpath[:120])
+            # đường dẫn tương đối "/..." trong tệp có gọi mạng
+            if file_is_net:
+                for pm in PATH_LIT.finditer(ln):
+                    endpoints.add(pm.group(1))
+    return issues, sorted(endpoints)
+
+
+# --------------------------------------------------------------------------- #
+#  Xuất báo cáo
+# --------------------------------------------------------------------------- #
+SEV_RANK = {"high": 3, "medium": 2, "low": 1, "info": 0}
+
+
+def to_html(issues: list[Issue], endpoints: list[str], meta: dict) -> str:
+    by = {}
+    for it in issues:
+        by.setdefault(it.owasp, []).append(it)
+
+    def badge(s):
+        c = {"high": "#b42318", "medium": "#b54708", "low": "#175cd3", "info": "#475467"}.get(s, "#475467")
+        return f'<span style="background:{c};color:#fff;padding:1px 8px;border-radius:10px;font-size:12px">{s}</span>'
+
+    rows = []
+    for code in sorted(by, key=lambda c: (c != "N/A", c)):
+        fs = sorted(by[code], key=lambda x: -SEV_RANK.get(x.severity, 0))
+        rows.append(f'<tr class="g"><td colspan="4"><b>{code}</b> — {html.escape(OWASP_TITLE.get(code, "?"))} ({len(fs)})</td></tr>')
+        for it in fs:
+            rows.append("<tr>"
+                        f"<td>{badge(it.severity)}</td>"
+                        f"<td>{html.escape(it.title)}</td>"
+                        f"<td style='font-family:monospace;font-size:12px'>{html.escape(it.location)}</td>"
+                        f"<td style='font-size:12px;color:#475467'>{html.escape((it.evidence or '')[:90])}"
+                        f"{'<br><i>'+html.escape(it.note)+'</i>' if it.note else ''}</td></tr>")
+    eps = "".join(f"<li style='font-family:monospace;font-size:12px'>{html.escape(e)}</li>" for e in endpoints[:200])
+    return f"""<!doctype html><html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Phân tích tĩnh — {html.escape(meta.get('app',''))}</title>
+<style>body{{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#f7f8fa;color:#1a2233;margin:0}}
+.w{{max-width:1000px;margin:0 auto;padding:24px}}h1{{font-size:21px;margin:0 0 4px}}.s{{color:#667;font-size:14px;margin-bottom:14px}}
+table{{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e4e7ec;border-radius:10px;overflow:hidden}}
+th,td{{text-align:left;padding:8px 11px;border-bottom:1px solid #eef0f3;vertical-align:top}}th{{background:#eef2f7;font-size:13px}}
+tr.g td{{background:#f0f4f9}}.box{{background:#fff;border:1px solid #e4e7ec;border-radius:10px;padding:12px 16px;margin:14px 0}}
+.foot{{color:#98a2b3;font-size:12px;margin-top:16px}}</style></head><body><div class="w">
+<h1>Báo cáo phân tích tĩnh Android — {html.escape(meta.get('app','—'))}</h1>
+<div class="s">Phân tích CHỈ ĐỌC tệp APK · {len(issues)} cảnh báo · {len(endpoints)} endpoint · {html.escape(meta.get('time',''))}</div>
+<table><thead><tr><th>Mức</th><th>Cảnh báo</th><th>Vị trí</th><th>Bằng chứng / ghi chú</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
+<div class="box"><b>Bản đồ endpoint phát hiện trong mã</b> (dùng định hướng kiểm thử có phép; bản thân chưa phải lỗ hổng)<ul>{eps}</ul></div>
+<p class="foot">Công cụ dựa trên dấu hiệu tĩnh, có thể báo nhầm — mọi cảnh báo cần người kiểm tra xác minh theo tệp:dòng.
+Công cụ không thực hiện tấn công và không gửi yêu cầu mạng tới máy chủ ứng dụng.</p></div></body></html>"""
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description="Phân tích cấu hình & mã tĩnh Android (chỉ đọc).")
+    p.add_argument("--apktool", required=True, help="Thư mục apktool đã giải nén")
+    p.add_argument("--jadx", required=True, help="Thư mục JADX đã dịch ngược")
+    p.add_argument("--app-pkg", help="Gói ứng dụng (vd com.android.insecurebankv2); để trống sẽ tự đoán")
+    p.add_argument("--out-json", default="static_result.json")
+    p.add_argument("--out-html", default="static_result.html")
+    a = p.parse_args(argv)
+
+    import datetime
+    man_issues, guessed = scan_manifest(a.apktool)
+    app_pkg = a.app_pkg or guessed
+    nsc_issues = scan_nsc(a.apktool)
+    code_issues, endpoints = scan_code(a.jadx, app_pkg)
+    issues = man_issues + nsc_issues + code_issues
+
+    meta = {"app": app_pkg or "?", "time": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")}
+    with open(a.out_json, "w", encoding="utf-8") as f:
+        json.dump({"meta": meta, "issues": [asdict(i) for i in issues],
+                   "endpoints": endpoints}, f, ensure_ascii=False, indent=2)
+    with open(a.out_html, "w", encoding="utf-8") as f:
+        f.write(to_html(issues, endpoints, meta))
+
+    # tóm tắt ra màn hình
+    from collections import Counter
+    byo = Counter(i.owasp for i in issues)
+    bys = Counter(i.severity for i in issues)
+    print(f"Gói ứng dụng: {app_pkg}")
+    print(f"Tổng cảnh báo: {len(issues)}  |  theo mức: {dict(bys)}")
+    print(f"Theo OWASP: {dict(sorted(byo.items()))}")
+    print(f"Endpoint phát hiện: {len(endpoints)}")
+    print(f"Đã ghi: {a.out_json}, {a.out_html}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,76 @@
+# Đồ án → Công cụ: Phát hiện lỗ hổng bảo mật API/Android (APIScan)
+
+> ⚠️ ĐỌC FILE NÀY ĐẦU MỖI SESSION. Sau đó đọc `HANDOFF.md` và `docs/PROGRESS.md`.
+> Ngôn ngữ làm việc: **tiếng Việt**.
+
+## Bước ngoặt (2026-10-03): đổi trọng tâm
+
+Đồ án **không còn chỉ là nghiên cứu/benchmark**. Trọng tâm mới là **xây một CÔNG CỤ thật có
+OUTPUT dùng được**:
+
+- **Tên công cụ (đề xuất):** `apiscan`
+- **Công cụ làm gì:** nhận một file APK (hoặc nhiều file) → cho ra **báo cáo lỗ hổng** (HTML + JSON)
+  gắn nhãn OWASP, **bản đồ endpoint API**, và **điểm tin cậy** cho từng cảnh báo.
+- **Phần benchmark 7 công cụ** (MobSF/Burp/ZAP/Frida/JADX/apktool) **vẫn giữ nhưng hạ xuống vai trò
+  phụ**: dùng để đối chứng và chọn kỹ thuật cho `apiscan`, không còn là mục tiêu cuối.
+
+## Mục tiêu đo được của công cụ
+
+1. Một lệnh: `apiscan scan app.apk` → ra báo cáo + endpoint map + JSON.
+2. **Giữ recall 100%** trên nhóm lỗ hổng tĩnh của InsecureBankv2 (đáp án V01–V12).
+3. **Tăng precision trên app thật**: hiện NewPipe chỉ ~6% (nhiều báo nhầm). Mục tiêu ≥ 50% sau khi
+   thêm lọc + điểm tin cậy.
+4. Chạy được batch nhiều APK, có bảng tổng hợp.
+5. (Tùy chọn, chỉ khi có phép chủ app) tích hợp quét động qua `pipeline.py` (MobSF + ZAP).
+
+## Nguyên tắc bắt buộc (đạo đức & an toàn — KHÔNG vi phạm)
+
+- Công cụ là **phòng thủ**: chỉ ĐỌC/phân tích APK, **không** sinh mã khai thác tấn công.
+- Với app của người khác: **chỉ phân tích tĩnh** (đọc APK). **Không** quét động/gửi request tới
+  server của họ nếu chưa có văn bản cho phép.
+- Chỉ thử nghiệm trên: app có chủ đích (InsecureBankv2), app **mã nguồn mở** (NewPipe…), hoặc app
+  của BetaSoft nếu công ty đồng ý bằng văn bản.
+- **Không bịa số liệu.** Mọi con số phải từ lần chạy thật, có file minh chứng.
+
+## Hiện trạng (tính đến 2026-10-03)
+
+| Hạng mục | Trạng thái | File |
+|---|---|---|
+| `static_scan.py` — quét tĩnh (Manifest + mã), gắn nhãn OWASP, trích endpoint | ✅ chạy thật | `04_code/scripts/static_scan.py` |
+| `pipeline.py` — tích hợp MobSF + ZAP, báo cáo hợp nhất | ✅ viết xong, mới test dữ liệu mẫu | `04_code/scripts/pipeline.py` |
+| Kiểm chứng trên InsecureBankv2 | ✅ recall 100% nhóm tĩnh, precision ~100% | `03_benchmark/ket-qua-test/validation_insecurebankv2.md` |
+| Chạy thật trên NewPipe (app mã nguồn mở) | ✅ precision ~6% → phát hiện nghiên cứu chính | `03_benchmark/ket-qua-test/realworld_newpipe.md` |
+| Benchmark 7 tool | 🔶 mới có JADX + apktool (số thật) | `03_benchmark/so-sanh-tool/test_case_matrix_da_dien.xlsx` |
+| Luận văn Chương 1, 2 | ✅ xong | `05_bao-cao/Báo cáo đợt 1/2.docx` |
+| Luận văn Chương 3 | 🔶 có khung + số liệu tĩnh | `05_bao-cao/Chuong3_khung.md` |
+| Quét động (Burp/ZAP/Frida) | ❌ cần máy Mac + emulator | — |
+| Slide bảo vệ | ❌ chưa | `06_slide/` |
+
+## Môi trường lab (máy Mac — Apple Silicon)
+
+- Emulator: Android Studio AVD ARM64, Android 13 (API 33). KHÔNG Genymotion.
+- Target có chủ đích: InsecureBankv2 + backend Flask (port 8888).
+- MobSF/ZAP qua Docker. (Container cloud của Claude KHÔNG chạy được Docker/emulator — các bước này
+  phải chạy trên máy Mac.)
+
+## Chuẩn OWASP
+
+Dùng **OWASP Mobile Top 10 – 2024** và **API Security Top 10 – 2023**. KHÔNG dùng Mobile 2016.
+
+## Ghi chú / Quyết định
+
+- [2026-06-26] Hướng ban đầu: nghiên cứu & benchmark 7 tool; chọn InsecureBankv2.
+- [2026-08-04] Thêm `pipeline.py` (MobSF+ZAP) làm đóng góp kỹ thuật.
+- [2026-09-30] Chạy thật JADX+apktool; phát hiện **đáp án V05 sai** ("DES" → thực tế AES/CBC khoá
+  cứng + IV tĩnh). Cần sửa trong luận văn.
+- [2026-10-03] **ĐỔI TRỌNG TÂM sang xây công cụ `apiscan`.** Viết `static_scan.py`, kiểm chứng trên
+  InsecureBankv2 (recall 100%), chạy thật NewPipe (precision 6% → bài học precision).
+- [ ] **CẦN LÀM NGAY:** trao đổi với thầy Phạm Duy Trung về việc đổi trọng tâm (khác đề cương đã duyệt).
+
+## TODO (xem roadmap chi tiết ở `docs/ROADMAP_TOOL.md`)
+
+- [ ] M1: Hợp nhất `static_scan.py` + `pipeline.py` thành CLI `apiscan`, thêm lọc FP đã biết.
+- [ ] M2: Điểm tin cậy + luật suppression + cấu hình YAML.
+- [ ] M3: Batch scan nhiều APK + dashboard tổng hợp.
+- [ ] M4: Tích hợp động (chỉ app có phép).
+- [ ] M5: Đóng gói + tài liệu + demo; viết Chương 3 hoàn chỉnh từ số liệu thật.

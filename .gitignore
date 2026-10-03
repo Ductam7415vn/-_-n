@@ -1,0 +1,11 @@
+.DS_Store
+~$*.docx
+__pycache__/
+*.pyc
+
+04_code/target-app/OUT_*/
+*.apk
+
+.claude/settings.local.json
+firebase-debug.log
+*.log

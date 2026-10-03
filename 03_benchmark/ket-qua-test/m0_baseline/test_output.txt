@@ -1,0 +1,14 @@
+=== InsecureBankv2 — RECALL (ràng buộc cứng = 100%) ===
+  [OK ] V01 khoá cứng
+  [OK ] V02 cleartext
+  [OK ] V05 mật mã yếu (IV)
+  [OK ] V06 exported
+  [OK ] V07 cửa hậu devlogin
+  [OK ] V11 allowBackup
+  => Recall tĩnh: 100%  (6/6)
+
+=== NewPipe — PRECISION (theo dõi, cần tăng) ===
+  Tổng cảnh báo: 19  |  báo nhầm đã biết còn lại: 8
+  => Precision ước lượng: 58%
+
+PASS: recall InsecureBankv2 = 100%.
