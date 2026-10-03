@@ -141,6 +141,15 @@
     nhiệm cho bitfire (nhà phát triển DAVx5) trước khi đưa chi tiết vào luận văn/slide công khai.** Không kiểm chứng động
     (theo nguyên tắc đồ án: app bên thứ ba chỉ phân tích tĩnh). → `ket-qua-test/m1_holdout4/`
 
+- **2026-10-04 — M1: `CRY-KEYHARD` bằng phân tích luồng trong tệp** (DAVx5/Feeder từ đây thành tập PHÁT TRIỂN)
+  - Chỉ cảnh báo SecretKeySpec khi byte khoá truy về hằng trong cùng tệp: literal chuỗi, mảng byte literal,
+    `.getBytes()`, `Base64.decode`/hex của hằng; lan truyền qua gán (theo phạm vi hàm, tránh trùng tên `bArr` của JADX)
+    và qua tham số (nơi gọi trong tệp truyền hằng vào vị trí k). Mức nâng lên high.
+  - IB giữ 2 TP (khoá field → `keyBytes` → tham số `aes256decrypt/encrypt`). Hết 14/14 FP: Conversations 11, Feeder 3.
+  - Recall IB 6/6. Conversations 18,2% → 27,3%, Feeder 36,8% → 43,8%. **Gộp 9 app thật: 36,2% → 41,8% (38/91)**,
+    macro 42,8%. → `ket-qua-test/m1_cry-keyhard/`
+  - Giới hạn: không theo luồng xuyên tệp (khoá ở lớp Constants dùng ở lớp khác) — phần đó CRY-KEYLIT bắt ở nơi khai báo.
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [ ] Trao đổi GVHD (TRAO_DOI_GVHD.md).

@@ -286,9 +286,9 @@ CODE_RULES = [
      re.compile(r'(String|final\s+String)\s+\w*(key|secret|pass|pwd|token)\w*\s*=\s*'
                 r'"(?![^"]*[(\[{^$\\])[^"]{4,}"', re.I),
      "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*)."),
-    ("CRY-KEYHARD", "M1", "Dùng SecretKeySpec (xem lại nguồn khoá)", "medium",
+    ("CRY-KEYHARD", "M1", "SecretKeySpec dùng khoá bắt nguồn từ hằng viết cứng", "high",
      re.compile(r'SecretKeySpec\('),
-     "Cần kiểm tra keyBytes có bắt nguồn từ chuỗi viết cứng không."),
+     "Byte khoá truy ngược (trong cùng tệp, qua biến/tham số) về literal chuỗi hoặc mảng byte."),
     ("NET-HTTP", "M5", "Chuỗi http:// trong mã (cleartext)", "medium",
      re.compile(r'"http://[^"]*"'),
      "Có thể là endpoint gọi không mã hoá (đã loại URI namespace và mã kiểm tra/nâng cấp http→https)."),
@@ -408,6 +408,129 @@ def is_hardcoded_secret(line: str) -> bool:
     return not (m and is_key_name_constant(m.group(1), m.group(2)))
 
 
+METHOD_HEADER = re.compile(r'^\s*(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:public|private|protected|static|final|'
+                           r'synchronized|native|abstract|strictfp)\s+)*[\w$<>\[\],.? ]+\s+([\w$]+)\s*\(([^)]*)\)'
+                           r'\s*(?:throws\s+[^{]+)?\{\s*$')
+ASSIGNMENT = re.compile(r'(?:^|[;{]\s*|\b(?:final\s+)?[\w$<>\[\].]+\s+)(?:this\.)?([\w$]+)\s*=\s*([^=;][^;]*);')
+BYTE_ARRAY_LIT = re.compile(r'(?:new\s+byte\[\]\s*)?\{[\s\d,\-xXa-fA-F()byte]*\}')
+CAST_PREFIX = re.compile(r'^(?:\(\s*[\w$.]+(?:\[\])?\s*\)\s*)+')
+DERIVE_CALL = re.compile(r'^[\w$.]*?(getBytes|toCharArray|copyOf|copyOfRange|decode\w*|\w*[Hh]ex\w*|\w*Base64\w*)\((.*)\)$')
+
+
+def split_args(args: str) -> list[str]:
+    out, depth, cur, i = [], 0, "", 0
+    while i < len(args):
+        c = args[i]
+        if c == '"':
+            m = STR_LIT.match(args, i)
+            j = m.end() if m else len(args)
+            cur += args[i:j]
+            i = j
+            continue
+        if c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        if c == "," and depth == 0:
+            out.append(cur.strip())
+            cur = ""
+        else:
+            cur += c
+        i += 1
+    if cur.strip():
+        out.append(cur.strip())
+    return out
+
+
+def is_const_expr(expr: str, tainted: set[str]) -> bool:
+    """Biểu thức có giá trị bắt nguồn từ hằng viết cứng (literal / biến đã nhiễm)."""
+    e = CAST_PREFIX.sub("", expr.strip())
+    if STR_LIT.fullmatch(e) and e != '""':
+        return True
+    if BYTE_ARRAY_LIT.fullmatch(e) and re.search(r'\d', e):
+        return True
+    ref = re.fullmatch(r'(?:[\w$]+\.)*([\w$]+)', e)
+    if ref:
+        return ref.group(1) in tainted
+    recv = re.fullmatch(r'(.+?)\.(getBytes|toCharArray)\(.*\)', e)
+    if recv:
+        return is_const_expr(recv.group(1), tainted)
+    call = DERIVE_CALL.match(e)
+    if call:
+        args = split_args(call.group(2))
+        return bool(args) and is_const_expr(args[0], tainted)
+    return False
+
+
+def split_methods(lines: list[str]):
+    """(tên hàm, danh sách tham số, chỉ số dòng thân hàm) + các dòng ngoài hàm (field)."""
+    methods, in_method, i = [], set(), 0
+    while i < len(lines):
+        m = METHOD_HEADER.match(lines[i])
+        if not m:
+            i += 1
+            continue
+        params = [p.split()[-1] for p in split_args(m.group(2)) if p.split()]
+        depth, body, j = 0, [], i
+        while j < len(lines):
+            depth += STR_LIT.sub('""', lines[j]).count("{") - STR_LIT.sub('""', lines[j]).count("}")
+            body.append(j)
+            if depth <= 0 and j > i:
+                break
+            j += 1
+        methods.append((m.group(1), params, body))
+        in_method.update(body)
+        i = j + 1
+    fields = [k for k in range(len(lines)) if k not in in_method]
+    return methods, fields
+
+
+def hardcoded_key_lines(text: str) -> set[int]:
+    """Số dòng (1-based) có SecretKeySpec mà byte khoá truy về hằng viết cứng trong cùng tệp."""
+    if "SecretKeySpec(" not in text:
+        return set()
+    lines = text.splitlines()
+    methods, field_lines = split_methods(lines)
+    fields: set[str] = set()
+    for k in field_lines:
+        for m in ASSIGNMENT.finditer(lines[k]):
+            if is_const_expr(m.group(2), fields):
+                fields.add(m.group(1))
+    tainted_params = {name: set() for name, _, _ in methods}
+    local: dict[int, set[str]] = {}
+    for _ in range(5):
+        changed = False
+        for idx, (name, params, body) in enumerate(methods):
+            env = set(fields) | tainted_params[name]
+            grew = True
+            while grew:
+                grew = False
+                for k in body:
+                    for m in ASSIGNMENT.finditer(lines[k]):
+                        if m.group(1) not in env and is_const_expr(m.group(2), env):
+                            env.add(m.group(1))
+                            grew = True
+            local[idx] = env
+            for callee, cparams, _ in methods:
+                for k in body:
+                    for cm in re.finditer(rf'\b{re.escape(callee)}\(', lines[k]):
+                        args = split_args(log_call_args(lines[k], cm.end()))
+                        for pos, arg in enumerate(args[:len(cparams)]):
+                            if cparams[pos] not in tainted_params[callee] and is_const_expr(arg, env):
+                                tainted_params[callee].add(cparams[pos])
+                                changed = True
+        if not changed:
+            break
+    hits = set()
+    for idx, (_, _, body) in enumerate(methods):
+        for k in body:
+            for sm in re.finditer(r'SecretKeySpec\(', lines[k]):
+                args = split_args(log_call_args(lines[k], sm.end()))
+                if args and is_const_expr(args[0], local.get(idx, fields)):
+                    hits.add(k + 1)
+    return hits
+
+
 HTTP_LIT = re.compile(r'"http://[^"]*"')
 STR_OPS = ('startsWith|endsWith|replace|replaceFirst|replaceAll|contains|equals|equalsIgnoreCase|'
            'indexOf|lastIndexOf|regionMatches|removePrefix|matches')
@@ -490,6 +613,7 @@ def scan_code(jadx_dir: str, app_pkg: str | None) -> tuple[list[Issue], list[str
         loc = rel(jf, base)
         lines = text.splitlines()
         file_is_net = bool(NET_HINT.search(text))
+        key_hits = hardcoded_key_lines(text)
         for i, ln in enumerate(lines, 1):
             for rid, owasp, title, sev, rx, note in CODE_RULES:
                 if build_config and rid != "CRY-KEYLIT":
@@ -502,6 +626,8 @@ def scan_code(jadx_dir: str, app_pkg: str | None) -> tuple[list[Issue], list[str
                     if rid == "STO-EXT" and not builds_external_file_path(ln):
                         continue
                     if rid == "CRY-KEYLIT" and not is_hardcoded_secret(ln):
+                        continue
+                    if rid == "CRY-KEYHARD" and i not in key_hits:
                         continue
                     issues.append(Issue(rid, owasp, title, sev, f"{loc}:{i}",
                                         ln.strip()[:160], note))
