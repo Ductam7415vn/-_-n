@@ -38,6 +38,16 @@
     NET-HTTP, không mất TP, không phát sinh cảnh báo chưa nhãn; endpoint map không đổi (6 / 145).
     → `03_benchmark/ket-qua-test/m1_net-http/`
 
+- **2026-10-03 (phiên 4) — M1: lọc FP `CFG-EXPORT`**
+  - Đọc Manifest bằng XML parser; tính cả exported **ngầm định** (intent-filter + targetSdk<31, provider + targetSdk<17).
+  - Vẫn là cảnh báo: exported không permission mà **không có intent-filter**, hoặc nhận **action tuỳ biến do
+    chính app tự gửi** (`setAction`/`new Intent`) — kênh nội bộ bị mở. Còn lại (LAUNCHER, intent hệ thống/chuẩn,
+    action của app bên thứ ba) chuyển sang mục **`attack_surface`** ("bề mặt tiếp nhận intent") trong JSON/HTML,
+    không tính là lỗ hổng nhưng vẫn liệt kê để rà soát.
+  - Recall IB 6/6 (V06 đủ 6 thành phần; `MyBroadCastReceiver` giữ nhờ app tự gửi `theBroadcast`); precision IB
+    100% (24/24); NewPipe **7,7% (1/13) → 14,3% (1/7)**: hết 6/6 FP CFG-EXPORT, 6 thành phần sang bề mặt.
+    IB phát hiện thêm `LoginActivity` exported ngầm định (LAUNCHER → bề mặt). → `ket-qua-test/m1_cfg-export/`
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [ ] Trao đổi GVHD (TRAO_DOI_GVHD.md).

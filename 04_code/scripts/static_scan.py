@@ -33,6 +33,7 @@ import json
 import os
 import re
 import sys
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass, asdict, field
 
 
@@ -100,16 +101,96 @@ def rel(path: str, base: str) -> str:
 # --------------------------------------------------------------------------- #
 #  1) Phân tích AndroidManifest  (M8, M5)
 # --------------------------------------------------------------------------- #
-def scan_manifest(apktool_dir: str) -> tuple[list[Issue], str | None]:
+def guess_app_pkg(apktool_dir: str) -> str | None:
+    m = re.search(r'package="([^"]+)"', read(os.path.join(apktool_dir, "AndroidManifest.xml")))
+    return m.group(1) if m else None
+
+
+SENT_ACTION_PAT = re.compile(r'(?:setAction\(|new Intent\()"([^"]+)"')
+
+
+def collect_sent_actions(jadx_dir: str, app_pkg: str | None) -> set[str]:
+    """Các action mà CHÍNH app tự gửi (setAction("x") / new Intent("x")) trong mã của app."""
+    sent: set[str] = set()
+    for jf in iter_java(jadx_dir, app_pkg):
+        sent.update(SENT_ACTION_PAT.findall(read(jf)))
+    return sent
+
+
+ANDROID_NS = "{http://schemas.android.com/apk/res/android}"
+LAUNCHER_CATEGORIES = {"android.intent.category.LAUNCHER", "android.intent.category.LEANBACK_LAUNCHER",
+                       "android.intent.category.HOME"}
+COMPONENT_TAGS = ("activity", "activity-alias", "service", "receiver", "provider")
+
+
+def classify_exported(xml: str, target_sdk: int | None, sent_actions: set[str]):
+    """Tách thành phần exported thành (cảnh báo, bề mặt tiếp nhận intent).
+
+    Cảnh báo: exported không có permission mà không có intent-filter (không có lý do để mở),
+    hoặc nhận action tuỳ biến mà chính app tự gửi (kênh nội bộ bị mở ra ngoài).
+    Bề mặt: exported để nhận intent của hệ thống / intent chuẩn công khai / giao thức của app bên
+    thứ ba — có lý do để mở, không tính là lỗ hổng nhưng vẫn liệt kê để rà soát xử lý đầu vào.
+    Trước targetSdk 31, thành phần có intent-filter mà không khai báo exported được export ngầm định;
+    provider được export ngầm định khi targetSdk < 17.
+    """
+    found = []
+    try:
+        root = ET.fromstring(xml)
+    except ET.ParseError:
+        return found
+    app = root.find("application")
+    if app is None:
+        return found
+    for comp in app:
+        if comp.tag not in COMPONENT_TAGS:
+            continue
+        attr = lambda k: comp.get(ANDROID_NS + k)
+        if attr("enabled") == "false":
+            continue
+        filters = comp.findall("intent-filter")
+        exported = attr("exported")
+        if exported is None:
+            if comp.tag == "provider":
+                implicit = target_sdk is not None and target_sdk < 17
+            else:
+                implicit = bool(filters) and target_sdk is not None and target_sdk < 31
+            if not implicit:
+                continue
+            how = "ngầm định"
+        elif exported == "false":
+            continue
+        else:
+            how = "khai báo"
+        if attr("permission") or (comp.tag == "provider" and attr("readPermission") and attr("writePermission")):
+            continue
+        actions = [a.get(ANDROID_NS + "name") or "" for f in filters for a in f.findall("action")]
+        categories = {c.get(ANDROID_NS + "name") for f in filters for c in f.findall("category")}
+        found.append((comp.tag, attr("name") or comp.tag, how, actions, categories))
+
+    issues, surface = [], []
+    for tag, name, how, actions, categories in found:
+        internal = [a for a in actions if a in sent_actions and not a.startswith("android.")]
+        if not actions or internal:
+            issues.append((tag, name, how, internal))
+            continue
+        custom = [a for a in actions if not a.startswith("android.")]
+        if custom:
+            reason = "Nhận action của app bên thứ ba (app không tự gửi action này)"
+        elif "android.intent.action.MAIN" in actions and categories & LAUNCHER_CATEGORIES:
+            reason = "Điểm vào ứng dụng (MAIN/LAUNCHER) — bắt buộc exported"
+        else:
+            reason = "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào"
+        surface.append({"component": name, "type": tag, "exported": how,
+                        "actions": actions, "reason": reason})
+    return issues, surface
+
+
+def scan_manifest(apktool_dir: str, sent_actions: set[str] | None = None) -> tuple[list[Issue], list[dict]]:
     issues: list[Issue] = []
     mpath = os.path.join(apktool_dir, "AndroidManifest.xml")
     xml = read(mpath)
     if not xml:
-        return issues, None
-
-    # đoán gói ứng dụng
-    m = re.search(r'package="([^"]+)"', xml)
-    app_pkg = m.group(1) if m else None
+        return issues, []
 
     def line_of(substr_regex: str) -> int:
         for i, ln in enumerate(xml.splitlines(), 1):
@@ -138,24 +219,30 @@ def scan_manifest(apktool_dir: str) -> tuple[list[Issue], str | None]:
     yml = read(os.path.join(apktool_dir, "apktool.yml"))
     mt = re.search(r'targetSdkVersion:\s*["\']?(\d+)', yml) \
         or re.search(r'targetSdkVersion="(\d+)"', xml)
-    if mt and int(mt.group(1)) < 28:
+    target_sdk = int(mt.group(1)) if mt else None
+    if target_sdk is not None and target_sdk < 28:
         issues.append(Issue("NET-SDK", "M5",
-                            f"targetSdk={mt.group(1)} (<28): cleartext HTTP được phép mặc định",
-                            "medium", "apktool.yml", f"targetSdkVersion={mt.group(1)}",
+                            f"targetSdk={target_sdk} (<28): cleartext HTTP được phép mặc định",
+                            "medium", "apktool.yml", f"targetSdkVersion={target_sdk}",
                             "Từ Android 9 (SDK 28) cleartext mới bị chặn mặc định."))
 
-    # exported components không có permission
-    for m2 in re.finditer(r'<(activity|service|receiver|provider)\b[^>]*android:exported="true"[^>]*>', xml):
-        tag = m2.group(0)
-        if "android:permission" in tag:
-            continue
-        nm = re.search(r'android:name="([^"]+)"', tag)
-        comp = nm.group(1) if nm else m2.group(1)
+    exported, surface = classify_exported(xml, target_sdk, sent_actions or set())
+    for tag, comp, how, internal in exported:
+        line = line_of(f'android:name="{re.escape(comp)}"')
+        if internal:
+            note = (f"Nhận action {', '.join(internal)} mà chính app tự gửi — kênh nội bộ, "
+                    "app khác cũng gửi được.")
+        else:
+            note = "Không có intent-filter: không có lý do để app khác gọi trực tiếp."
+        if how == "ngầm định":
+            note += f" Exported ngầm định do targetSdk={target_sdk}."
         issues.append(Issue("CFG-EXPORT", "M8",
                             f"Thành phần exported không bảo vệ: {comp.split('.')[-1]}",
-                            "high", f"AndroidManifest.xml:{line_of(re.escape(comp[:40]))}",
-                            comp, "Thành phần khác trên máy có thể gọi trực tiếp."))
-    return issues, app_pkg
+                            "high", f"AndroidManifest.xml:{line}", comp, note))
+    for s in surface:
+        line = line_of('android:name="' + re.escape(s["component"]) + '"')
+        s["location"] = f"AndroidManifest.xml:{line}"
+    return issues, surface
 
 
 # --------------------------------------------------------------------------- #
@@ -308,7 +395,7 @@ def scan_code(jadx_dir: str, app_pkg: str | None) -> tuple[list[Issue], list[str
 SEV_RANK = {"high": 3, "medium": 2, "low": 1, "info": 0}
 
 
-def to_html(issues: list[Issue], endpoints: list[str], meta: dict) -> str:
+def to_html(issues: list[Issue], endpoints: list[str], meta: dict, surface: list[dict] | None = None) -> str:
     by = {}
     for it in issues:
         by.setdefault(it.owasp, []).append(it)
@@ -329,6 +416,16 @@ def to_html(issues: list[Issue], endpoints: list[str], meta: dict) -> str:
                         f"<td style='font-size:12px;color:#475467'>{html.escape((it.evidence or '')[:90])}"
                         f"{'<br><i>'+html.escape(it.note)+'</i>' if it.note else ''}</td></tr>")
     eps = "".join(f"<li style='font-family:monospace;font-size:12px'>{html.escape(e)}</li>" for e in endpoints[:200])
+    surf = "".join(
+        f"<tr><td style='font-family:monospace;font-size:12px'>{html.escape(x['component'])}<br>"
+        f"<span style='color:#98a2b3'>{html.escape(x['type'])} · exported {html.escape(x['exported'])} · "
+        f"{html.escape(x['location'])}</span></td>"
+        f"<td style='font-size:12px'>{html.escape(x['reason'])}<br>"
+        f"<span style='font-family:monospace;color:#475467'>{html.escape(', '.join(x['actions']))}</span></td></tr>"
+        for x in surface or [])
+    surf_box = (f'<div class="box"><b>Bề mặt tiếp nhận intent</b> ({len(surface)} thành phần exported có lý do — '
+                f'không tính là lỗ hổng, cần rà soát cách xử lý dữ liệu đầu vào)'
+                f'<table style="margin-top:8px">{surf}</table></div>') if surface else ""
     return f"""<!doctype html><html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Phân tích tĩnh — {html.escape(meta.get('app',''))}</title>
 <style>body{{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#f7f8fa;color:#1a2233;margin:0}}
@@ -340,6 +437,7 @@ tr.g td{{background:#f0f4f9}}.box{{background:#fff;border:1px solid #e4e7ec;bord
 <h1>Báo cáo phân tích tĩnh Android — {html.escape(meta.get('app','—'))}</h1>
 <div class="s">Phân tích CHỈ ĐỌC tệp APK · {len(issues)} cảnh báo · {len(endpoints)} endpoint · {html.escape(meta.get('time',''))}</div>
 <table><thead><tr><th>Mức</th><th>Cảnh báo</th><th>Vị trí</th><th>Bằng chứng / ghi chú</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
+{surf_box}
 <div class="box"><b>Bản đồ endpoint phát hiện trong mã</b> (dùng định hướng kiểm thử có phép; bản thân chưa phải lỗ hổng)<ul>{eps}</ul></div>
 <p class="foot">Công cụ dựa trên dấu hiệu tĩnh, có thể báo nhầm — mọi cảnh báo cần người kiểm tra xác minh theo tệp:dòng.
 Công cụ không thực hiện tấn công và không gửi yêu cầu mạng tới máy chủ ứng dụng.</p></div></body></html>"""
@@ -355,8 +453,8 @@ def main(argv=None):
     a = p.parse_args(argv)
 
     import datetime
-    man_issues, guessed = scan_manifest(a.apktool)
-    app_pkg = a.app_pkg or guessed
+    app_pkg = a.app_pkg or guess_app_pkg(a.apktool)
+    man_issues, surface = scan_manifest(a.apktool, collect_sent_actions(a.jadx, app_pkg))
     nsc_issues = scan_nsc(a.apktool)
     code_issues, endpoints = scan_code(a.jadx, app_pkg)
     issues = man_issues + nsc_issues + code_issues
@@ -364,9 +462,9 @@ def main(argv=None):
     meta = {"app": app_pkg or "?", "time": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")}
     with open(a.out_json, "w", encoding="utf-8") as f:
         json.dump({"meta": meta, "issues": [asdict(i) for i in issues],
-                   "endpoints": endpoints}, f, ensure_ascii=False, indent=2)
+                   "attack_surface": surface, "endpoints": endpoints}, f, ensure_ascii=False, indent=2)
     with open(a.out_html, "w", encoding="utf-8") as f:
-        f.write(to_html(issues, endpoints, meta))
+        f.write(to_html(issues, endpoints, meta, surface))
 
     # tóm tắt ra màn hình
     from collections import Counter
@@ -375,6 +473,7 @@ def main(argv=None):
     print(f"Gói ứng dụng: {app_pkg}")
     print(f"Tổng cảnh báo: {len(issues)}  |  theo mức: {dict(bys)}")
     print(f"Theo OWASP: {dict(sorted(byo.items()))}")
+    print(f"Bề mặt tiếp nhận intent (không tính cảnh báo): {len(surface)}")
     print(f"Endpoint phát hiện: {len(endpoints)}")
     print(f"Đã ghi: {a.out_json}, {a.out_html}")
     return 0
