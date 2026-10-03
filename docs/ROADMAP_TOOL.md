@@ -57,6 +57,7 @@ benchmark tĩnh.
 | Precision trên NewPipe (nhãn gán tay) | 33,3% (1/3) — baseline M0: 5,3% (1/19) | ≥ 50% |
 | Precision gộp 3 app thật (NewPipe, Tusky, K-9) | 35,7% (5/14) — khi mới thêm 2 app: 17,2% (5/29) | ≥ 50% |
 | Số app thật đã chạy | 5 (NewPipe, Tusky, K-9 Mail + holdout AntennaPod, Nextcloud) | ≥ 3 |
-| **Precision holdout** (app chưa dùng để chỉnh luật) | **5,3% (9/169)** — AntennaPod 3,9%, Nextcloud 10,0% | ≥ 50% |
+| **Precision holdout** (app chưa dùng để chỉnh luật) | đợt 2 (AntennaPod, Nextcloud) trước khi sửa luật: **5,3% (9/169)** — cần holdout đợt 3 | ≥ 50% |
+| Precision gộp 5 app thật (tập phát triển) | 34,9% (15/43) | ≥ 50% |
 | Một lệnh ra báo cáo | chưa (2 script rời) | có |
 | Điểm tin cậy | chưa | có |

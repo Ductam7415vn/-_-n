@@ -285,7 +285,7 @@ CODE_RULES = [
     ("CRY-KEYLIT", "M1", "Khoá/bí mật viết cứng dạng chuỗi", "high",
      re.compile(r'(String|final\s+String)\s+\w*(key|secret|pass|pwd|token)\w*\s*=\s*'
                 r'"(?![^"]*[(\[{^$\\])[^"]{4,}"', re.I),
-     "Chuỗi bí mật nhúng thẳng trong mã (đã loại biểu thức chính quy / hằng PATTERN)."),
+     "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*)."),
     ("CRY-KEYHARD", "M1", "Dùng SecretKeySpec (xem lại nguồn khoá)", "medium",
      re.compile(r'SecretKeySpec\('),
      "Cần kiểm tra keyBytes có bắt nguồn từ chuỗi viết cứng không."),
@@ -372,6 +372,42 @@ def builds_external_file_path(line: str) -> bool:
     return bool(EXT_FILE_PATH.search(line))
 
 
+STRING_DECL = re.compile(r'String\s+(\w+)\s*=\s*"((?:\\.|[^"\\])*)"')
+SQL_FRAGMENT = re.compile(r'\b(PRIMARY KEY|NOT NULL|AUTOINCREMENT|INTEGER|SELECT|FROM|WHERE|AS)\b')
+NAME_LIKE_VALUE = re.compile(r'[A-Za-z][A-Za-z0-9_.\-]*')
+QUALIFIED_NAME = re.compile(r'[a-z][a-z0-9_]*(\.[A-Za-z0-9_]+){2,}')
+KEY_NAME_PREFIX = re.compile(r'(KEY|PREF|EXTRA|ARG|COLUMN|COL)_')
+SECRET_WORDS = {"key", "keys", "pass", "password", "passwd", "pwd", "secret", "token", "api"}
+
+
+def _words(s: str) -> set[str]:
+    return {w.lower() for w in re.findall(r'[A-Z]?[a-z]+|[A-Z]+(?![a-z])', s)
+            if len(w) >= 3 and w.lower() not in SECRET_WORDS}
+
+
+def is_key_name_constant(ident: str, value: str) -> bool:
+    """Hằng là TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, câu SQL) chứ không phải bí mật.
+
+    Chỉ áp cho giá trị dạng định danh (không dấu cách, không có dãy ≥3 chữ số) — bí mật dạng câu
+    như "This is the super secret key 123" hay chuỗi ngẫu nhiên nhiều số vẫn bị cảnh báo.
+    """
+    if SQL_FRAGMENT.search(value):
+        return True
+    if not NAME_LIKE_VALUE.fullmatch(value) or re.search(r'\d{3,}', value):
+        return False
+    if QUALIFIED_NAME.fullmatch(value) or KEY_NAME_PREFIX.match(ident):
+        return True
+    ident_flat = re.sub(r'[^a-z0-9]', '', ident.lower())
+    value_flat = re.sub(r'[^a-z0-9]', '', value.lower())
+    return (any(w in ident_flat for w in _words(value))
+            or any(w in value_flat for w in _words(ident)))
+
+
+def is_hardcoded_secret(line: str) -> bool:
+    m = STRING_DECL.search(line)
+    return not (m and is_key_name_constant(m.group(1), m.group(2)))
+
+
 HTTP_LIT = re.compile(r'"http://[^"]*"')
 STR_OP_ON_BARE_HTTP = re.compile(
     r'\b(startsWith|endsWith|replace|replaceFirst|replaceAll|contains|equals|equalsIgnoreCase|'
@@ -408,8 +444,10 @@ def scan_code(jadx_dir: str, app_pkg: str | None) -> tuple[list[Issue], list[str
 
     for jf in iter_java(jadx_dir, app_pkg):
         bn = os.path.basename(jf)
-        if bn in ("BuildConfig.java", "R.java") or bn.startswith("R$"):
+        if bn == "R.java" or bn.startswith("R$"):
             continue  # tệp sinh tự động, nhiều nhiễu
+        # BuildConfig sinh tự động nhưng hay chứa khoá API — chỉ xét CRY-KEYLIT
+        build_config = bn == "BuildConfig.java"
         text = read(jf)
         if not text:
             continue
@@ -418,6 +456,8 @@ def scan_code(jadx_dir: str, app_pkg: str | None) -> tuple[list[Issue], list[str
         file_is_net = bool(NET_HINT.search(text))
         for i, ln in enumerate(lines, 1):
             for rid, owasp, title, sev, rx, note in CODE_RULES:
+                if build_config and rid != "CRY-KEYLIT":
+                    continue
                 if rx.search(ln):
                     if rid == "NET-HTTP" and not has_cleartext_http(ln):
                         continue
@@ -425,8 +465,12 @@ def scan_code(jadx_dir: str, app_pkg: str | None) -> tuple[list[Issue], list[str
                         continue
                     if rid == "STO-EXT" and not builds_external_file_path(ln):
                         continue
+                    if rid == "CRY-KEYLIT" and not is_hardcoded_secret(ln):
+                        continue
                     issues.append(Issue(rid, owasp, title, sev, f"{loc}:{i}",
                                         ln.strip()[:160], note))
+            if build_config:
+                continue
             # khoá dịch vụ công khai (ghi chú báo nhầm)
             for km in API_KEY_PAT.finditer(ln):
                 issues.append(Issue("KEY-SERVICE", "M1",

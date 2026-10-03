@@ -96,6 +96,16 @@
     không bắt. Ghi ở `known_false_negatives` trong file nhãn.
   - Recall IB 6/6 giữ nguyên. → `ket-qua-test/m1_holdout2/` (`test_output_all.txt`, `test_output_holdout.txt`)
 
+- **2026-10-04 — M1: lọc FP `CRY-KEYLIT`** (AntennaPod/Nextcloud từ đây thành tập PHÁT TRIỂN, không còn holdout)
+  - Bỏ qua hằng là TÊN khoá khi giá trị dạng định danh (không dấu cách, không dãy ≥3 chữ số): câu SQL, tên đủ
+    package, tên biến `KEY_/PREF_/EXTRA_/ARG_/COLUMN_*`, hoặc giá trị trùng từ với tên biến (trừ key/pass/token…).
+    Passphrase có dấu cách (IB) và chuỗi ngẫu nhiên nhiều số vẫn bị bắt.
+  - CRY-KEYLIT quét thêm `BuildConfig.java` (các luật khác vẫn bỏ qua) → bắt được API key PodcastIndex của
+    AntennaPod (FN trước đó) → gán TP. Secret đi kèm (literal trong `sha1(...)`) vẫn là FN đã biết.
+  - Hết 141/141 FP CRY-KEYLIT; recall IB 6/6; không mất TP. AntennaPod 3,9% → 30,0% (6/20), Nextcloud 10,0% →
+    44,4% (4/9). **Gộp 5 app thật: 34,9% (15/43)**, macro 35,1%. → `ket-qua-test/m1_cry-keylit/`
+  - Lưu ý phương pháp: cả 5 app thật đều đã dùng để chỉnh luật → cần holdout mới để đo tổng quát hoá.
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [ ] Trao đổi GVHD (TRAO_DOI_GVHD.md).

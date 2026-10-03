@@ -7,10 +7,10 @@
   "definition": "Định nghĩa: TP = cảnh báo chỉ đúng một điểm yếu bảo mật có thật (đối chiếu mã/manifest). FP = không phải lỗ hổng; fp_type: 'pattern' = khớp mẫu sai, 'intended' = hành vi cố ý/bắt buộc của app.",
   "known_false_negatives": [
     {
-      "what": "API key + secret PodcastIndex nhúng cứng (key trong BuildConfig.PODCASTINDEX_API_KEY, secret là literal trong lời gọi sha1(...))",
+      "what": "API secret PodcastIndex là chuỗi literal truyền thẳng vào sha1(...) (không gán vào biến)",
       "where": "de/danoeh/antennapod/net/discovery/PodcastIndexPodcastSearcher.java:91",
-      "why_missed": "CRY-KEYLIT chỉ bắt dạng khai báo String xKey = \"...\" và bỏ qua BuildConfig.java",
-      "severity_note": "Thấp: khoá API công khai cho dịch vụ tra cứu podcast, rủi ro lạm dụng hạn mức"
+      "why_missed": "CRY-KEYLIT chỉ bắt dạng khai báo String x = \"...\"; literal nằm trong biểu thức không có tên biến gợi ý",
+      "severity_note": "Thấp: đi cặp với API key ở BuildConfig (đã bắt từ 2026-10-04)"
     }
   ],
   "labels": [
@@ -1040,6 +1040,13 @@
       "label": "FP",
       "fp_type": "pattern",
       "reason": "Hằng TÊN khoá (khoá SharedPreferences/Bundle, tên cột DB, nhãn) — giá trị không phải bí mật; luật khớp chữ 'key/pass/token' trong tên biến"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "file": "de/danoeh/antennapod/net/discovery/BuildConfig.java",
+      "evidence": "public static final String PODCASTINDEX_API_KEY = \"XTMMQGA2YZ4WJUBYY4HK\";",
+      "label": "TP",
+      "reason": "API key PodcastIndex nhúng cứng trong BuildConfig — trích được từ APK. Rủi ro thấp (khoá dịch vụ tra cứu podcast, lạm dụng hạn mức). Gán nhãn 2026-10-04 khi CRY-KEYLIT bắt đầu quét BuildConfig"
     }
   ]
 }
