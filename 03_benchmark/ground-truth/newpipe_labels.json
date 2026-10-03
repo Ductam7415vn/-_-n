@@ -155,6 +155,14 @@
       "label": "FP",
       "fp_type": "pattern",
       "reason": "Mã NÂNG CẤP http→https (code bảo mật tốt)"
+    },
+    {
+      "rule_id": "STO-EXT",
+      "file": "org/schabi/newpipe/player/helper/PlayerDataSource.java",
+      "evidence": "File file = new File(playerService.getExternalCacheDir(), \"exoplayer\");",
+      "label": "FP",
+      "fp_type": "intended",
+      "reason": "Thư mục cache ExoPlayer (video công khai) trong cache ngoài riêng của app, không chứa dữ liệu nhạy cảm. Gán nhãn 2026-10-04 khi mở rộng STO-EXT phủ getExternalCacheDir"
     }
   ]
 }

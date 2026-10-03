@@ -18,7 +18,7 @@ OUTPUT dùng được**:
 
 1. Một lệnh: `apiscan scan app.apk` → ra báo cáo + endpoint map + JSON.
 2. **Giữ recall 100%** trên nhóm lỗ hổng tĩnh của InsecureBankv2 (đáp án V01–V12).
-3. **Tăng precision trên app thật**: baseline NewPipe 5,3% = 1/19 theo nhãn gán tay, hiện 16,7% = 1/6 sau lọc `NET-HTTP` + `CFG-EXPORT` + `LOG-SENS`; gộp 3 app thật (+Tusky, K-9 Mail) 26,3% = 5/19. Mục tiêu ≥ 50% sau khi
+3. **Tăng precision trên app thật**: baseline NewPipe 5,3% = 1/19 theo nhãn gán tay, hiện 33,3% = 1/3 sau lọc `NET-HTTP` + `CFG-EXPORT` + `LOG-SENS` + `STO-EXT`; gộp 3 app thật (+Tusky, K-9 Mail) 35,7% = 5/14. Mục tiêu ≥ 50% sau khi
    thêm lọc + điểm tin cậy.
 4. Chạy được batch nhiều APK, có bảng tổng hợp.
 5. (Tùy chọn, chỉ khi có phép chủ app) tích hợp quét động qua `pipeline.py` (MobSF + ZAP).

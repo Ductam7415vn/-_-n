@@ -296,8 +296,8 @@ CODE_RULES = [
      re.compile(r'\bLog\.(?:[dveiw]|wtf)\(.*(password|passwd|pwd|token|secret|username|credential)', re.I),
      "Log in ra giá trị nhạy cảm (không tính thông điệp cố định chỉ chứa từ khoá); bản phát hành nên loại bỏ."),
     ("STO-EXT", "M9", "Ghi dữ liệu ra bộ nhớ ngoài", "medium",
-     re.compile(r'getExternalStorage|getExternalFilesDir|EXTERNAL_STORAGE'),
-     "Bộ nhớ ngoài có thể bị app khác đọc trên thiết bị cũ."),
+     re.compile(r'getExternal(?:Storage|FilesDir|CacheDir)|EXTERNAL_STORAGE'),
+     "App tự tạo đường dẫn tệp trong bộ nhớ ngoài — app khác có thể đọc/ghi trên thiết bị cũ."),
     ("STO-PREF-WORLD", "M9", "SharedPreferences chế độ WORLD_READABLE/WRITEABLE", "high",
      re.compile(r'getSharedPreferences\([^,]+,\s*(1|2|MODE_WORLD)'),
      "Mode 1/2 cho app khác đọc/ghi."),
@@ -358,6 +358,20 @@ def logs_sensitive_value(line: str) -> bool:
     return False
 
 
+EXT_DIR = (r'[\w.]*(?:getExternalStorageDirectory\(\)|getExternalStoragePublicDirectory\([^()]*\)|'
+           r'getExternal(?:Files|Cache)Dirs?\([^()]*\))(?:\.(?:getPath|getAbsolutePath|toString)\(\))?')
+EXT_FILE_PATH = re.compile(rf'new File\(\s*{EXT_DIR}\s*,|{EXT_DIR}\s*\+|\+\s*{EXT_DIR}')
+
+
+def builds_external_file_path(line: str) -> bool:
+    """Dòng ghép thư mục bộ nhớ ngoài với một tên tệp (app tự tạo tệp ở vùng dùng chung).
+
+    Bỏ qua tham chiếu thư mục trơn (gốc cho bộ chọn tệp, so sánh đường dẫn) và chuỗi tên quyền
+    *_EXTERNAL_STORAGE. Đường dẫn ghép qua nhiều dòng sẽ bị bỏ sót (cần phân tích luồng dữ liệu).
+    """
+    return bool(EXT_FILE_PATH.search(line))
+
+
 HTTP_LIT = re.compile(r'"http://[^"]*"')
 STR_OP_ON_BARE_HTTP = re.compile(
     r'\b(startsWith|endsWith|replace|replaceFirst|replaceAll|contains|equals|equalsIgnoreCase|'
@@ -408,6 +422,8 @@ def scan_code(jadx_dir: str, app_pkg: str | None) -> tuple[list[Issue], list[str
                     if rid == "NET-HTTP" and not has_cleartext_http(ln):
                         continue
                     if rid == "LOG-SENS" and not logs_sensitive_value(ln):
+                        continue
+                    if rid == "STO-EXT" and not builds_external_file_path(ln):
                         continue
                     issues.append(Issue(rid, owasp, title, sev, f"{loc}:{i}",
                                         ln.strip()[:160], note))

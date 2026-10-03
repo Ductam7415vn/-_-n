@@ -70,6 +70,16 @@
     Không phát sinh cảnh báo mới; endpoint không đổi. → `ket-qua-test/m1_log-sens/`
   - Giới hạn: chỉ xét `Log.*` trên một dòng; chưa xét Timber/println/logger tuỳ biến.
 
+- **2026-10-04 — M1: lọc FP `STO-EXT`**
+  - Chỉ cảnh báo khi dòng GHÉP thư mục bộ nhớ ngoài với tên tệp (`new File(ext, name)`, `ext + "/..."`,
+    `"file://" + ext`) — app tự tạo tệp ở vùng dùng chung. Bỏ qua tham chiếu thư mục trơn (gốc bộ chọn tệp,
+    so sánh đường dẫn) và chuỗi tên quyền `*_EXTERNAL_STORAGE`. Mở rộng phủ `getExternalCacheDir`.
+  - Mở rộng phủ sinh 1 cảnh báo mới trên NewPipe (`PlayerDataSource` cache ExoPlayer) → gán nhãn FP.
+  - Recall IB 6/6 (4 STO-EXT V04 giữ nguyên); NewPipe 16,7% → 33,3% (1/3), Tusky 16,7% → 25,0% (1/4), K-9
+    42,9% (không đổi). **Gộp 3 app thật: 26,3% → 35,7% (5/14)**, macro 33,7%. → `ket-qua-test/m1_sto-ext/`
+  - Giới hạn: đường dẫn ghép qua nhiều dòng (biến trung gian) bị bỏ sót; rà 3 app thật không thấy tệp nào vừa
+    lấy thư mục ngoài vừa ghi tệp. Không theo dõi biến vì sẽ đưa lại FP (`StoredFileHelper` của NewPipe).
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [ ] Trao đổi GVHD (TRAO_DOI_GVHD.md).
