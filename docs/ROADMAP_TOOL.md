@@ -55,6 +55,7 @@ benchmark tĩnh.
 |---|---|---|
 | Recall tĩnh trên InsecureBankv2 | 100% | giữ 100% |
 | Precision trên NewPipe (nhãn gán tay) | 14,3% (1/7) — baseline M0: 5,3% (1/19) | ≥ 50% |
-| Số app thật đã chạy | 1 (NewPipe) | ≥ 3 |
+| Precision gộp 3 app thật (NewPipe, Tusky, K-9) | 17,2% (5/29) | ≥ 50% |
+| Số app thật đã chạy | 3 (NewPipe, Tusky, K-9 Mail) | ≥ 3 |
 | Một lệnh ra báo cáo | chưa (2 script rời) | có |
 | Điểm tin cậy | chưa | có |

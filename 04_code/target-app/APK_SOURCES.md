@@ -4,10 +4,14 @@
 |---|---|---|---|
 | `InsecureBankv2.apk` | InsecureBankv2 (có chủ đích) | `raw.githubusercontent.com/dineshshetty/Android-InsecureBankv2/master/InsecureBankv2.apk` | `b18af2a0e44d7634bbcdf93664d9c78a2695e050393fcfbb5e8b91f902d194a4` |
 | `org.schabi.newpipe_1015.apk` | NewPipe 0.29.1 | `f-droid.org/repo/org.schabi.newpipe_1015.apk` | `1d66d19eedbab969b1be2e44e0ea35f5f8921cbe83b5c5ac810767ca1a84b7e8` |
+| `com.keylesspalace.tusky_142.apk` | Tusky 32.2 (client Mastodon) | `f-droid.org/repo/com.keylesspalace.tusky_142.apk` | `3e8fcc49a80d4c30ab6f6037e51402c77e2694d27ec19ae5b8a93cd08b6caffa` |
+| `com.fsck.k9_39045.apk` | K-9 Mail 23.1 | `f-droid.org/repo/com.fsck.k9_39045.apk` | `a9a6d4219fe44bfb4e47693efa973c0c173741074193d8e9d7e37a354e7aafca` |
 
-Giải nén lại (thư mục `OUT_*` không commit):
+Giải nén lại (thư mục `OUT_*` không commit). Tusky/K-9 giải nén bằng apktool 3.0.3 + JADX 1.5.6:
 
 ```bash
 apktool d -f -o OUT_IB/apktool InsecureBankv2.apk && jadx -d OUT_IB/jadx InsecureBankv2.apk
 apktool d -f -o OUT_NP/apktool org.schabi.newpipe_1015.apk && jadx -d OUT_NP/jadx org.schabi.newpipe_1015.apk
+apktool d -f -o OUT_TU/apktool com.keylesspalace.tusky_142.apk && jadx -d OUT_TU/jadx com.keylesspalace.tusky_142.apk
+apktool d -f -o OUT_K9/apktool com.fsck.k9_39045.apk && jadx -d OUT_K9/jadx com.fsck.k9_39045.apk
 ```

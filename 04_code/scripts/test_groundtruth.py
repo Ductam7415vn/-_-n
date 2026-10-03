@@ -119,7 +119,7 @@ def evaluate_precision(name, issues, labels_path):
             print(f"    - {i['rule_id']} {i['location']} | {i.get('evidence', '')[:90]}")
     for lb in lost_tp:
         print(f"  [MẤT TP] {lb['rule_id']} {lb['file']} | {lb['evidence'][:80]}")
-    return lost_tp
+    return lost_tp, tp, fp, len(unlabeled)
 
 
 def main():
@@ -145,14 +145,26 @@ def main():
     for name, pred in IB_BONUS.items():
         print(f"  [{'+  ' if pred(ib) else '-  '}] (thêm) {name}")
 
-    lost = evaluate_precision("InsecureBankv2", ib, a.ib_labels)
+    lost = evaluate_precision("InsecureBankv2", ib, a.ib_labels)[0]
     runs = list(a.eval)
     if a.newpipe_json:
         runs.insert(0, (a.newpipe_json, a.newpipe_labels))
+    real = []
     for result_json, labels_json in runs:
         with open(labels_json, encoding="utf-8") as f:
             app = json.load(f).get("app", result_json)
-        lost += evaluate_precision(app, load(result_json), labels_json)
+        lost_tp, tp, fp, unl = evaluate_precision(app, load(result_json), labels_json)
+        lost += lost_tp
+        real.append((app, tp, fp, unl))
+
+    if len(real) > 1:
+        tp, fp, unl = (sum(r[i] for r in real) for i in (1, 2, 3))
+        print(f"\n=== TỔNG {len(real)} APP THẬT ({', '.join(r[0] for r in real)}) ===")
+        print(f"  TP: {tp}  FP: {fp}  chưa gán nhãn: {unl}")
+        if tp + fp:
+            print(f"  => Precision gộp (micro): {tp / (tp + fp) * 100:.1f}%  ({tp}/{tp + fp})")
+            per_app = [r[1] / (r[1] + r[2]) for r in real if r[1] + r[2]]
+            print(f"  => Precision trung bình theo app (macro): {sum(per_app) / len(per_app) * 100:.1f}%")
 
     failed = False
     if missed:

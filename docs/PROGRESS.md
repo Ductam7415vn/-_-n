@@ -48,6 +48,19 @@
     100% (24/24); NewPipe **7,7% (1/13) → 14,3% (1/7)**: hết 6/6 FP CFG-EXPORT, 6 thành phần sang bề mặt.
     IB phát hiện thêm `LoginActivity` exported ngầm định (LAUNCHER → bề mặt). → `ket-qua-test/m1_cfg-export/`
 
+- **2026-10-03 (phiên 5) — thêm 2 app thật làm tập kiểm tra độc lập (holdout)**
+  - Tải từ F-Droid: Tusky 32.2 (`com.keylesspalace.tusky_142.apk`), K-9 Mail 23.1 (`com.fsck.k9_39045.apk`);
+    SHA-256 ở `04_code/target-app/APK_SOURCES.md`. Chỉ phân tích tĩnh.
+  - Gán nhãn tay 22 cảnh báo → `ground-truth/tusky_labels.json` (1 TP/6), `k9mail_labels.json` (3 TP/16).
+  - Precision: NewPipe 14,3% (1/7), Tusky 16,7% (1/6), K-9 18,8% (3/16) → **gộp 17,2% (5/29)**, macro 16,6%.
+    Trên 2 app holdout (chưa dùng để viết luật): 18,2% (4/22). → `ket-qua-test/m1_4apps/`
+  - FP trên holdout theo luật: LOG-SENS 9 (thông điệp tĩnh chứa 'token'), CRY-HASH 2 (MD5 do giao thức
+    CRAM-MD5/APOP), NET-HTTP 2 (replace bị R8 đổi tên; link hiển thị), STO-EXT 2, NET-NSC 1 (domain-config
+    .onion), WEB-JS 1, CFG-EXPORT 1 (provider tự kiểm tra chữ ký trong mã).
+  - TP đáng chú ý: Tusky `CropImageActivity` (thư viện CanHub) exported không cần thiết; K-9 cho phép
+    cleartext toàn cục + tin CA người dùng.
+  - Giới hạn: K-9 có mã ở `app.k9mail.*`, `net.thunderbird.*` nhưng chỉ quét `com.fsck.k9` (package manifest).
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [ ] Trao đổi GVHD (TRAO_DOI_GVHD.md).
