@@ -12,6 +12,8 @@
 | `org.jellyfin.mobile_2070399.apk` | Jellyfin 2.7.3 | `f-droid.org/repo/org.jellyfin.mobile_2070399.apk` | `f9f4b3ab46cc9434df811194c2d4351417f4db83a4c1a0facd0a662d69533f7f` |
 | `at.bitfire.davdroid_405200005.apk` | DAVx5 4.5.20-ose | `f-droid.org/repo/at.bitfire.davdroid_405200005.apk` | `df387d8b3ddc3730d88d2bfea939aadb8906cc6cff7de46385a7751d1b536462` |
 | `com.nononsenseapps.feeder_4113.apk` | Feeder 2.23.2 | `f-droid.org/repo/com.nononsenseapps.feeder_4113.apk` | `0aa5eb094f94ca29ab7956d75b9e5d7c19785ebdac74b9ae512930084338bf3c` |
+| `com.beemdevelopment.aegis_82.apk` | Aegis 3.4.3 | `f-droid.org/repo/com.beemdevelopment.aegis_82.apk` | `0eecec45de0da3ff1358004b51e2960d9178551643a6ed44f6496ea9ec999c19` |
+| `org.quantumbadger.redreader_118.apk` | RedReader 1.26 | `f-droid.org/repo/org.quantumbadger.redreader_118.apk` | `641512cee55154cd0c811e435d5f60b9b9e6d65a2103e0a34389c9fe5b4484f2` |
 
 Giải nén lại (thư mục `OUT_*` không commit). Tusky/K-9 giải nén bằng apktool 3.0.3 + JADX 1.5.6:
 
@@ -26,4 +28,6 @@ apktool d -f -o OUT_CV/apktool eu.siacs.conversations_4218104.apk && jadx -d OUT
 apktool d -f -o OUT_JF/apktool org.jellyfin.mobile_2070399.apk && jadx -d OUT_JF/jadx org.jellyfin.mobile_2070399.apk
 apktool d -f -o OUT_DX/apktool at.bitfire.davdroid_405200005.apk && jadx -d OUT_DX/jadx at.bitfire.davdroid_405200005.apk
 apktool d -f -o OUT_FD/apktool com.nononsenseapps.feeder_4113.apk && jadx -d OUT_FD/jadx com.nononsenseapps.feeder_4113.apk
+apktool d -f -o OUT_AG/apktool com.beemdevelopment.aegis_82.apk && jadx -d OUT_AG/jadx com.beemdevelopment.aegis_82.apk
+apktool d -f -o OUT_RR/apktool org.quantumbadger.redreader_118.apk && jadx -d OUT_RR/jadx org.quantumbadger.redreader_118.apk
 ```

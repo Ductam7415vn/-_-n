@@ -150,6 +150,17 @@
     macro 42,8%. → `ket-qua-test/m1_cry-keyhard/`
   - Giới hạn: không theo luồng xuyên tệp (khoá ở lớp Constants dùng ở lớp khác) — phần đó CRY-KEYLIT bắt ở nơi khai báo.
 
+- **2026-10-04 — holdout đợt 5: Aegis 3.4.3 + RedReader 1.26** (luật đóng băng ở `d5bb7a6`; Infinity for Reddit không
+  còn trên F-Droid → thay bằng RedReader)
+  - Gán nhãn tay 22 cảnh báo → `ground-truth/aegis_labels.json` (0 TP/3), `redreader_labels.json` (7 TP/19, 1 borderline).
+  - **Precision holdout 5: Aegis 0%, RedReader 36,8% → gộp 31,8% (7/22); chặt 27,3% (6/22).**
+    Chuỗi holdout: đợt 2 5,3% → đợt 3 15,3% → đợt 4 40,0% → đợt 5 31,8%. Gộp 11 app thật: 39,8% (45/113).
+  - FP mới lộ ra: WEB-IFACE khớp hàm TỰ VIẾT cùng tên `addJavascriptInterface()` không đối số (5); CRY-IV0 trong bộ
+    NHẬP định dạng backup của app khác (Authy, TOTP Authenticator) buộc dùng IV 0 (2). Còn lại: WEB-JS 3, STO-EXT 2
+    (người dùng lưu ảnh), CFG-BACKUP 1 (vault đã mã hoá), NET-HTTP 1, WEB-IFACE thật nhưng vô hại 1.
+  - TP: RedReader backup token OAuth không mã hoá (adb), cleartext toàn cục, PreviewActivity lọt release (lần 2),
+    ảnh tải qua http. → `ket-qua-test/m1_holdout5/`
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [ ] Trao đổi GVHD (TRAO_DOI_GVHD.md).
