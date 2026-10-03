@@ -10,7 +10,7 @@
 
 | # | Việc | Ảnh hưởng |
 |---|---|---|
-| ❓1 | **Trao đổi thầy Phạm Duy Trung** về đổi trọng tâm (đề cương cũ là benchmark) — `docs/TRAO_DOI_GVHD.md` | Toàn bộ cấu trúc chương |
+| ✅1 | Thầy Phạm Duy Trung **đã cho phép** đổi trọng tâm (xác nhận 2026-10-04). Còn: cập nhật đề cương `de_cuong_DA.docx` cho khớp | Toàn bộ cấu trúc chương |
 | ❓2 | **Chính sách gán nhãn nhóm cấu hình mạng/backup** (cleartext toàn cục, tin CA người dùng, allowBackup): TP hay FP? Hiện gán TP nhất quán | Gần như toàn bộ tầng tin cậy *high* (mục 3.4.4) |
 | ❓3 | **Duyệt 9 nhãn `borderline`** (Jellyfin ×4, Feeder ×2, Conversations, RedReader, KeePassDX) | Số "chặt" ở 3.4.3 |
 | ❓4 | **Công bố có trách nhiệm** phát hiện ở cert4android/DAVx⁵ (3.4.6) trước khi đưa chi tiết vào luận văn/slide | Đạo đức, nội dung 3.4.6 |
@@ -104,7 +104,28 @@ không mất TP** (dẫn ví dụ InsecureBankv2 vẫn bắt được).
 
 - APK SHA-256 `b18af2a0…94a4`. Đáp án V01–V12 (Bảng 2.10); **6 mục thuộc phạm vi tĩnh**: V01, V02, V05, V06,
   V07, V11. Điều kiện chấm chặt (V06 phải đủ cả 6 component; V02 đủ 3 tệp + targetSdk).
-- **Đính chính đáp án V05**: ứng dụng dùng AES/CBC với khoá cứng + IV toàn 0, không phải DES — sửa lại Bảng 2.10.
+- **Đính chính đáp án** ✅ (đã sửa trong Báo cáo đợt 2, commit `a85ec73`). Đoạn văn dùng được cho luận văn:
+
+  > Trước khi chạy thực nghiệm, đáp án V01–V12 ở Bảng 2.10 được đối chiếu lại với hai nguồn sự thật: mã dịch ngược
+  > của ứng dụng bằng JADX và mã nguồn công khai của máy chủ đi kèm (`AndroLabServer/app.py`). Việc đối chiếu cho
+  > thấy mô tả của bốn mục và một phần Bảng 2.7 không khớp với mã thật, và các mục này đã được hiệu chỉnh theo mã
+  > nguồn (Bảng 3.x). Nhóm OWASP của cả bốn mục giữ nguyên. Sáu mục tĩnh dùng để đo recall (V01, V02, V05, V06,
+  > V07, V11) chỉ có V05 thay đổi phần mô tả, và vẫn thuộc M10, vẫn phát hiện được bằng phân tích tĩnh; các mục còn
+  > lại (V04, V08, V09) thuộc nhánh động, không tham gia phép đo của chương này. Vì vậy các số liệu recall ở mục 3.4.1
+  > không bị ảnh hưởng. Sai sót trong tài liệu đáp án — vốn được coi là chuẩn — cho thấy đáp án cũng cần được kiểm
+  > chứng bằng mã nguồn trước khi dùng để chấm công cụ.
+
+  Bảng 3.x — Hiệu chỉnh đáp án InsecureBankv2:
+
+  | Mục | Mô tả ban đầu (Chương 2) | Mô tả sau đối chiếu mã nguồn | Bằng chứng |
+  |---|---|---|---|
+  | V04 (M9) | Tên đăng nhập và mật khẩu lưu dạng rõ trong SharedPreferences | Tên đăng nhập mã hoá Base64, mật khẩu mã hoá AES bằng khoá viết cứng — giải mã ngược được | `DoLogin.java:144-148` |
+  | V05 (M10) | Dùng DES khoá 56 bit | AES/CBC với khoá viết cứng và IV tĩnh toàn số 0 | `CryptoClass.java:22-23` |
+  | V08 (API1) | Đổi tham số định danh để xem giao dịch của người khác | `/dotransfer` nhận `from_acc` tuỳ ý → chuyển tiền từ tài khoản của người khác | `app.py`, hàm `dotransfer` |
+  | V09 (M3, API2) | Mã thông báo không được kiểm tra, phiên không hết hạn | Không có cơ chế phiên; `/changepassword` không xác thực; phản hồi `/login` cho phép dò tên người dùng | `app.py`, hàm `login`, `changepassword` |
+  | Bảng 2.7 | Có điểm cuối `/getusers` (API5); `/getaccounts` lộ dữ liệu thừa (API3) | Máy chủ chỉ có 5 điểm cuối, không có `/getusers`; `/getaccounts` chỉ trả số tài khoản — rủi ro thật là gửi lại thông tin đăng nhập ở mọi yêu cầu (API2) | `app.py` (5 route) |
+
+  ⏳ Hình 2.2 và 2.6 (ảnh) cần vẽ lại nếu có thể hiện token/phiên hoặc `/getusers`.
 
 ### 3.3.2. Tập ứng dụng thật ✅
 

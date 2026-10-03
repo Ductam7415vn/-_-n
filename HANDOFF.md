@@ -72,7 +72,7 @@ Các FP điển hình trên NewPipe (dùng để viết luật lọc ở M1/M2):
 
 ## 5. Việc tiếp theo (ưu tiên)
 
-1. **Trao đổi với thầy Phạm Duy Trung** về đổi trọng tâm — xem `docs/TRAO_DOI_GVHD.md`.
+1. ~~Trao đổi với thầy Phạm Duy Trung~~ — ✅ thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04). Còn: cập nhật đề cương cho khớp.
 2. **M1**: hợp nhất 2 script thành CLI `apiscan` + viết luật lọc 4 loại FP ở trên. Giữ recall 100%
    trên InsecureBankv2 (có test tự động trong `docs/LOOP_BRIEF.md`).
 3. Theo `docs/ROADMAP_TOOL.md` các mốc M2–M5.

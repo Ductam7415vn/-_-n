@@ -8,7 +8,7 @@
 - Giai đoạn: **M0 xong → bắt đầu M1** (hợp nhất CLI + lọc FP).
 - Công cụ: `static_scan.py` (tĩnh, chạy thật). `pipeline.py` (động) **không còn trên máy** — cần tìm lại.
 - Số liệu thật: InsecureBankv2 (recall 100% tĩnh), NewPipe (precision 5,3% = 1/19, nhãn gán tay).
-- Chặn ngoài: cần máy Mac cho MobSF/ZAP/emulator; cần trao đổi GVHD về đổi hướng.
+- Chặn ngoài: cần máy Mac cho MobSF/ZAP/emulator; GVHD đã cho phép đổi hướng (2026-10-04).
 
 ## Nhật ký
 
@@ -221,7 +221,8 @@
 
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
-- [ ] Trao đổi GVHD (TRAO_DOI_GVHD.md).
+- [x] Trao đổi GVHD — thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).
+- [ ] Cập nhật đề cương `de_cuong_DA.docx` theo hướng công cụ.
 - [ ] M1: CLI `apiscan` + lọc 4 loại FP, giữ recall 100% InsecureBankv2, đo lại precision NewPipe.
 
 ## Mẫu dòng cập nhật (copy khi ghi mới)

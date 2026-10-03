@@ -71,7 +71,8 @@ Dùng **OWASP Mobile Top 10 – 2024** và **API Security Top 10 – 2023**. KH�
   dùng 19 cảnh báo / 145 endpoint / 5,3%. Recall InsecureBankv2 ghi là "6/6 mục tĩnh", không phải "V01–V12".
 - [2026-10-04] Phát hiện nghi lỗ hổng trong cert4android/DAVx5 (`TrustCertificateActivity` exported nhận extra `trusted`) →
   công bố có trách nhiệm cho nhà phát triển trước khi công khai chi tiết.
-- [ ] **CẦN LÀM NGAY:** trao đổi với thầy Phạm Duy Trung về việc đổi trọng tâm (khác đề cương đã duyệt).
+- [x] [2026-10-04] GVHD: thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).
+- [ ] Cập nhật đề cương (`05_bao-cao/de_cuong_DA.docx` vẫn theo hướng benchmark cũ) cho khớp hướng mới.
 
 ## TODO (xem roadmap chi tiết ở `docs/ROADMAP_TOOL.md`)
 
