@@ -217,6 +217,8 @@
   - TP: Gadgetbridge `ImageEditActivity` trả ảnh đã giải mã qua setResult (cùng lớp lỗi CanHub cropper).
     → `ket-qua-test/m2_holdout7/`
 
+- **2026-10-04 — viết lại khung Chương 3** theo hướng công cụ `apiscan` (`05_bao-cao/Chuong3_khung.md`); khung cũ ở commit `e34b943`.
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [ ] Trao đổi GVHD (TRAO_DOI_GVHD.md).
