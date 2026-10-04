@@ -5,12 +5,13 @@
 
 Chạy từ thư mục gốc đồ án sau khi dịch ngược:
     jadx -d 04_code/target-app/OUT_IB/jadx 04_code/target-app/InsecureBankv2.apk
-    python3 05_bao-cao/chuyen-de-co-so/thuc_nghiem_tim_mau.py
+    python3 05_bao-cao/chuyen-de-co-so/thuc_nghiem_tim_mau.py [thư mục sources của JADX]
 """
 import os
 import re
+import sys
 
-SRC = "04_code/target-app/OUT_IB/jadx/sources"
+SRC = sys.argv[1] if len(sys.argv) > 1 else "04_code/target-app/OUT_IB/jadx/sources"
 APP = "com/android/insecurebankv2"
 PATTERNS = [r"http://", r"Cipher\.getInstance", r"Log\.[dievw]\(", r"(?i)password", r"getExternalStorage",
             r"getSharedPreferences\([^,]+, *1\)"]

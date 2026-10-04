@@ -34,12 +34,14 @@ từ lần chạy thật, kèm tập lệnh để tái lập.
 
 **Bố cục.** Ngoài lời mở đầu và kết luận, báo cáo gồm ba chương:
 
-- Chương 1 trình bày tổng quan về ứng dụng Android và bảo mật ứng dụng di động: kiến trúc nền tảng, cấu trúc tệp APK,
-  các thành phần ứng dụng, các cơ chế bảo mật và danh sách OWASP Mobile Top 10 – 2024.
+- Chương 1 trình bày tổng quan về ứng dụng Android và bảo mật ứng dụng di động: kiến trúc nền tảng và các mốc phiên bản,
+  cấu trúc tệp APK, các thành phần ứng dụng, các cơ chế bảo mật, OWASP Mobile Top 10 – 2024 và OWASP API Security Top 10 –
+  2023.
 - Chương 2 trình bày kỹ thuật phân tích tĩnh ứng dụng Android: so sánh với phân tích động, quy trình dịch ngược, các kỹ
   thuật phát hiện lỗ hổng, các công cụ phổ biến và những thách thức của phương pháp.
-- Chương 3 thực hành phân tích tĩnh InsecureBankv2: quy trình, các điểm yếu tìm được, so sánh ba công cụ, thử nghiệm về
-  báo nhầm khi tìm kiếm theo mẫu và đề xuất khắc phục.
+- Chương 3 thực hành phân tích tĩnh InsecureBankv2: quy trình, các điểm yếu tìm được bằng phân tích thủ công, kết quả
+  phân tích tự động bằng MobSF (kèm ảnh chụp báo cáo), so sánh ba công cụ, thử nghiệm về báo nhầm khi tìm kiếm theo mẫu
+  và đề xuất khắc phục.
 
 # CHƯƠNG 1. TỔNG QUAN VỀ ỨNG DỤNG ANDROID VÀ BẢO MẬT ỨNG DỤNG DI ĐỘNG
 
@@ -66,16 +68,37 @@ người dùng Linux (UID) riêng và chạy trong tiến trình riêng. Dữ li
 đến từ việc phá vỡ sandbox, mà đến từ việc chính ứng dụng tự mở dữ liệu hoặc chức năng ra ngoài sandbox: lưu dữ liệu ở
 bộ nhớ dùng chung, mở thành phần cho ứng dụng khác gọi tới, hay gửi dữ liệu qua kênh không mã hoá.
 
+Mỗi phiên bản Android tương ứng với một mức API (API level). Ứng dụng khai báo hai giá trị trong Manifest:
+`minSdkVersion` là phiên bản thấp nhất có thể cài đặt, còn `targetSdkVersion` là phiên bản mà ứng dụng được thiết kế để chạy.
+Giá trị `targetSdkVersion` đặc biệt quan trọng với bảo mật: để không làm hỏng ứng dụng cũ, nhiều thay đổi an toàn hơn của
+nền tảng chỉ áp dụng cho ứng dụng nhắm tới mức API đủ mới. Vì vậy, một ứng dụng cài trên điện thoại chạy Android mới nhưng
+có `targetSdkVersion` thấp vẫn mang các hành vi mặc định kém an toàn của phiên bản cũ. Bảng 1.1 liệt kê các mốc liên quan
+tới nội dung chuyên đề [5], [6], [7], [15].
+
+*Bảng 1.1. Một số thay đổi bảo mật của Android theo mức API*
+
+| Phiên bản (API) | Thay đổi liên quan tới bảo mật | Điều kiện áp dụng |
+|---|---|---|
+| Android 4.2 (17) | ContentProvider mặc định không exported; chế độ `MODE_WORLD_READABLE/WRITEABLE` bị đánh dấu lỗi thời | `targetSdkVersion` ≥ 17 (với provider) |
+| Android 6.0 (23) | Quyền nguy hiểm phải được người dùng cấp khi chạy (runtime permission) | `targetSdkVersion` ≥ 23 |
+| Android 7.0 (24) | Có network security configuration; mặc định không tin CA do người dùng cài; lược đồ ký APK v2; dùng `MODE_WORLD_*` gây `SecurityException` | `targetSdkVersion` ≥ 24 (trừ lược đồ ký) |
+| Android 9 (28) | Chặn giao tiếp cleartext theo mặc định; lược đồ ký APK v3 | `targetSdkVersion` ≥ 28 (với cleartext) |
+| Android 10–11 (29–30) | Lưu trữ theo phạm vi (scoped storage) hạn chế truy cập bộ nhớ ngoài dùng chung, bắt buộc từ API 30 | `targetSdkVersion` ≥ 29/30 |
+| Android 12 (31) | Bắt buộc khai báo `android:exported` cho thành phần có `<intent-filter>`; `adb backup` không còn lấy dữ liệu ứng dụng | `targetSdkVersion` ≥ 31 |
+
+Ứng dụng thực nghiệm ở Chương 3 có `minSdkVersion` 15 và `targetSdkVersion` 22, tức là nằm trước hầu hết các mốc trong
+bảng; nhiều điểm yếu tìm được ở Chương 3 bắt nguồn trực tiếp từ điều này.
+
 ## 1.2. Cấu trúc tệp APK
 
 Tệp APK (Android Package) thực chất là một tệp nén định dạng ZIP chứa toàn bộ những gì cần để cài đặt ứng dụng (Hình
-1.1, Bảng 1.1).
+1.1, Bảng 1.2).
 
 ![Hình 1.1. Cấu trúc của một tệp APK](hinh/hinh1_1_cau_truc_apk.png)
 
 *Hình 1.1. Cấu trúc của một tệp APK*
 
-*Bảng 1.1. Các thành phần chính của tệp APK và giá trị đối với phân tích tĩnh*
+*Bảng 1.2. Các thành phần chính của tệp APK và giá trị đối với phân tích tĩnh*
 
 | Thành phần | Nội dung | Giá trị đối với phân tích tĩnh |
 |---|---|---|
@@ -120,7 +143,7 @@ bị bất kỳ ứng dụng nào trên thiết bị gọi tới. Nếu thành p
 nhạy cảm mà không kiểm tra người gọi, kẻ tấn công có thể lợi dụng nó: mở màn hình đáng lẽ chỉ hiện sau khi đăng nhập,
 đọc dữ liệu qua ContentProvider, hay kích hoạt chức năng qua BroadcastReceiver. Tuy nhiên, không phải thành phần exported
 nào cũng là lỗ hổng: Activity khởi chạy (LAUNCHER), dịch vụ đồng bộ hay receiver của widget buộc phải exported theo thiết
-kế của nền tảng. Phân biệt hai trường hợp này là một trong những khó khăn chính của phân tích tĩnh (mục 2.5).
+kế của nền tảng. Phân biệt hai trường hợp này là một trong những khó khăn chính của phân tích tĩnh (mục 2.6).
 
 ## 1.4. Các cơ chế bảo mật của nền tảng liên quan tới phân tích tĩnh
 
@@ -162,10 +185,10 @@ thành tên ngắn vô nghĩa [8]. Làm rối mã không phải biện pháp b�
 
 OWASP (Open Worldwide Application Security Project) là tổ chức phi lợi nhuận về an toàn ứng dụng. Danh sách OWASP Mobile
 Top 10 phiên bản 2024 [1] là bản cập nhật lớn đầu tiên kể từ năm 2016, xếp hạng mười nhóm rủi ro phổ biến nhất của ứng
-dụng di động (Bảng 1.2). Cột cuối của bảng là đánh giá của chuyên đề về khả năng phát hiện dấu hiệu của từng nhóm bằng
+dụng di động (Bảng 1.3). Cột cuối của bảng là đánh giá của chuyên đề về khả năng phát hiện dấu hiệu của từng nhóm bằng
 phân tích tĩnh, dựa trên nội dung của từng nhóm và các cơ chế đã trình bày ở mục 1.4.
 
-*Bảng 1.2. OWASP Mobile Top 10 – 2024 và khả năng phát hiện bằng phân tích tĩnh*
+*Bảng 1.3. OWASP Mobile Top 10 – 2024 và khả năng phát hiện bằng phân tích tĩnh*
 
 | Mã | Tên rủi ro | Ví dụ dấu hiệu trong tệp APK | Phân tích tĩnh |
 |---|---|---|---|
@@ -180,6 +203,30 @@ phân tích tĩnh, dựa trên nội dung của từng nhóm và các cơ chế 
 | M9 | Insecure Data Storage | Dữ liệu nhạy cảm trong SharedPreferences, bộ nhớ ngoài, log | Tốt (dấu hiệu) |
 | M10 | Insufficient Cryptography | Khoá viết cứng, IV cố định, thuật toán/chế độ yếu (DES, ECB, MD5) | Tốt |
 
+Dưới đây là mô tả ngắn từng nhóm rủi ro cùng dấu hiệu điển hình trên ứng dụng Android:
+
+- **M1 – Improper Credential Usage:** mật khẩu, khoá API hay token viết cứng trong mã hoặc tài nguyên (`strings.xml`,
+  `BuildConfig`), hoặc thông tin xác thực bị truyền, lưu trữ không an toàn. Vì tệp APK có thể dịch ngược, mọi bí mật đóng
+  gói trong ứng dụng đều phải coi như đã lộ.
+- **M2 – Inadequate Supply Chain Security:** rủi ro từ thư viện và SDK bên thứ ba (phiên bản có lỗ hổng đã biết, SDK thu
+  thập dữ liệu ngoài ý muốn), từ quy trình build và từ việc quản lý khoá ký ứng dụng.
+- **M3 – Insecure Authentication/Authorization:** xác thực yếu, kiểm tra phân quyền chỉ ở phía ứng dụng, điểm cuối gỡ lỗi
+  bỏ qua đăng nhập, hay màn hình sau đăng nhập có thể mở trực tiếp từ ứng dụng khác.
+- **M4 – Insufficient Input/Output Validation:** không kiểm tra dữ liệu vào và ra, dẫn tới SQL injection trong
+  ContentProvider, chèn mã JavaScript vào WebView, duyệt đường dẫn (path traversal) khi xử lý tệp nhận từ Intent.
+- **M5 – Insecure Communication:** dùng HTTP thay vì HTTPS, chấp nhận mọi chứng chỉ, tắt kiểm tra tên máy chủ, tin chứng chỉ
+  do người dùng cài, hay không ghim chứng chỉ với ứng dụng có yêu cầu bảo mật cao.
+- **M6 – Inadequate Privacy Controls:** thu thập, ghi log hoặc chia sẻ dữ liệu cá nhân vượt quá nhu cầu chức năng; xin quyền
+  truy cập danh bạ, vị trí, hồ sơ mà chức năng không cần.
+- **M7 – Insufficient Binary Protections:** không làm rối mã, không phát hiện root, gỡ lỗi hay giả mạo, khiến việc dịch
+  ngược, sửa đổi và đóng gói lại ứng dụng trở nên dễ dàng.
+- **M8 – Security Misconfiguration:** cờ `debuggable`, `allowBackup`, thành phần exported không được bảo vệ, cấu hình mạng
+  cho phép cleartext, quyền truy cập tệp quá rộng.
+- **M9 – Insecure Data Storage:** dữ liệu nhạy cảm lưu dạng rõ trong SharedPreferences, SQLite, bộ nhớ ngoài, bộ nhớ đệm hay
+  nhật ký hệ thống.
+- **M10 – Insufficient Cryptography:** thuật toán lỗi thời (DES, RC4, MD5/SHA-1 để băm mật khẩu), chế độ ECB, IV cố định,
+  khoá viết cứng, hay dùng bộ sinh số ngẫu nhiên không an toàn cho mục đích mật mã.
+
 Bên cạnh danh sách Top 10 mang tính nhận thức, OWASP còn duy trì hai tài liệu chi tiết hơn. MASVS (Mobile Application
 Security Verification Standard) [2] là tiêu chuẩn yêu cầu bảo mật, chia theo các nhóm như lưu trữ (STORAGE), mật mã
 (CRYPTO), xác thực (AUTH), mạng (NETWORK), nền tảng (PLATFORM), mã nguồn (CODE) và chống dịch ngược (RESILIENCE). MASTG
@@ -187,10 +234,39 @@ Security Verification Standard) [2] là tiêu chuẩn yêu cầu bảo mật, ch
 tĩnh và phân tích động. Trong chuyên đề này, OWASP Mobile Top 10 – 2024 được dùng để phân loại lỗ hổng, còn MASTG được dùng
 làm tài liệu tham khảo cho quy trình kiểm thử.
 
-## 1.6. Kết luận chương 1
+## 1.6. Bảo mật API của ứng dụng di động theo OWASP API Security Top 10 – 2023
+
+Ứng dụng di động hiện đại hầu như không tự xử lý nghiệp vụ mà đóng vai trò máy khách của các API trên máy chủ: đăng nhập,
+lấy dữ liệu tài khoản, chuyển tiền đều là các lời gọi HTTP tới điểm cuối (endpoint) của máy chủ. Vì vậy, bảo mật của ứng
+dụng di động gắn chặt với bảo mật API. OWASP duy trì riêng danh sách API Security Top 10, phiên bản mới nhất năm 2023 [18]
+(Bảng 1.4).
+
+*Bảng 1.4. OWASP API Security Top 10 – 2023 và dấu hiệu có thể quan sát từ tệp APK*
+
+| Mã | Tên rủi ro | Dấu hiệu quan sát được từ tệp APK |
+|---|---|---|
+| API1 | Broken Object Level Authorization (BOLA) | Tham số định danh đối tượng (mã tài khoản, mã người dùng) do ứng dụng gửi lên; xác nhận lỗ hổng cần kiểm thử động |
+| API2 | Broken Authentication | Cách ứng dụng gửi và lưu thông tin đăng nhập, token; điểm cuối đăng nhập phụ |
+| API3 | Broken Object Property Level Authorization | Các trường dữ liệu ứng dụng gửi lên hoặc nhận về; cần kiểm thử động |
+| API4 | Unrestricted Resource Consumption | Hầu như không quan sát được từ phía ứng dụng |
+| API5 | Broken Function Level Authorization | Điểm cuối dành cho quản trị hoặc nhà phát triển xuất hiện trong mã ứng dụng |
+| API6 | Unrestricted Access to Sensitive Business Flows | Luồng nghiệp vụ nhạy cảm (chuyển tiền, đổi mật khẩu) gọi trực tiếp tới API |
+| API7 | Server Side Request Forgery | Tham số URL do ứng dụng gửi lên máy chủ |
+| API8 | Security Misconfiguration | Giao tiếp không mã hoá, cấu hình TLS phía ứng dụng |
+| API9 | Improper Inventory Management | Điểm cuối cũ, điểm cuối thử nghiệm hoặc gỡ lỗi còn được gọi trong bản phát hành |
+| API10 | Unsafe Consumption of APIs | Ứng dụng tin tưởng dữ liệu nhận từ API bên thứ ba |
+
+Phần lớn lỗ hổng API nằm ở logic phía máy chủ, nên phân tích tĩnh tệp APK không khẳng định được chúng. Tuy nhiên, phân tích
+tĩnh đóng góp ba thông tin quan trọng cho kiểm thử API. Thứ nhất là **bản đồ điểm cuối**: danh sách các đường dẫn API mà ứng
+dụng gọi tới, kể cả những điểm cuối không có trong tài liệu. Thứ hai là **cách ứng dụng xác thực với API**: thông tin đăng
+nhập, khoá API hay token được gửi, lưu và bảo vệ ra sao. Thứ ba là **kênh truyền**: ứng dụng dùng HTTP hay HTTPS, có kiểm tra
+chứng chỉ hay không. Ba thông tin này giúp người kiểm thử khoanh vùng các điểm cần kiểm thử động, việc chỉ được thực hiện
+khi có sự cho phép của chủ hệ thống.
+
+## 1.7. Kết luận chương 1
 
 Chương 1 đã trình bày kiến trúc nền tảng Android, cấu trúc tệp APK, bốn loại thành phần ứng dụng cùng cơ chế giao tiếp qua
-Intent, các cơ chế bảo mật của nền tảng và danh sách OWASP Mobile Top 10 – 2024. Điểm then chốt rút ra là phần lớn dấu hiệu
+Intent, các cơ chế bảo mật của nền tảng danh sách OWASP Mobile Top 10 – 2024 và mối liên hệ với bảo mật API qua OWASP API Security Top 10 – 2023. Điểm then chốt rút ra là phần lớn dấu hiệu
 lỗ hổng của ứng dụng Android nằm ngay trong tệp APK: trong Manifest (thành phần exported, cờ cấu hình), trong tài nguyên
 (cấu hình mạng) và trong bytecode (khoá viết cứng, cách dùng mật mã, cách lưu dữ liệu). Đây là cơ sở để phân tích tĩnh trở
 thành bước đầu tiên của quy trình kiểm thử bảo mật ứng dụng di động, được trình bày ở Chương 2.
@@ -247,6 +323,35 @@ lần. Mã thu được không giống hệt mã gốc: tên biến cục bộ c
 phương thức phức tạp có thể không dịch ngược được. Tuy nhiên, với mục đích tìm lỗ hổng, mã Java gần đúng là đủ để đọc hiểu
 logic, tìm hằng chuỗi và theo dõi luồng dữ liệu.
 
+Cả hai công cụ đều dùng qua dòng lệnh. Dưới đây là kết quả thật khi chạy apktool 3.0.3 trên tệp InsecureBankv2.apk:
+
+```
+$ apktool d -f InsecureBankv2.apk -o OUT_CD/apktool
+I: Using Apktool 3.0.3 on InsecureBankv2.apk with 8 threads
+I: Loading resource table...
+I: Baksmaling classes.dex...
+I: Decoding value resources...
+I: Loading resource table from file: ~/Library/apktool/framework/1.apk
+I: Decoding file resources...
+I: Generating values XMLs...
+I: Decoding AndroidManifest.xml with resources...
+I: Copying original files...
+I: Copying unknown files...
+```
+
+Các dòng nhật ký cho thấy đúng các bước đã mô tả: nạp bảng tài nguyên, chuyển `classes.dex` thành smali (baksmali), giải mã
+tài nguyên và Manifest. Thư mục kết quả gồm `AndroidManifest.xml`, `apktool.yml` (lưu phiên bản SDK và thông tin để đóng gói
+lại), `original/`, `res/` và `smali/`. Với JADX, lệnh `jadx -d OUT_CD/jadx InsecureBankv2.apk` xử lý 2.291 lớp và sinh hai
+thư mục `resources/` (tài nguyên) và `sources/` (mã Java):
+
+```
+$ jadx -d OUT_CD/jadx InsecureBankv2.apk
+INFO  - loading ...
+INFO  - processing ...
+INFO  - progress: 0 of 2291 (0%) ... progress: 2283 of 2291 (99%)
+INFO  - done
+```
+
 Trong thực hành, hai công cụ thường được dùng cùng nhau: apktool để đọc Manifest và tài nguyên, JADX để đọc mã. Kết quả
 dịch ngược là đầu vào cho các kỹ thuật phát hiện lỗ hổng ở mục 2.3, dù người phân tích đọc thủ công hay công cụ quét tự
 động.
@@ -300,18 +405,84 @@ Bảng 2.2 tóm tắt các công cụ được sử dụng trong chuyên đề.
 | JADX 1.5.0 [12] | Dịch ngược DEX về Java; giao diện có tìm kiếm, tham chiếu chéo | Thư mục mã Java hoặc giao diện duyệt mã | Chỉ dịch ngược; người phân tích tự tìm lỗ hổng |
 | MobSF 4.5.4 [13] | Khung kiểm thử tự động: phân tích tĩnh (Manifest, mã, chứng chỉ, cấu hình mạng) và phân tích động | Báo cáo web/PDF/JSON có mức nghiêm trọng, ánh xạ OWASP/CWE | Tự động hoàn toàn với phần tĩnh |
 
-MobSF (Mobile Security Framework) là công cụ mã nguồn mở phổ biến nhất cho kiểm thử ứng dụng di động. Với phân tích tĩnh,
-MobSF tự giải nén và dịch ngược tệp APK, phân tích Manifest, chứng chỉ ký, cấu hình mạng, rồi chạy một bộ luật so khớp mẫu
-trên mã Java để tìm khoá viết cứng, mật mã yếu, ghi log, truy vấn SQL thô và nhiều dấu hiệu khác. MobSF có một danh sách
-đường dẫn lớp bị bỏ qua khi quét mã, mặc định gồm các tiền tố của thư viện phổ biến, nhằm giảm báo nhầm từ mã thư viện. Chương
-3 cho thấy danh sách này có thể gây bỏ sót trong một trường hợp cụ thể.
+### 2.4.1. apktool
+
+apktool giải mã tài nguyên về dạng gần như nguyên bản và cho phép đóng gói ngược lại (`apktool b`), vì vậy thường được dùng
+cho hai mục đích: đọc Manifest và tài nguyên, và sửa đổi rồi đóng gói lại ứng dụng để kiểm thử khả năng chống giả mạo (sau
+khi ký lại bằng khoá của người kiểm thử). Phần mã được chuyển thành smali nhờ thư viện smali/baksmali. Tệp `apktool.yml`
+trong kết quả lưu phiên bản SDK, giúp người phân tích biết nhanh `minSdkVersion` và `targetSdkVersion` của ứng dụng.
+
+### 2.4.2. JADX
+
+JADX có hai dạng: dòng lệnh (`jadx`) để dịch ngược hàng loạt ra thư mục mã Java, và giao diện đồ hoạ (`jadx-gui`) để duyệt
+mã. Giao diện đồ hoạ hỗ trợ tìm kiếm theo chuỗi, tên lớp, tên phương thức; tra cứu nơi sử dụng (find usage) của một lớp,
+phương thức hay trường; xem song song mã Java và smali; đổi tên ký hiệu khi đọc mã đã bị làm rối; và xuất toàn bộ mã thành dự
+án Gradle. Tuỳ chọn `--deobf` của JADX tự đặt tên dễ phân biệt cho các lớp và phương thức bị làm rối, giúp việc đọc mã R8 bớt
+khó khăn. Trong chuyên đề, JADX là công cụ chính để đọc mã và xác nhận điểm yếu ở Chương 3.
+
+### 2.4.3. MobSF
+
+MobSF (Mobile Security Framework) là khung kiểm thử mã nguồn mở phổ biến nhất cho ứng dụng di động, hỗ trợ cả phân tích tĩnh
+và phân tích động cho Android và iOS. MobSF là một ứng dụng web viết bằng Python (Django), thường được chạy trong Docker.
+Người dùng tải tệp APK lên qua giao diện web hoặc qua REST API, với ba lời gọi chính: `/api/v1/upload` để tải tệp,
+`/api/v1/scan` để bắt đầu phân tích và `/api/v1/report_json` để lấy báo cáo dạng JSON. Giao diện REST giúp tích hợp MobSF
+vào quy trình kiểm thử tự động.
+
+Với phân tích tĩnh, MobSF tự giải nén và dịch ngược tệp APK, phân tích Manifest, chứng chỉ ký và cấu hình mạng, rồi chạy một
+bộ luật so khớp mẫu trên mã Java để tìm khoá viết cứng, mật mã yếu, ghi log, truy vấn SQL thô, cách dùng WebView, bộ nhớ ngoài
+và nhiều dấu hiệu khác. Mỗi luật gắn với mã CWE, nhóm OWASP Mobile và yêu cầu MASVS tương ứng. Cuối cùng MobSF tính một điểm
+bảo mật tổng hợp trên thang 100 và xuất báo cáo dạng web, PDF hoặc JSON. Bảng 2.3 tóm tắt các mục chính của báo cáo.
+
+*Bảng 2.3. Các mục chính trong báo cáo phân tích tĩnh của MobSF*
+
+| Mục | Nội dung |
+|---|---|
+| App Scores, File/App Information | Điểm bảo mật, số trình theo dõi (tracker); tên gói, phiên bản SDK, mã băm tệp |
+| Exported Activities/Services/Receivers/Providers | Số thành phần exported trên tổng số thành phần mỗi loại |
+| Signer Certificate, Certificate Analysis | Các lược đồ ký được dùng, thông tin chứng chỉ, cảnh báo về chữ ký |
+| Application Permissions | Danh sách quyền và mức độ nguy hiểm |
+| Network Security | Kết quả phân tích tệp network security config |
+| Manifest Analysis | Lỗi cấu hình trong Manifest: cờ gỡ lỗi, sao lưu, thành phần exported, phiên bản SDK |
+| Code Analysis | Kết quả bộ luật trên mã Java, kèm tệp, mức nghiêm trọng, CWE, OWASP, MASVS |
+| Trackers, Hardcoded Secrets, URLs | Thư viện theo dõi, chuỗi nghi là bí mật, URL trích từ mã |
+
+Có hai điểm cần lưu ý khi đọc báo cáo MobSF. Thứ nhất, MobSF có một danh sách đường dẫn lớp bị bỏ qua khi quét mã, mặc định
+gồm các tiền tố của thư viện phổ biến, nhằm giảm báo nhầm từ mã thư viện; Chương 3 cho thấy danh sách này có thể gây bỏ sót
+trong một trường hợp cụ thể. Thứ hai, ở phiên bản 4.5.4 được dùng trong chuyên đề, nhãn OWASP trong mục Code Analysis vẫn theo
+danh sách Mobile Top 10 năm 2016 (ví dụ "M5: Insufficient Cryptography", "M9: Reverse Engineering"), nên khi lập báo cáo theo
+phiên bản 2024 người kiểm thử phải tự ánh xạ lại.
+
+### 2.4.4. Các công cụ khác
 
 Ngoài ba công cụ trên còn có nhiều công cụ khác như Androguard (thư viện Python phân tích APK), FlowDroid (phân tích vết),
 hay các công cụ quét mã đa ngôn ngữ dùng luật dạng mẫu cú pháp. Nghiên cứu của Ranganath và Mitra [17] đánh giá 14 công cụ
 phát hiện lỗ hổng Android miễn phí trên 42 lỗ hổng đã biết của bộ chuẩn Ghera: gộp tất cả công cụ lại cũng chỉ phát hiện
 được 30/42 lỗ hổng. Kết quả này nhắc rằng không nên tin hoàn toàn vào một công cụ đơn lẻ.
 
-## 2.5. Các thách thức của phân tích tĩnh
+## 2.5. Quy trình kiểm thử tĩnh theo MASVS và MASTG
+
+Để việc phân tích tĩnh không bỏ sót nhóm yêu cầu nào, có thể tổ chức các bước kiểm tra theo các nhóm yêu cầu của MASVS [2]
+và dùng các ca kiểm thử của MASTG [3] làm hướng dẫn chi tiết. Bảng 2.4 tóm tắt nội dung kiểm tra tĩnh tiêu biểu cho từng
+nhóm.
+
+*Bảng 2.4. Nội dung kiểm tra tĩnh tiêu biểu theo các nhóm yêu cầu MASVS*
+
+| Nhóm MASVS | Mục tiêu | Kiểm tra tĩnh tiêu biểu |
+|---|---|---|
+| MASVS-STORAGE | Lưu trữ dữ liệu nhạy cảm an toàn | SharedPreferences, SQLite, bộ nhớ ngoài, log có chứa dữ liệu nhạy cảm không |
+| MASVS-CRYPTO | Dùng mật mã đúng chuẩn | Thuật toán, chế độ mã hoá, IV, nguồn khoá, bộ sinh số ngẫu nhiên |
+| MASVS-AUTH | Xác thực và phân quyền an toàn | Logic đăng nhập phía ứng dụng, cách lưu token, điểm cuối đăng nhập phụ |
+| MASVS-NETWORK | Bảo vệ kênh truyền | Chuỗi `http://`, network security config, TrustManager/HostnameVerifier tự viết, ghim chứng chỉ |
+| MASVS-PLATFORM | Tương tác an toàn với nền tảng | Thành phần exported, xử lý dữ liệu từ Intent, cấu hình WebView, quyền |
+| MASVS-CODE | Chất lượng mã và cấu hình build | Cờ `debuggable`, thư viện lỗi thời, truy vấn SQL ghép chuỗi, `minSdkVersion` |
+| MASVS-RESILIENCE | Chống dịch ngược, giả mạo | Làm rối mã, phát hiện root, gỡ lỗi, kiểm tra chữ ký |
+| MASVS-PRIVACY | Bảo vệ quyền riêng tư | Quyền vượt nhu cầu, thu thập dữ liệu cá nhân, SDK theo dõi |
+
+Các nhóm MASVS và các hạng mục OWASP Mobile Top 10 bổ sung cho nhau: Top 10 trả lời câu hỏi "rủi ro nào phổ biến nhất",
+còn MASVS trả lời câu hỏi "cần kiểm tra những gì". Trong Chương 3, quy trình phân tích được tổ chức theo các nhóm MASVS và kết
+quả được phân loại theo OWASP Mobile Top 10 – 2024.
+
+## 2.6. Các thách thức của phân tích tĩnh
 
 **Làm rối mã.** Khi tên lớp và phương thức bị R8 đổi thành `a`, `b`, `c`, người phân tích mất các gợi ý ngữ nghĩa, còn công
 cụ dựa vào tên (ví dụ tìm lớp tên `CryptoUtils`) không còn hiệu quả. R8 còn có thể gộp mã thư viện vào package của ứng dụng,
@@ -333,11 +504,11 @@ nhiều báo nhầm khiến người kiểm thử mất thời gian rà soát v�
 tra phân quyền phía máy chủ), hoặc chỉ biểu hiện khi chạy. Phân tích tĩnh trên tệp APK không phát hiện được các lỗ hổng phía
 máy chủ.
 
-## 2.6. Kết luận chương 2
+## 2.7. Kết luận chương 2
 
 Chương 2 đã trình bày khái niệm phân tích tĩnh trong tương quan với phân tích động, hai hướng dịch ngược tệp APK bằng
-apktool và JADX, bốn nhóm kỹ thuật phát hiện lỗ hổng từ phân tích cấu hình tới phân tích vết, ba công cụ được sử dụng và các
-thách thức của phương pháp. Kết luận chính là phân tích tĩnh rất hiệu quả với lỗi cấu hình và các dấu hiệu có cấu trúc rõ,
+apktool và JADX, bốn nhóm kỹ thuật phát hiện lỗ hổng từ phân tích cấu hình tới phân tích vết, ba công cụ được sử dụng cùng
+cấu trúc báo cáo của MobSF, quy trình kiểm tra theo các nhóm MASVS và các thách thức của phương pháp. Kết luận chính là phân tích tĩnh rất hiệu quả với lỗi cấu hình và các dấu hiệu có cấu trúc rõ,
 nhưng các kỹ thuật dựa trên mẫu dễ báo nhầm vì không hiểu ngữ cảnh. Chương 3 kiểm chứng các nhận định này trên một ứng dụng
 cụ thể.
 
@@ -364,11 +535,21 @@ tệp APK và môi trường được ghi ở Bảng 3.1.
 | minSdkVersion / targetSdkVersion | 15 / 22 |
 | Kết quả dịch ngược | JADX: 2.992 tệp Java, trong đó 14 tệp thuộc package ứng dụng; apktool: 6.529 tệp smali |
 | Máy tính | MacBook Apple Silicon, macOS |
-| Công cụ | JADX 1.5.0, apktool 2.9.3, MobSF 4.5.4 (Docker, chạy cục bộ) |
+| Công cụ | JADX 1.5.6 và apktool 3.0.3 (OpenJDK 21.0.9, cài qua Homebrew); MobSF 4.5.4 (Docker, ảnh ARM64, chỉ lắng nghe ở 127.0.0.1) |
+
+Các công cụ được cài đặt như sau:
+
+```
+brew install jadx apktool
+docker run -d --name mobsf -p 127.0.0.1:8000:8000 opensecurity/mobile-security-framework-mobsf:latest
+```
+
+Cổng của MobSF chỉ mở trên địa chỉ 127.0.0.1 để dịch vụ không truy cập được từ mạng ngoài. Số liệu thời gian và số tệp ở
+chương này được đo ngày 4/10/2026 với đúng các phiên bản trên (tệp `do_thoi_gian.txt` đi kèm báo cáo).
 
 Một con số đáng chú ý: chỉ 14 trên 2.992 tệp Java (dưới 0,5%) là mã của chính ứng dụng; phần còn lại là thư viện của
 Android và Google (thư viện hỗ trợ, quảng cáo, thanh toán). Tỉ lệ này ảnh hưởng trực tiếp tới số báo nhầm khi quét toàn bộ
-mã (mục 3.5).
+mã (mục 3.6).
 
 ## 3.2. Quy trình thực hiện
 
@@ -409,6 +590,10 @@ Manifest sau khi giải mã bằng apktool cho thấy ngay nhiều lỗi cấu h
   riêng của ứng dụng (M8).
 - `android:allowBackup="true"`, không có quy tắc giới hạn sao lưu: dữ liệu riêng, gồm SharedPreferences chứa thông tin đăng
   nhập (mục 3.3.4), trích xuất được bằng `adb backup` trên các phiên bản Android hỗ trợ (M8).
+- Manifest khai báo nhiều quyền, trong đó có `INTERNET`, `WRITE_EXTERNAL_STORAGE`, `SEND_SMS`, `USE_CREDENTIALS`,
+  `GET_ACCOUNTS`, `READ_PROFILE`, `READ_CONTACTS`, `ACCESS_NETWORK_STATE` và `ACCESS_COARSE_LOCATION`. Quyền `SEND_SMS` kết
+  hợp với receiver exported ở mục 3.3.5 tạo thành một lỗ hổng nghiêm trọng; các quyền đọc danh bạ, hồ sơ và vị trí vượt quá
+  các chức năng ngân hàng của ứng dụng, cần rà soát theo nguyên tắc đặc quyền tối thiểu (M6).
 - `targetSdkVersion` là 22: ứng dụng không được hưởng các mặc định an toàn hơn của nền tảng, như chặn cleartext (API 28) và
   không tin chứng chỉ do người dùng cài (API 24) (M5).
 
@@ -444,7 +629,25 @@ Khoá dài 32 byte được dùng với `Cipher.getInstance("AES/CBC/PKCS5Paddin
 không yếu, nhưng cách dùng thì sai ở hai điểm. Thứ nhất, khoá nằm trong mã nên bất kỳ ai dịch ngược APK đều có, tức là mọi
 dữ liệu được "mã hoá" bằng khoá này đều giải mã được (M1, M10). Thứ hai, IV toàn số 0 cố định khiến cùng một bản rõ luôn cho
 cùng một bản mã, làm lộ thông tin khi so sánh các bản mã (M10). Cùng hằng chuỗi này xuất hiện trong mã smali do apktool
-sinh ra dưới dạng lệnh `const-string` (mục 2.2), cho thấy làm rối tên lớp không giúp che giấu bí mật dạng hằng chuỗi.
+sinh ra (`smali/com/android/insecurebankv2/CryptoClass.smali`):
+
+```
+.method public constructor <init>()V
+    ...
+    .line 25
+    const-string v0, "This is the super secret key 123"
+    iput-object v0, p0, Lcom/android/insecurebankv2/CryptoClass;->key:Ljava/lang/String;
+    .line 28
+    const/16 v0, 0x10
+    new-array v0, v0, [B
+    fill-array-data v0, :array_0
+    iput-object v0, p0, Lcom/android/insecurebankv2/CryptoClass;->ivBytes:[B
+```
+
+Đoạn smali cho thấy hai điều. Thứ nhất, khoá vẫn nằm nguyên dạng chuỗi trong bytecode, nên làm rối tên lớp không giúp che
+giấu bí mật dạng hằng chuỗi. Thứ hai, chỉ thị `.line` giữ số dòng trong mã nguồn gốc (dòng 25 và 28) do ứng dụng được build
+kèm thông tin gỡ lỗi, khác với số dòng 22–23 trong tệp Java do JADX sinh ra; khi trích dẫn bằng chứng cần ghi rõ số dòng
+theo công cụ nào.
 
 ### 3.3.3. Giao tiếp không mã hoá và điểm cuối đăng nhập ẩn
 
@@ -527,16 +730,112 @@ Bảng 3.2 tổng hợp các điểm yếu tìm được.
 | 10 | `debuggable="true"`, `allowBackup="true"` | `AndroidManifest.xml` | M8 |
 | 11 | Không làm rối mã | Tên lớp/hàm gốc trong mã dịch ngược | M7 |
 
-## 3.4. So sánh khả năng của ba công cụ
+### 3.3.7. Bản đồ điểm cuối API và các dấu hiệu cần kiểm thử động
+
+Đọc các lời gọi `HttpPost` trong mã JADX cho phép lập bản đồ toàn bộ điểm cuối API mà ứng dụng gọi tới (Bảng 3.3). Địa chỉ
+và cổng máy chủ không viết cứng trong mã mà do người dùng nhập ở màn hình cấu hình `FilePrefActivity` và lưu vào
+SharedPreferences; đường dẫn của từng điểm cuối được nối vào sau địa chỉ này.
+
+*Bảng 3.3. Các điểm cuối API của InsecureBankv2 xác định bằng phân tích tĩnh*
+
+| Điểm cuối | Vị trí trong mã | Tham số gửi lên | Dấu hiệu đáng chú ý |
+|---|---|---|---|
+| `POST /login` | `DoLogin.java:98` | `username`, `password` | Gửi qua HTTP không mã hoá |
+| `POST /devlogin` | `DoLogin.java:99` | `username`, `password` | Chỉ dùng khi tên đăng nhập là `devadmin`; điểm cuối gỡ lỗi (API5, API9) |
+| `POST /getaccounts` | `DoTransfer.java:216` | `username`, `password` | Gửi lại mật khẩu ở mỗi yêu cầu, không có token phiên (API2) |
+| `POST /dotransfer` | `DoTransfer.java:103` | `username`, `password`, `from_acc`, `to_acc`, `amount` | Tài khoản nguồn `from_acc` do ứng dụng gửi lên (API1, API6) |
+| `POST /changepassword` | `ChangePassword.java:105` | `username`, `newpassword` | Không kèm mật khẩu cũ hay token; tên người dùng lấy từ Intent (API2, API5) |
+
+Từ bảng này rút ra ba dấu hiệu liên quan tới API mà phân tích tĩnh **chỉ có thể nêu nghi vấn**, cần kiểm thử động trên máy
+chủ (với sự cho phép của chủ hệ thống) để khẳng định:
+
+- **Không có cơ chế phiên.** Mọi yêu cầu sau đăng nhập đều gửi lại tên đăng nhập và mật khẩu, thay vì một token phiên có
+  thời hạn. Mật khẩu vì vậy xuất hiện trên đường truyền ở mọi thao tác, và lại được gửi qua HTTP.
+- **Tài khoản nguồn do ứng dụng quyết định.** Yêu cầu chuyển tiền gửi kèm `from_acc`. Nếu máy chủ không kiểm tra tài khoản
+  nguồn có thuộc người đăng nhập hay không, kẻ tấn công có thể chuyển tiền từ tài khoản của người khác, một lỗi BOLA (API1)
+  điển hình.
+- **Đổi mật khẩu chỉ dựa vào tên người dùng.** `ChangePassword` là Activity exported, lấy tên người dùng từ extra `uname` của
+  Intent (dòng 68), rồi gửi yêu cầu chỉ gồm `username` và `newpassword` (dòng 105–108). Nếu máy chủ không xác thực thêm, bất
+  kỳ ai biết tên người dùng đều có thể đổi mật khẩu của người đó.
+
+Ba dấu hiệu này không được tính vào 11 điểm yếu ở Bảng 3.2 vì chưa thể khẳng định chỉ bằng tệp APK, nhưng chúng là đầu vào
+trực tiếp cho bước kiểm thử API tiếp theo, đúng với vai trò của phân tích tĩnh đã nêu ở mục 1.6.
+
+## 3.4. Phân tích tự động bằng MobSF
+
+Song song với phân tích thủ công, tệp APK được tải lên MobSF chạy cục bộ. Như sẽ giải thích ở mục 3.5, ở cấu hình mặc định
+MobSF bỏ qua toàn bộ mã trong package `com.android.insecurebankv2`; các ảnh chụp dưới đây là báo cáo của lần quét sau khi bỏ
+tiền tố `com/android/` khỏi danh sách đường dẫn bị bỏ qua, để thấy đầy đủ khả năng của công cụ.
+
+![Hình 3.2. Trang tổng quan báo cáo phân tích tĩnh của MobSF cho InsecureBankv2](hinh/anh-chup/mobsf_tong_quan.png)
+
+*Hình 3.2. Trang tổng quan báo cáo phân tích tĩnh của MobSF cho InsecureBankv2 (ảnh chụp giao diện web)*
+
+Trang tổng quan (Hình 3.2) cho điểm bảo mật 30/100 và phát hiện 3 trên 432 trình theo dõi đã biết (thư viện Google AdMob,
+Google Analytics và Google Tag Manager). Bốn ô màu thống kê thành phần exported: 4/10 Activity, 0/0 Service, 1/2 Receiver và
+1/1 Provider, khớp với kết quả đọc Manifest ở mục 3.3.1. Mục chữ ký cho thấy tệp APK **chỉ được ký theo lược đồ v1** (v2, v3
+đều là False), một chi tiết mà phân tích thủ công ở mục 3.3 chưa kiểm tra.
+
+![Hình 3.3. Mục Manifest Analysis trong báo cáo MobSF](hinh/anh-chup/mobsf_manifest.png)
+
+*Hình 3.3. Mục Manifest Analysis trong báo cáo MobSF*
+
+Mục Manifest Analysis (Hình 3.3) có 6 cảnh báo mức cao và 7 cảnh báo mức trung bình. Ngoài các lỗi đã tìm được thủ công
+(`debuggable`, `allowBackup`, thành phần exported), MobSF còn báo hai nhóm mới: ứng dụng cài được trên Android 4.0.3–4.0.4
+(`minSdkVersion` 15), các phiên bản không còn được vá bảo mật; và bốn Activity exported có nguy cơ bị chiếm tác vụ theo kiểu
+StrandHogg 2.0 (CVE-2020-0096) [19], một lỗ hổng ảnh hưởng Android 8.0–9 cho phép ứng dụng độc hại hiển thị giao diện giả
+chồng lên ứng dụng thật.
+
+![Hình 3.4. Mục Code Analysis trong báo cáo MobSF](hinh/anh-chup/mobsf_phan_tich_ma.png)
+
+*Hình 3.4. Mục Code Analysis trong báo cáo MobSF*
+
+Mục Code Analysis (Hình 3.4) liệt kê 9 kết quả: 4 mức cao, 3 mức trung bình, 1 mức thông tin và 1 mục "secure" (ứng dụng có
+cơ chế phát hiện root). Các kết quả mức cao gồm cấu hình gỡ lỗi trong `BuildConfig`, chế độ CBC có nguy cơ padding oracle
+trong `CryptoClass`, WebView nạp tệp từ bộ nhớ ngoài trong `ViewStatement`, và SharedPreferences ở chế độ world-readable trong
+`MyBroadCastReceiver`. Nhãn OWASP ở cột Standards là của danh sách năm 2016 (mục 2.4.3).
+
+![Hình 3.5. Mục Network Security và Certificate Analysis trong báo cáo MobSF](hinh/anh-chup/mobsf_chung_chi.png)
+
+*Hình 3.5. Mục Network Security và Certificate Analysis trong báo cáo MobSF*
+
+Mục Network Security (Hình 3.5) trống vì ứng dụng không có tệp network security config. Mục Certificate Analysis báo lỗ hổng
+Janus (CVE-2017-13156) [20] ở mức cao: tệp APK chỉ ký theo lược đồ v1 nên trên Android 5.0–8.0 có thể bị chèn mã vào tệp mà
+chữ ký vẫn hợp lệ.
+
+Bảng 3.4 đối chiếu 11 điểm yếu tìm được bằng phân tích thủ công (Bảng 3.2) với báo cáo của MobSF.
+
+*Bảng 3.4. Đối chiếu kết quả phân tích thủ công với báo cáo MobSF*
+
+| STT | Điểm yếu (phân tích thủ công) | MobSF | Ghi chú |
+|---|---|---|---|
+| 1 | Khoá AES viết cứng, IV toàn số 0 | Có | Báo khoá viết cứng và chế độ CBC; không báo riêng IV cố định |
+| 2 | Giao tiếp HTTP không mã hoá | Không | Địa chỉ máy chủ do người dùng nhập, URL được ghép chuỗi khi chạy nên danh sách URL của MobSF trống |
+| 3 | Điểm cuối `/devlogin` | Không | Không có luật cho điểm cuối ẩn |
+| 4 | Thông tin đăng nhập trong SharedPreferences | Không | Chỉ báo gián tiếp qua khoá viết cứng |
+| 5 | Ghi log tên đăng nhập, mật khẩu | Một phần | Báo ở mức thông tin, gộp chung mọi lời gọi log |
+| 6 | Bốn Activity sau đăng nhập exported | Có | Kèm cảnh báo StrandHogg 2.0 |
+| 7 | ContentProvider exported | Có | Kèm cảnh báo truy vấn SQL thô |
+| 8 | Receiver exported gửi SMS, dữ liệu world-readable | Có | Báo exported và world-readable; hành vi gửi SMS ở mục Behaviour |
+| 9 | Sao kê ở bộ nhớ ngoài, nạp vào WebView | Có | Hai luật: đọc/ghi bộ nhớ ngoài và WebView nạp tệp ngoài |
+| 10 | `debuggable`, `allowBackup` | Có | Ở cả Manifest Analysis và Code Analysis |
+| 11 | Không làm rối mã | Không | Không có cảnh báo trực tiếp |
+
+MobSF phát hiện được 6/11 điểm yếu, 1 điểm một phần, bỏ sót 4 điểm, đồng thời bổ sung ba điểm mà phân tích thủ công chưa
+xét: `minSdkVersion` quá thấp, nguy cơ StrandHogg 2.0 và lỗ hổng Janus do chỉ ký v1. Kết quả này minh hoạ đúng tương quan
+giữa hai cách làm: công cụ tự động nhanh và kiểm tra rộng các dấu hiệu có cấu trúc, còn người phân tích cần thiết cho các
+điểm yếu đòi hỏi hiểu ngữ cảnh của mã, như URL được ghép chuỗi hay một nhánh xử lý dành riêng cho tài khoản `devadmin`.
+
+## 3.5. So sánh khả năng của ba công cụ
 
 Để so sánh, chuyên đề dùng sáu điểm yếu có dấu hiệu tĩnh rõ ràng làm thước đo chung: khoá viết cứng (1), giao tiếp không mã
 hoá (2), điểm cuối `/devlogin` (3), thành phần exported (6–8), mật mã CBC với IV cố định (thuộc 1) và cờ `allowBackup` (10).
-Kết quả ở Bảng 3.3. Thời gian của JADX và apktool là trung bình ba lần chạy; thời gian của MobSF tính từ lúc tải tệp lên tới
+Kết quả ở Bảng 3.5. Thời gian của JADX và apktool là trung bình ba lần chạy; thời gian của MobSF tính từ lúc tải tệp lên tới
 khi có báo cáo JSON.
 
-*Bảng 3.3. Kết quả của ba công cụ trên sáu điểm yếu tĩnh của InsecureBankv2*
+*Bảng 3.5. Kết quả của ba công cụ trên sáu điểm yếu tĩnh của InsecureBankv2*
 
-| Điểm yếu | JADX (đọc mã) | apktool (đọc Manifest/smali) | MobSF mặc định | MobSF sau khi chỉnh cấu hình |
+| Điểm yếu | JADX 1.5.6 (đọc mã) | apktool 3.0.3 (đọc Manifest/smali) | MobSF mặc định | MobSF sau khi chỉnh cấu hình |
 |---|---|---|---|---|
 | Khoá AES viết cứng | Có | Không (chỉ thấy hằng chuỗi, khó đọc) | Không | Có |
 | Giao tiếp HTTP không mã hoá | Gợi ý (thấy `"http://"`, cần đọc thêm) | Không | Không | Không |
@@ -545,7 +844,7 @@ khi có báo cáo JSON.
 | Điểm cuối `/devlogin` | Có | Không | Không | Không |
 | `allowBackup="true"` | Có | Có | Có | Có |
 | **Tổng** | **5/6 + 1 gợi ý** | **2/6** | **2/6** | **3/6 + 1 một phần** |
-| Thời gian | 22,9 giây | 7,8 giây | 24,4 giây | 16,9 giây (quét lại) |
+| Thời gian | 28,8 giây | 11,5 giây | 24,4 giây | 16,9 giây (quét lại) |
 
 Ba nhận xét rút ra từ bảng:
 
@@ -555,17 +854,17 @@ Ba nhận xét rút ra từ bảng:
   bỏ qua khi quét mã của MobSF chứa tiền tố `com/android/` (vốn nhằm bỏ qua mã thư viện của Android), trùng với package
   `com.android.insecurebankv2` của ứng dụng. Khi bỏ tiền tố này khỏi cấu hình và quét lại, MobSF báo thêm khoá viết cứng,
   cảnh báo chế độ CBC, dữ liệu world-readable và việc ghi log. Đây là ví dụ cụ thể cho thách thức "bỏ qua mã thư viện" ở
-  mục 2.5: một quy tắc hợp lý cho đa số ứng dụng lại gây bỏ sót toàn bộ ở một ứng dụng.
+  mục 2.6: một quy tắc hợp lý cho đa số ứng dụng lại gây bỏ sót toàn bộ ở một ứng dụng.
 - **Không công cụ nào phát hiện được giao tiếp HTTP và điểm cuối `/devlogin` một cách tự động.** Cả hai đều cần hiểu ngữ cảnh
   của chuỗi trong mã: `"http://"` được nối với địa chỉ máy chủ ở đâu, và nhánh `devadmin` dẫn tới yêu cầu nào.
 
-## 3.5. Thử nghiệm: tìm kiếm theo mẫu và vấn đề báo nhầm
+## 3.6. Thử nghiệm: tìm kiếm theo mẫu và vấn đề báo nhầm
 
 Để định lượng nhận định "so khớp mẫu dễ báo nhầm" ở mục 2.3.2, chuyên đề đếm số dòng khớp sáu mẫu tìm kiếm điển hình trong
 mã JADX, ở hai phạm vi: chỉ package của ứng dụng (14 tệp) và toàn bộ APK (2.992 tệp). Tập lệnh `thuc_nghiem_tim_mau.py` đi
-kèm báo cáo tái lập được kết quả ở Bảng 3.4 và Hình 3.2.
+kèm báo cáo tái lập được kết quả ở Bảng 3.6 và Hình 3.6.
 
-*Bảng 3.4. Số dòng (số tệp) khớp mẫu trong mã dịch ngược của InsecureBankv2*
+*Bảng 3.6. Số dòng (số tệp) khớp mẫu trong mã dịch ngược của InsecureBankv2*
 
 | Mẫu tìm kiếm | Package ứng dụng | Toàn APK | Điểm yếu thật liên quan |
 |---|---|---|---|
@@ -576,9 +875,9 @@ kèm báo cáo tái lập được kết quả ở Bảng 3.4 và Hình 3.2.
 | `getExternalStorage` | 4 (2 tệp) | 12 (7 tệp) | 4 dòng của chức năng sao kê |
 | `getSharedPreferences(…, 1)` | 1 (1 tệp) | 2 (2 tệp) | 1 dòng trong `MyBroadCastReceiver` |
 
-![Hình 3.2. Số dòng khớp mẫu trong package ứng dụng và trên toàn APK](hinh/hinh3_2_tim_mau.png)
+![Hình 3.6. Số dòng khớp mẫu trong package ứng dụng và trên toàn APK](hinh/hinh3_2_tim_mau.png)
 
-*Hình 3.2. Số dòng khớp mẫu trong package ứng dụng và trên toàn APK (thang logarit)*
+*Hình 3.6. Số dòng khớp mẫu trong package ứng dụng và trên toàn APK (thang logarit)*
 
 Kết quả cho thấy hai nguồn báo nhầm khác nhau:
 
@@ -593,11 +892,11 @@ chính ứng dụng, số báo nhầm sẽ lớn hơn nhiều. Việc giới h�
 quả (giá trị được ghi log là gì, chuỗi `http://` được dùng để kết nối hay để so sánh) là hướng cải tiến tự nhiên cho các
 công cụ quét tĩnh.
 
-## 3.6. Đề xuất khắc phục
+## 3.7. Đề xuất khắc phục
 
-Bảng 3.5 đề xuất biện pháp khắc phục cho từng điểm yếu, theo khuyến nghị của MASVS [2] và tài liệu của Android [5], [6].
+Bảng 3.7 đề xuất biện pháp khắc phục cho từng điểm yếu, theo khuyến nghị của MASVS [2] và tài liệu của Android [5], [6].
 
-*Bảng 3.5. Đề xuất khắc phục các điểm yếu tìm được*
+*Bảng 3.7. Đề xuất khắc phục các điểm yếu tìm được*
 
 | Điểm yếu | Biện pháp khắc phục |
 |---|---|
@@ -610,12 +909,15 @@ Bảng 3.5 đề xuất biện pháp khắc phục cho từng điểm yếu, the
 | Receiver gửi SMS | Không exported; không bao giờ gửi mật khẩu qua SMS; không dùng chế độ world-readable |
 | Sao kê ở bộ nhớ ngoài | Lưu trong thư mục riêng của ứng dụng; tắt JavaScript và truy cập `file://` trong WebView khi không cần |
 | `debuggable`, `allowBackup` | Tắt `debuggable` ở bản phát hành; đặt `allowBackup="false"` hoặc khai báo quy tắc loại trừ dữ liệu nhạy cảm |
+| Thiết kế API (mục 3.3.7) | Dùng token phiên có thời hạn thay cho việc gửi mật khẩu ở mọi yêu cầu; máy chủ kiểm tra tài khoản nguồn thuộc người đăng nhập và yêu cầu mật khẩu cũ khi đổi mật khẩu |
+| Chỉ ký theo lược đồ v1 | Ký lại bằng lược đồ v2/v3 (công cụ `apksigner`) để chữ ký bảo vệ toàn bộ tệp APK |
 | Không làm rối mã | Bật R8 cho bản phát hành (giảm thông tin cho người dịch ngược, nhưng không thay thế được việc không lưu bí mật trong mã) |
 
-## 3.7. Kết luận chương 3
+## 3.8. Kết luận chương 3
 
 Chương 3 đã áp dụng quy trình phân tích tĩnh lên InsecureBankv2 và tìm được 11 nhóm điểm yếu thuộc 8 trong 10 hạng mục OWASP
-Mobile Top 10 – 2024, mỗi điểm yếu đều có bằng chứng tệp:dòng. Kết quả so sánh cho thấy công cụ dịch ngược kết hợp với đọc
+Mobile Top 10 – 2024, mỗi điểm yếu đều có bằng chứng tệp:dòng. Báo cáo tự động của MobSF phát hiện 6/11 điểm yếu này, một
+điểm một phần, và bổ sung ba điểm mới liên quan tới phiên bản SDK và lược đồ ký. Kết quả so sánh cho thấy công cụ dịch ngược kết hợp với đọc
 mã thủ công phát hiện được nhiều nhất (5/6 điểm yếu tĩnh và 1 gợi ý) nhưng tốn công. MobSF tự động hoàn toàn nhưng ở cấu
 hình mặc định bỏ sót toàn bộ lỗ hổng trong mã vì một quy tắc bỏ qua thư viện. Thử nghiệm tìm kiếm theo mẫu cho thấy báo
 nhầm đến từ hai nguồn: mã thư viện (643/644 dòng log nằm ngoài ứng dụng) và từ khoá thiếu ngữ cảnh.
@@ -630,7 +932,8 @@ nhầm đến từ hai nguồn: mã thư viện (643/644 dòng log nằm ngoài 
 2. Trình bày kỹ thuật phân tích tĩnh ứng dụng Android: hai hướng dịch ngược bằng apktool và JADX, bốn nhóm kỹ thuật phát hiện
    lỗ hổng, các công cụ phổ biến và các thách thức của phương pháp.
 3. Thực hành phân tích tĩnh InsecureBankv2: tìm được 11 nhóm điểm yếu thuộc 8 hạng mục OWASP, có bằng chứng mã nguồn và đề
-   xuất khắc phục cụ thể; so sánh ba công cụ trên cùng thước đo; và định lượng vấn đề báo nhầm của tìm kiếm theo mẫu.
+   xuất khắc phục cụ thể; xác định 5 điểm cuối API mà ứng dụng gọi tới; đối chiếu với báo cáo tự động của MobSF; so sánh ba
+   công cụ trên cùng thước đo; và định lượng vấn đề báo nhầm của tìm kiếm theo mẫu.
 
 **Hạn chế.**
 - Chuyên đề chỉ thực hành trên một ứng dụng có lỗ hổng có chủ đích. Ứng dụng này nhỏ, không làm rối mã, có lỗ hổng rõ ràng
@@ -641,7 +944,7 @@ nhầm đến từ hai nguồn: mã thư viện (643/644 dòng log nằm ngoài 
 
 **Hướng phát triển.** Kết quả của chuyên đề là nền tảng để tiếp tục hướng nghiên cứu này ở đồ án tốt nghiệp, theo hai hướng:
 - Tự động hoá quy trình phân tích tĩnh ở Chương 3 thành một công cụ.
-- Giải quyết vấn đề báo nhầm đã định lượng ở mục 3.5 bằng cách giới hạn phạm vi mã và xét ngữ cảnh của từng cảnh báo, rồi
+- Giải quyết vấn đề báo nhầm đã định lượng ở mục 3.6 bằng cách giới hạn phạm vi mã và xét ngữ cảnh của từng cảnh báo, rồi
   đánh giá công cụ trên các ứng dụng mã nguồn mở thực tế thay vì chỉ trên ứng dụng có lỗ hổng có chủ đích.
 
 # TÀI LIỆU THAM KHẢO
@@ -679,3 +982,9 @@ nhầm đến từ hai nguồn: mã thư viện (643/644 dòng log nằm ngoài 
 [16]. Android Open Source Project. Dalvik executable format. Online: https://source.android.com/docs/core/runtime/dex-format [Truy cập: 4/10/2026].
 
 [17]. Ranganath, V.-P., Mitra, J. Are Free Android App Security Analysis Tools Effective in Detecting Known Vulnerabilities?. Empirical Software Engineering, Vol. 25, 2020, pp. 178–219.
+
+[18]. OWASP Foundation. OWASP API Security Top 10 – 2023. Online: https://owasp.org/API-Security/editions/2023/en/0x11-t10/ [Truy cập: 4/10/2026].
+
+[19]. NIST National Vulnerability Database. CVE-2020-0096 (StrandHogg 2.0). Online: https://nvd.nist.gov/vuln/detail/CVE-2020-0096 [Truy cập: 4/10/2026].
+
+[20]. NIST National Vulnerability Database. CVE-2017-13156 (Janus). Online: https://nvd.nist.gov/vuln/detail/CVE-2017-13156 [Truy cập: 4/10/2026].
