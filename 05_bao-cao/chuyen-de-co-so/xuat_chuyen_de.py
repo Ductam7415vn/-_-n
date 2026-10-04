@@ -1,0 +1,265 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Xuất báo cáo chuyên đề cơ sở ra .docx theo mẫu trình bày của Học viện Kỹ thuật mật mã:
+bìa có logo và khung viền đôi → mục lục → danh mục ký hiệu, hình, bảng → nội dung (ChuyenDeCoSo.md) → trang nhận xét
+của giảng viên. Khổ A4, Times New Roman 13, giãn dòng 1,5, lề trái 3 cm / phải 2 cm / trên-dưới 2,5 cm.
+
+Chạy (cần pandoc, python-docx, docxcompose):
+    python3 05_bao-cao/chuyen-de-co-so/xuat_chuyen_de.py      # → BaoCaoChuyenDeCoSo_NguyenDucTam.docx
+Mở bằng Word và chọn "Yes" khi được hỏi cập nhật trường để mục lục điền số trang.
+"""
+import os
+import re
+import sys
+import tempfile
+
+from docx import Document
+from docx.enum.section import WD_SECTION
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
+from docx.shared import Cm, Pt
+from docxcompose.composer import Composer
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+import xuat_docx  # noqa: E402
+
+SRC = os.path.join(HERE, "ChuyenDeCoSo.md")
+OUT = os.path.join(HERE, "BaoCaoChuyenDeCoSo_NguyenDucTam.docx")
+LOGO = os.path.join(HERE, "hinh", "logo_kma.png")
+
+LOAI_BAO_CAO = "BÁO CÁO CHUYÊN ĐỀ CƠ SỞ CHUYÊN NGÀNH"
+TEN_DE_TAI = ("TÌM HIỂU KỸ THUẬT PHÂN TÍCH TĨNH ỨNG DỤNG ANDROID TRONG PHÁT HIỆN LỖ HỔNG BẢO MẬT THEO "
+              "OWASP MOBILE TOP 10 – 2024")
+SINH_VIEN = ("Nguyễn Đức Tâm", "Lớp: AT19A")
+HUONG_DAN = ("TS. Phạm Duy Trung", "Khoa An toàn thông tin – Học viện Kỹ thuật mật mã")
+NAM = "Hà Nội, 2026"
+
+KY_HIEU = [
+    ("API", "Application Programming Interface — giao diện lập trình ứng dụng"),
+    ("APK", "Android Package — tệp cài đặt ứng dụng Android"),
+    ("ART", "Android Runtime — môi trường thực thi Android"),
+    ("AST", "Abstract Syntax Tree — cây cú pháp trừu tượng"),
+    ("CBC", "Cipher Block Chaining — chế độ mã hoá khối móc xích"),
+    ("DEX", "Dalvik Executable — định dạng bytecode của Android"),
+    ("FN", "False Negative — lỗ hổng bị bỏ sót"),
+    ("FP", "False Positive — cảnh báo nhầm"),
+    ("HTTP(S)", "HyperText Transfer Protocol (Secure)"),
+    ("IV", "Initialization Vector — vector khởi tạo"),
+    ("MASTG", "Mobile Application Security Testing Guide"),
+    ("MASVS", "Mobile Application Security Verification Standard"),
+    ("MobSF", "Mobile Security Framework"),
+    ("OWASP", "Open Worldwide Application Security Project"),
+    ("SDK", "Software Development Kit — bộ công cụ phát triển"),
+    ("SHA-256", "Secure Hash Algorithm 256-bit"),
+    ("SMS", "Short Message Service — tin nhắn ngắn"),
+    ("TP", "True Positive — cảnh báo đúng"),
+    ("UID", "User Identifier — mã định danh người dùng Linux"),
+    ("URI/URL", "Uniform Resource Identifier/Locator"),
+    ("XML", "eXtensible Markup Language"),
+]
+
+
+def para(doc, text="", size=13, bold=False, italic=False, align=WD_ALIGN_PARAGRAPH.CENTER, before=0, after=0,
+         line=1.15):
+    p = doc.add_paragraph()
+    p.alignment = align
+    pf = p.paragraph_format
+    pf.space_before, pf.space_after, pf.line_spacing = Pt(before), Pt(after), line
+    if text:
+        r = p.add_run(text)
+        r.font.name, r.font.size, r.bold, r.italic = "Times New Roman", Pt(size), bold, italic
+    return p
+
+
+def label_value(doc, label, values, indent=Cm(2.5)):
+    p = para(doc, align=WD_ALIGN_PARAGRAPH.LEFT, before=6)
+    p.paragraph_format.left_indent = indent
+    r = p.add_run(label)
+    r.font.name, r.font.size, r.italic = "Times New Roman", Pt(13), True
+    for i, v in enumerate(values):
+        q = para(doc, align=WD_ALIGN_PARAGRAPH.LEFT)
+        q.paragraph_format.left_indent = indent + Cm(1)
+        r = q.add_run(v)
+        r.font.name, r.font.size, r.bold = "Times New Roman", Pt(13), i == 0
+
+
+def page_border(section):
+    borders = OxmlElement("w:pgBorders")
+    borders.set(qn("w:offsetFrom"), "page")
+    for side in ("top", "left", "bottom", "right"):
+        b = OxmlElement(f"w:{side}")
+        b.set(qn("w:val"), "thickThinSmallGap")
+        b.set(qn("w:sz"), "24")
+        b.set(qn("w:space"), "24")
+        b.set(qn("w:color"), "auto")
+        borders.append(b)
+    sect = section._sectPr
+    anchor = sect.find(qn("w:pgMar"))
+    anchor.addnext(borders)
+
+
+def add_field(paragraph, instr):
+    r = paragraph.add_run()
+    for kind, text in (("begin", None), (None, instr), ("separate", None), (None, ""), ("end", None)):
+        if kind:
+            el = OxmlElement("w:fldChar")
+            el.set(qn("w:fldCharType"), kind)
+        elif text == instr:
+            el = OxmlElement("w:instrText")
+            el.set(qn("xml:space"), "preserve")
+            el.text = instr
+        else:
+            el = OxmlElement("w:t")
+            el.text = text
+        r._r.append(el)
+
+
+def full_width(table, widths):
+    table.autofit = False
+    tbl_w = table._tbl.tblPr.find(qn("w:tblW"))
+    if tbl_w is None:
+        tbl_w = OxmlElement("w:tblW")
+        table._tbl.tblPr.append(tbl_w)
+    tbl_w.set(qn("w:type"), "pct")
+    tbl_w.set(qn("w:w"), "5000")
+    for row in table.rows:
+        for cell, w in zip(row.cells, widths):
+            cell.width = w
+            for p in cell.paragraphs:
+                if p.alignment is None:
+                    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+
+
+def setup_page(section):
+    section.page_width, section.page_height = Cm(21), Cm(29.7)
+    section.left_margin, section.right_margin = Cm(3), Cm(2)
+    section.top_margin, section.bottom_margin = Cm(2.5), Cm(2.5)
+
+
+def build_cover(doc):
+    para(doc, "BAN CƠ YẾU CHÍNH PHỦ", 14, bold=True, before=12)
+    para(doc, "HỌC VIỆN KỸ THUẬT MẬT MÃ", 14, bold=True)
+    para(doc, "¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯¯", 13, after=18)
+    p = para(doc, after=18)
+    p.add_run().add_picture(LOGO, width=Cm(3.6))
+    para(doc, LOAI_BAO_CAO, 15, bold=True, after=18)
+    para(doc, TEN_DE_TAI, 16, bold=True, after=24, line=1.3)
+    for t in ("Ngành: An toàn thông tin", "Mã số: 7.48.02.02"):
+        q = para(doc, t, 13, align=WD_ALIGN_PARAGRAPH.LEFT)
+        q.paragraph_format.left_indent = Cm(9)
+    label_value(doc, "Sinh viên thực hiện:", SINH_VIEN)
+    label_value(doc, "Người hướng dẫn:", HUONG_DAN)
+    para(doc, NAM, 13, bold=True, before=60)
+
+
+def front_heading(doc, text):
+    return para(doc, text, 14, bold=True, before=0, after=12, line=1.5)
+
+
+def caption_list(md, prefix):
+    items = re.findall(r"^!\[(%s [^\]]+)\]" % prefix, md, re.M) if prefix == "Hình" else \
+        re.findall(r"^\*(%s \d+\.\d+\.[^*]+)\*$" % prefix, md, re.M)
+    return list(dict.fromkeys(items))
+
+
+def build_front(doc, md):
+    sec2 = doc.add_section(WD_SECTION.NEW_PAGE)
+    setup_page(sec2)
+    border = sec2._sectPr.find(qn("w:pgBorders"))
+    if border is not None:
+        sec2._sectPr.remove(border)
+    sec2.footer.is_linked_to_previous = False
+    fp = sec2.footer.paragraphs[0]
+    fp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    add_field(fp, "PAGE")
+
+    front_heading(doc, "MỤC LỤC")
+    add_field(para(doc, align=WD_ALIGN_PARAGRAPH.LEFT, line=1.5), 'TOC \\o "1-3" \\h \\z \\u')
+    para(doc).add_run().add_break(WD_BREAK.PAGE)
+
+    front_heading(doc, "DANH MỤC KÝ HIỆU VÀ VIẾT TẮT")
+    table = doc.add_table(rows=1, cols=2)
+    table.style = "Table"
+    for cell, text in zip(table.rows[0].cells, ("Ký hiệu", "Ý nghĩa")):
+        cell.text = ""
+        r = cell.paragraphs[0].add_run(text)
+        r.bold, r.font.size = True, Pt(12)
+    for k, v in KY_HIEU:
+        cells = table.add_row().cells
+        for cell, text in zip(cells, (k, v)):
+            cell.text = ""
+            cell.paragraphs[0].add_run(text).font.size = Pt(12)
+    full_width(table, (Cm(3.5), Cm(12.5)))
+    para(doc).add_run().add_break(WD_BREAK.PAGE)
+
+    for title, prefix in (("DANH MỤC HÌNH VẼ", "Hình"), ("DANH MỤC BẢNG", "Bảng")):
+        front_heading(doc, title)
+        for item in caption_list(md, prefix):
+            para(doc, item, 13, align=WD_ALIGN_PARAGRAPH.LEFT, after=3, line=1.3)
+        para(doc)
+
+
+def build_review_page(doc):
+    p = para(doc, "NHẬN XÉT CỦA GIẢNG VIÊN HƯỚNG DẪN", 14, bold=True, after=18, line=1.5)
+    p.paragraph_format.page_break_before = True
+    for _ in range(14):
+        para(doc, "." * 118, 12, align=WD_ALIGN_PARAGRAPH.LEFT, line=1.8)
+    q = para(doc, "Hà Nội, ngày ...... tháng ...... năm 2026", 13, italic=True, align=WD_ALIGN_PARAGRAPH.RIGHT,
+             before=12)
+    q.paragraph_format.right_indent = Cm(1)
+    table = doc.add_table(rows=2, cols=2)
+    for cell, text, b in zip(table.rows[0].cells, ("Điểm", "GIẢNG VIÊN HƯỚNG DẪN"), (True, True)):
+        cell.text = ""
+        r = cell.paragraphs[0].add_run(text)
+        r.bold = b
+        cell.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+    for cell, text in zip(table.rows[1].cells, ("(Bằng số và bằng chữ)", "(Ký và ghi rõ họ tên)")):
+        cell.text = ""
+        r = cell.paragraphs[0].add_run(text)
+        r.italic = True
+        cell.paragraphs[0].alignment = WD_ALIGN_PARAGRAPH.CENTER
+    full_width(table, (Cm(8), Cm(8)))
+
+
+def main():
+    md = open(SRC, encoding="utf-8").read()
+    with tempfile.TemporaryDirectory() as tmp:
+        body_path = os.path.join(tmp, "body.docx")
+        xuat_docx.main(SRC, body_path)
+        body = Document(body_path)
+
+        master = Document(body_path)
+        body_el = master.element.body
+        for el in list(body_el):
+            if el.tag != qn("w:sectPr"):
+                body_el.remove(el)
+        setup_page(master.sections[0])
+        page_border(master.sections[0])
+        h1 = master.styles["Heading 1"].paragraph_format
+        h1.page_break_before = True
+        build_cover(master)
+        build_front(master, md)
+
+        composer = Composer(master)
+        composer.append(body)
+        tail = Document(body_path)
+        for el in list(tail.element.body):
+            if el.tag != qn("w:sectPr"):
+                tail.element.body.remove(el)
+        build_review_page(tail)
+        composer.append(tail)
+
+        settings = composer.doc.settings.element
+        upd = OxmlElement("w:updateFields")
+        upd.set(qn("w:val"), "true")
+        settings.append(upd)
+        composer.save(OUT)
+    print("Đã xuất:", OUT)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
