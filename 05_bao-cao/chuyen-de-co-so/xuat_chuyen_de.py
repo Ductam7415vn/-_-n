@@ -31,8 +31,7 @@ OUT = os.path.join(HERE, "BaoCaoChuyenDeCoSo_NguyenDucTam.docx")
 LOGO = os.path.join(HERE, "hinh", "logo_kma.png")
 
 LOAI_BAO_CAO = "BÁO CÁO CHUYÊN ĐỀ CƠ SỞ CHUYÊN NGÀNH"
-TEN_DE_TAI = ("TÌM HIỂU KỸ THUẬT PHÂN TÍCH TĨNH ỨNG DỤNG ANDROID TRONG PHÁT HIỆN LỖ HỔNG BẢO MẬT THEO "
-              "OWASP MOBILE TOP 10 – 2024")
+TEN_DE_TAI = "NGHIÊN CỨU CÔNG CỤ TỰ ĐỘNG PHÁT HIỆN LỖ HỔNG BẢO MẬT API CỦA ỨNG DỤNG ANDROID"
 SINH_VIEN = ("Nguyễn Đức Tâm", "Lớp: AT19A")
 HUONG_DAN = ("TS. Phạm Duy Trung", "Khoa An toàn thông tin – Học viện Kỹ thuật mật mã")
 NAM = "Hà Nội, 2026"

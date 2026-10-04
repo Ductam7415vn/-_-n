@@ -17,10 +17,11 @@ kiểm thử bảo mật ứng dụng di động.
 
 1. Hệ thống hoá kiến thức nền tảng về kiến trúc ứng dụng Android, cấu trúc tệp APK, các cơ chế bảo mật của nền tảng và
    các nhóm lỗ hổng theo OWASP Mobile Top 10 – 2024.
-2. Tìm hiểu kỹ thuật phân tích tĩnh ứng dụng Android: dịch ngược, các kỹ thuật phát hiện lỗ hổng, các công cụ phổ biến
-   và giới hạn của phương pháp.
-3. Thực hành phân tích tĩnh một ứng dụng có lỗ hổng có chủ đích (InsecureBankv2), ánh xạ các điểm yếu tìm được vào OWASP
-   Mobile Top 10 – 2024, so sánh khả năng của ba công cụ và đề xuất biện pháp khắc phục.
+2. Tìm hiểu kỹ thuật phân tích tĩnh mà các công cụ tự động sử dụng để phát hiện lỗ hổng ứng dụng Android: dịch ngược, các
+   kỹ thuật phát hiện lỗ hổng, các công cụ phổ biến và giới hạn của phương pháp.
+3. Thực hành phân tích tĩnh một ứng dụng có lỗ hổng có chủ đích (InsecureBankv2), tập trung vào các điểm yếu liên quan
+   tới giao tiếp API (thông tin xác thực, kênh truyền, điểm cuối ẩn, thành phần exported); ánh xạ các điểm yếu tìm được vào
+   OWASP Mobile Top 10 – 2024, so sánh khả năng của ba công cụ và đề xuất biện pháp khắc phục.
 
 **Đối tượng và phạm vi.** Đối tượng nghiên cứu là các kỹ thuật và công cụ phân tích tĩnh tệp APK. Phạm vi thực hành giới
 hạn ở ứng dụng InsecureBankv2 [14], một ứng dụng ngân hàng được xây dựng có chủ đích để chứa lỗ hổng phục vụ học tập. Chuyên
@@ -638,8 +639,7 @@ nhầm đến từ hai nguồn: mã thư viện (643/644 dòng log nằm ngoài 
   chủ xử lý điểm cuối `/devlogin` thế nào.
 - Việc tìm lỗ hổng bằng JADX phụ thuộc vào kỹ năng của người đọc mã, chưa phải quy trình tự động.
 
-**Hướng phát triển.** Kết quả của chuyên đề đặt nền móng cho đồ án tốt nghiệp "Nghiên cứu công cụ tự động phát hiện lỗ hổng
-bảo mật API của ứng dụng Android", theo hai hướng:
+**Hướng phát triển.** Kết quả của chuyên đề là nền tảng để tiếp tục hướng nghiên cứu này ở đồ án tốt nghiệp, theo hai hướng:
 - Tự động hoá quy trình phân tích tĩnh ở Chương 3 thành một công cụ.
 - Giải quyết vấn đề báo nhầm đã định lượng ở mục 3.5 bằng cách giới hạn phạm vi mã và xét ngữ cảnh của từng cảnh báo, rồi
   đánh giá công cụ trên các ứng dụng mã nguồn mở thực tế thay vì chỉ trên ứng dụng có lỗ hổng có chủ đích.
