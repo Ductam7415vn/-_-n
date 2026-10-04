@@ -276,6 +276,13 @@
   - Gộp 3 đợt holdout đo bằng điểm tin cậy theo từng cảnh báo (7, 8, 9): ≥ medium 13,6% (8/59); low 0/71 TP.
     → `ket-qua-test/m2_holdout9/`
 
+- **2026-10-04 — viết Chương 3 hoàn chỉnh**: `05_bao-cao/Chuong3.md` (nguồn) → `Chuong3_apiscan.docx` qua
+  `05_bao-cao/xuat_docx.py` (Times New Roman 13, giãn 1,5, lề 3/2/2,5 cm như báo cáo đợt 2). 4 hình vẽ bằng
+  `05_bao-cao/hinh/ve_hinh_chuong3.py`; 9 bảng. Số liệu cuối: `ket-qua-test/final/summary.txt` (19 app, 331 cảnh báo,
+  57 TP; high 80,6%, ≥ medium 39,1%, low 1,6%; nhạy cấu hình mạng→FP: high 9,7%). Hai phát hiện cần công bố có
+  trách nhiệm được ẩn danh. Lưu ý: KHÔNG đặt tên `Chuong3.docx` (trùng `chuong3.docx` cũ trên macOS không phân biệt hoa
+  thường).
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [x] Trao đổi GVHD — thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).

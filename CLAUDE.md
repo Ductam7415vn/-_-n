@@ -43,7 +43,7 @@ OUTPUT dùng được**:
 | Chạy thật trên NewPipe (app mã nguồn mở) | ✅ precision 5,3% (1/19, nhãn gán tay) → phát hiện nghiên cứu chính | `03_benchmark/ket-qua-test/realworld_newpipe.md` |
 | Benchmark 7 tool | 🔶 mới có JADX + apktool (số thật) | `03_benchmark/so-sanh-tool/test_case_matrix_da_dien.xlsx` |
 | Luận văn Chương 1, 2 | ✅ xong | `05_bao-cao/Báo cáo đợt 1/2.docx` |
-| Luận văn Chương 3 | 🔶 có khung + số liệu tĩnh | `05_bao-cao/Chuong3_khung.md` |
+| Luận văn Chương 3 | ✅ bản thảo đầy đủ (2026-10-04) — chờ chốt ❓ nhãn cấu hình mạng, borderline | `05_bao-cao/Chuong3.md` → `Chuong3_apiscan.docx` (`xuat_docx.py`), hình ở `05_bao-cao/hinh/` |
 | Quét động (Burp/ZAP/Frida) | ❌ cần máy Mac + emulator | — |
 | Slide bảo vệ | ❌ chưa | `06_slide/` |
 
