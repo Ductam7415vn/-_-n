@@ -32,7 +32,20 @@ LOGO = os.path.join(HERE, "hinh", "logo_kma.png")
 
 LOAI_BAO_CAO = "BÁO CÁO CHUYÊN ĐỀ CƠ SỞ CHUYÊN NGÀNH"
 TEN_DE_TAI = "NGHIÊN CỨU CÔNG CỤ TỰ ĐỘNG PHÁT HIỆN LỖ HỔNG BẢO MẬT API CỦA ỨNG DỤNG ANDROID"
-SINH_VIEN = ("Nguyễn Đức Tâm", "Lớp: AT19A")
+SINH_VIEN = ("Nguyễn Đức Tâm", "Mã sinh viên: AT190147", "Lớp: AT19A")
+LOI_CAM_ON = [
+    "Em xin chân thành cảm ơn Ban Giám đốc Học viện Kỹ thuật mật mã và các thầy cô trong Khoa An toàn thông tin đã giảng "
+    "dạy và trang bị cho em những kiến thức nền tảng về an toàn thông tin, mật mã và phát triển phần mềm, là cơ sở để em "
+    "thực hiện chuyên đề này.",
+    "Em xin gửi lời cảm ơn sâu sắc tới thầy TS. Phạm Duy Trung, người đã định hướng đề tài, góp ý về phạm vi và cách trình "
+    "bày, đồng thời nhắc em luôn kiểm chứng mọi nhận định bằng số liệu từ thực nghiệm thật trong suốt quá trình thực hiện "
+    "chuyên đề.",
+    "Em cũng xin cảm ơn cộng đồng OWASP và các nhóm phát triển apktool, JADX, MobSF, cùng tác giả ứng dụng InsecureBankv2. "
+    "Tài liệu và công cụ mã nguồn mở của họ giúp em có thể học và thực hành phân tích bảo mật ứng dụng Android một cách "
+    "hợp pháp và an toàn. Cuối cùng, em xin cảm ơn gia đình và bạn bè đã luôn động viên em.",
+    "Do kiến thức và thời gian còn hạn chế, báo cáo không tránh khỏi thiếu sót. Em rất mong nhận được ý kiến góp ý của các "
+    "thầy cô để em hoàn thiện kiến thức và tiếp tục hướng nghiên cứu này ở đồ án tốt nghiệp.",
+]
 HUONG_DAN = ("TS. Phạm Duy Trung", "Khoa An toàn thông tin – Học viện Kỹ thuật mật mã")
 NAM = "Hà Nội, 2026"
 
@@ -199,6 +212,16 @@ def build_front(doc, md):
         for item in caption_list(md, prefix):
             para(doc, item, 13, align=WD_ALIGN_PARAGRAPH.LEFT, after=3, line=1.3)
         para(doc)
+
+    h = front_heading(doc, "LỜI CẢM ƠN")
+    h.paragraph_format.page_break_before = True
+    for text in LOI_CAM_ON:
+        p = para(doc, text, 13, align=WD_ALIGN_PARAGRAPH.JUSTIFY, after=6, line=1.5)
+        p.paragraph_format.first_line_indent = Cm(1)
+    para(doc, "Hà Nội, ngày ...... tháng ...... năm 2026", 13, italic=True, align=WD_ALIGN_PARAGRAPH.RIGHT, before=12)
+    for text in ("SINH VIÊN THỰC HIỆN", "Nguyễn Đức Tâm"):
+        q = para(doc, text, 13, bold=True, align=WD_ALIGN_PARAGRAPH.CENTER, line=1.5)
+        q.paragraph_format.left_indent = Cm(8)
 
 
 def build_review_page(doc):
