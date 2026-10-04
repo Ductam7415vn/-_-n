@@ -328,22 +328,66 @@ def scan_manifest(apktool_dir: str, sent_actions: set[str] | None = None) -> tup
 # --------------------------------------------------------------------------- #
 #  2) network_security_config  (M5)
 # --------------------------------------------------------------------------- #
+NON_TLS_HOST = re.compile(r'(localhost|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|'
+                          r'172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|\[?::1\]?|(.*\.)?(onion|local|localhost|lan|i2p|home\.arpa))',
+                          re.I)
+
+
+def nsc_config_path(apktool_dir: str) -> str | None:
+    """Tệp network_security_config mà Manifest thực sự tham chiếu (tệp không được tham chiếu không có hiệu lực)."""
+    m = re.search(r'android:networkSecurityConfig="@xml/([\w.]+)"',
+                  read(os.path.join(apktool_dir, "AndroidManifest.xml")))
+    if not m:
+        return None
+    path = os.path.join(apktool_dir, "res", "xml", m.group(1) + ".xml")
+    return path if os.path.isfile(path) else None
+
+
+def _trusts_user_ca(cfg) -> bool:
+    return any(c.get("src") == "user" for c in cfg.findall("trust-anchors/certificates"))
+
+
 def scan_nsc(apktool_dir: str) -> list[Issue]:
+    """Phân tích network_security_config theo từng phạm vi.
+
+    base-config cho phép cleartext / tin CA người dùng → áp cho mọi kết nối (high). domain-config chỉ áp cho
+    domain liệt kê: bỏ qua khi mọi domain là mạng riêng hoặc không cần TLS (.onion, localhost, IP nội bộ),
+    còn domain công khai → medium. debug-overrides chỉ có hiệu lực ở bản debuggable → không cảnh báo.
+    """
     issues: list[Issue] = []
-    for dp, _, files in os.walk(os.path.join(apktool_dir, "res")):
-        for fn in files:
-            if "network" in fn.lower() and fn.endswith(".xml"):
-                p = os.path.join(dp, fn)
-                xml = read(p)
-                if 'cleartextTrafficPermitted="true"' in xml:
-                    issues.append(Issue("NET-NSC", "M5",
-                                        "network_security_config cho phép cleartext",
-                                        "medium", rel(p, apktool_dir),
-                                        'cleartextTrafficPermitted="true"'))
-                if "<trust-anchors>" in xml and "user" in xml:
-                    issues.append(Issue("NET-TRUST", "M5",
-                                        "Tin cậy CA do người dùng cài (user trust anchor)",
-                                        "medium", rel(p, apktool_dir), "user certificates trusted"))
+    path = nsc_config_path(apktool_dir)
+    if not path:
+        return issues
+    try:
+        root = ET.parse(path).getroot()
+    except ET.ParseError:
+        return issues
+    loc = rel(path, apktool_dir)
+    base = root.find("base-config")
+    if base is not None and base.get("cleartextTrafficPermitted") == "true":
+        issues.append(Issue("NET-NSC", "M5", "network_security_config cho phép cleartext", "medium", loc,
+                            'cleartextTrafficPermitted="true"', "base-config: áp cho mọi kết nối."))
+    if base is not None and _trusts_user_ca(base):
+        issues.append(Issue("NET-TRUST", "M5", "Tin cậy CA do người dùng cài (user trust anchor)", "medium", loc,
+                            "user certificates trusted", "base-config: áp cho mọi kết nối."))
+
+    def walk(cfg, inherited_cleartext):
+        cleartext = cfg.get("cleartextTrafficPermitted", inherited_cleartext)
+        public = [d.text.strip() for d in cfg.findall("domain")
+                  if d.text and not NON_TLS_HOST.fullmatch(d.text.strip())]
+        if public and cleartext == "true":
+            issues.append(Issue("NET-NSC", "M5", "Cho phép cleartext tới domain công khai", "medium", loc,
+                                f'cleartextTrafficPermitted="true" (domain-config: {", ".join(public[:5])})',
+                                "Chỉ áp cho các domain liệt kê.", "medium"))
+        if public and _trusts_user_ca(cfg):
+            issues.append(Issue("NET-TRUST", "M5", "Tin cậy CA do người dùng cài cho domain cụ thể", "medium", loc,
+                                f'user certificates trusted (domain-config: {", ".join(public[:5])})',
+                                "Chỉ áp cho các domain liệt kê.", "medium"))
+        for sub in cfg.findall("domain-config"):
+            walk(sub, cleartext)
+
+    for cfg in root.findall("domain-config"):
+        walk(cfg, base.get("cleartextTrafficPermitted") if base is not None else None)
     return issues
 
 

@@ -260,6 +260,43 @@ class TestCodeAlertConfidence(unittest.TestCase):
                 self.assertEqual(ss.code_alert_confidence(rid, line, text), expected)
 
 
+class TestNetworkSecurityConfig(unittest.TestCase):
+    REF = 'android:networkSecurityConfig="@xml/nsc"'
+    CASES = {
+        "base_cleartext_and_user_ca": (REF, '<network-security-config><base-config cleartextTrafficPermitted="true"><trust-anchors>'
+                                            '<certificates src="system"/><certificates src="user"/></trust-anchors></base-config>'
+                                            '</network-security-config>', ["NET-NSC", "NET-TRUST"]),
+        "onion_only": (REF, '<network-security-config><base-config cleartextTrafficPermitted="false"/><domain-config '
+                            'cleartextTrafficPermitted="true"><domain includeSubdomains="true">onion</domain></domain-config>'
+                            '</network-security-config>', []),
+        "private_ip_only": (REF, '<network-security-config><domain-config cleartextTrafficPermitted="true"><domain>192.168.1.20'
+                                 '</domain></domain-config></network-security-config>', []),
+        "public_domain": (REF, '<network-security-config><domain-config cleartextTrafficPermitted="true"><domain>api.example.com'
+                               '</domain><domain>localhost</domain></domain-config></network-security-config>', ["NET-NSC"]),
+        "user_ca_debug_only": (REF, '<network-security-config><debug-overrides><trust-anchors><certificates src="user"/>'
+                                    '</trust-anchors></debug-overrides></network-security-config>', []),
+        "not_referenced": ("", '<network-security-config><base-config cleartextTrafficPermitted="true"/></network-security-config>', []),
+        "nested_inherits": (REF, '<network-security-config><domain-config cleartextTrafficPermitted="true"><domain>10.0.2.2</domain>'
+                                 '<domain-config><domain>cdn.example.org</domain></domain-config></domain-config>'
+                                 '</network-security-config>', ["NET-NSC"]),
+    }
+
+    def test_scoped_findings(self):
+        for name, (attr, nsc, expected) in self.CASES.items():
+            with self.subTest(case=name), tempfile.TemporaryDirectory() as tmp:
+                os.makedirs(os.path.join(tmp, "res", "xml"))
+                with open(os.path.join(tmp, "AndroidManifest.xml"), "w", encoding="utf-8") as f:
+                    f.write('<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="x">'
+                            f'<application {attr}/></manifest>')
+                with open(os.path.join(tmp, "res", "xml", "nsc.xml"), "w", encoding="utf-8") as f:
+                    f.write(nsc)
+                issues = ss.scan_nsc(tmp)
+                self.assertEqual([i.rule_id for i in issues], expected)
+                for i in issues:
+                    if "domain-config" in i.evidence:
+                        self.assertEqual(i.confidence, "medium")
+
+
 MANIFEST_EXPORT = '''<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="x"><application>
 <activity android:name="x.A" android:exported="true" android:permission="x.P"/>
 <activity android:name="x.B" android:exported="true" android:enabled="false"/>

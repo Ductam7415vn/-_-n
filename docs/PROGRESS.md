@@ -259,6 +259,15 @@
   - Giới hạn suy phạm vi: Briar có mã lõi ở `org.briarproject.bramble`/`org.briarproject.briar` không có component
     → không được quét. → `ket-qua-test/m2_holdout8/`
 
+- **2026-10-04 — sửa NET-NSC/NET-TRUST theo phạm vi network_security_config** (Briar/MMEX từ đây thành tập phát triển)
+  - Chỉ đọc tệp Manifest tham chiếu (`android:networkSecurityConfig`); XML parser theo phạm vi: base-config → high;
+    domain-config chỉ cảnh báo khi có domain CÔNG KHAI (bỏ .onion, localhost, IP nội bộ, .local…) → medium;
+    debug-overrides bỏ qua (chỉ hiệu lực ở bản debug); domain-config lồng nhau kế thừa cleartext. Thêm 7 ca test.
+  - Bỏ đúng 3 FP (Tusky .onion, Briar .onion, MMEX 192.168.1.20); giữ mọi TP base-config; luật khác không đổi.
+  - **17 app thật (Nextcloud phạm vi đúng): high 80,0% (24/30), ≥ medium 39,6% (53/134), low 1,6% (3/190), tất cả
+    17,3% (56/324).** 6 FP high còn lại: mật mã giao thức thiết bị/định dạng app khác (Aegis IV ×2, Gadgetbridge Gree
+    khoá + Fossil IV ×2) và khoá CÔNG KHAI Google Play (Briar). → `ket-qua-test/m2_nsc/`
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [x] Trao đổi GVHD — thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).
