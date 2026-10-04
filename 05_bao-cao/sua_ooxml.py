@@ -99,9 +99,23 @@ def split_field_runs(dom):
     return changed
 
 
+def drop_missing_style_refs(dom):
+    """Bỏ basedOn/next/link trỏ tới style không tồn tại trong styles.xml."""
+    styles = dom.getElementsByTagName("w:style")
+    ids = {s.getAttribute("w:styleId") for s in styles}
+    changed = 0
+    for s in styles:
+        for tag in ("w:basedOn", "w:next", "w:link"):
+            for el in list(s.getElementsByTagName(tag)):
+                if el.parentNode is s and el.getAttribute("w:val") not in ids:
+                    s.removeChild(el)
+                    changed += 1
+    return changed
+
+
 def fix_xml(data):
     dom = minidom.parseString(data)
-    changed = split_field_runs(dom)
+    changed = split_field_runs(dom) + drop_missing_style_refs(dom)
     for tag, order in ORDER.items():
         for el in dom.getElementsByTagName(tag):
             changed += fix_element(el, order)
