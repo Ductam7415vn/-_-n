@@ -296,10 +296,19 @@
   - Chương 3 mục 3.5 viết lại (Bảng 3.10), cập nhật 3.6/3.7, xuất lại `Chuong3_apiscan.docx`.
   - Lưu ý máy: Docker + MobSF đẩy swap lên 12–14 GB, ổ còn ~3 GB khi chạy xong — tắt container khi không dùng.
 
+- **2026-10-04 — viết Kết luận và ghép luận văn hoàn chỉnh**
+  - `05_bao-cao/KetLuan.md`: kết quả đạt được (theo 5 mục tiêu đề cương), hạn chế (gồm cả phần benchmark động ở
+    Chương 2 chưa chạy, pipeline mới có phần MobSF), hướng phát triển.
+  - `05_bao-cao/ghep_luan_van.py` → `DoAnTotNghiep_NguyenDucTam.docx`: bìa + phần đầu + Chương 1 (Báo cáo đợt 1),
+    Chương 2 + Phụ lục A–D (Báo cáo đợt 2), Chương 3, Kết luận, Tài liệu tham khảo hợp nhất 28 mục (trích dẫn Chương 2
+    đánh số lại, thêm [22]–[28]; Chương 3 thêm 8 trích dẫn). Danh mục ký hiệu/hình/bảng gộp cả 3 chương; viết lại Lời
+    cảm ơn, Lời nói đầu cho toàn luận văn; câu mô tả pipeline ở 2.5.4 sửa cho khớp thực tế (chỉ có `mobsf_batch.py`).
+  - Cần làm trong Word: mở file → "Yes" cập nhật trường để mục lục có số trang; rà ngắt trang.
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [x] Trao đổi GVHD — thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).
-- [ ] Cập nhật đề cương `de_cuong_DA.docx` theo hướng công cụ.
+- [x] Cập nhật đề cương `de_cuong_DA.docx` theo hướng công cụ (commit cf8da06).
 - [ ] M1: CLI `apiscan` + lọc 4 loại FP, giữ recall 100% InsecureBankv2, đo lại precision NewPipe.
 
 ## Mẫu dòng cập nhật (copy khi ghi mới)

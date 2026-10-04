@@ -46,6 +46,7 @@ OUTPUT dùng được**:
 | Luận văn Chương 1, 2 | ✅ xong | `05_bao-cao/Báo cáo đợt 1/2.docx` |
 | Luận văn Chương 3 | ✅ bản thảo đầy đủ (2026-10-04) — chờ chốt ❓ nhãn cấu hình mạng, borderline | `05_bao-cao/Chuong3.md` → `Chuong3_apiscan.docx` (`xuat_docx.py`), hình ở `05_bao-cao/hinh/` |
 | Quét động (Burp/ZAP/Frida) | ❌ cần máy Mac + emulator | — |
+| Luận văn hoàn chỉnh (bìa → Chương 1–3 → Kết luận → TLTK → Phụ lục) | ✅ bản ghép 2026-10-04 — mở Word cập nhật mục lục | `05_bao-cao/ghep_luan_van.py` → `DoAnTotNghiep_NguyenDucTam.docx`, `KetLuan.md` |
 | Slide bảo vệ | ❌ chưa | `06_slide/` |
 
 ## Môi trường lab (máy Mac — Apple Silicon)
@@ -76,7 +77,7 @@ Dùng **OWASP Mobile Top 10 – 2024** và **API Security Top 10 – 2023**. KH�
 - [2026-10-04] Phát hiện thứ hai cần công bố có trách nhiệm: Money Manager Ex `MmxContentProvider` exported không
   permission, đọc/sửa được DB tài chính (holdout 8, phân tích tĩnh).
 - [x] [2026-10-04] GVHD: thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).
-- [ ] Cập nhật đề cương (`05_bao-cao/de_cuong_DA.docx` vẫn theo hướng benchmark cũ) cho khớp hướng mới.
+- [x] Cập nhật đề cương (`05_bao-cao/de_cuong_DA.docx`) cho khớp hướng mới (commit cf8da06).
 
 ## TODO (xem roadmap chi tiết ở `docs/ROADMAP_TOOL.md`)
 
