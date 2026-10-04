@@ -152,6 +152,10 @@ class TestKeyLiteral(unittest.TestCase):
         "AIzaSyD8x9Kq0LmN3pQ7rS2tU5vW1xY4zA6bC0d": "high", "9f8e7d6c5b4a39281706f5e4d3c2b1a0": "high",
         "Password": "low", "Private key": "low", "OTP Token": "low", "UTF-8": "low", "NESTED_KEY": "low",
         "cert_fingerprint_sha256": "low", "hunter2": "low",
+        "/ocs/v2.php/apps/end_to_end_encryption/api/v1/public-key": "low",
+        "/ocs/v2.php/apps/sharing/api/v1/secret": "low",
+        "https://api.example.com/v2/token": "low",
+        "Zx9Kq0LmN3pQ7rS2/tU5vW1xY4zA6bC0d": "high",
     }
 
     def test_secret_vs_key_name(self):

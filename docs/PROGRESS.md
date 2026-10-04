@@ -240,6 +240,12 @@
   - Lớp FP mới: CRY-KEYLIT xếp HIGH cho hằng ĐƯỜNG DẪN API (`/ocs/v2.php/apps/end_to_end_encryption/api/v1/…`,
     6 cảnh báo) vì chuỗi dài có chữ + số; hằng "http://" dùng để so sánh/bỏ tiền tố (6); URL mẫu trong @Preview (3).
 
+- **2026-10-04 — sửa điểm tin cậy CRY-KEYLIT cho đường dẫn/URL**: giá trị bắt đầu bằng `/` hoặc chứa `://` → low
+  (thêm 4 ca test, gồm khoá base64 có `/` ở giữa vẫn high). Chỉ 7 cảnh báo đường dẫn API của Nextcloud đổi high →
+  low; phát hiện không đổi trên 16 app. Nextcloud (phạm vi đúng): high 30% (3/10) → **100% (3/3)**, ≥ medium 20% →
+  27,8% (5/18). Gộp 15 app (Nextcloud phạm vi đúng): high 80,0% (24/30), ≥ medium 39,5% (49/124), low 1,6% (3/187),
+  tất cả 16,7% (52/311). Lưu ý: sửa sau khi thấy dữ liệu Nextcloud → tập phát triển. → `ket-qua-test/m2_conf_paths/`
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [x] Trao đổi GVHD — thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).

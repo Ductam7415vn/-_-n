@@ -795,10 +795,10 @@ def log_confidence(line: str) -> str:
 
 def secret_value_confidence(value: str) -> str:
     """Độ giống bí mật của GIÁ TRỊ literal: khoá ngẫu nhiên/tiền tố khoá → high; nhãn chữ, tên định danh,
-    bảng mã, chuỗi ngắn → low; còn lại (passphrase…) → medium."""
+    bảng mã, đường dẫn/URL, chuỗi ngắn → low; còn lại (passphrase…) → medium."""
     if KNOWN_KEY_PREFIX.match(value):
         return "high"
-    if (len(value) < 8 or value.upper() in CHARSETS
+    if (len(value) < 8 or value.upper() in CHARSETS or value.startswith("/") or "://" in value
             or re.fullmatch(r'[A-Za-z]+(?:[ \-][A-Za-z]+){0,2}', value)
             or re.fullmatch(r'[a-z0-9]+(?:[_.\-][a-z0-9]+)+', value)
             or re.fullmatch(r'[A-Z0-9]+(?:_[A-Z0-9]+)+', value)):
