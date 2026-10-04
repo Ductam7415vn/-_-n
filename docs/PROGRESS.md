@@ -246,6 +246,19 @@
   27,8% (5/18). Gộp 15 app (Nextcloud phạm vi đúng): high 80,0% (24/30), ≥ medium 39,5% (49/124), low 1,6% (3/187),
   tất cả 16,7% (52/311). Lưu ý: sửa sau khi thấy dữ liệu Nextcloud → tập phát triển. → `ket-qua-test/m2_conf_paths/`
 
+- **2026-10-04 — holdout đợt 8: Briar 1.5.21 + Money Manager Ex 5.5.13** — lần đầu đo bằng `apiscan.py scan`
+  (phạm vi tự suy), luật + điểm tin cậy + suy phạm vi đóng băng `d7818bc`.
+  - Gán nhãn 16 cảnh báo → `briar_labels.json` (0 TP/5), `mmex_labels.json` (4 TP/11, 1 borderline).
+  - **Holdout 8: 25,0% (4/16), chặt 18,8%; high 0/3, ≥ medium 30,8% (4/13), low 0/3 TP.**
+    Chuỗi holdout: 18,2 → 5,3 → 15,3 → 40,0 → 31,8 → 3,7 → 2,8 → 25,0%.
+  - Tầng high sai 3/3: NET-NSC báo cả khi cleartext chỉ ở domain-config (.onion của Briar, IP 192.168.1.20 sót lại của
+    MMEX — lỗi đã thấy ở Tusky nhưng chưa sửa) + khoá CÔNG KHAI Google Play (hex DER) bị CRY-KEYLIT xếp high.
+  - TP đáng chú ý (MMEX): ⚠️ `MmxContentProvider` exported không permission/không kiểm tra người gọi, query/insert/
+    update/delete thẳng vào DB tài chính → **cần công bố có trách nhiệm**; `PasscodeActivity` exported trả mã khoá
+    người dùng nhập qua setResult; backup agent sao lưu DB tài chính.
+  - Giới hạn suy phạm vi: Briar có mã lõi ở `org.briarproject.bramble`/`org.briarproject.briar` không có component
+    → không được quét. → `ket-qua-test/m2_holdout8/`
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [x] Trao đổi GVHD — thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).

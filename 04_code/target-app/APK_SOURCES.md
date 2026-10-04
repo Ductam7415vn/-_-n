@@ -18,6 +18,8 @@
 | `org.breezyweather_60202.apk` | Breezy Weather 6.2.2 | `f-droid.org/repo/org.breezyweather_60202.apk` | `1369d817d426498715f8ccb6750baff19dadd78e85f707088e9bca43977570c0` |
 | `nodomain.freeyourgadget.gadgetbridge_253.apk` | Gadgetbridge 0.94.0 | `f-droid.org/repo/nodomain.freeyourgadget.gadgetbridge_253.apk` | `c0912ea6647bcad3f0b8f1f3be5181de7bdf0eafbd43cf930ab54572082aa165` |
 | `org.wikipedia_50606.apk` | Wikipedia r/50606 | `f-droid.org/repo/org.wikipedia_50606.apk` | `eba82a0f77940d8a6be5bd2e53723675a59859a6c8a51be5e50bd034fc77101f` |
+| `org.briarproject.briar.android_10521.apk` | Briar 1.5.21 | `f-droid.org/repo/org.briarproject.briar.android_10521.apk` | `433a1d7bf871960b74eac162621586c223e07f66da5179a9e4c2c149b50a30d2` |
+| `com.money.manager.ex_1118.apk` | Money Manager Ex 5.5.13 | `f-droid.org/repo/com.money.manager.ex_1118.apk` | `a2295d9b888a764ebd2be5abd3e700e2a33dd51c453add5ff64b97c1e1a33f0c` |
 
 Giải nén lại (thư mục `OUT_*` không commit). Tusky/K-9 giải nén bằng apktool 3.0.3 + JADX 1.5.6:
 
@@ -38,4 +40,7 @@ apktool d -f -o OUT_KP/apktool com.kunzisoft.keepass.libre_45500.apk && jadx -d 
 apktool d -f -o OUT_BW/apktool org.breezyweather_60202.apk && jadx -d OUT_BW/jadx org.breezyweather_60202.apk
 apktool d -f -o OUT_GB/apktool nodomain.freeyourgadget.gadgetbridge_253.apk && jadx -d OUT_GB/jadx nodomain.freeyourgadget.gadgetbridge_253.apk
 apktool d -f -o OUT_WP/apktool org.wikipedia_50606.apk && jadx -d OUT_WP/jadx org.wikipedia_50606.apk
+# Từ holdout 8 dùng công cụ một bước (giải nén vào ~/.cache/apiscan/<sha256[:16]>):
+python3 ../scripts/apiscan.py scan org.briarproject.briar.android_10521.apk
+python3 ../scripts/apiscan.py scan com.money.manager.ex_1118.apk
 ```
