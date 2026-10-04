@@ -625,6 +625,17 @@ String key = "This is the super secret key 123";
 byte[] ivBytes = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 ```
 
+Hình 3.2 là lớp này khi mở trong giao diện JADX.
+
+![Hình 3.2. Lớp CryptoClass trong giao diện JADX](hinh/anh-chup/jadx_cryptoclass.png)
+
+*Hình 3.2. Lớp CryptoClass trong giao diện JADX: khoá AES viết cứng, IV toàn số 0 và chế độ AES/CBC/PKCS5Padding*
+
+Ảnh cho thấy toàn bộ điểm yếu mật mã của ứng dụng nằm gọn trong một màn hình: trường `key` chứa khoá dạng chuỗi, trường
+`ivBytes` là 16 byte 0, và hai phương thức `aes256encrypt`, `aes256decrypt` gọi `Cipher.getInstance("AES/CBC/PKCS5Padding")`.
+Hai dòng khai báo `key` và `ivBytes` không có số dòng ở cột bên trái, vì lệnh gán giá trị cho trường được trình biên dịch
+chuyển vào hàm khởi tạo của lớp; số dòng gốc của chúng (25 và 28) chỉ thấy trong mã smali dưới đây.
+
 Khoá dài 32 byte được dùng với `Cipher.getInstance("AES/CBC/PKCS5Padding")` để mã hoá mật khẩu người dùng. Thuật toán AES
 không yếu, nhưng cách dùng thì sai ở hai điểm. Thứ nhất, khoá nằm trong mã nên bất kỳ ai dịch ngược APK đều có, tức là mọi
 dữ liệu được "mã hoá" bằng khoá này đều giải mã được (M1, M10). Thứ hai, IV toàn số 0 cố định khiến cùng một bản rõ luôn cho
@@ -665,11 +676,11 @@ if (DoLogin.this.username.equals("devadmin")) {
     responseBody = httpclient.execute(httppost2);
 ```
 
-Hình 3.2 là ảnh chụp giao diện JADX (`jadx-gui`) khi mở lớp `DoLogin` ở chế độ xem mã Java.
+Hình 3.3 là ảnh chụp giao diện JADX (`jadx-gui`) khi mở lớp `DoLogin` ở chế độ xem mã Java.
 
-![Hình 3.2. Lớp DoLogin trong giao diện JADX, đoạn chọn điểm cuối /devlogin](hinh/anh-chup/jadx_dologin.png)
+![Hình 3.3. Lớp DoLogin trong giao diện JADX, đoạn chọn điểm cuối /devlogin](hinh/anh-chup/jadx_dologin.png)
 
-*Hình 3.2. Lớp DoLogin trong giao diện JADX: nhánh `devadmin` gửi yêu cầu tới `/devlogin`*
+*Hình 3.3. Lớp DoLogin trong giao diện JADX: nhánh `devadmin` gửi yêu cầu tới `/devlogin`*
 
 Cột số dòng bên trái của giao diện hiển thị số dòng của mã nguồn gốc, lấy từ thông tin gỡ lỗi trong bytecode (`/login` ở
 dòng 114, `/devlogin` ở dòng 115, điều kiện `devadmin` ở dòng 127), nên khác với số dòng 98–105 trong tệp Java mà JADX dòng
@@ -779,39 +790,39 @@ Song song với phân tích thủ công, tệp APK được tải lên MobSF ch�
 MobSF bỏ qua toàn bộ mã trong package `com.android.insecurebankv2`; các ảnh chụp dưới đây là báo cáo của lần quét sau khi bỏ
 tiền tố `com/android/` khỏi danh sách đường dẫn bị bỏ qua, để thấy đầy đủ khả năng của công cụ.
 
-![Hình 3.3. Trang tổng quan báo cáo phân tích tĩnh của MobSF cho InsecureBankv2](hinh/anh-chup/mobsf_tong_quan.png)
+![Hình 3.4. Trang tổng quan báo cáo phân tích tĩnh của MobSF cho InsecureBankv2](hinh/anh-chup/mobsf_tong_quan.png)
 
-*Hình 3.3. Trang tổng quan báo cáo phân tích tĩnh của MobSF cho InsecureBankv2 (ảnh chụp giao diện web)*
+*Hình 3.4. Trang tổng quan báo cáo phân tích tĩnh của MobSF cho InsecureBankv2 (ảnh chụp giao diện web)*
 
-Trang tổng quan (Hình 3.3) cho điểm bảo mật 30/100 và phát hiện 3 trên 432 trình theo dõi đã biết (thư viện Google AdMob,
+Trang tổng quan (Hình 3.4) cho điểm bảo mật 30/100 và phát hiện 3 trên 432 trình theo dõi đã biết (thư viện Google AdMob,
 Google Analytics và Google Tag Manager). Bốn ô màu thống kê thành phần exported: 4/10 Activity, 0/0 Service, 1/2 Receiver và
 1/1 Provider, khớp với kết quả đọc Manifest ở mục 3.3.1. Mục chữ ký cho thấy tệp APK **chỉ được ký theo lược đồ v1** (v2, v3
 đều là False), một chi tiết mà phân tích thủ công ở mục 3.3 chưa kiểm tra.
 
-![Hình 3.4. Mục Manifest Analysis trong báo cáo MobSF](hinh/anh-chup/mobsf_manifest.png)
+![Hình 3.5. Mục Manifest Analysis trong báo cáo MobSF](hinh/anh-chup/mobsf_manifest.png)
 
-*Hình 3.4. Mục Manifest Analysis trong báo cáo MobSF*
+*Hình 3.5. Mục Manifest Analysis trong báo cáo MobSF*
 
-Mục Manifest Analysis (Hình 3.4) có 6 cảnh báo mức cao và 7 cảnh báo mức trung bình. Ngoài các lỗi đã tìm được thủ công
+Mục Manifest Analysis (Hình 3.5) có 6 cảnh báo mức cao và 7 cảnh báo mức trung bình. Ngoài các lỗi đã tìm được thủ công
 (`debuggable`, `allowBackup`, thành phần exported), MobSF còn báo hai nhóm mới: ứng dụng cài được trên Android 4.0.3–4.0.4
 (`minSdkVersion` 15), các phiên bản không còn được vá bảo mật; và bốn Activity exported có nguy cơ bị chiếm tác vụ theo kiểu
 StrandHogg 2.0 (CVE-2020-0096) [19], một lỗ hổng ảnh hưởng Android 8.0–9 cho phép ứng dụng độc hại hiển thị giao diện giả
 chồng lên ứng dụng thật.
 
-![Hình 3.5. Mục Code Analysis trong báo cáo MobSF](hinh/anh-chup/mobsf_phan_tich_ma.png)
+![Hình 3.6. Mục Code Analysis trong báo cáo MobSF](hinh/anh-chup/mobsf_phan_tich_ma.png)
 
-*Hình 3.5. Mục Code Analysis trong báo cáo MobSF*
+*Hình 3.6. Mục Code Analysis trong báo cáo MobSF*
 
-Mục Code Analysis (Hình 3.5) liệt kê 9 kết quả: 4 mức cao, 3 mức trung bình, 1 mức thông tin và 1 mục "secure" (ứng dụng có
+Mục Code Analysis (Hình 3.6) liệt kê 9 kết quả: 4 mức cao, 3 mức trung bình, 1 mức thông tin và 1 mục "secure" (ứng dụng có
 cơ chế phát hiện root). Các kết quả mức cao gồm cấu hình gỡ lỗi trong `BuildConfig`, chế độ CBC có nguy cơ padding oracle
 trong `CryptoClass`, WebView nạp tệp từ bộ nhớ ngoài trong `ViewStatement`, và SharedPreferences ở chế độ world-readable trong
 `MyBroadCastReceiver`. Nhãn OWASP ở cột Standards là của danh sách năm 2016 (mục 2.4.3).
 
-![Hình 3.6. Mục Network Security và Certificate Analysis trong báo cáo MobSF](hinh/anh-chup/mobsf_chung_chi.png)
+![Hình 3.7. Mục Network Security và Certificate Analysis trong báo cáo MobSF](hinh/anh-chup/mobsf_chung_chi.png)
 
-*Hình 3.6. Mục Network Security và Certificate Analysis trong báo cáo MobSF*
+*Hình 3.7. Mục Network Security và Certificate Analysis trong báo cáo MobSF*
 
-Mục Network Security (Hình 3.6) trống vì ứng dụng không có tệp network security config. Mục Certificate Analysis báo lỗ hổng
+Mục Network Security (Hình 3.7) trống vì ứng dụng không có tệp network security config. Mục Certificate Analysis báo lỗ hổng
 Janus (CVE-2017-13156) [20] ở mức cao: tệp APK chỉ ký theo lược đồ v1 nên trên Android 5.0–8.0 có thể bị chèn mã vào tệp mà
 chữ ký vẫn hợp lệ.
 
@@ -874,7 +885,7 @@ Ba nhận xét rút ra từ bảng:
 
 Để định lượng nhận định "so khớp mẫu dễ báo nhầm" ở mục 2.3.2, chuyên đề đếm số dòng khớp sáu mẫu tìm kiếm điển hình trong
 mã JADX, ở hai phạm vi: chỉ package của ứng dụng (14 tệp) và toàn bộ APK (2.992 tệp). Tập lệnh `thuc_nghiem_tim_mau.py` đi
-kèm báo cáo tái lập được kết quả ở Bảng 3.6 và Hình 3.7.
+kèm báo cáo tái lập được kết quả ở Bảng 3.6 và Hình 3.8.
 
 *Bảng 3.6. Số dòng (số tệp) khớp mẫu trong mã dịch ngược của InsecureBankv2*
 
@@ -887,9 +898,9 @@ kèm báo cáo tái lập được kết quả ở Bảng 3.6 và Hình 3.7.
 | `getExternalStorage` | 4 (2 tệp) | 12 (7 tệp) | 4 dòng của chức năng sao kê |
 | `getSharedPreferences(…, 1)` | 1 (1 tệp) | 2 (2 tệp) | 1 dòng trong `MyBroadCastReceiver` |
 
-![Hình 3.7. Số dòng khớp mẫu trong package ứng dụng và trên toàn APK](hinh/hinh3_2_tim_mau.png)
+![Hình 3.8. Số dòng khớp mẫu trong package ứng dụng và trên toàn APK](hinh/hinh3_2_tim_mau.png)
 
-*Hình 3.7. Số dòng khớp mẫu trong package ứng dụng và trên toàn APK (thang logarit)*
+*Hình 3.8. Số dòng khớp mẫu trong package ứng dụng và trên toàn APK (thang logarit)*
 
 Kết quả cho thấy hai nguồn báo nhầm khác nhau:
 
