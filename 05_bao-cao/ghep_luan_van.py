@@ -22,7 +22,7 @@ import tempfile
 from docx import Document
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
-from docx.shared import Pt
+from docx.shared import Cm, Pt
 from docxcompose.composer import Composer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -357,6 +357,26 @@ def fix_styles(doc):
     body.space_after = Pt(6)
 
 
+def to_a4(doc):
+    """Đổi mọi section sang A4 (giữ lề) và co các bảng có độ rộng cố định vượt vùng chữ mới theo tỉ lệ."""
+    for section in doc.sections:
+        section.page_width, section.page_height = Cm(21), Cm(29.7)
+    sect = doc.sections[-1]
+    text_w = int((sect.page_width - sect.left_margin - sect.right_margin) / 635)
+    for tbl in doc.element.body.iter(qn("w:tbl")):
+        grid = tbl.find(qn("w:tblGrid"))
+        cols = grid.findall(qn("w:gridCol")) if grid is not None else []
+        total = sum(int(c.get(qn("w:w"))) for c in cols)
+        if total <= text_w:
+            continue
+        ratio = text_w / total
+        for c in cols:
+            c.set(qn("w:w"), str(int(int(c.get(qn("w:w"))) * ratio)))
+        for tcw in tbl.iter(qn("w:tcW")):
+            if tcw.get(qn("w:type")) == "dxa":
+                tcw.set(qn("w:w"), str(int(int(tcw.get(qn("w:w"))) * ratio)))
+
+
 def ask_update_fields(doc):
     settings = doc.settings.element
     el = settings.find(qn("w:updateFields"))
@@ -378,6 +398,7 @@ def main():
         composer.append(from_markdown(os.path.join(HERE, "KetLuan.md"), tmp))
         composer.append(build_refs(d1))
         composer.append(build_appendix(d2))
+        to_a4(composer.doc)
         ask_update_fields(composer.doc)
         composer.save(OUT)
     print("Đã ghép:", OUT)

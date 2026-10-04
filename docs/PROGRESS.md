@@ -305,6 +305,12 @@
     cảm ơn, Lời nói đầu cho toàn luận văn; câu mô tả pipeline ở 2.5.4 sửa cho khớp thực tế (chỉ có `mobsf_batch.py`).
   - Cần làm trong Word: mở file → "Yes" cập nhật trường để mục lục có số trang; rà ngắt trang.
 
+- **2026-10-04 — báo cáo chuyên đề cơ sở + sửa luận văn**
+  - `05_bao-cao/chuyen-de-co-so/`: báo cáo chuyên đề cơ sở chuyên ngành (tên trùng tên đồ án, nên hỏi GVHD), 3 chương +
+    thực nghiệm InsecureBankv2, thí nghiệm tìm mẫu mới (`thuc_nghiem_tim_mau.py` → `ket_qua_tim_mau.txt`).
+  - Sửa Báo cáo đợt 1: Ranganath & Mitra là 14 công cụ GỘP phát hiện 30/42 lỗ hổng (~71%), không phải "khoảng 30%".
+  - Luận văn ghép, Chương 3 riêng và chuyên đề chuyển sang khổ A4; bảng rộng hơn 16 cm được co theo tỉ lệ.
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [x] Trao đổi GVHD — thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).

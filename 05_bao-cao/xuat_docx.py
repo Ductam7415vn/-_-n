@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Xuất một chương Markdown (vd Chuong3.md) sang .docx theo định dạng của các báo cáo tiến độ:
-Times New Roman 13, giãn dòng 1,5, tiêu đề đậm màu đen, khổ Letter, lề trái 3 cm / phải 2 cm / trên-dưới 2,5 cm.
+Times New Roman 13, giãn dòng 1,5, tiêu đề đậm màu đen, khổ A4, lề trái 3 cm / phải 2 cm / trên-dưới 2,5 cm.
 
 Chạy:  python3 05_bao-cao/xuat_docx.py 05_bao-cao/Chuong3.md 05_bao-cao/Chuong3_apiscan.docx   (cần pandoc)
 
@@ -46,6 +46,8 @@ PARAGRAPH_STYLES = {
                     '<w:szCs w:val="22"/></w:rPr>',
     "SourceCode": '<w:pPr><w:spacing w:before="60" w:after="120" w:line="240" w:lineRule="auto"/><w:ind w:left="567"/></w:pPr>',
 }
+PAGE_SETUP = ('<w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1417" w:right="1134" w:bottom="1417" w:left="1701" '
+              'w:header="720" w:footer="720" w:gutter="0"/>')
 TABLE_BORDERS = ('<w:tblBorders>' + "".join(f'<w:{s} w:val="single" w:sz="4" w:space="0" w:color="000000"/>'
                                             for s in ("top", "left", "bottom", "right", "insideH", "insideV"))
                  + '</w:tblBorders>')
@@ -102,9 +104,8 @@ def build_reference(path: str) -> None:
     open(sp, "w", encoding="utf-8").write(styles)
     dp = os.path.join(tmp, "word", "document.xml")
     doc = open(dp, encoding="utf-8").read()
-    doc = re.sub(r'<w:pgSz[^>]*/>', '<w:pgSz w:w="12240" w:h="15840"/>', doc)
-    doc = re.sub(r'<w:pgMar[^>]*/>', '<w:pgMar w:top="1417" w:right="1134" w:bottom="1417" w:left="1701" '
-                                    'w:header="720" w:footer="720" w:gutter="0"/>', doc)
+    doc = re.sub(r'<w:pgSz[^>]*/>', '', doc)
+    doc = re.sub(r'<w:pgMar[^>]*/>', PAGE_SETUP, doc)
     open(dp, "w", encoding="utf-8").write(doc)
     os.remove(path)
     shutil.make_archive(path, "zip", tmp)
@@ -128,6 +129,9 @@ def postprocess(docx: str) -> None:
         return re.sub(r'<w:r>(<w:rPr>)?', lambda r: '<w:r><w:rPr><w:sz w:val="22"/><w:szCs w:val="22"/>'
                       if r.group(1) else '<w:r><w:rPr><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr>', t)
     doc = re.sub(r'<w:tbl>.*?</w:tbl>', shrink, doc, flags=re.S)
+    i = doc.rfind("</w:sectPr>")
+    if i != -1 and "<w:pgSz" not in doc[doc.rfind("<w:sectPr"):i]:
+        doc = doc[:i] + PAGE_SETUP + doc[i:]
     open(dp, "w", encoding="utf-8").write(doc)
     cp = os.path.join(tmp, "[Content_Types].xml")
     types = open(cp, encoding="utf-8").read()
