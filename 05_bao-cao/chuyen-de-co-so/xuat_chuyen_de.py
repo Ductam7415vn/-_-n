@@ -13,6 +13,7 @@ import os
 import re
 import sys
 import tempfile
+import zipfile
 
 from docx import Document
 from docx.enum.section import WD_SECTION
@@ -251,6 +252,29 @@ def build_review_page(doc):
     full_width(table, (Cm(8), Cm(8)))
 
 
+FOOTER_XML = ('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+              '<w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" '
+              'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+              '<w:p><w:pPr><w:jc w:val="center"/></w:pPr>'
+              '<w:r><w:fldChar w:fldCharType="begin"/></w:r>'
+              '<w:r><w:instrText xml:space="preserve"> PAGE </w:instrText></w:r>'
+              '<w:r><w:fldChar w:fldCharType="separate"/></w:r>'
+              '<w:r><w:t>1</w:t></w:r>'
+              '<w:r><w:fldChar w:fldCharType="end"/></w:r></w:p></w:ftr>')
+
+
+def simplify_footers(path, footer_xml=FOOTER_XML):
+    """Footer mẫu của python-docx (style Footer không tồn tại, trường PAGE không có giá trị hiển thị) khiến Google Docs
+    không mở được tệp; thay bằng footer tối giản như Word ghi."""
+    with zipfile.ZipFile(path) as zin:
+        items = [(i, zin.read(i.filename)) for i in zin.infolist()]
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as zout:
+        for info, data in items:
+            if re.fullmatch(r"word/footer\d+\.xml", info.filename):
+                data = footer_xml.encode("utf-8")
+            zout.writestr(info, data)
+
+
 def main():
     md = open(SRC, encoding="utf-8").read()
     with tempfile.TemporaryDirectory() as tmp:
@@ -284,6 +308,7 @@ def main():
         upd.set(qn("w:val"), "true")
         settings.append(upd)
         composer.save(OUT)
+    simplify_footers(OUT)
     sua_ooxml.normalize(OUT)
     print("Đã xuất:", OUT)
     return 0
