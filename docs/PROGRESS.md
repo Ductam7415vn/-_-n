@@ -231,6 +231,15 @@
   - `04_code/tests/test_static_scan.py`: 18 nhóm test (~120 ca) từ các tình huống thật + ca tích hợp IB (bỏ qua
     nếu chưa có OUT_IB). Chạy `python3 -m unittest discover -s 04_code/tests -v`. Đã thử làm hỏng luật → test bắt.
 
+- **2026-10-04 — gán nhãn 37 cảnh báo mới của Nextcloud** (phạm vi suy rộng thêm `com.owncloud`, `com.nmc`)
+  - Nhãn bổ sung vào `ground-truth/nextcloud_labels.json` (trường `added_on`); kết quả `ket-qua-test/m1_scope/nc.json`.
+  - 2 TP mới (đều borderline): cầu nối JS RichDocuments/Collabora (downloadAs, hyperlink…) — nhất quán Jellyfin;
+    `GetStatusRemoteOperation` tự rơi https → http khi dò server không có scheme (có cảnh báo UI).
+  - **Nextcloud: phạm vi cũ 44,4% (4/9) → phạm vi đúng 13,0% (6/46)**; high 30% (3/10), ≥ medium 20% (5/25).
+    → Quét thiếu phạm vi đã thổi phồng precision của Nextcloud; cần ghi vào phần hạn chế/thảo luận.
+  - Lớp FP mới: CRY-KEYLIT xếp HIGH cho hằng ĐƯỜNG DẪN API (`/ocs/v2.php/apps/end_to_end_encryption/api/v1/…`,
+    6 cảnh báo) vì chuỗi dài có chữ + số; hằng "http://" dùng để so sánh/bỏ tiền tố (6); URL mẫu trong @Preview (3).
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [x] Trao đổi GVHD — thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).
