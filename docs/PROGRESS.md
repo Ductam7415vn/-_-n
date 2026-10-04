@@ -268,6 +268,14 @@
     17,3% (56/324).** 6 FP high còn lại: mật mã giao thức thiết bị/định dạng app khác (Aegis IV ×2, Gadgetbridge Gree
     khoá + Fossil IV ×2) và khoá CÔNG KHAI Google Play (Briar). → `ket-qua-test/m2_nsc/`
 
+- **2026-10-04 — holdout đợt 9: Termux 0.118.3 + Catima 2.45.1** (`apiscan.py scan`, đóng băng `7135621`)
+  - Gán nhãn 7 cảnh báo → `termux_labels.json` (0 TP/3), `catima_labels.json` (1 TP/4).
+  - **Holdout 9: 14,3% (1/7); high 1/1, ≥ medium 25,0% (1/4), low 0/3 TP.** Mẫu rất nhỏ (cả hai app sinh ít cảnh báo).
+  - Suy phạm vi đúng trên app mới: Catima package `me.hackerchick.catima` → mã `protect.card_locker`.
+    Termux `RunCommandService` (chạy lệnh shell cho app khác) có permission riêng → công cụ bỏ qua đúng.
+  - Gộp 3 đợt holdout đo bằng điểm tin cậy theo từng cảnh báo (7, 8, 9): ≥ medium 13,6% (8/59); low 0/71 TP.
+    → `ket-qua-test/m2_holdout9/`
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [x] Trao đổi GVHD — thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).

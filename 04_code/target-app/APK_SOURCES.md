@@ -20,6 +20,8 @@
 | `org.wikipedia_50606.apk` | Wikipedia r/50606 | `f-droid.org/repo/org.wikipedia_50606.apk` | `eba82a0f77940d8a6be5bd2e53723675a59859a6c8a51be5e50bd034fc77101f` |
 | `org.briarproject.briar.android_10521.apk` | Briar 1.5.21 | `f-droid.org/repo/org.briarproject.briar.android_10521.apk` | `433a1d7bf871960b74eac162621586c223e07f66da5179a9e4c2c149b50a30d2` |
 | `com.money.manager.ex_1118.apk` | Money Manager Ex 5.5.13 | `f-droid.org/repo/com.money.manager.ex_1118.apk` | `a2295d9b888a764ebd2be5abd3e700e2a33dd51c453add5ff64b97c1e1a33f0c` |
+| `com.termux_1002.apk` | Termux 0.118.3 | `f-droid.org/repo/com.termux_1002.apk` | `e6265a57eb5ca363808488e3b01955958bed93bc0c8a0d281849b363b11027ec` |
+| `me.hackerchick.catima_1004.apk` | Catima 2.45.1 | `f-droid.org/repo/me.hackerchick.catima_1004.apk` | `271980b62f73137db2d843fb4fc35f103c4126d769f816d365206c5c1adff3a9` |
 
 Giải nén lại (thư mục `OUT_*` không commit). Tusky/K-9 giải nén bằng apktool 3.0.3 + JADX 1.5.6:
 
@@ -43,4 +45,6 @@ apktool d -f -o OUT_WP/apktool org.wikipedia_50606.apk && jadx -d OUT_WP/jadx or
 # Từ holdout 8 dùng công cụ một bước (giải nén vào ~/.cache/apiscan/<sha256[:16]>):
 python3 ../scripts/apiscan.py scan org.briarproject.briar.android_10521.apk
 python3 ../scripts/apiscan.py scan com.money.manager.ex_1118.apk
+python3 ../scripts/apiscan.py scan com.termux_1002.apk
+python3 ../scripts/apiscan.py scan me.hackerchick.catima_1004.apk
 ```
