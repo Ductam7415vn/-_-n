@@ -2,8 +2,8 @@
 
 Chương 2 đã phân tích các công cụ hiện có, xây dựng môi trường thực nghiệm và bộ đáp án lỗ hổng trên ứng dụng
 InsecureBankv2. Chương 3 trình bày phần đóng góp chính của đồ án: thiết kế, cài đặt và đánh giá công cụ `apiscan` —
-một công cụ phân tích tĩnh tệp APK nhằm phát hiện dấu hiệu lỗ hổng theo OWASP Mobile Top 10 (2024) và OWASP API
-Security Top 10 (2023), có khả năng giảm báo nhầm theo ngữ cảnh và chấm điểm tin cậy cho từng cảnh báo. Chương gồm
+một công cụ phân tích tĩnh tệp APK nhằm phát hiện dấu hiệu lỗ hổng theo OWASP Mobile Top 10 (2024) [1] và OWASP API
+Security Top 10 (2023) [2], có khả năng giảm báo nhầm theo ngữ cảnh và chấm điểm tin cậy cho từng cảnh báo. Chương gồm
 bảy phần: bối cảnh và câu hỏi nghiên cứu (3.1), thiết kế công cụ (3.2), phương pháp đánh giá (3.3), kết quả (3.4),
 đối chứng với công cụ sẵn có (3.5), thảo luận và hạn chế (3.6), kết luận chương (3.7).
 
@@ -34,8 +34,8 @@ Hình 3.1 mô tả luồng xử lý của công cụ. Người dùng chỉ chạ
 python3 apiscan.py scan app.apk --min-confidence medium
 ```
 
-Công cụ tính SHA-256 của tệp APK, giải nén bằng apktool (lấy AndroidManifest.xml và thư mục tài nguyên) và dịch ngược
-bằng JADX (lấy mã Java) vào một thư mục làm việc đặt theo SHA-256, để lần quét sau dùng lại. Sau đó công cụ suy ra phạm
+Công cụ tính SHA-256 của tệp APK, giải nén bằng apktool [16] (lấy AndroidManifest.xml và thư mục tài nguyên) và dịch ngược
+bằng JADX [15] (lấy mã Java) vào một thư mục làm việc đặt theo SHA-256, để lần quét sau dùng lại. Sau đó công cụ suy ra phạm
 vi mã của ứng dụng (mục 3.2.4), chạy bốn nhóm phân tích — Manifest, network security config, bộ luật trên mã nguồn,
 bản đồ endpoint và bề mặt tiếp nhận intent — rồi chấm điểm tin cậy cho từng cảnh báo và xuất báo cáo HTML cùng tệp JSON.
 
@@ -111,7 +111,7 @@ JADX) và qua tham số: nếu một lời gọi trong cùng tệp truyền hằ
 nhiễm. Đây chính là đường đi của khoá trong InsecureBankv2 — field `key` → biến `keyBytes` → tham số của
 `aes256decrypt()`. Kỹ thuật này loại 14/14 báo nhầm (khoá HMAC của SCRAM, khoá tin nhắn OMEMO, khoá dẫn xuất PBKDF2).
 
-**(7) NET-NSC/NET-TRUST theo phạm vi cấu hình.** Tệp network security config được đọc theo cấu trúc: chỉ xét tệp được
+**(7) NET-NSC/NET-TRUST theo phạm vi cấu hình.** Tệp network security config [6] được đọc theo cấu trúc: chỉ xét tệp được
 Manifest tham chiếu; cleartext ở `base-config` là cảnh báo mức cao; ở `domain-config` chỉ cảnh báo khi có domain công
 khai (bỏ qua `.onion`, `localhost`, IP nội bộ); tin CA người dùng trong `debug-overrides` bị bỏ qua vì chỉ có hiệu lực
 ở bản debug.
@@ -189,7 +189,7 @@ chính tài liệu đáp án cho thấy đáp án cũng cần được kiểm ch
 
 ### 3.3.2. Tập ứng dụng thật
 
-Precision được đo trên 19 ứng dụng mã nguồn mở tải từ kho F-Droid, chọn trải rộng nhiều miền chức năng để tránh kết
+Precision được đo trên 19 ứng dụng mã nguồn mở tải từ kho F-Droid [26], chọn trải rộng nhiều miền chức năng để tránh kết
 luận chỉ đúng cho một loại ứng dụng (Bảng 3.4). Mọi tệp APK đều được ghi SHA-256 trong `04_code/target-app/APK_SOURCES.md`
 để tái lập. Việc chỉ dùng ứng dụng mã nguồn mở và chỉ phân tích tĩnh bảo đảm thực nghiệm hợp pháp và không tác động tới
 máy chủ của bên thứ ba.
@@ -391,11 +391,11 @@ Trên InsecureBankv2, JADX 1.5.0 làm lộ bằng chứng cho 6/12 lỗ hổng (
 đọc mã để tìm lỗ hổng. `apiscan` tự động hoá chính bước "tìm" đó trên đầu ra của hai công cụ, và đạt 6/6 mục tĩnh mà
 không cần đọc mã thủ công.
 
-Để so sánh với công cụ phân tích tĩnh phổ biến nhất hiện nay, đồ án chạy MobSF v4.5.4 (Docker, cấu hình mặc định, chỉ
+Để so sánh với công cụ phân tích tĩnh phổ biến nhất hiện nay, đồ án chạy MobSF v4.5.4 [10] (Docker, cấu hình mặc định, chỉ
 phân tích tĩnh) trên đúng 20 tệp APK đã dùng và chấm bằng cùng định nghĩa nhãn. Với MobSF, một cảnh báo là một cặp
 (luật, tệp) ở phần mã, hoặc một mục manifest, network security config hay chứng chỉ ở mức high/warning. Mức info và danh
 sách "secrets" không được tính. Vì MobSF đưa ra quá nhiều cảnh báo để gán nhãn hết, precision của MobSF được ước lượng
-từ 100 cảnh báo lấy ngẫu nhiên (seed cố định), kèm khoảng tin cậy 95% theo phương pháp Wilson. Khi một cảnh báo trùng
+từ 100 cảnh báo lấy ngẫu nhiên (seed cố định), kèm khoảng tin cậy 95% theo phương pháp Wilson [27]. Khi một cảnh báo trùng
 thành phần hoặc tệp đã gán nhãn cho `apiscan`, nhãn cũ được dùng lại để giữ nhất quán. Kết quả ở Bảng 3.10.
 
 *Bảng 3.10. Đối chứng apiscan với MobSF trên cùng tập ứng dụng và cùng định nghĩa nhãn*
@@ -466,7 +466,7 @@ cụ chỉ có ý nghĩa khi dùng cùng một quy ước gán nhãn được c�
 - *Phạm vi mã*: namespace không có thành phần nào khai báo trong Manifest (mã lõi của Briar và Conversations) không được
   tự suy và cần chỉ định bằng `--app-pkg`. Trước khi có bộ suy phạm vi, precision của Nextcloud bị thổi phồng (44,4% với
   một phần ba mã so với 13,0% khi quét đủ phạm vi).
-- *Mã đã tối ưu*: R8 đổi tên hàm (hàm `replace` thành `p.g0`) và gộp mã thư viện vào package ứng dụng làm một số heuristic
+- *Mã đã tối ưu*: R8 [28] đổi tên hàm (hàm `replace` thành `p.g0`) và gộp mã thư viện vào package ứng dụng làm một số heuristic
   kết luận sai.
 - *Phân tích luồng dữ liệu* chỉ trong một tệp; khoá khai báo ở lớp này và dùng ở lớp khác không được theo dõi.
 - *Chỉ phân tích tĩnh*: các lỗ hổng phía máy chủ (V08, V09, V12) và lỗi "vắng mặt cơ chế" (V03) nằm ngoài phạm vi.
