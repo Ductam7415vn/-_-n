@@ -17,6 +17,9 @@ import sys
 import tempfile
 import zipfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sua_ooxml  # noqa: E402
+
 TNR = '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman" w:cs="Times New Roman"/>'
 PARAGRAPH_STYLES = {
     "Normal": '<w:pPr><w:spacing w:before="0" w:after="120" w:line="360" w:lineRule="auto"/><w:jc w:val="both"/></w:pPr>'
@@ -142,6 +145,7 @@ def postprocess(docx: str) -> None:
     shutil.make_archive(docx, "zip", tmp)
     os.rename(docx + ".zip", docx)
     shutil.rmtree(tmp)
+    sua_ooxml.normalize(docx)
 
 
 def main(src: str, dst: str) -> int:

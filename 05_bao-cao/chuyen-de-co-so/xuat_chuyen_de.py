@@ -25,6 +25,7 @@ from docxcompose.composer import Composer
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
 import xuat_docx  # noqa: E402
+import sua_ooxml  # noqa: E402
 
 SRC = os.path.join(HERE, "ChuyenDeCoSo.md")
 OUT = os.path.join(HERE, "BaoCaoChuyenDeCoSo_NguyenDucTam.docx")
@@ -279,6 +280,7 @@ def main():
         upd.set(qn("w:val"), "true")
         settings.append(upd)
         composer.save(OUT)
+    sua_ooxml.normalize(OUT)
     print("Đã xuất:", OUT)
     return 0
 

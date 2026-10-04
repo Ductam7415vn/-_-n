@@ -25,6 +25,9 @@ from docx.oxml import OxmlElement
 from docx.shared import Cm, Pt
 from docxcompose.composer import Composer
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import sua_ooxml  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "DoAnTotNghiep_NguyenDucTam.docx")
 
@@ -401,6 +404,7 @@ def main():
         to_a4(composer.doc)
         ask_update_fields(composer.doc)
         composer.save(OUT)
+    sua_ooxml.normalize(OUT)
     print("Đã ghép:", OUT)
     return 0
 
