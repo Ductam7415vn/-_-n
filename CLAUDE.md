@@ -41,7 +41,8 @@ OUTPUT dùng được**:
 | `pipeline.py` — tích hợp MobSF + ZAP, báo cáo hợp nhất | ⚠️ **file KHÔNG còn trên máy** (kiểm 2026-10-03) — cần tìm lại hoặc viết lại | `04_code/scripts/pipeline.py` |
 | Kiểm chứng trên InsecureBankv2 | ✅ recall 100% nhóm tĩnh, precision ~100% | `03_benchmark/ket-qua-test/validation_insecurebankv2.md` |
 | Chạy thật trên NewPipe (app mã nguồn mở) | ✅ precision 5,3% (1/19, nhãn gán tay) → phát hiện nghiên cứu chính | `03_benchmark/ket-qua-test/realworld_newpipe.md` |
-| Benchmark 7 tool | 🔶 mới có JADX + apktool (số thật) | `03_benchmark/so-sanh-tool/test_case_matrix_da_dien.xlsx` |
+| Đối chứng MobSF trên cùng bộ nhãn (19 app + IB) | ✅ MobSF precision 5,0% (mẫu 100) vs apiscan 17,2%; IB 2/6 vs 6/6 | `03_benchmark/ket-qua-test/doi_chung_mobsf.md` |
+| Benchmark 7 tool | 🔶 mới có JADX + apktool + MobSF (số thật) | `03_benchmark/so-sanh-tool/test_case_matrix_da_dien.xlsx` |
 | Luận văn Chương 1, 2 | ✅ xong | `05_bao-cao/Báo cáo đợt 1/2.docx` |
 | Luận văn Chương 3 | ✅ bản thảo đầy đủ (2026-10-04) — chờ chốt ❓ nhãn cấu hình mạng, borderline | `05_bao-cao/Chuong3.md` → `Chuong3_apiscan.docx` (`xuat_docx.py`), hình ở `05_bao-cao/hinh/` |
 | Quét động (Burp/ZAP/Frida) | ❌ cần máy Mac + emulator | — |

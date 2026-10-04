@@ -391,9 +391,59 @@ Trên InsecureBankv2, JADX 1.5.0 làm lộ bằng chứng cho 6/12 lỗ hổng (
 đọc mã để tìm lỗ hổng. `apiscan` tự động hoá chính bước "tìm" đó trên đầu ra của hai công cụ, và đạt 6/6 mục tĩnh mà
 không cần đọc mã thủ công.
 
-Đối chứng mạnh nhất — chạy MobSF trên cùng 19 ứng dụng và chấm bằng cùng bộ nhãn — **chưa được thực hiện** trong đồ án
-này. Vì vậy chưa thể khẳng định precision của `apiscan` cao hay thấp hơn công cụ phổ biến nhất hiện nay; đây là hạn chế
-được nêu ở mục 3.6.
+Để so sánh với công cụ phân tích tĩnh phổ biến nhất hiện nay, đồ án chạy MobSF v4.5.4 (Docker, cấu hình mặc định, chỉ
+phân tích tĩnh) trên đúng 20 tệp APK đã dùng và chấm bằng cùng định nghĩa nhãn. Với MobSF, một cảnh báo là một cặp
+(luật, tệp) ở phần mã, hoặc một mục manifest, network security config hay chứng chỉ ở mức high/warning. Mức info và danh
+sách "secrets" không được tính. Vì MobSF đưa ra quá nhiều cảnh báo để gán nhãn hết, precision của MobSF được ước lượng
+từ 100 cảnh báo lấy ngẫu nhiên (seed cố định), kèm khoảng tin cậy 95% theo phương pháp Wilson. Khi một cảnh báo trùng
+thành phần hoặc tệp đã gán nhãn cho `apiscan`, nhãn cũ được dùng lại để giữ nhất quán. Kết quả ở Bảng 3.10.
+
+*Bảng 3.10. Đối chứng apiscan với MobSF trên cùng tập ứng dụng và cùng định nghĩa nhãn*
+
+| Chỉ số | apiscan | MobSF 4.5.4 |
+|---|---|---|
+| Recall tĩnh InsecureBankv2 (cấu hình mặc định) | 6/6 | 2/6 (V06, V11) |
+| Recall tĩnh InsecureBankv2 (MobSF chỉnh `SKIP_CLASS_PATH`) | — | 3/6 + V05 một phần |
+| Số cảnh báo trên 19 ứng dụng thật | 331 | 1.182 (+2.177 mức info) |
+| Precision, mọi cảnh báo (KTC 95%) | 17,2% (13,5–21,7%) | 5,0% (2,2–11,2%), mẫu 100 |
+| Precision phần phân tích mã (KTC 95%) | 7,8% (20/258; 5,1–11,7%) | 1,3% (1/75; 0,2–7,2%) |
+| Precision theo quy ước nhạy (cấu hình mạng → FP) | 9,7% | 3,0% |
+| TP của apiscan mà MobSF cũng báo ở mức high/warning | — | 41/57 |
+| Thời gian mỗi ứng dụng (trung vị) | 0,82 s phân tích | 84 s, gồm giải nén |
+
+Trên InsecureBankv2, MobSF ở cấu hình mặc định không báo được lỗ hổng nào trong mã: danh sách bỏ qua `SKIP_CLASS_PATH` có
+tiền tố `com/android/`, trùng với package `com.android.insecurebankv2` của ứng dụng. Ngay cả khi bỏ tiền tố này, MobSF vẫn
+không phát hiện V02 (HTTP cleartext) và V07 (cửa hậu `/devlogin`). Với V05, MobSF chỉ báo chế độ CBC có nguy cơ padding
+oracle, không báo IV tĩnh và khoá cứng.
+
+Trên ứng dụng thật, MobSF báo được phần lớn các TP cấu hình mà `apiscan` tìm thấy (thành phần exported, sao lưu,
+cleartext, tin CA người dùng). MobSF bỏ sót 16/57 TP:
+
+- 9 URL `http://` ghép chuỗi trong mã, vì MobSF không có luật tương ứng.
+- 5 cầu nối JavaScript, vì luật của MobSF đòi `setJavaScriptEnabled` và `addJavascriptInterface` nằm cùng một tệp.
+- 2 lệnh log dữ liệu nhạy cảm, mà MobSF chỉ xếp chung vào mức info cùng mọi lệnh log.
+
+Ngược lại, mẫu của MobSF chứa một lỗ hổng mà `apiscan` bỏ sót. Một ứng dụng trong tập tạo cơ sở dữ liệu người dùng mặc
+định ở bộ nhớ ngoài, nhưng đoạn mã này bị R8 dời sang package `defpackage`, nằm ngoài phạm vi `apiscan` tự suy.
+
+Precision của MobSF thấp hơn ở mọi quy ước gán nhãn. Ở quy ước chính, hai khoảng tin cậy không chồng nhau; ở quy ước
+nhạy, chúng chồng nhau một phần (1,0–8,5% so với 6,9–13,3%). Phần phân tích mã của MobSF gần như toàn báo nhầm. Trong mẫu
+có 36 cảnh báo `android_hardcoded`: 35 là tên khoá preference, hằng số `*_KEY` hoặc chuỗi `toString()`, cái còn lại là
+mật khẩu cố định của định dạng backup của một ứng dụng khác mà ứng dụng đang xét chỉ dùng để nhập dữ liệu. Đây đúng là
+lớp báo nhầm mà kỹ thuật nhận diện hằng số tên khoá ở mục 3.2.3 loại bỏ. Các cảnh báo về Random không an toàn, lộ địa chỉ
+IP và truy vấn SQL thô (27 cảnh báo, không có luật tương ứng trong `apiscan`) cũng đều sai.
+
+Về số lỗ hổng thật, MobSF ước lượng có khoảng 59 TP (KTC 26–132), tương đương 57 TP của `apiscan`. Khác biệt chính vì vậy
+nằm ở chi phí kiểm tra: để có cùng số lỗ hổng thật, người kiểm thử phải đọc số cảnh báo nhiều gấp khoảng 3,6 lần khi dùng
+MobSF. Phép đối chứng có ba hạn chế:
+
+- Precision của MobSF là ước lượng từ mẫu.
+- Người gán nhãn đã biết nhãn của `apiscan`.
+- `apiscan` đã được chỉnh luật qua các đợt holdout trên chính các ứng dụng này; trên ứng dụng mới, precision của `apiscan`
+  chỉ 2,8–40% (mục 3.4.3), nên lợi thế có thể nhỏ hơn.
+
+Chi tiết số liệu và nhãn có lý do nằm ở `03_benchmark/ket-qua-test/doi_chung_mobsf.md` và
+`03_benchmark/ground-truth/mobsf_sample_labels.json`.
 
 ## 3.6. Thảo luận và hạn chế
 
@@ -423,7 +473,7 @@ cụ chỉ có ý nghĩa khi dùng cùng một quy ước gán nhãn được c�
 - *Recall trên ứng dụng thật chưa đo được*: nhãn chỉ gán cho cảnh báo công cụ đưa ra, nên không biết công cụ bỏ sót bao
   nhiêu lỗ hổng trên 19 ứng dụng.
 - *Một người gán nhãn*, chưa đo độ đồng thuận giữa người gán; mỗi đợt holdout có ít cảnh báo (7–169).
-- *Chưa đối chứng với MobSF* trên cùng bộ nhãn.
+- *Đối chứng MobSF dựa trên mẫu*: precision của MobSF ước lượng từ 100/1.182 cảnh báo, do cùng một người gán nhãn.
 
 **Đạo đức.** Thực nghiệm chỉ dùng ứng dụng có lỗ hổng có chủ đích và ứng dụng mã nguồn mở, chỉ phân tích tĩnh, không gửi
 yêu cầu tới máy chủ của bên thứ ba. Hai phát hiện mức nghiêm trọng cao được ẩn danh trong báo cáo cho tới khi nhà phát
@@ -438,12 +488,17 @@ và xuất báo cáo HTML/JSON gắn nhãn OWASP trong khoảng một giây phâ
 - **RQ1:** các kỹ thuật giảm báo nhầm giữ được recall 6/6 trên các lỗ hổng tĩnh của InsecureBankv2, kể cả khi lọc ở ngưỡng
   tin cậy ≥ medium.
 - **RQ2:** precision trên tập phát triển (14–42% với mọi cảnh báo, 40–63% ở ngưỡng ≥ medium) không phản ánh precision
-  trên ứng dụng mới; qua chín đợt
-  holdout, precision dao động 2,8–40% và không hội tụ. Mục tiêu precision ≥ 50% trên ứng dụng mới không đạt.
+  trên ứng dụng mới; qua chín đợt holdout, precision dao động 2,8–40% và không hội tụ. Mục tiêu precision ≥ 50% trên ứng dụng mới không đạt.
 - **RQ3:** điểm tin cậy theo từng cảnh báo lọc được khoảng 60% cảnh báo mà gần như không mất lỗ hổng thật (tầng low không
   chứa TP nào trên holdout đợt 7–9), nhưng không nâng precision ở ngưỡng ≥ medium lên mức mục tiêu.
 
-Bên cạnh công cụ, đồ án đóng góp một bộ dữ liệu đánh giá gồm 19 ứng dụng thật với 589 nhãn có lý do, một giao thức đánh
+So với MobSF trên cùng tập ứng dụng và cùng định nghĩa nhãn:
+
+- Trên InsecureBankv2, `apiscan` đạt 6/6 mục tĩnh, MobSF ở cấu hình mặc định đạt 2/6.
+- Trên ứng dụng thật, precision của `apiscan` là 17,2%, của MobSF ước lượng 5,0%. Số lỗ hổng thật tìm được tương đương
+  nhau, nhưng `apiscan` đưa ra ít cảnh báo hơn khoảng 3,6 lần.
+
+Bên cạnh công cụ, đồ án đóng góp một bộ dữ liệu đánh giá gồm 19 ứng dụng thật với 589 nhãn có lý do (thêm 100 nhãn cho mẫu cảnh báo MobSF), một giao thức đánh
 giá holdout nhiều đợt, và một số phát hiện bảo mật trên ứng dụng thật. Phần Kết luận chung sẽ tổng kết các kết quả này và
-nêu hướng phát triển: đối chứng với MobSF, phân tích luồng dữ liệu xuyên lớp, tự suy phạm vi cho namespace không có thành
-phần khai báo, và kết hợp kiểm thử động trên ứng dụng được phép.
+nêu hướng phát triển: phân tích luồng dữ liệu xuyên lớp, tự suy phạm vi cho namespace không có thành
+phần khai báo và cho mã bị R8 dời vào package mặc định, và kết hợp kiểm thử động trên ứng dụng được phép.

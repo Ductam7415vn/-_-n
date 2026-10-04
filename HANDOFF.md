@@ -82,6 +82,7 @@ Các FP điển hình trên NewPipe (dùng để viết luật lọc ở M1/M2):
 ```bash
 python3 04_code/scripts/apiscan.py scan 04_code/target-app/InsecureBankv2.apk --min-confidence medium
 python3 -m unittest discover -s 04_code/tests -v
+python3 04_code/scripts/compare_mobsf.py summary   # đối chứng MobSF (kết quả: 03_benchmark/ket-qua-test/doi_chung_mobsf.md)
 ```
 
 ## 6. Giới hạn môi trường

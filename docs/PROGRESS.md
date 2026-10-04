@@ -283,6 +283,19 @@
   trách nhiệm được ẩn danh. Lưu ý: KHÔNG đặt tên `Chuong3.docx` (trùng `chuong3.docx` cũ trên macOS không phân biệt hoa
   thường).
 
+- **2026-10-04 — đối chứng MobSF trên cùng bộ nhãn** (MobSF v4.5.4 Docker ARM64, cấu hình mặc định, chỉ tĩnh)
+  - `04_code/scripts/mobsf_batch.py` (REST upload→scan→report_json, bỏ trường `strings`) → `ket-qua-test/mobsf/` (19 app
+    + IB). Lỗi gặp: `re_scan=1` với app chưa quét → MobSF chỉ "update" bản ghi không tồn tại → "Report not Found"; nay
+    mặc định `re_scan=0`. MobSF mặc định bỏ qua mã IB vì `SKIP_CLASS_PATH` chứa `com/android/` (không phải do semgrep).
+  - `04_code/scripts/compare_mobsf.py summary|sample|eval`; nhãn mẫu 100/1.182 (seed 42) →
+    `ground-truth/mobsf_sample_labels.json`.
+  - **IB: apiscan 6/6, MobSF mặc định 2/6, bỏ `com/android/` 3/6 + V05 một phần. App thật: MobSF 1.182 cảnh báo
+    high/warning (apiscan 331); precision MobSF 5,0% (KTC 2,2–11,2%) vs apiscan 17,2% (13,5–21,7%); phần mã MobSF 1,3%;
+    MobSF phủ 41/57 TP của apiscan (thiếu NET-HTTP 9, WEB-IFACE 5, LOG-SENS 2).** MobSF tìm 1 TP apiscan bỏ sót (MMEX
+    CSDL ở bộ nhớ ngoài, mã R8 dời vào `defpackage`). → `ket-qua-test/doi_chung_mobsf.md`, `mobsf/summary.txt`
+  - Chương 3 mục 3.5 viết lại (Bảng 3.10), cập nhật 3.6/3.7, xuất lại `Chuong3_apiscan.docx`.
+  - Lưu ý máy: Docker + MobSF đẩy swap lên 12–14 GB, ổ còn ~3 GB khi chạy xong — tắt container khi không dùng.
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [x] Trao đổi GVHD — thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).
