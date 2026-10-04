@@ -339,7 +339,14 @@ I: Copying original files...
 I: Copying unknown files...
 ```
 
-Các dòng nhật ký cho thấy đúng các bước đã mô tả: nạp bảng tài nguyên, chuyển `classes.dex` thành smali (baksmali), giải mã
+Hình 2.2 là ảnh chụp cửa sổ Terminal khi chạy lệnh này.
+
+![Hình 2.2. Kết quả chạy apktool 3.0.3 trên InsecureBankv2 trong Terminal](hinh/anh-chup/terminal_apktool.png)
+
+*Hình 2.2. Kết quả chạy apktool 3.0.3 trên InsecureBankv2 trong Terminal*
+
+Các dòng nhật ký cho thấy đúng các bước đã mô tả (thứ tự hai dòng đầu có thể đổi giữa các lần chạy vì apktool xử lý song
+song 8 luồng): nạp bảng tài nguyên, chuyển `classes.dex` thành smali (baksmali), giải mã
 tài nguyên và Manifest. Thư mục kết quả gồm `AndroidManifest.xml`, `apktool.yml` (lưu phiên bản SDK và thông tin để đóng gói
 lại), `original/`, `res/` và `smali/`. Với JADX, lệnh `jadx -d OUT_CD/jadx InsecureBankv2.apk` xử lý 2.291 lớp và sinh hai
 thư mục `resources/` (tài nguyên) và `sources/` (mã Java):
