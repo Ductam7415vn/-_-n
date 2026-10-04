@@ -123,6 +123,18 @@ PIPELINE_MOI = ("Đối với ba công cụ có giao diện lập trình là Mob
                 "bản Python; trong thực nghiệm ở Chương 3, phần đã được cài đặt và sử dụng là bộ chạy phân tích tĩnh của "
                 "MobSF (mobsf_batch.py).")
 
+KET_LUAN_CH2_CU = "Với thiết kế đã hoàn tất và được mô tả đủ chi tiết để tái lập, Chương 3 sẽ tiến hành thực nghiệm"
+KET_LUAN_CH2_MOI = (
+    "Khi bắt đầu thực nghiệm, một quan sát đã làm thay đổi trọng tâm của đồ án: cùng một bộ luật phân tích tĩnh cho mọi "
+    "cảnh báo đúng trên InsecureBankv2 nhưng chỉ 1/19 cảnh báo đúng trên ứng dụng mã nguồn mở NewPipe. Vì vậy, với sự "
+    "đồng ý của giáo viên hướng dẫn, Chương 3 không thực hiện toàn bộ ma trận ba mươi tư trường hợp mà tập trung xây dựng "
+    "và đánh giá công cụ phân tích tĩnh apiscan. Các kết quả của chương này được sử dụng tiếp như sau: bộ đáp án mười "
+    "hai lỗ hổng, sau khi được hiệu chỉnh ở mục 3.3.1, dùng để đo recall của công cụ; quy ước gán nhãn ở mục 2.5.2 được "
+    "mở rộng để gán nhãn cảnh báo trên ứng dụng thật; phân tích ranh giới năng lực ở mục 2.1 là cơ sở lựa chọn kỹ thuật "
+    "cho công cụ. Trong bảy công cụ, phần thực nghiệm chỉ chạy nhóm công cụ tĩnh — JADX, apktool và phân tích tĩnh của "
+    "MobSF — để đối chứng với apiscan (mục 3.5). Các trường hợp kiểm thử động với Burp Suite, OWASP ZAP và Frida chưa "
+    "được thực hiện và được nêu là hướng phát triển ở phần Kết luận.")
+
 
 def body_elements(doc):
     return [el for el in doc.element.body if el.tag != qn("w:sectPr")]
@@ -291,6 +303,8 @@ def build_ch2(path):
             n += 1
     if n != 1:
         raise LookupError("không tìm thấy câu mô tả pipeline ở mục 2.5.4")
+    i = find(doc, lambda t, el: t.startswith(KET_LUAN_CH2_CU))
+    set_text(body_elements(doc)[i], KET_LUAN_CH2_MOI)
     return doc
 
 
