@@ -103,5 +103,5 @@ vi apiscan tự suy. Đây là minh chứng cho hạn chế "phạm vi mã" củ
   này. Còn MobSF không được chỉnh cho tập app này. Trên holdout (đo trước khi chỉnh), precision của apiscan chỉ
   2,8–40%, nên lợi thế của apiscan trên app mới có thể nhỏ hơn con số gộp.
 - Đơn vị đếm khác nhau. apiscan báo theo dòng; với MobSF, mỗi luật trên mỗi tệp được tính là một cảnh báo.
-- Thời gian MobSF đo trên MacBook Apple Silicon 8 GB RAM, Docker dùng gần hết bộ nhớ (swap 12–14 GB), nên chỉ mang tính
+- Thời gian MobSF đo trên MacBook Apple M1 16 GB RAM, Docker được cấp khoảng 8 GB và dùng gần hết phần này (swap 12–14 GB), nên chỉ mang tính
   tham khảo.
