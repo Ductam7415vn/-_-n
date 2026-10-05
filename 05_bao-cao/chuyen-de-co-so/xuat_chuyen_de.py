@@ -219,6 +219,8 @@ def build_front(doc, md):
             para(doc, item, 13, align=WD_ALIGN_PARAGRAPH.LEFT, after=3, line=1.3)
         para(doc)
 
+    if not LOI_CAM_ON:
+        return
     h = front_heading(doc, "LỜI CẢM ƠN")
     h.paragraph_format.page_break_before = True
     for text in LOI_CAM_ON:
