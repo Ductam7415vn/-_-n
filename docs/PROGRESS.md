@@ -359,6 +359,11 @@
   - Luận văn: mục 3.7 mới (Bảng 3.12), 3.8 thảo luận, 3.9 kết luận; PDF 107 trang. Slide thêm trang quét động (18 trang).
   - Lưu ý: khởi động lại `ib-backend` làm container `zap` (network container:ib-backend) mất mạng → tạo lại cả hai.
 
+- **2026-11-08 (đêm) — chuẩn bị bảo vệ**
+  - `06_slide/HOI_DAP.md`: 16 câu hội đồng dễ hỏi, mỗi câu trả lời ngắn + bổ sung + tệp minh chứng; số lấy từ Chương 3.
+  - Ma trận `test_case_matrix_da_dien.xlsx` (sheet Tiêu chí): điền MobSF (2/6 mục tĩnh, precision 5,0% mẫu 100, 84 s/app)
+    và ZAP (0/4 mục phía máy chủ, 2 high XSS đúng, 27 cảnh báo); ô chưa đo để trống, Burp/Frida chưa chạy.
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [x] Trao đổi GVHD — thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).
