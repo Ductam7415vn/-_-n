@@ -155,7 +155,7 @@ class TestBatch(unittest.TestCase):
             apiscan.require_tool = lambda name: (_ for _ in ()).throw(apiscan.ScanError(f"thiếu {name}"))
             try:
                 out = os.path.join(tmp, "out")
-                code = apiscan.cmd_batch(SimpleNamespace(apks=[apk_dir], output=out, config=None, work_dir=work,
+                code = apiscan.cmd_batch(SimpleNamespace(apks=[apk_dir], output=out, config=None, work_dir=work, export_rules="v1",
                                                          app_pkg=[], min_confidence=None, force_decompile=False))
             finally:
                 apiscan.require_tool = original

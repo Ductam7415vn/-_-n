@@ -325,6 +325,29 @@ class TestExported(unittest.TestCase):
         self.assertEqual(len(issues), 1)
         self.assertTrue(issues[0][4], "component LAUNCHER phải được đánh dấu để hạ độ tin cậy")
 
+    def test_v2_third_party_service_is_alert(self):
+        xml = '''<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="x"><application>
+<service android:name="x.Api" android:exported="true"><intent-filter><action android:name="x.API_CALL"/></intent-filter></service>
+<service android:name="x.Sys" android:exported="true"><intent-filter><action android:name="android.view.InputMethod"/></intent-filter></service>
+<receiver android:name="x.Rcv" android:exported="true"><intent-filter><action android:name="x.API_CALL"/></intent-filter></receiver>
+</application></manifest>'''
+        issues, surface = ss.classify_exported(xml, 34, set())
+        self.assertEqual(issues, [])
+        issues, surface = ss.classify_exported(xml, 34, set(), "v2")
+        self.assertEqual([(i[1], i[5]) for i in issues], [("x.Api", ["x.API_CALL"])])
+        self.assertEqual([s["component"] for s in surface], ["x.Sys", "x.Rcv"])
+
+    def test_v2_keeps_medium_when_caller_check_present(self):
+        java = {"x/Prov.java": "class Prov { void q() { int u = Binder.getCallingUid(); } }"}
+        for rules, expected in (("v1", "low"), ("v2", "medium")):
+            with self.subTest(rules=rules):
+                it = ss.Issue("CFG-EXPORT", "M8", "t", "high", "AndroidManifest.xml:1", "x.Prov", "")
+                with tempfile.TemporaryDirectory() as tmp:
+                    _, jadx = _make_app(tmp, "<manifest/>", java)
+                    ss.refine_export_confidence([it], jadx, rules)
+                ss.assign_confidence([it])
+                self.assertEqual(it.confidence, expected)
+
 
 def _make_app(tmp: str, manifest: str, java: dict[str, str]) -> tuple[str, str]:
     apktool_dir, jadx_dir = os.path.join(tmp, "apktool"), os.path.join(tmp, "jadx")

@@ -200,7 +200,10 @@ LAUNCHER_CATEGORIES = {"android.intent.category.LAUNCHER", "android.intent.categ
 COMPONENT_TAGS = ("activity", "activity-alias", "service", "receiver", "provider")
 
 
-def classify_exported(xml: str, target_sdk: int | None, sent_actions: set[str]):
+EXPORT_RULES = ("v1", "v2")
+
+
+def classify_exported(xml: str, target_sdk: int | None, sent_actions: set[str], export_rules: str = "v1"):
     """Tách thành phần exported thành (cảnh báo, bề mặt tiếp nhận intent).
 
     Cảnh báo: exported không có permission mà không có intent-filter (không có lý do để mở),
@@ -209,6 +212,8 @@ def classify_exported(xml: str, target_sdk: int | None, sent_actions: set[str]):
     thứ ba — có lý do để mở, không tính là lỗ hổng nhưng vẫn liệt kê để rà soát xử lý đầu vào.
     Trước targetSdk 31, thành phần có intent-filter mà không khai báo exported được export ngầm định;
     provider được export ngầm định khi targetSdk < 17.
+    export_rules="v2": service không permission nhận action tuỳ biến của app khác cũng là cảnh báo (service chạy
+    mã theo lệnh của bất kỳ app nào, khác activity cần người dùng thao tác) — rút ra từ CVE-2026-65995 (OsmAnd).
     """
     found = []
     try:
@@ -247,11 +252,14 @@ def classify_exported(xml: str, target_sdk: int | None, sent_actions: set[str]):
     issues, surface = [], []
     for tag, name, how, actions, categories in found:
         internal = [a for a in actions if a in sent_actions and not a.startswith("android.")]
+        custom = [a for a in actions if not a.startswith("android.")]
         if not actions or internal:
             launcher = "android.intent.action.MAIN" in actions and bool(categories & LAUNCHER_CATEGORIES)
-            issues.append((tag, name, how, internal, launcher))
+            issues.append((tag, name, how, internal, launcher, []))
             continue
-        custom = [a for a in actions if not a.startswith("android.")]
+        if export_rules == "v2" and tag == "service" and custom:
+            issues.append((tag, name, how, [], False, custom))
+            continue
         if custom:
             reason = "Nhận action của app bên thứ ba (app không tự gửi action này)"
         elif "android.intent.action.MAIN" in actions and categories & LAUNCHER_CATEGORIES:
@@ -263,7 +271,8 @@ def classify_exported(xml: str, target_sdk: int | None, sent_actions: set[str]):
     return issues, surface
 
 
-def scan_manifest(apktool_dir: str, sent_actions: set[str] | None = None) -> tuple[list[Issue], list[dict]]:
+def scan_manifest(apktool_dir: str, sent_actions: set[str] | None = None,
+                  export_rules: str = "v1") -> tuple[list[Issue], list[dict]]:
     issues: list[Issue] = []
     mpath = os.path.join(apktool_dir, "AndroidManifest.xml")
     xml = read(mpath)
@@ -308,10 +317,13 @@ def scan_manifest(apktool_dir: str, sent_actions: set[str] | None = None) -> tup
                             "medium", "apktool.yml", f"targetSdkVersion={target_sdk}",
                             "Từ Android 9 (SDK 28) cleartext mới bị chặn mặc định."))
 
-    exported, surface = classify_exported(xml, target_sdk, sent_actions or set())
-    for tag, comp, how, internal, launcher in exported:
+    exported, surface = classify_exported(xml, target_sdk, sent_actions or set(), export_rules)
+    for tag, comp, how, internal, launcher, third_party in exported:
         line = line_of(f'android:name="{re.escape(comp)}"')
-        if internal:
+        if third_party:
+            note = (f"Service nhận action {', '.join(third_party)} từ bất kỳ app nào mà không yêu cầu permission — "
+                    "cần kiểm tra service có xác thực bên gọi không.")
+        elif internal:
             note = (f"Nhận action {', '.join(internal)} mà chính app tự gửi — kênh nội bộ, "
                     "app khác cũng gửi được.")
         else:
@@ -888,7 +900,7 @@ def code_alert_confidence(rid: str, line: str, text: str) -> str:
     return ""
 
 
-def refine_export_confidence(issues: list[Issue], jadx_dir: str) -> None:
+def refine_export_confidence(issues: list[Issue], jadx_dir: str, export_rules: str = "v1") -> None:
     """CFG-EXPORT: đọc mã lớp của component — có kiểm tra danh tính app gọi → low.
 
     Không hạ mức khi mã chỉ "không đọc intent": màn hình đặc quyền mở thẳng được (bỏ qua đăng nhập) vẫn
@@ -904,7 +916,8 @@ def refine_export_confidence(issues: list[Issue], jadx_dir: str) -> None:
         if not src:
             continue
         if CALLER_CHECK_API.search(src):
-            it.confidence = "low"
+            if export_rules == "v1":
+                it.confidence = "low"
             it.note += " Mã có kiểm tra danh tính app gọi."
 
 
@@ -993,21 +1006,23 @@ Công cụ không thực hiện tấn công và không gửi yêu cầu mạng t
 
 def analyze(apktool_dir: str, jadx_dir: str, app_pkgs: list[str] | None = None,
             min_confidence: str = "low", disable: set[str] | None = None,
-            suppress: list[dict] | None = None) -> dict:
+            suppress: list[dict] | None = None, export_rules: str = "v1") -> dict:
     """Chạy toàn bộ phân tích trên APK đã giải nén. app_pkgs rỗng → tự suy phạm vi mã từ Manifest.
 
     disable: mã luật bị tắt hẳn. suppress: các mục bỏ qua đã kiểm tra bằng apiscan_config.parse_config;
     cảnh báo khớp được chuyển sang result["suppressed"] kèm lý do, không tính vào result["issues"].
+    export_rules: "v2" = bộ luật CFG-EXPORT thử nghiệm (holdout đợt 10): không hạ low chỉ vì mã có gọi API kiểm tra
+    bên gọi (CVE-2021-43863 có gọi nhưng kiểm tra sai), và service nhận action tuỳ biến là cảnh báo.
     """
     import datetime
     manifest_pkg = guess_app_pkg(apktool_dir)
     scope = app_pkgs or infer_app_packages(apktool_dir, jadx_dir) or ([manifest_pkg] if manifest_pkg else [])
     scan_scope = scope[0] if len(scope) == 1 else scope
-    man_issues, surface = scan_manifest(apktool_dir, collect_sent_actions(jadx_dir, scan_scope))
+    man_issues, surface = scan_manifest(apktool_dir, collect_sent_actions(jadx_dir, scan_scope), export_rules)
     nsc_issues = scan_nsc(apktool_dir)
     raw_requests: list[dict] = []
     code_issues, endpoints = scan_code(jadx_dir, scan_scope, raw_requests)
-    refine_export_confidence(man_issues, jadx_dir)
+    refine_export_confidence(man_issues, jadx_dir, export_rules)
     issues = assign_confidence(man_issues + nsc_issues + code_issues)
     for it in issues:
         it.fingerprint = apiscan_config.fingerprint(it)
@@ -1021,6 +1036,8 @@ def analyze(apktool_dir: str, jadx_dir: str, app_pkgs: list[str] | None = None,
         meta["min_confidence"] = min_confidence
     if disable:
         meta["disabled_rules"] = sorted(disable)
+    if export_rules != "v1":
+        meta["export_rules"] = export_rules
     return {"meta": meta, "issues": shown, "hidden": len(issues) - len(shown),
             "suppressed": suppressed, "disabled": len(disabled), "unmatched_suppressions": unmatched,
             "attack_surface": surface, "endpoints": endpoints,

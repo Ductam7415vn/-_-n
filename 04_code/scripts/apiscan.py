@@ -97,7 +97,7 @@ def scan_apk(apk: str, a, cfg: dict, out: str | None) -> dict:
     pkgs = [x.strip() for v in a.app_pkg for x in v.split(",") if x.strip()] or cfg["app_pkg"]
     started = time.perf_counter()
     result = static_scan.analyze(apktool_dir, jadx_dir, pkgs, a.min_confidence or cfg["min_confidence"] or "low",
-                                 cfg["disable"], cfg["suppress"])
+                                 cfg["disable"], cfg["suppress"], a.export_rules)
     result["meta"].update({"apk": os.path.basename(apk), "apk_sha256": digest,
                            "analysis_seconds": round(time.perf_counter() - started, 2)})
     if a.config:
@@ -315,6 +315,8 @@ def add_scan_options(s, app_pkg: bool = True) -> None:
     s.add_argument("--min-confidence", choices=("low", "medium", "high"), default=None,
                    help="Chỉ xuất cảnh báo từ mức tin cậy này trở lên (khuyến nghị: medium)")
     s.add_argument("--force-decompile", action="store_true", help="Giải nén lại kể cả khi đã có")
+    s.add_argument("--export-rules", choices=static_scan.EXPORT_RULES, default="v1",
+                   help="Bộ luật CFG-EXPORT: v1 (mặc định, dùng trong đánh giá Chương 3) hoặc v2 (thử nghiệm holdout 10)")
 
 
 def main(argv=None) -> int:
