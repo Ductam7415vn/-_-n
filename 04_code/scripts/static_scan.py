@@ -36,6 +36,9 @@ import sys
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, asdict, field
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import apiscan_config  # noqa: E402
+
 
 # --------------------------------------------------------------------------- #
 #  Mô hình cảnh báo
@@ -50,6 +53,7 @@ class Issue:
     evidence: str = ""    # trích đoạn làm bằng chứng
     note: str = ""        # ghi chú (vd dễ báo nhầm)
     confidence: str = ""  # high / medium / low — độ chắc của bằng chứng, độc lập với severity
+    fingerprint: str = ""  # định danh ổn định (không gồm số dòng), dùng cho suppression
 
 
 OWASP_TITLE = {
@@ -906,7 +910,8 @@ def assign_confidence(issues: list[Issue]) -> list[Issue]:
     return issues
 
 
-def to_html(issues: list[Issue], endpoints: list[str], meta: dict, surface: list[dict] | None = None) -> str:
+def to_html(issues: list[Issue], endpoints: list[str], meta: dict, surface: list[dict] | None = None,
+            suppressed: list[dict] | None = None) -> str:
     by = {}
     for it in issues:
         by.setdefault(it.owasp, []).append(it)
@@ -924,7 +929,9 @@ def to_html(issues: list[Issue], endpoints: list[str], meta: dict, surface: list
                         f"<td>{badge(it.severity)}<br><span style='font-size:11px;color:#475467'>tin cậy: "
                         f"{html.escape(it.confidence)}</span></td>"
                         f"<td>{html.escape(it.title)}</td>"
-                        f"<td style='font-family:monospace;font-size:12px'>{html.escape(it.location)}</td>"
+                        f"<td style='font-family:monospace;font-size:12px'>{html.escape(it.location)}"
+                        f"<br><span style='color:#98a2b3' title='id dùng cho suppress trong apiscan.yml'>"
+                        f"id {html.escape(it.fingerprint)}</span></td>"
                         f"<td style='font-size:12px;color:#475467'>{html.escape((it.evidence or '')[:90])}"
                         f"{'<br><i>'+html.escape(it.note)+'</i>' if it.note else ''}</td></tr>")
     eps = "".join(f"<li style='font-family:monospace;font-size:12px'>{html.escape(e)}</li>" for e in endpoints[:200])
@@ -938,6 +945,15 @@ def to_html(issues: list[Issue], endpoints: list[str], meta: dict, surface: list
     surf_box = (f'<div class="box"><b>Bề mặt tiếp nhận intent</b> ({len(surface)} thành phần exported có lý do — '
                 f'không tính là lỗ hổng, cần rà soát cách xử lý dữ liệu đầu vào)'
                 f'<table style="margin-top:8px">{surf}</table></div>') if surface else ""
+    sup_rows = "".join(
+        f"<tr><td style='font-family:monospace;font-size:12px'>{html.escape(x['issue'].rule_id)}<br>"
+        f"<span style='color:#98a2b3'>id {html.escape(x['issue'].fingerprint)}</span></td>"
+        f"<td style='font-family:monospace;font-size:12px'>{html.escape(x['issue'].location)}</td>"
+        f"<td style='font-size:12px'>{html.escape(x['reason'])}</td></tr>"
+        for x in suppressed or [])
+    sup_box = (f'<details class="box"><summary><b>Cảnh báo đã bỏ qua theo cấu hình</b> ({len(suppressed)})</summary>'
+               f'<table style="margin-top:8px"><tr><th>Luật</th><th>Vị trí</th><th>Lý do</th></tr>{sup_rows}</table>'
+               f'</details>') if suppressed else ""
     return f"""<!doctype html><html lang="vi"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Phân tích tĩnh — {html.escape(meta.get('app',''))}</title>
 <style>body{{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#f7f8fa;color:#1a2233;margin:0}}
@@ -947,8 +963,9 @@ th,td{{text-align:left;padding:8px 11px;border-bottom:1px solid #eef0f3;vertical
 tr.g td{{background:#f0f4f9}}.box{{background:#fff;border:1px solid #e4e7ec;border-radius:10px;padding:12px 16px;margin:14px 0}}
 .foot{{color:#98a2b3;font-size:12px;margin-top:16px}}</style></head><body><div class="w">
 <h1>Báo cáo phân tích tĩnh Android — {html.escape(meta.get('app','—'))}</h1>
-<div class="s">Phân tích CHỈ ĐỌC tệp APK · {len(issues)} cảnh báo · {len(endpoints)} endpoint · {html.escape(meta.get('time',''))}</div>
+<div class="s">Phân tích CHỈ ĐỌC tệp APK · {len(issues)} cảnh báo{f" · {len(suppressed)} đã bỏ qua" if suppressed else ""} · {len(endpoints)} endpoint · {html.escape(meta.get('time',''))}</div>
 <table><thead><tr><th>Mức / tin cậy</th><th>Cảnh báo</th><th>Vị trí</th><th>Bằng chứng / ghi chú</th></tr></thead><tbody>{''.join(rows)}</tbody></table>
+{sup_box}
 {surf_box}
 <div class="box"><b>Bản đồ endpoint phát hiện trong mã</b> (dùng định hướng kiểm thử có phép; bản thân chưa phải lỗ hổng)<ul>{eps}</ul></div>
 <p class="foot">Công cụ dựa trên dấu hiệu tĩnh, có thể báo nhầm — mọi cảnh báo cần người kiểm tra xác minh theo tệp:dòng.
@@ -956,8 +973,13 @@ Công cụ không thực hiện tấn công và không gửi yêu cầu mạng t
 
 
 def analyze(apktool_dir: str, jadx_dir: str, app_pkgs: list[str] | None = None,
-            min_confidence: str = "low") -> dict:
-    """Chạy toàn bộ phân tích trên APK đã giải nén. app_pkgs rỗng → tự suy phạm vi mã từ Manifest."""
+            min_confidence: str = "low", disable: set[str] | None = None,
+            suppress: list[dict] | None = None) -> dict:
+    """Chạy toàn bộ phân tích trên APK đã giải nén. app_pkgs rỗng → tự suy phạm vi mã từ Manifest.
+
+    disable: mã luật bị tắt hẳn. suppress: các mục bỏ qua đã kiểm tra bằng apiscan_config.parse_config;
+    cảnh báo khớp được chuyển sang result["suppressed"] kèm lý do, không tính vào result["issues"].
+    """
     import datetime
     manifest_pkg = guess_app_pkg(apktool_dir)
     scope = app_pkgs or infer_app_packages(apktool_dir, jadx_dir) or ([manifest_pkg] if manifest_pkg else [])
@@ -967,22 +989,33 @@ def analyze(apktool_dir: str, jadx_dir: str, app_pkgs: list[str] | None = None,
     code_issues, endpoints = scan_code(jadx_dir, scan_scope)
     refine_export_confidence(man_issues, jadx_dir)
     issues = assign_confidence(man_issues + nsc_issues + code_issues)
+    for it in issues:
+        it.fingerprint = apiscan_config.fingerprint(it)
+    disabled = [i for i in issues if i.rule_id in (disable or ())]
+    issues = [i for i in issues if i.rule_id not in (disable or ())]
+    issues, suppressed, unmatched = apiscan_config.apply_suppressions(issues, suppress or [])
     shown = [i for i in issues if CONF_RANK[i.confidence] >= CONF_RANK[min_confidence]]
     meta = {"app": manifest_pkg or "?", "scope": scope,
             "time": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")}
     if min_confidence != "low":
         meta["min_confidence"] = min_confidence
+    if disable:
+        meta["disabled_rules"] = sorted(disable)
     return {"meta": meta, "issues": shown, "hidden": len(issues) - len(shown),
+            "suppressed": suppressed, "disabled": len(disabled), "unmatched_suppressions": unmatched,
             "attack_surface": surface, "endpoints": endpoints}
 
 
 def write_reports(result: dict, out_json: str, out_html: str) -> None:
     with open(out_json, "w", encoding="utf-8") as f:
         json.dump({"meta": result["meta"], "issues": [asdict(i) for i in result["issues"]],
+                   "suppressed": [dict(asdict(s["issue"]), suppress_reason=s["reason"])
+                                  for s in result.get("suppressed", [])],
                    "attack_surface": result["attack_surface"], "endpoints": result["endpoints"]},
                   f, ensure_ascii=False, indent=2)
     with open(out_html, "w", encoding="utf-8") as f:
-        f.write(to_html(result["issues"], result["endpoints"], result["meta"], result["attack_surface"]))
+        f.write(to_html(result["issues"], result["endpoints"], result["meta"], result["attack_surface"],
+                        result.get("suppressed")))
 
 
 def print_summary(result: dict) -> None:
@@ -994,6 +1027,11 @@ def print_summary(result: dict) -> None:
           + (f"  (đã lọc --min-confidence {meta['min_confidence']}: {result['hidden']} cảnh báo ẩn)"
              if meta.get("min_confidence") else ""))
     print(f"Theo OWASP: {dict(sorted(Counter(i.owasp for i in issues).items()))}")
+    if result.get("suppressed") or result.get("disabled"):
+        print(f"Bỏ qua theo cấu hình: {len(result.get('suppressed', []))} cảnh báo suppress, "
+              f"{result.get('disabled', 0)} cảnh báo của luật bị tắt")
+    for n in result.get("unmatched_suppressions", []):
+        print(f"  Cảnh báo: mục suppress[{n}] không khớp cảnh báo nào — có thể đã lỗi thời hoặc gõ sai")
     print(f"Bề mặt tiếp nhận intent (không tính cảnh báo): {len(result['attack_surface'])}")
     print(f"Endpoint phát hiện: {len(result['endpoints'])}")
 
@@ -1006,11 +1044,17 @@ def main(argv=None):
                    help="Package mã của app (lặp lại được); để trống sẽ tự suy từ Manifest")
     p.add_argument("--out-json", default="static_result.json")
     p.add_argument("--out-html", default="static_result.html")
-    p.add_argument("--min-confidence", choices=("low", "medium", "high"), default="low",
+    p.add_argument("--min-confidence", choices=("low", "medium", "high"), default=None,
                    help="Chỉ xuất cảnh báo có độ tin cậy từ mức này trở lên (mặc định: tất cả)")
+    p.add_argument("--config", help="Tệp cấu hình YAML (tắt luật, suppression, ngưỡng)")
     a = p.parse_args(argv)
-    pkgs = [x.strip() for v in a.app_pkg for x in v.split(",") if x.strip()]
-    result = analyze(a.apktool, a.jadx, pkgs, a.min_confidence)
+    try:
+        cfg = apiscan_config.load_config(a.config) if a.config else apiscan_config.parse_config(None)
+    except apiscan_config.ConfigError as exc:
+        sys.exit(f"Lỗi cấu hình: {exc}")
+    pkgs = [x.strip() for v in a.app_pkg for x in v.split(",") if x.strip()] or cfg["app_pkg"]
+    result = analyze(a.apktool, a.jadx, pkgs, a.min_confidence or cfg["min_confidence"] or "low",
+                     cfg["disable"], cfg["suppress"])
     write_reports(result, a.out_json, a.out_html)
     print_summary(result)
     print(f"Đã ghi: {a.out_json}, {a.out_html}")
