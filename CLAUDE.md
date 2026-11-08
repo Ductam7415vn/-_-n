@@ -37,10 +37,10 @@ OUTPUT dùng được**:
 | Hạng mục | Trạng thái | File |
 |---|---|---|
 | `apiscan.py scan app.apk` — một lệnh: tự giải nén, tự suy phạm vi mã, gọi bộ luật `static_scan.py`, xuất HTML/JSON + điểm tin cậy | ✅ chạy thật | `04_code/scripts/apiscan.py`, `static_scan.py` |
-| Bộ test hồi quy (`python3 -m unittest discover -s 04_code/tests -v`) | ✅ 37 ca (2026-11-08) | `04_code/tests/` |
+| Bộ test hồi quy (`python3 -m unittest discover -s 04_code/tests -v`) | ✅ 48 ca (2026-11-08) | `04_code/tests/` |
 | `apiscan.py batch` — nhiều APK → báo cáo từng app + `index.html`/`summary.csv` | ✅ chạy thật 20 APK (2026-11-08) | `apiscan.py`, `03_benchmark/ket-qua-test/batch_20apk/` |
 | Cấu hình YAML + suppression (`--config`, `baseline`) | ✅ (2026-11-08) | `apiscan_config.py`, `apiscan.example.yml` |
-| `apiscan.py dynamic` — ZAP dẫn đường bằng bản đồ endpoint, gộp tĩnh + động (+ MobSF) | ✅ chạy thật trên backend IB (2026-11-08): XSS ×2; V07/V08/V09/V12 kiểm chứng tay | `dynamic_scan.py`, `03_benchmark/ket-qua-test/dynamic_ib/` |
+| `apiscan.py dynamic` — ZAP dẫn đường bằng bản đồ endpoint, gộp tĩnh + động (+ MobSF) | ✅ chạy thật trên backend IB (2026-11-08): XSS ×2; V07/V08/V09/V12 kiểm chứng tay; yêu cầu mẫu tự trích từ mã (HttpClient/Retrofit) cho cùng 2 XSS | `dynamic_scan.py`, `03_benchmark/ket-qua-test/dynamic_ib/` |
 | Kiểm chứng trên InsecureBankv2 | ✅ recall 100% nhóm tĩnh, precision ~100% | `03_benchmark/ket-qua-test/validation_insecurebankv2.md` |
 | Chạy thật trên NewPipe (app mã nguồn mở) | ✅ precision 5,3% (1/19, nhãn gán tay) → phát hiện nghiên cứu chính | `03_benchmark/ket-qua-test/realworld_newpipe.md` |
 | Đối chứng MobSF trên cùng bộ nhãn (19 app + IB) | ✅ MobSF precision 5,0% (mẫu 100) vs apiscan 17,2%; IB 2/6 vs 6/6 | `03_benchmark/ket-qua-test/doi_chung_mobsf.md` |
@@ -89,5 +89,5 @@ Dùng **OWASP Mobile Top 10 – 2024** và **API Security Top 10 – 2023**. KH�
 - [x] M2: điểm tin cậy theo từng cảnh báo — holdout 7: ≥ medium 7,1%, nhưng tầng low không chứa TP (0/65) → dùng
   được như bộ lọc nhiễu; mục tiêu ≥50% chưa đạt trên app mới. Suppression + cấu hình YAML ✅ 2026-11-08.
 - [x] M3: Batch scan nhiều APK + dashboard tổng hợp (2026-11-08).
-- [x] M4: `apiscan dynamic` chạy thật với ZAP + backend InsecureBankv2 (2026-11-08); còn tự trích tham số, Burp/Frida.
+- [x] M4: `apiscan dynamic` chạy thật với ZAP + backend InsecureBankv2 (2026-11-08); tự trích tham số HttpClient/Retrofit ✅; còn OkHttp, Burp/Frida.
 - [ ] M5: Đóng gói + tài liệu + demo; viết Chương 3 hoàn chỉnh từ số liệu thật.

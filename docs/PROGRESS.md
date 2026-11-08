@@ -364,6 +364,16 @@
   - Ma trận `test_case_matrix_da_dien.xlsx` (sheet Tiêu chí): điền MobSF (2/6 mục tĩnh, precision 5,0% mẫu 100, 84 s/app)
     và ZAP (0/4 mục phía máy chủ, 2 high XSS đúng, 27 cảnh báo); ô chưa đo để trống, Burp/Frida chưa chạy.
 
+- **2026-11-08 (khuya) — tự trích tham số endpoint cho quét động**
+  - `04_code/scripts/request_extract.py`: HttpClient (`new HttpPost(..."/path")` + `BasicNameValuePair`) và Retrofit
+    (`@POST/@GET...` + `@Field/@Query/@Path/@Header/@Part/@Body`) → `report.json["requests"]` + bảng trong report.html.
+    `endpoints` giữ nguyên. `apiscan dynamic` tự sinh yêu cầu mẫu (giá trị giả), `--seed-requests` thay mục cùng
+    phương thức + đường dẫn, `--no-auto-requests` để tắt.
+  - IB: 5/5 yêu cầu khớp tệp viết tay. ZAP thật, cấu hình D (chỉ tự trích): 26 cảnh báo, 2 high = cùng XSS như C, 123 s.
+    16 app: số cảnh báo không đổi; có yêu cầu ở IB 5, Wikipedia 33, Conversations 2; Tusky 0 do R8.
+    → `03_benchmark/ket-qua-test/dynamic_ib/KET_QUA.md` mục 3, `tu_trich/`.
+  - Test 37 → 48 ca (`test_request_extract.py`). Luận văn CHƯA cập nhật (mục 3.7 vẫn ghi tham số viết tay).
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [x] Trao đổi GVHD — thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).
@@ -371,7 +381,7 @@
 - [x] M1: CLI `apiscan` + lọc 4 loại FP, giữ recall 100% InsecureBankv2, đo lại precision NewPipe.
 - [x] M3: batch + dashboard (2026-11-08).
 - [x] M4: chạy `apiscan dynamic` với ZAP thật trên backend InsecureBankv2 (2026-11-08).
-- [ ] Tự trích phương thức + tham số endpoint từ mã để sinh yêu cầu mẫu cho ZAP; Burp/Frida của ma trận Chương 2.
+- [x] Tự trích phương thức + tham số endpoint từ mã (HttpClient, Retrofit) → yêu cầu mẫu cho ZAP (2026-11-08). Còn: OkHttp builder; Burp/Frida.
 - [ ] Tìm người gán nhãn thứ hai → `dong_thuan.py score`.
 - [ ] Holdout mới để đo 2 quy tắc CFG-EXPORT rút ra từ phép đo recall.
 - [ ] Mở `DoAnTotNghiep_NguyenDucTam.docx` bằng Word/Google Docs → cập nhật mục lục (bản PDF đã có số trang).

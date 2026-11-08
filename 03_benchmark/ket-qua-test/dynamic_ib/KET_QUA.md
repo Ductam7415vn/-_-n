@@ -45,3 +45,24 @@ curl -X POST --data 'username=khongtontai&password=x' http://127.0.0.1:8888/logi
 
 Hạn chế: một ứng dụng có chủ đích; ZAP cấu hình mặc định (không chính sách quét tuỳ chỉnh, không xác thực theo phiên);
 Burp Suite và Frida của ma trận Chương 2 vẫn chưa chạy.
+
+## 3. Yêu cầu mẫu tự trích từ mã (2026-11-08, tối muộn)
+
+`request_extract.py` trích phương thức + đường dẫn + tên tham số từ `new HttpPost(... "/path")` + `BasicNameValuePair`
+(và Retrofit `@POST/@Field/@Query/@Path/@Body`) vào `report.json["requests"]`; `apiscan dynamic` tự sinh yêu cầu mẫu với
+giá trị giả (`apiscan`, hoặc `1` cho tham số dạng số). Trên InsecureBankv2: 5/5 yêu cầu, khớp từng tham số với tệp viết tay
+(test `test_request_extract.py`). Chạy trên cặp container mới, **không** dùng `--seed-requests`:
+
+| Cấu hình | Đầu vào cho ZAP | Cảnh báo | High | Thời gian | Thư mục |
+|---|---|---|---|---|---|
+| C. Bản đồ + yêu cầu mẫu viết tay | như mục 1 | 27 | 2 | không đo | `.` |
+| D. Bản đồ + yêu cầu tự trích | 6 URL + 5 POST tự sinh, giá trị giả | 26 | 2 | 123 s (cả lệnh) | `tu_trich/` |
+
+Hai cảnh báo high giống hệt C: XSS phản xạ `/login`, `/devlogin` (tham số `username`). Khác biệt nằm ở mức low/medium:
+D có thêm 2 cảnh báo `/dotransfer` trả HTTP 500 (Application Error Disclosure, Debug Error Messages) — giá trị giả
+`username=apiscan` không tồn tại làm máy chủ lỗi; thiếu 1 cảnh báo anti-clickjacking, 1 X-Content-Type-Options và mục info
+User Agent Fuzzer. Giá trị tham số (kể cả thông tin đăng nhập hợp lệ) không trích được từ mã tĩnh.
+
+Trên 16 app đã giải nén (cùng phạm vi tự suy): số cảnh báo không đổi so với `batch_20apk`; trích được yêu cầu ở 3 app —
+InsecureBankv2 5 (HttpClient), Wikipedia 33 (Retrofit, 28 có tham số), Conversations 2 (Retrofit). Tusky dùng Retrofit nhưng R8
+đổi tên cả package `retrofit2` lẫn annotation → 0. OkHttp builder (`FormBody`, `HttpUrl`) chưa hỗ trợ.
