@@ -5,7 +5,7 @@ InsecureBankv2. Chương 3 trình bày phần đóng góp chính của đồ án
 một công cụ phân tích tĩnh tệp APK nhằm phát hiện dấu hiệu lỗ hổng theo OWASP Mobile Top 10 (2024) [1] và OWASP API
 Security Top 10 (2023) [2], có khả năng giảm báo nhầm theo ngữ cảnh và chấm điểm tin cậy cho từng cảnh báo. Chương gồm
 bảy phần: bối cảnh và câu hỏi nghiên cứu (3.1), thiết kế công cụ (3.2), phương pháp đánh giá (3.3), kết quả (3.4),
-đối chứng với công cụ sẵn có (3.5), thảo luận và hạn chế (3.6), kết luận chương (3.7).
+đối chứng với công cụ sẵn có (3.5), recall trên lỗ hổng đã công bố (3.6), quét động có dẫn đường (3.7), thảo luận và hạn chế (3.8), kết luận chương (3.9).
 
 ## 3.1. Bối cảnh và câu hỏi nghiên cứu
 
@@ -46,7 +46,7 @@ bản đồ endpoint và bề mặt tiếp nhận intent — rồi chấm điể
 Nguyên tắc thiết kế xuyên suốt là **chỉ đọc**: công cụ không cài đặt, không chạy ứng dụng và không gửi bất kỳ yêu cầu
 nào tới máy chủ của ứng dụng. Điều này cho phép áp dụng hợp pháp lên ứng dụng của bên thứ ba ở dạng phân tích tĩnh,
 phù hợp với ràng buộc đạo đức đã nêu ở Chương 1. Mã nguồn gồm `apiscan.py` (giao diện dòng lệnh) và `static_scan.py`
-(bộ luật và phân tích), kèm bộ kiểm thử hồi quy 19 nhóm trong `04_code/tests/`.
+(bộ luật và phân tích), kèm bộ kiểm thử hồi quy 37 ca trong `04_code/tests/`.
 
 ### 3.2.2. Bộ luật và ánh xạ OWASP
 
@@ -156,6 +156,23 @@ ví dụ cho vai trò của bộ đáp án như một ràng buộc khi thiết k
 Báo cáo HTML nhóm cảnh báo theo mục OWASP, mỗi dòng có mức nghiêm trọng, độ tin cậy, vị trí tệp:dòng, trích đoạn bằng
 chứng và ghi chú, kèm bảng bề mặt tiếp nhận intent và bản đồ endpoint (Hình 3.2). Tệp JSON chứa cùng nội dung ở dạng máy
 đọc được, kèm SHA-256 của APK và phạm vi mã đã quét. Tham số `--min-confidence` lọc báo cáo theo tầng tin cậy.
+
+Ngoài lệnh `scan`, công cụ có ba lệnh phục vụ sử dụng thực tế:
+
+- **`batch`** quét nhiều tệp APK (hoặc cả thư mục) và xuất báo cáo riêng cho từng ứng dụng, kèm trang tổng hợp
+  `index.html` và tệp `summary.csv`/`summary.json`: số cảnh báo theo tầng tin cậy, số endpoint, thời gian, và tỉ lệ ứng
+  dụng có cảnh báo theo từng luật. Một APK lỗi không làm dừng cả lượt quét mà được ghi vào bảng tổng hợp.
+- **Tệp cấu hình YAML** (`--config`) cho phép tắt luật, đặt ngưỡng tin cậy và khai báo danh sách bỏ qua (suppression).
+  Mỗi cảnh báo có một dấu vân tay 12 ký tự tính từ luật, vị trí (bỏ số dòng) và bằng chứng, nên không đổi khi mã xung
+  quanh dịch chuyển. Một mục bỏ qua khớp theo dấu vân tay, mã luật hoặc mẫu glob trên vị trí và bằng chứng, và bắt buộc
+  có lý do. Cảnh báo bị bỏ qua vẫn được đếm và liệt kê kèm lý do trong báo cáo; mục bỏ qua không khớp cảnh báo nào được
+  báo ra để phát hiện mục lỗi thời. Lệnh **`baseline`** sinh tệp cấu hình bỏ qua mọi cảnh báo hiện có, để các lần quét sau
+  chỉ hiện cảnh báo mới.
+- **`dynamic`** dùng bản đồ endpoint tĩnh làm điểm khởi đầu cho OWASP ZAP (truy cập, spider rồi active scan), gắn nhãn
+  OWASP API Security Top 10 – 2023 cho cảnh báo theo CWE, và gộp với báo cáo tĩnh (cùng kết quả MobSF nếu có) thành một
+  báo cáo hợp nhất. Lệnh có cổng an toàn: mục tiêu phải là địa chỉ cục bộ hoặc mạng riêng, nếu không phải có tệp văn
+  bản cho phép (SHA-256 của tệp được ghi vào báo cáo); endpoint thuộc host khác trong bản đồ bị loại khỏi danh sách gửi
+  cho ZAP.
 
 ![Hình 3.2. Báo cáo HTML của apiscan trên InsecureBankv2](hinh/hinh3_2_bao_cao_ib.png)
 
@@ -384,6 +401,10 @@ Phân tích (không gồm giải nén) mất trung vị 0,82 giây mỗi ứng d
 trong phạm vi). Toàn bộ quy trình một lệnh trên InsecureBankv2, gồm cả giải nén bằng apktool và dịch ngược bằng JADX, mất
 14 giây; với ứng dụng lớn, phần lớn thời gian nằm ở bước dịch ngược JADX.
 
+Lệnh `batch` chạy lại trên toàn bộ 20 tệp APK (19 ứng dụng thật và InsecureBankv2) cho đúng số cảnh báo của từng ứng
+dụng như phiên bản công cụ cuối (tổng 331 cảnh báo trên 19 ứng dụng thật), kể cả với bốn ứng dụng được giải nén và dịch
+ngược lại từ đầu. Kết quả nằm ở `03_benchmark/ket-qua-test/batch_20apk/`.
+
 ## 3.5. Đối chứng với công cụ sẵn có
 
 Trên InsecureBankv2, JADX 1.5.0 làm lộ bằng chứng cho 6/12 lỗ hổng (thêm 2 ở mức gợi ý) trong 22,9 giây mỗi lượt, apktool
@@ -445,7 +466,93 @@ MobSF. Phép đối chứng có ba hạn chế:
 Chi tiết số liệu và nhãn có lý do nằm ở `03_benchmark/ket-qua-test/doi_chung_mobsf.md` và
 `03_benchmark/ground-truth/mobsf_sample_labels.json`.
 
-## 3.6. Thảo luận và hạn chế
+## 3.6. Recall trên lỗ hổng đã công bố
+
+Nhãn ở mục 3.4 chỉ gán cho cảnh báo mà công cụ đưa ra, nên chưa trả lời được câu hỏi bổ sung: *trên ứng dụng thật,
+`apiscan` bỏ sót bao nhiêu lỗ hổng?* Để có đáp án độc lập với quá trình chỉnh luật, đồ án lấy các lỗ hổng do GitHub
+Security Lab công bố [29] trên ứng dụng Android mã nguồn mở có trên F-Droid. Hai phát hiện của chính `apiscan` không được
+dùng, để tránh thiên lệch. Tập gồm 10 lỗ hổng trên 5 ứng dụng: Nextcloud (CVE-2021-43863, CVE-2021-41166), ownCloud
+(GHSL-2022-059, GHSL-2022-060), Nextcloud News (CVE-2021-41256), Wikipedia (CVE-2026-65993, CVE-2026-65994) và OsmAnd
+(CVE-2026-65995, CVE-2026-65996, CVE-2026-65997).
+
+Với mỗi lỗ hổng, đồ án tải bản APK bị ảnh hưởng từ kho lưu của F-Droid (đối chiếu SHA-256 với chỉ mục F-Droid; với hai lỗ
+hổng năm 2026, chọn bản phát hành trước ngày bản sửa được xác nhận). Luật được giữ nguyên như phiên bản cuối của mục 3.4,
+và tiêu chí chấm được ghi lại trước khi quét. Mỗi lỗ hổng được xếp vào một trong ba mức:
+- **phát hiện đúng cơ chế**: có cảnh báo gọi tên đúng thành phần, và luật của cảnh báo mô tả đúng nguyên nhân;
+- **chỉ đúng thành phần**: thành phần xuất hiện trong cảnh báo hoặc trong mục bề mặt tiếp nhận intent, nhưng luật không
+  mô tả nguyên nhân;
+- **bỏ sót**.
+
+Có một sai lệch so với tiêu chí ghi trước. Manifest của Nextcloud 3.18.0 cho thấy CVE-2021-41166 đã được sửa ở bản này,
+nên lỗ hổng được chấm trên bản 3.17.0 mà advisory nêu. Kết quả ở Bảng 3.11.
+
+*Bảng 3.11. Recall của apiscan trên 10 lỗ hổng đã công bố*
+
+| Mức | Số lỗ hổng | Lỗ hổng |
+|---|---|---|
+| Phát hiện đúng cơ chế | 3/10 (2/10 ở ngưỡng ≥ medium) | CVE-2021-43863 (low), CVE-2021-41166 (medium), GHSL-2022-059 (medium) |
+| Chỉ đúng thành phần | 7/10 | GHSL-2022-060, CVE-2021-41256, CVE-2026-65993, CVE-2026-65994, CVE-2026-65995, CVE-2026-65996, CVE-2026-65997 |
+| Bỏ sót | 0/10 | — |
+
+Ba lỗ hổng phát hiện đúng cơ chế đều là content provider exported thiếu permission, tức là lỗi cấu hình đọc được trực tiếp
+từ Manifest. Bảy lỗ hổng còn lại là lỗi logic khi xử lý dữ liệu đầu vào của các thành phần có lý do chính đáng để exported:
+- kiểm tra host của deep link bằng `endsWith`;
+- path traversal qua tham số tên tệp;
+- trả nguyên intent nhận được qua `setResult`, khiến cờ cấp quyền URI có hiệu lực;
+- dịch vụ AIDL không xác thực bên gọi.
+
+Mọi thành phần này đều có trong mục bề mặt tiếp nhận intent, nên báo cáo dẫn người rà soát tới đúng chỗ. Nhưng luật dựa
+trên dấu hiệu không kết luận được đó là lỗ hổng. Kết quả này khớp với thiết kế của công cụ: tách cảnh báo khỏi bề mặt tiếp
+nhận giúp giảm báo nhầm (mục 3.2.3), và cái giá là các lỗi logic ở bề mặt đó chỉ được chỉ ra, không được cảnh báo.
+
+Phân tích sau khi xem kết quả (không dùng để sửa các số liệu trên) chỉ ra hai điểm cần cải tiến:
+- **CVE-2021-43863 bị xếp tầng low** vì mã provider có gọi API kiểm tra ứng dụng gọi. Có lời gọi kiểm tra không có nghĩa
+  là kiểm tra đúng, nên quy tắc hạ tin cậy này làm mất một lỗ hổng thật ở ngưỡng khuyến nghị.
+- **CVE-2026-65995 là dịch vụ exported không có permission.** Công cụ xếp nó vào bề mặt tiếp nhận chỉ vì dịch vụ nhận một
+  action tuỳ biến. Nếu nâng riêng nhóm "service nhận action tuỳ biến, không permission" thành cảnh báo, trên 19 ứng dụng thật
+  chỉ phát sinh thêm 6 cảnh báo. Tác động của thay đổi này lên precision cần được đo bằng một đợt holdout mới.
+
+Trên các bản đã sửa, công cụ phân biệt được bản sửa dạng cấu hình: khi Nextcloud thêm `android:permission`, cảnh báo biến
+mất. Các bản sửa logic (Nextcloud News, OsmAnd, Wikipedia) thì công cụ không phân biệt được. Tập lỗ hổng còn nhỏ và thiên
+về nhóm thành phần exported, vì nguồn công bố chính tập trung vào nhóm này; recall của các luật mật mã, lưu trữ và ghi log
+vì vậy chưa được đo. Dữ liệu và báo cáo nằm ở `03_benchmark/recall_cve/`.
+
+## 3.7. Quét động có dẫn đường trên InsecureBankv2
+
+Phần này kiểm tra lệnh `dynamic` (mục 3.2.6) trên backend của InsecureBankv2. Backend chạy trong container chỉ lắng nghe ở
+127.0.0.1, và OWASP ZAP 2.17.0 dùng chung network namespace với nó. Để đo phân tích tĩnh giúp quét động được bao nhiêu,
+ZAP được chạy với ba cấu hình. Mỗi cấu hình dùng một cặp container mới để cơ sở dữ liệu luôn ở trạng thái sạch. Kết quả ở
+Bảng 3.12.
+
+*Bảng 3.12. Kết quả ZAP trên backend InsecureBankv2 theo đầu vào dẫn đường*
+
+| Cấu hình | Đầu vào cho ZAP | Cảnh báo | Mức high | Endpoint API được quét |
+|---|---|---|---|---|
+| A | Chỉ URL gốc | 3 | 0 | 0/6 |
+| B | A + 6 đường dẫn từ bản đồ endpoint tĩnh | 9 | 0 | 6/6, chỉ bằng GET |
+| C | B + 5 yêu cầu POST với tham số lấy từ mã dịch ngược | 27 | 2 | 6/6, POST có tham số |
+
+Backend không có trang liên kết nào, nên spider của ZAP không tự tìm được endpoint; không có bản đồ thì ZAP không quét được
+API. Riêng đường dẫn cũng chưa đủ: các endpoint chỉ nhận POST với tham số form, nên chỉ cấu hình C cho kết quả đáng kể.
+Hai cảnh báo high của cấu hình C là **XSS phản xạ** ở `/login` và `/devlogin` (tham số `username`); kiểm tra lại bằng tay
+cho thấy phản hồi `text/html` chứa nguyên đoạn mã chèn vào. Đây là lỗ hổng không có trong đáp án V01–V12. Các cảnh báo còn
+lại là thiếu header bảo mật. Tham số của cấu hình C được viết tay từ các lời gọi `BasicNameValuePair` trong mã dịch ngược;
+bước này có thể tự động hoá bằng phân tích tĩnh.
+
+ZAP không phát hiện được lỗ hổng nghiệp vụ nào của đáp án. Dựa trên bản đồ endpoint và tham số, đồ án kiểm chứng thủ công
+từng mục bằng các yêu cầu có chủ đích, và xác nhận được cả bốn:
+- **V07:** `/devlogin` chấp nhận `devadmin` với mật khẩu bất kỳ.
+- **V08 (API1):** người dùng dinesh chuyển được tiền *từ* tài khoản của jack.
+- **V09 (API2):** `/changepassword` đổi mật khẩu của người khác mà không cần xác thực; thông báo lỗi của `/login` cho phép dò
+  tên người dùng.
+- **V12:** mật khẩu dài một ký tự vẫn được chấp nhận.
+
+Như vậy, quét tự động theo chữ ký chỉ phát hiện lỗi chèn mã và lỗi cấu hình. Lỗi phân quyền và lỗi luồng xác thực, vốn là
+trọng tâm của OWASP API Top 10, cần yêu cầu có chủ đích mà phân tích tĩnh giúp xác định. Thực nghiệm này chỉ dùng một ứng
+dụng có chủ đích với ZAP ở cấu hình mặc định. Burp Suite và Frida trong ma trận Chương 2 vẫn chưa được chạy. Dữ liệu nằm ở
+`03_benchmark/ket-qua-test/dynamic_ib/`.
+
+## 3.8. Thảo luận và hạn chế
 
 **Bài học về phương pháp đánh giá.** Kết quả quan trọng nhất của chương không phải một con số precision cụ thể, mà là
 khoảng cách giữa tập phát triển và holdout. Nếu chỉ đo trên các ứng dụng đã dùng để chỉnh luật, đồ án có thể báo cáo
@@ -469,17 +576,20 @@ cụ chỉ có ý nghĩa khi dùng cùng một quy ước gán nhãn được c�
 - *Mã đã tối ưu*: R8 [28] đổi tên hàm (hàm `replace` thành `p.g0`) và gộp mã thư viện vào package ứng dụng làm một số heuristic
   kết luận sai.
 - *Phân tích luồng dữ liệu* chỉ trong một tệp; khoá khai báo ở lớp này và dùng ở lớp khác không được theo dõi.
-- *Chỉ phân tích tĩnh*: các lỗ hổng phía máy chủ (V08, V09, V12) và lỗi "vắng mặt cơ chế" (V03) nằm ngoài phạm vi.
-- *Recall trên ứng dụng thật chưa đo được*: nhãn chỉ gán cho cảnh báo công cụ đưa ra, nên không biết công cụ bỏ sót bao
-  nhiêu lỗ hổng trên 19 ứng dụng.
-- *Một người gán nhãn*, chưa đo độ đồng thuận giữa người gán; mỗi đợt holdout có ít cảnh báo (7–169).
+- *Phân tích tĩnh không thấy lỗi phía máy chủ* (V08, V09, V12) và lỗi "vắng mặt cơ chế" (V03). Phần động (mục 3.7) mới
+  thực hiện trên một ứng dụng có chủ đích; ZAP không tự phát hiện lỗi nghiệp vụ, mà các lỗi này phải kiểm chứng thủ công.
+- *Recall trên ứng dụng thật mới đo trên 10 lỗ hổng đã công bố* (mục 3.6), thiên về thành phần exported; recall trên 19
+  ứng dụng của tập đánh giá vẫn chưa biết vì nhãn chỉ gán cho cảnh báo công cụ đưa ra.
+- *Một người gán nhãn*, chưa đo độ đồng thuận giữa người gán; mỗi đợt holdout có ít cảnh báo (7–169). Bộ phiếu gán nhãn
+  ẩn nhãn gốc (80 cảnh báo lấy mẫu phân tầng) và script tính Cohen's kappa [30] đã được chuẩn bị ở
+  `03_benchmark/ground-truth/dong_thuan/` cho người gán thứ hai.
 - *Đối chứng MobSF dựa trên mẫu*: precision của MobSF ước lượng từ 100/1.182 cảnh báo, do cùng một người gán nhãn.
 
 **Đạo đức.** Thực nghiệm chỉ dùng ứng dụng có lỗ hổng có chủ đích và ứng dụng mã nguồn mở, chỉ phân tích tĩnh, không gửi
 yêu cầu tới máy chủ của bên thứ ba. Hai phát hiện mức nghiêm trọng cao được ẩn danh trong báo cáo cho tới khi nhà phát
 triển được thông báo theo quy trình công bố có trách nhiệm.
 
-## 3.7. Kết luận chương
+## 3.9. Kết luận chương
 
 Chương 3 đã xây dựng và đánh giá công cụ `apiscan`. Về mặt công cụ, `apiscan` cho đầu ra dùng được bằng một lệnh: tự giải
 nén, tự suy phạm vi mã, áp dụng 20 luật với bảy kỹ thuật giảm báo nhầm theo ngữ cảnh, chấm độ tin cậy cho từng cảnh báo
@@ -491,6 +601,12 @@ và xuất báo cáo HTML/JSON gắn nhãn OWASP trong khoảng một giây phâ
   trên ứng dụng mới; qua chín đợt holdout, precision dao động 2,8–40% và không hội tụ. Mục tiêu precision ≥ 50% trên ứng dụng mới không đạt.
 - **RQ3:** điểm tin cậy theo từng cảnh báo lọc được khoảng 60% cảnh báo mà gần như không mất lỗ hổng thật (tầng low không
   chứa TP nào trên holdout đợt 7–9), nhưng không nâng precision ở ngưỡng ≥ medium lên mức mục tiêu.
+- **Recall trên lỗ hổng đã công bố:** trên 10 lỗ hổng do GitHub Security Lab công bố, công cụ phát hiện đúng cơ chế 3/10
+  và trỏ đúng thành phần cho 7/10 còn lại, không bỏ sót hoàn toàn lỗ hổng nào; phần thiếu là các lỗi logic ở thành phần có
+  lý do để exported.
+- **Quét động có dẫn đường:** không có bản đồ endpoint, ZAP không quét được endpoint API nào của InsecureBankv2; có bản đồ
+  và tham số từ phân tích tĩnh, ZAP tìm ra XSS phản xạ ở hai endpoint, và các lỗi V07, V08, V09, V12 được kiểm chứng
+  thủ công.
 
 So với MobSF trên cùng tập ứng dụng và cùng định nghĩa nhãn:
 

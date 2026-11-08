@@ -49,6 +49,9 @@ REFS_MOI = [
     "Statistical Association, Vol. 22, No. 158, 1927, pp. 209–212.",
     "[28]. Google. Shrink, obfuscate, and optimize your app — Android Developers. Online: "
     "https://developer.android.com/build/shrink-code [Truy cập: 4/10/2026].",
+    "[29]. GitHub Security Lab. Advisories. Online: https://securitylab.github.com/advisories/ [Truy cập: 8/11/2026].",
+    "[30]. Cohen, J. A Coefficient of Agreement for Nominal Scales. Educational and Psychological Measurement, 20(1), "
+    "37–46, 1960.",
 ]
 
 KY_HIEU_MOI = [

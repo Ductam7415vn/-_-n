@@ -27,12 +27,22 @@ trước khi dùng đáp án để chấm công cụ.
   phải thoả mãn.
 - Công cụ chỉ đọc tệp APK, không cài đặt, không chạy ứng dụng và không gửi yêu cầu tới máy chủ của ứng dụng.
 - Thời gian phân tích trung vị là 0,82 giây mỗi ứng dụng.
+- Quét hàng loạt nhiều APK kèm trang tổng hợp; cấu hình YAML để tắt luật, đặt ngưỡng và bỏ qua các báo nhầm đã xác
+  nhận (kèm lý do, dựa trên dấu vân tay ổn định của cảnh báo).
+- Lệnh quét động dẫn đường cho OWASP ZAP bằng bản đồ endpoint tĩnh và gộp kết quả thành báo cáo hợp nhất, có cổng an
+  toàn chỉ cho phép quét máy chủ cục bộ hoặc có văn bản cho phép.
 
 **Thứ ba, về kết quả đánh giá định lượng.**
 - Công cụ phát hiện đủ 6/6 lỗ hổng tĩnh của InsecureBankv2 ở mọi phiên bản luật, kể cả khi lọc ở ngưỡng tin cậy
   ≥ medium.
 - Trên 19 ứng dụng mã nguồn mở thực tế, phiên bản cuối đạt precision 17,2% với mọi cảnh báo, 39,1% ở ngưỡng ≥ medium và
   80,6% ở tầng high.
+- Quét động có dẫn đường trên backend InsecureBankv2: không có bản đồ endpoint, ZAP không quét được endpoint API nào; có
+  bản đồ và tham số từ phân tích tĩnh, ZAP đưa ra 27 cảnh báo, trong đó có XSS phản xạ ở hai endpoint (ngoài đáp án).
+  Các lỗi nghiệp vụ V07, V08, V09, V12 mà ZAP không tự phát hiện được đều được kiểm chứng thủ công.
+- Trên 10 lỗ hổng do GitHub Security Lab công bố ở 5 ứng dụng mã nguồn mở, công cụ phát hiện đúng cơ chế 3/10 (đều là
+  provider exported thiếu permission) và trỏ đúng thành phần cho 7/10 còn lại (lỗi logic ở deep link, intent, AIDL); không
+  lỗ hổng nào bị bỏ sót hoàn toàn.
 - Tầng tin cậy low hoạt động như một bộ lọc nhiễu: bỏ tầng này giảm 58,3% số cảnh báo, trong khi chỉ mất 3/57 lỗ hổng
   thật.
 - Đối chứng với MobSF trên cùng tập ứng dụng và cùng định nghĩa nhãn:
@@ -68,26 +78,30 @@ Từ đó, đồ án đề xuất quy trình sử dụng công cụ trong kiểm
   mỗi miền mới sinh ra một lớp báo nhầm mà luật dựa trên mẫu chưa gặp.
 - **Kết quả precision phụ thuộc quy ước gán nhãn.** Nếu cấu hình cleartext và tin chứng chỉ do người dùng cài ở cấp toàn
   ứng dụng được coi là hành vi có chủ đích, precision tầng high giảm từ 80,6% xuống 9,7%.
-- **Chỉ một người gán nhãn**, chưa đo độ đồng thuận giữa các người gán. Recall trên ứng dụng thật chưa đo được, vì nhãn
-  chỉ gán cho cảnh báo mà công cụ đưa ra.
+- **Chỉ một người gán nhãn**, chưa đo độ đồng thuận giữa các người gán (bộ phiếu và script tính kappa đã chuẩn bị sẵn).
+  Recall trên ứng dụng thật mới đo được trên 10 lỗ hổng đã công bố, thiên về thành phần exported; recall của các luật mật
+  mã, lưu trữ, ghi log chưa đo.
+- **Lỗi logic ở bề mặt tiếp nhận intent chỉ được chỉ ra, không được cảnh báo**: 7/10 lỗ hổng đã công bố thuộc nhóm này.
 - **Phân tích còn hạn chế ở ba điểm.** Luồng dữ liệu chỉ được phân tích trong phạm vi một tệp. Phạm vi mã chưa nhận ra mã
   ứng dụng bị R8 dời vào package mặc định; đối chứng với MobSF đã chỉ ra một lỗ hổng thật bị bỏ sót vì lý do này. Công cụ
   cũng không phát hiện được lỗ hổng phía máy chủ (V08, V09, V12) hay lỗi "vắng mặt cơ chế" như thiếu certificate pinning
   (V03).
 - **Phần benchmark động chưa thực hiện.** Khi đồ án chuyển trọng tâm sang xây dựng công cụ, phần benchmark bảy công cụ
   theo ma trận kiểm thử ở Chương 2 chỉ được thực hiện với nhóm công cụ tĩnh: JADX, apktool và phân tích tĩnh của MobSF.
-  Các ca kiểm thử động với Burp Suite, OWASP ZAP và Frida chưa được chạy. Pipeline tự động hoá mới cài đặt phần MobSF.
+  Các ca kiểm thử động với Burp Suite và Frida chưa được chạy. Phần ZAP đã chạy qua lệnh `dynamic` của `apiscan` trên
+  backend InsecureBankv2 (mục 3.7), nhưng chỉ trên một ứng dụng có chủ đích với cấu hình mặc định.
 
 ## Hướng phát triển
 
 - Mở rộng phân tích luồng dữ liệu xuyên lớp để theo dõi khoá, mật khẩu và URL được khai báo ở lớp này nhưng dùng ở lớp
   khác.
+- Xét lại hai quy tắc mà phép đo recall chỉ ra: hạ tin cậy khi mã chỉ "có gọi" API kiểm tra bên gọi, và xếp dịch vụ
+  exported không permission vào bề mặt tiếp nhận chỉ vì nhận action tuỳ biến; đo tác động bằng một đợt holdout mới.
 - Cải tiến bộ suy phạm vi mã cho hai trường hợp: namespace không có thành phần khai báo trong Manifest, và mã bị R8 dời
   vào package mặc định.
-- Thêm cơ chế bỏ qua cảnh báo (suppression) và cấu hình luật bằng tệp YAML, để người dùng ghi lại các báo nhầm đã xác
-  nhận trên ứng dụng của mình.
-- Bổ sung chế độ quét hàng loạt nhiều APK kèm bảng tổng hợp.
-- Thực hiện phần kiểm thử động của ma trận Chương 2 trên InsecureBankv2. Sau đó tích hợp kiểm thử động vào quy trình, chỉ
+- Tự động trích phương thức và tên tham số của từng endpoint từ mã (vd `BasicNameValuePair`, Retrofit) để sinh yêu cầu
+  mẫu cho ZAP. Thực hiện phần Burp Suite, Frida của ma trận Chương 2. Sau đó đưa kiểm thử động vào quy
+  trình, chỉ
   áp dụng cho ứng dụng có sự cho phép của chủ sở hữu.
 - Mời thêm người gán nhãn độc lập để đo độ đồng thuận, và mở rộng tập holdout sang các miền ứng dụng chưa có (ngân hàng,
   thương mại điện tử) với ứng dụng được phép phân tích.
