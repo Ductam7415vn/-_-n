@@ -22,6 +22,7 @@ import html
 import ipaddress
 import json
 import os
+import re
 import socket
 import time
 import urllib.parse
@@ -129,11 +130,48 @@ def parse_seed_file(path: str, target: str) -> list[dict]:
     return reqs
 
 
+NUMERIC_PARAM = re.compile(r"(?i)(amount|acc|account|id|num|number|count|page|limit|offset|size|qty|price)$")
+
+
+def placeholder(name: str) -> str:
+    return "1" if NUMERIC_PARAM.search(name) else "apiscan"
+
+
+def auto_requests(extracted: list[dict], target: str) -> list[dict]:
+    """Sinh yêu cầu mẫu từ report.json["requests"]: tham số path → giá trị giả, query vào URL, form vào body.
+
+    Giá trị tham số không có trong mã tĩnh nên dùng giá trị giả; ZAP tự thay bằng payload khi active scan.
+    """
+    root = target.rstrip("/")
+    out = []
+    for r in extracted:
+        path = re.sub(r"\{([^}/]+)\}", lambda m: placeholder(m.group(1)), r["path"])
+        query = [(p["name"], placeholder(p["name"])) for p in r["params"] if p["in"] == "query"]
+        form = [(p["name"], placeholder(p["name"])) for p in r["params"] if p["in"] in ("form", "multipart")]
+        url = root + urllib.parse.quote(path, safe="/%")
+        if query:
+            url += "?" + urllib.parse.urlencode(query)
+        req = {"method": r["method"], "url": url, "body": urllib.parse.urlencode(form), "origin": "static"}
+        if r.get("body") == "json" and not form:
+            req.update(body="{}", content_type="application/json")
+        out.append(req)
+    return out
+
+
+def combine_requests(auto: list[dict], manual: list[dict]) -> list[dict]:
+    """Yêu cầu trong tệp --seed-requests thay yêu cầu tự sinh cùng (phương thức, đường dẫn)."""
+    def key(r):
+        return r["method"], urllib.parse.urlsplit(r["url"]).path
+    manual_keys = {key(r) for r in manual}
+    return [r for r in auto if key(r) not in manual_keys] + manual
+
+
 def raw_request(req: dict) -> str:
     u = urllib.parse.urlsplit(req["url"])
     lines = [f"{req['method']} {req['url']} HTTP/1.1", f"Host: {u.netloc}"]
     if req["body"]:
-        lines += ["Content-Type: application/x-www-form-urlencoded", f"Content-Length: {len(req['body'].encode())}"]
+        lines += [f"Content-Type: {req.get('content_type', 'application/x-www-form-urlencoded')}",
+                  f"Content-Length: {len(req['body'].encode())}"]
     return "\r\n".join(lines) + "\r\n\r\n" + req["body"]
 
 

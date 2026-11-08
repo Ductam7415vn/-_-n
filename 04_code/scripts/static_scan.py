@@ -38,6 +38,7 @@ from dataclasses import dataclass, asdict, field
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import apiscan_config  # noqa: E402
+import request_extract  # noqa: E402
 
 
 # --------------------------------------------------------------------------- #
@@ -719,7 +720,9 @@ def has_cleartext_http(line: str) -> bool:
     return False
 
 
-def scan_code(jadx_dir: str, app_pkg: str | None) -> tuple[list[Issue], list[str]]:
+def scan_code(jadx_dir: str, app_pkg: str | None,
+              requests: list[dict] | None = None) -> tuple[list[Issue], list[str]]:
+    """requests (nếu truyền vào) nhận thêm các yêu cầu HTTP trích từ mã, xem request_extract."""
     issues: list[Issue] = []
     endpoints: set[str] = set()
     base = os.path.join(jadx_dir, "sources")
@@ -739,6 +742,8 @@ def scan_code(jadx_dir: str, app_pkg: str | None) -> tuple[list[Issue], list[str
         if not text:
             continue
         loc = rel(jf, base)
+        if requests is not None and not build_config:
+            requests += request_extract.extract_requests(text, loc)
         lines = text.splitlines()
         file_is_net = bool(NET_HINT.search(text))
         key_hits = hardcoded_key_lines(text)
@@ -911,7 +916,7 @@ def assign_confidence(issues: list[Issue]) -> list[Issue]:
 
 
 def to_html(issues: list[Issue], endpoints: list[str], meta: dict, surface: list[dict] | None = None,
-            suppressed: list[dict] | None = None) -> str:
+            suppressed: list[dict] | None = None, requests: list[dict] | None = None) -> str:
     by = {}
     for it in issues:
         by.setdefault(it.owasp, []).append(it)
@@ -945,6 +950,19 @@ def to_html(issues: list[Issue], endpoints: list[str], meta: dict, surface: list
     surf_box = (f'<div class="box"><b>Bề mặt tiếp nhận intent</b> ({len(surface)} thành phần exported có lý do — '
                 f'không tính là lỗ hổng, cần rà soát cách xử lý dữ liệu đầu vào)'
                 f'<table style="margin-top:8px">{surf}</table></div>') if surface else ""
+    req_rows = []
+    for r in (requests or [])[:200]:
+        params = ", ".join(f"{p['name']} ({p['in']})" for p in r["params"]) or "—"
+        more = f" (+{len(r['locations']) - 1})" if len(r["locations"]) > 1 else ""
+        req_rows.append(
+            f"<tr><td style='font-family:monospace;font-size:12px'>{html.escape(r['method'])} {html.escape(r['path'])}</td>"
+            f"<td style='font-family:monospace;font-size:12px'>{html.escape(params)}"
+            f"{' · body JSON' if r.get('body') else ''}</td>"
+            f"<td style='font-family:monospace;font-size:12px;color:#475467'>{html.escape(r['source'])}<br>"
+            f"{html.escape(r['locations'][0])}{more}</td></tr>")
+    req_box = (f'<div class="box"><b>Yêu cầu HTTP trích từ mã</b> ({len(requests)} — phương thức + tên tham số, '
+               f'dùng dẫn đường cho <code>apiscan dynamic</code>)<table style="margin-top:8px">'
+               f'<tr><th>Yêu cầu</th><th>Tham số</th><th>Nguồn</th></tr>{''.join(req_rows)}</table></div>') if requests else ""
     sup_rows = "".join(
         f"<tr><td style='font-family:monospace;font-size:12px'>{html.escape(x['issue'].rule_id)}<br>"
         f"<span style='color:#98a2b3'>id {html.escape(x['issue'].fingerprint)}</span></td>"
@@ -968,6 +986,7 @@ tr.g td{{background:#f0f4f9}}.box{{background:#fff;border:1px solid #e4e7ec;bord
 {sup_box}
 {surf_box}
 <div class="box"><b>Bản đồ endpoint phát hiện trong mã</b> (dùng định hướng kiểm thử có phép; bản thân chưa phải lỗ hổng)<ul>{eps}</ul></div>
+{req_box}
 <p class="foot">Công cụ dựa trên dấu hiệu tĩnh, có thể báo nhầm — mọi cảnh báo cần người kiểm tra xác minh theo tệp:dòng.
 Công cụ không thực hiện tấn công và không gửi yêu cầu mạng tới máy chủ ứng dụng.</p></div></body></html>"""
 
@@ -986,7 +1005,8 @@ def analyze(apktool_dir: str, jadx_dir: str, app_pkgs: list[str] | None = None,
     scan_scope = scope[0] if len(scope) == 1 else scope
     man_issues, surface = scan_manifest(apktool_dir, collect_sent_actions(jadx_dir, scan_scope))
     nsc_issues = scan_nsc(apktool_dir)
-    code_issues, endpoints = scan_code(jadx_dir, scan_scope)
+    raw_requests: list[dict] = []
+    code_issues, endpoints = scan_code(jadx_dir, scan_scope, raw_requests)
     refine_export_confidence(man_issues, jadx_dir)
     issues = assign_confidence(man_issues + nsc_issues + code_issues)
     for it in issues:
@@ -1003,7 +1023,8 @@ def analyze(apktool_dir: str, jadx_dir: str, app_pkgs: list[str] | None = None,
         meta["disabled_rules"] = sorted(disable)
     return {"meta": meta, "issues": shown, "hidden": len(issues) - len(shown),
             "suppressed": suppressed, "disabled": len(disabled), "unmatched_suppressions": unmatched,
-            "attack_surface": surface, "endpoints": endpoints}
+            "attack_surface": surface, "endpoints": endpoints,
+            "requests": request_extract.merge_requests(raw_requests)}
 
 
 def write_reports(result: dict, out_json: str, out_html: str) -> None:
@@ -1011,11 +1032,12 @@ def write_reports(result: dict, out_json: str, out_html: str) -> None:
         json.dump({"meta": result["meta"], "issues": [asdict(i) for i in result["issues"]],
                    "suppressed": [dict(asdict(s["issue"]), suppress_reason=s["reason"])
                                   for s in result.get("suppressed", [])],
-                   "attack_surface": result["attack_surface"], "endpoints": result["endpoints"]},
+                   "attack_surface": result["attack_surface"], "endpoints": result["endpoints"],
+                   "requests": result.get("requests", [])},
                   f, ensure_ascii=False, indent=2)
     with open(out_html, "w", encoding="utf-8") as f:
         f.write(to_html(result["issues"], result["endpoints"], result["meta"], result["attack_surface"],
-                        result.get("suppressed")))
+                        result.get("suppressed"), result.get("requests")))
 
 
 def print_summary(result: dict) -> None:
@@ -1033,7 +1055,8 @@ def print_summary(result: dict) -> None:
     for n in result.get("unmatched_suppressions", []):
         print(f"  Cảnh báo: mục suppress[{n}] không khớp cảnh báo nào — có thể đã lỗi thời hoặc gõ sai")
     print(f"Bề mặt tiếp nhận intent (không tính cảnh báo): {len(result['attack_surface'])}")
-    print(f"Endpoint phát hiện: {len(result['endpoints'])}")
+    print(f"Endpoint phát hiện: {len(result['endpoints'])}  |  yêu cầu HTTP trích từ mã: "
+          f"{len(result.get('requests', []))}")
 
 
 def main(argv=None):

@@ -143,7 +143,7 @@ class TestDynamicCommand(unittest.TestCase):
 
     def args(self, **kw):
         base = dict(report=self.report, target=TARGET, authorization=None, zap="", zap_key="k", zap_json=None,
-                    seed_requests=None, mobsf_json=None, max_minutes=1, output=os.path.join(self.tmp.name, "dyn"))
+                    seed_requests=None, no_auto_requests=False, mobsf_json=None, max_minutes=1, output=os.path.join(self.tmp.name, "dyn"))
         base.update(kw)
         return SimpleNamespace(**base)
 

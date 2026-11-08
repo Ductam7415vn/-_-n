@@ -267,14 +267,17 @@ def cmd_dynamic(a) -> int:
     try:
         auth = dynamic_scan.check_target(a.target, a.authorization)
         seeds, skipped = dynamic_scan.seed_urls(static.get("endpoints", []), a.target)
-        requests = dynamic_scan.parse_seed_file(a.seed_requests, a.target) if a.seed_requests else []
+        manual = dynamic_scan.parse_seed_file(a.seed_requests, a.target) if a.seed_requests else []
+        auto = [] if a.no_auto_requests else dynamic_scan.auto_requests(static.get("requests", []), a.target)
+        requests = dynamic_scan.combine_requests(auto, manual)
         if a.zap_json:
             with open(a.zap_json, encoding="utf-8") as f:
                 data = json.load(f)
             raw = data["alerts"] if isinstance(data, dict) else data
             print(f"Dùng cảnh báo ZAP có sẵn: {a.zap_json} ({len(raw)} mục)")
         else:
-            print(f"ZAP {a.zap}: {len(seeds)} URL từ bản đồ endpoint, {len(requests)} yêu cầu mẫu → spider + active scan")
+            print(f"ZAP {a.zap}: {len(seeds)} URL từ bản đồ endpoint, {len(requests)} yêu cầu mẫu "
+                  f"({sum(r.get('origin') == 'static' for r in requests)} tự trích từ mã) → spider + active scan")
             raw = dynamic_scan.run_zap(dynamic_scan.Zap(a.zap, a.zap_key), a.target, seeds, requests,
                                        ascan_limit=a.max_minutes * 60)
         dynamic = dynamic_scan.normalize_zap(raw, a.target, seeds + [r["url"] for r in requests])
@@ -283,7 +286,8 @@ def cmd_dynamic(a) -> int:
         raise ScanError(str(exc)) from exc
 
     meta = {"target": a.target, "time": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "authorization": auth,
-            "seeds": len(seeds), "seed_requests": len(requests), "skipped_endpoints": skipped,
+            "seeds": len(seeds), "seed_requests": len(requests),
+            "auto_requests": sum(r.get("origin") == "static" for r in requests), "skipped_endpoints": skipped,
             "static_report": os.path.abspath(a.report)}
     out = a.output or os.path.join(os.path.dirname(os.path.abspath(a.report)), "dynamic")
     os.makedirs(out, exist_ok=True)
@@ -339,7 +343,10 @@ def main(argv=None) -> int:
     d.add_argument("--zap", default="http://127.0.0.1:8090", help="Địa chỉ API của ZAP (mặc định 127.0.0.1:8090)")
     d.add_argument("--zap-key", default=os.environ.get("ZAP_API_KEY", ""), help="Khoá API của ZAP (hoặc ZAP_API_KEY)")
     d.add_argument("--zap-json", help="Dùng cảnh báo ZAP đã xuất (core/view/alerts) thay vì gọi ZAP")
-    d.add_argument("--seed-requests", help="Tệp yêu cầu mẫu, mỗi dòng 'METHOD /path [body form]'")
+    d.add_argument("--seed-requests", help="Tệp yêu cầu mẫu, mỗi dòng 'METHOD /path [body form]'; "
+                                           "thay yêu cầu tự trích cùng phương thức + đường dẫn")
+    d.add_argument("--no-auto-requests", action="store_true",
+                   help="Không tự sinh yêu cầu mẫu từ report.json[\"requests\"] (phương thức + tham số trích từ mã)")
     d.add_argument("--mobsf-json", help="Báo cáo JSON của MobSF để gộp (mobsf_batch.py)")
     d.add_argument("--max-minutes", type=float, default=60, help="Giới hạn thời gian active scan (phút)")
     d.add_argument("-o", "--output", help="Thư mục kết quả (mặc định <thư mục report>/dynamic)")
