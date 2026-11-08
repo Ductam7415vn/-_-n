@@ -126,12 +126,13 @@ InsecureBankv2 kể cả giải nén và JADX là 14 s. MobSF trung vị 84 s/ap
 
 **Ngắn:** Nó đo phân tích tĩnh giúp quét động được bao nhiêu. Không có bản đồ endpoint, ZAP quét được 0/6 endpoint API
 (3 cảnh báo). Thêm bản đồ: 9 cảnh báo nhưng chỉ GET. Thêm POST có tham số lấy từ mã dịch ngược: 27 cảnh báo, 2 high là XSS
-phản xạ ở `/login` và `/devlogin` — ngoài đáp án, đã xác minh tay.
+phản xạ ở `/login` và `/devlogin` — ngoài đáp án, đã xác minh tay. Khi công cụ tự trích phương thức và tên tham số từ mã
+(thay cho yêu cầu viết tay), ZAP vẫn ra đúng 2 lỗi XSS này (26 cảnh báo, cả lệnh 123 giây).
 
 **Bổ sung:** V07, V08 (BOLA), V09, V12 ZAP không tự phát hiện; em kiểm chứng thủ công bằng yêu cầu có chủ đích dựa trên bản
 đồ endpoint, chỉ trên container cục bộ. Kết luận: lỗi phân quyền — trọng tâm của OWASP API Top 10 — cần yêu cầu có chủ
-đích mà phân tích tĩnh giúp xác định. Hạn chế: một app, ZAP cấu hình mặc định, tham số POST còn viết tay; chưa đo thời gian
-quét. *Minh chứng:* Bảng 3.12, `03_benchmark/ket-qua-test/dynamic_ib/KET_QUA.md`.
+đích mà phân tích tĩnh giúp xác định. Hạn chế: một app, ZAP cấu hình mặc định; giá trị tham số (kể cả mật khẩu hợp lệ) không trích được
+từ mã tĩnh; bộ trích chưa hỗ trợ OkHttp và mã bị R8 làm rối (Tusky). *Minh chứng:* Bảng 3.12, `03_benchmark/ket-qua-test/dynamic_ib/KET_QUA.md`.
 
 ### 14. Sao benchmark 7 công cụ ở Chương 2 chưa chạy đủ?
 

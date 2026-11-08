@@ -29,8 +29,9 @@ trước khi dùng đáp án để chấm công cụ.
 - Thời gian phân tích trung vị là 0,82 giây mỗi ứng dụng.
 - Quét hàng loạt nhiều APK kèm trang tổng hợp; cấu hình YAML để tắt luật, đặt ngưỡng và bỏ qua các báo nhầm đã xác
   nhận (kèm lý do, dựa trên dấu vân tay ổn định của cảnh báo).
-- Lệnh quét động dẫn đường cho OWASP ZAP bằng bản đồ endpoint tĩnh và gộp kết quả thành báo cáo hợp nhất, có cổng an
-  toàn chỉ cho phép quét máy chủ cục bộ hoặc có văn bản cho phép.
+- Lệnh quét động dẫn đường cho OWASP ZAP bằng bản đồ endpoint tĩnh cùng phương thức và tên tham số tự trích từ mã
+  (Apache HttpClient, Retrofit), và gộp kết quả thành báo cáo hợp nhất, có cổng an toàn chỉ cho phép quét máy chủ cục bộ
+  hoặc có văn bản cho phép.
 
 **Thứ ba, về kết quả đánh giá định lượng.**
 - Công cụ phát hiện đủ 6/6 lỗ hổng tĩnh của InsecureBankv2 ở mọi phiên bản luật, kể cả khi lọc ở ngưỡng tin cậy
@@ -39,6 +40,7 @@ trước khi dùng đáp án để chấm công cụ.
   80,6% ở tầng high.
 - Quét động có dẫn đường trên backend InsecureBankv2: không có bản đồ endpoint, ZAP không quét được endpoint API nào; có
   bản đồ và tham số từ phân tích tĩnh, ZAP đưa ra 27 cảnh báo, trong đó có XSS phản xạ ở hai endpoint (ngoài đáp án).
+  Khi yêu cầu mẫu do công cụ tự trích từ mã thay cho yêu cầu viết tay, ZAP vẫn tìm ra đúng hai lỗi XSS này (26 cảnh báo).
   Các lỗi nghiệp vụ V07, V08, V09, V12 mà ZAP không tự phát hiện được đều được kiểm chứng thủ công.
 - Trên 10 lỗ hổng do GitHub Security Lab công bố ở 5 ứng dụng mã nguồn mở, công cụ phát hiện đúng cơ chế 3/10 (đều là
   provider exported thiếu permission) và trỏ đúng thành phần cho 7/10 còn lại (lỗi logic ở deep link, intent, AIDL); không
@@ -99,9 +101,8 @@ Từ đó, đồ án đề xuất quy trình sử dụng công cụ trong kiểm
   exported không permission vào bề mặt tiếp nhận chỉ vì nhận action tuỳ biến; đo tác động bằng một đợt holdout mới.
 - Cải tiến bộ suy phạm vi mã cho hai trường hợp: namespace không có thành phần khai báo trong Manifest, và mã bị R8 dời
   vào package mặc định.
-- Tự động trích phương thức và tên tham số của từng endpoint từ mã (vd `BasicNameValuePair`, Retrofit) để sinh yêu cầu
-  mẫu cho ZAP. Thực hiện phần Burp Suite, Frida của ma trận Chương 2. Sau đó đưa kiểm thử động vào quy
-  trình, chỉ
-  áp dụng cho ứng dụng có sự cho phép của chủ sở hữu.
+- Mở rộng bộ trích yêu cầu HTTP sang OkHttp và mã đã bị R8 làm rối, và trích cả giá trị tham số khi có thể. Thực hiện
+  phần Burp Suite, Frida của ma trận Chương 2. Sau đó đưa kiểm thử động vào quy trình, chỉ áp dụng cho ứng dụng có sự cho
+  phép của chủ sở hữu.
 - Mời thêm người gán nhãn độc lập để đo độ đồng thuận, và mở rộng tập holdout sang các miền ứng dụng chưa có (ngân hàng,
   thương mại điện tử) với ứng dụng được phép phân tích.

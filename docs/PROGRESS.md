@@ -372,7 +372,9 @@
   - IB: 5/5 yêu cầu khớp tệp viết tay. ZAP thật, cấu hình D (chỉ tự trích): 26 cảnh báo, 2 high = cùng XSS như C, 123 s.
     16 app: số cảnh báo không đổi; có yêu cầu ở IB 5, Wikipedia 33, Conversations 2; Tusky 0 do R8.
     → `03_benchmark/ket-qua-test/dynamic_ib/KET_QUA.md` mục 3, `tu_trich/`.
-  - Test 37 → 48 ca (`test_request_extract.py`). Luận văn CHƯA cập nhật (mục 3.7 vẫn ghi tham số viết tay).
+  - Test 37 → 48 ca (`test_request_extract.py`).
+  - Luận văn: 3.2.6 thêm bộ trích yêu cầu, 3.7 Bảng 3.12 thêm cấu hình D + đoạn phân tích, 3.9 và Kết luận cập nhật;
+    `xuat_docx.py` đặt cantSplit cho dòng bảng (Bảng 3.12 bị cắt ngang dòng). PDF 108 trang. Slide quét động thêm dòng D.
 
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 

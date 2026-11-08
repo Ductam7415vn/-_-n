@@ -172,7 +172,11 @@ Ngoài lệnh `scan`, công cụ có ba lệnh phục vụ sử dụng thực t�
   OWASP API Security Top 10 – 2023 cho cảnh báo theo CWE, và gộp với báo cáo tĩnh (cùng kết quả MobSF nếu có) thành một
   báo cáo hợp nhất. Lệnh có cổng an toàn: mục tiêu phải là địa chỉ cục bộ hoặc mạng riêng, nếu không phải có tệp văn
   bản cho phép (SHA-256 của tệp được ghi vào báo cáo); endpoint thuộc host khác trong bản đồ bị loại khỏi danh sách gửi
-  cho ZAP.
+  cho ZAP. Ngoài đường dẫn, bước phân tích tĩnh còn trích phương thức và tên tham số của từng yêu cầu HTTP từ mã dịch
+  ngược: lời tạo `HttpPost`/`HttpGet` kèm các `BasicNameValuePair` ngay sau đó (Apache HttpClient), và các annotation
+  `@POST`, `@Field`, `@Query`, `@Path`, `@Body` của Retrofit. Lệnh `dynamic` dùng danh sách này để tự sinh yêu cầu mẫu
+  với giá trị giả cho ZAP; người dùng vẫn có thể cung cấp yêu cầu viết tay (ví dụ kèm thông tin đăng nhập hợp lệ) để
+  thay thế yêu cầu tự sinh cùng phương thức và đường dẫn.
 
 ![Hình 3.2. Báo cáo HTML của apiscan trên InsecureBankv2](hinh/hinh3_2_bao_cao_ib.png)
 
@@ -521,7 +525,7 @@ vì vậy chưa được đo. Dữ liệu và báo cáo nằm ở `03_benchmark/
 
 Phần này kiểm tra lệnh `dynamic` (mục 3.2.6) trên backend của InsecureBankv2. Backend chạy trong container chỉ lắng nghe ở
 127.0.0.1, và OWASP ZAP 2.17.0 dùng chung network namespace với nó. Để đo phân tích tĩnh giúp quét động được bao nhiêu,
-ZAP được chạy với ba cấu hình. Mỗi cấu hình dùng một cặp container mới để cơ sở dữ liệu luôn ở trạng thái sạch. Kết quả ở
+ZAP được chạy với bốn cấu hình. Mỗi cấu hình dùng một cặp container mới để cơ sở dữ liệu luôn ở trạng thái sạch. Kết quả ở
 Bảng 3.12.
 
 *Bảng 3.12. Kết quả ZAP trên backend InsecureBankv2 theo đầu vào dẫn đường*
@@ -530,14 +534,23 @@ Bảng 3.12.
 |---|---|---|---|---|
 | A | Chỉ URL gốc | 3 | 0 | 0/6 |
 | B | A + 6 đường dẫn từ bản đồ endpoint tĩnh | 9 | 0 | 6/6, chỉ bằng GET |
-| C | B + 5 yêu cầu POST với tham số lấy từ mã dịch ngược | 27 | 2 | 6/6, POST có tham số |
+| C | B + 5 POST viết tay, tài khoản hợp lệ | 27 | 2 | 6/6, POST có tham số |
+| D | B + 5 POST tự trích, giá trị giả | 26 | 2 | 6/6, POST có tham số |
 
 Backend không có trang liên kết nào, nên spider của ZAP không tự tìm được endpoint; không có bản đồ thì ZAP không quét được
-API. Riêng đường dẫn cũng chưa đủ: các endpoint chỉ nhận POST với tham số form, nên chỉ cấu hình C cho kết quả đáng kể.
-Hai cảnh báo high của cấu hình C là **XSS phản xạ** ở `/login` và `/devlogin` (tham số `username`); kiểm tra lại bằng tay
+API. Riêng đường dẫn cũng chưa đủ: các endpoint chỉ nhận POST với tham số form, nên chỉ cấu hình C và D cho kết quả đáng
+kể. Hai cảnh báo high của cấu hình C là **XSS phản xạ** ở `/login` và `/devlogin` (tham số `username`); kiểm tra lại bằng tay
 cho thấy phản hồi `text/html` chứa nguyên đoạn mã chèn vào. Đây là lỗ hổng không có trong đáp án V01–V12. Các cảnh báo còn
-lại là thiếu header bảo mật. Tham số của cấu hình C được viết tay từ các lời gọi `BasicNameValuePair` trong mã dịch ngược;
-bước này có thể tự động hoá bằng phân tích tĩnh.
+lại là thiếu header bảo mật.
+
+Cấu hình D kiểm tra việc tự động hoá bước dựng yêu cầu. Công cụ tự trích được đủ 5 yêu cầu POST, khớp từng tên tham số
+với tệp viết tay của cấu hình C. Vì giá trị tham số không có trong mã tĩnh, yêu cầu được điền giá trị giả, và ZAP thay
+bằng payload khi quét chủ động. Kết quả D có đúng hai cảnh báo XSS phản xạ như C; toàn bộ lệnh chạy trong 123 giây.
+Khác biệt chỉ ở mức low và medium: D có thêm hai cảnh báo lộ thông tin lỗi do `/dotransfer` trả HTTP 500 với tên người
+dùng giả, và ít hơn ba cảnh báo về header. Trên 16 ứng dụng thật đã giải nén, việc trích yêu cầu không làm thay đổi số
+cảnh báo tĩnh; công cụ trích được yêu cầu ở Wikipedia (33, Retrofit) và Conversations (2), còn Tusky dù dùng Retrofit
+nhưng bị R8 đổi tên cả thư viện lẫn annotation nên không trích được. Cách dựng yêu cầu bằng builder của OkHttp chưa được
+hỗ trợ.
 
 ZAP không phát hiện được lỗ hổng nghiệp vụ nào của đáp án. Dựa trên bản đồ endpoint và tham số, đồ án kiểm chứng thủ công
 từng mục bằng các yêu cầu có chủ đích, và xác nhận được cả bốn:
@@ -605,7 +618,7 @@ và xuất báo cáo HTML/JSON gắn nhãn OWASP trong khoảng một giây phâ
   và trỏ đúng thành phần cho 7/10 còn lại, không bỏ sót hoàn toàn lỗ hổng nào; phần thiếu là các lỗi logic ở thành phần có
   lý do để exported.
 - **Quét động có dẫn đường:** không có bản đồ endpoint, ZAP không quét được endpoint API nào của InsecureBankv2; có bản đồ
-  và tham số từ phân tích tĩnh, ZAP tìm ra XSS phản xạ ở hai endpoint, và các lỗi V07, V08, V09, V12 được kiểm chứng
+  và tham số do công cụ tự trích từ mã, ZAP tìm ra XSS phản xạ ở hai endpoint, và các lỗi V07, V08, V09, V12 được kiểm chứng
   thủ công.
 
 So với MobSF trên cùng tập ứng dụng và cùng định nghĩa nhãn:

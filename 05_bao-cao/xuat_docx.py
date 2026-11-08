@@ -117,7 +117,7 @@ def build_reference(path: str) -> None:
 
 
 def postprocess(docx: str) -> None:
-    """Bảng: cỡ chữ 11, giãn dòng đơn, rộng toàn trang."""
+    """Bảng: cỡ chữ 11, giãn dòng đơn, rộng toàn trang, không tách một dòng bảng sang hai trang."""
     tmp = docx + ".dir"
     with zipfile.ZipFile(docx) as z:
         z.extractall(tmp)
@@ -127,6 +127,8 @@ def postprocess(docx: str) -> None:
     def shrink(m):
         t = m.group(0)
         t = re.sub(r'<w:tblW [^>]*/>', '<w:tblW w:w="5000" w:type="pct"/>', t)
+        t = t.replace('<w:tr><w:trPr>', '<w:tr><w:trPr><w:cantSplit/>')
+        t = re.sub(r'<w:tr>(?!<w:trPr>)', '<w:tr><w:trPr><w:cantSplit/></w:trPr>', t)
         t = re.sub(r'<w:pPr><w:pStyle w:val="Compact" ?/>(<w:spacing [^>]*/>)?',
                    '<w:pPr><w:pStyle w:val="Compact"/><w:spacing w:after="40" w:line="240" w:lineRule="auto"/>', t)
         return re.sub(r'<w:r>(<w:rPr>)?', lambda r: '<w:r><w:rPr><w:sz w:val="22"/><w:szCs w:val="22"/>'
