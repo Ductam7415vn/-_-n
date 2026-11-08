@@ -37,17 +37,21 @@ OUTPUT dùng được**:
 | Hạng mục | Trạng thái | File |
 |---|---|---|
 | `apiscan.py scan app.apk` — một lệnh: tự giải nén, tự suy phạm vi mã, gọi bộ luật `static_scan.py`, xuất HTML/JSON + điểm tin cậy | ✅ chạy thật | `04_code/scripts/apiscan.py`, `static_scan.py` |
-| Bộ test hồi quy luật (`python3 -m unittest discover -s 04_code/tests -v`) | ✅ 18 nhóm test | `04_code/tests/test_static_scan.py` |
-| `pipeline.py` — tích hợp MobSF + ZAP, báo cáo hợp nhất | ⚠️ **file KHÔNG còn trên máy** (kiểm 2026-10-03) — cần tìm lại hoặc viết lại | `04_code/scripts/pipeline.py` |
+| Bộ test hồi quy (`python3 -m unittest discover -s 04_code/tests -v`) | ✅ 37 ca (2026-11-08) | `04_code/tests/` |
+| `apiscan.py batch` — nhiều APK → báo cáo từng app + `index.html`/`summary.csv` | ✅ chạy thật 20 APK (2026-11-08) | `apiscan.py`, `03_benchmark/ket-qua-test/batch_20apk/` |
+| Cấu hình YAML + suppression (`--config`, `baseline`) | ✅ (2026-11-08) | `apiscan_config.py`, `apiscan.example.yml` |
+| `apiscan.py dynamic` — ZAP dẫn đường bằng bản đồ endpoint, gộp tĩnh + động (+ MobSF) | ✅ chạy thật trên backend IB (2026-11-08): XSS ×2; V07/V08/V09/V12 kiểm chứng tay | `dynamic_scan.py`, `03_benchmark/ket-qua-test/dynamic_ib/` |
 | Kiểm chứng trên InsecureBankv2 | ✅ recall 100% nhóm tĩnh, precision ~100% | `03_benchmark/ket-qua-test/validation_insecurebankv2.md` |
 | Chạy thật trên NewPipe (app mã nguồn mở) | ✅ precision 5,3% (1/19, nhãn gán tay) → phát hiện nghiên cứu chính | `03_benchmark/ket-qua-test/realworld_newpipe.md` |
 | Đối chứng MobSF trên cùng bộ nhãn (19 app + IB) | ✅ MobSF precision 5,0% (mẫu 100) vs apiscan 17,2%; IB 2/6 vs 6/6 | `03_benchmark/ket-qua-test/doi_chung_mobsf.md` |
 | Benchmark 7 tool | 🔶 mới có JADX + apktool + MobSF (số thật) | `03_benchmark/so-sanh-tool/test_case_matrix_da_dien.xlsx` |
 | Luận văn Chương 1, 2 | ✅ xong | `05_bao-cao/Báo cáo đợt 1/2.docx` |
 | Luận văn Chương 3 | ✅ bản thảo đầy đủ (2026-10-04) — chờ chốt ❓ nhãn cấu hình mạng, borderline | `05_bao-cao/Chuong3.md` → `Chuong3_apiscan.docx` (`xuat_docx.py`), hình ở `05_bao-cao/hinh/` |
+| Recall trên lỗ hổng đã công bố (10 CVE/GHSL, 5 app) | ✅ đúng cơ chế 3/10, đúng thành phần 7/10, bỏ sót 0 (2026-11-08) | `03_benchmark/recall_cve/` |
+| Bộ đo đồng thuận gán nhãn (phiếu 80 mục + kappa) | 🔶 sẵn sàng, chưa có người gán 2 | `03_benchmark/ground-truth/dong_thuan/`, `dong_thuan.py` |
 | Quét động (Burp/ZAP/Frida) | ❌ cần máy Mac + emulator | — |
 | Luận văn hoàn chỉnh (bìa → Chương 1–3 → Kết luận → TLTK → Phụ lục) | ✅ bản ghép 2026-10-04 — mở Word cập nhật mục lục | `05_bao-cao/ghep_luan_van.py` → `DoAnTotNghiep_NguyenDucTam.docx`, `KetLuan.md` |
-| Slide bảo vệ | ❌ chưa | `06_slide/` |
+| Slide bảo vệ | ✅ 16 slide (2026-11-08), Artifact Slides | `06_slide/README.md` (link) |
 
 ## Môi trường lab (máy Mac — Apple Silicon)
 
@@ -82,8 +86,8 @@ Dùng **OWASP Mobile Top 10 – 2024** và **API Security Top 10 – 2023**. KH�
 ## TODO (xem roadmap chi tiết ở `docs/ROADMAP_TOOL.md`)
 
 - [x] M1 (phần tĩnh): CLI `apiscan.py scan`, lọc FP, tự suy phạm vi mã, test hồi quy. Còn: `batch`, `dynamic`.
-- [~] M2: điểm tin cậy theo từng cảnh báo — holdout 7: ≥ medium 7,1%, nhưng tầng low không chứa TP (0/65) → dùng
-  được như bộ lọc nhiễu; mục tiêu ≥50% chưa đạt trên app mới. Còn suppression + cấu hình YAML.
-- [ ] M3: Batch scan nhiều APK + dashboard tổng hợp.
-- [ ] M4: Tích hợp động (chỉ app có phép).
+- [x] M2: điểm tin cậy theo từng cảnh báo — holdout 7: ≥ medium 7,1%, nhưng tầng low không chứa TP (0/65) → dùng
+  được như bộ lọc nhiễu; mục tiêu ≥50% chưa đạt trên app mới. Suppression + cấu hình YAML ✅ 2026-11-08.
+- [x] M3: Batch scan nhiều APK + dashboard tổng hợp (2026-11-08).
+- [x] M4: `apiscan dynamic` chạy thật với ZAP + backend InsecureBankv2 (2026-11-08); còn tự trích tham số, Burp/Frida.
 - [ ] M5: Đóng gói + tài liệu + demo; viết Chương 3 hoàn chỉnh từ số liệu thật.

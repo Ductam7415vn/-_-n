@@ -83,7 +83,14 @@ Các FP điển hình trên NewPipe (dùng để viết luật lọc ở M1/M2):
 python3 04_code/scripts/apiscan.py scan 04_code/target-app/InsecureBankv2.apk --min-confidence medium
 python3 -m unittest discover -s 04_code/tests -v
 python3 04_code/scripts/compare_mobsf.py summary   # đối chứng MobSF (kết quả: 03_benchmark/ket-qua-test/doi_chung_mobsf.md)
+# 2026-11-08:
+python3 04_code/scripts/apiscan.py batch 04_code/target-app -o out/          # → out/index.html, summary.csv
+python3 04_code/scripts/apiscan.py scan app.apk --config 04_code/scripts/apiscan.example.yml
+python3 04_code/scripts/apiscan.py baseline out/<app>/report.json -o apiscan.yml
+python3 04_code/scripts/apiscan.py dynamic out/InsecureBankv2/report.json --target http://127.0.0.1:8888 \
+    --zap http://127.0.0.1:8090 --zap-key <khoá> --seed-requests 04_code/dynamic/ib_seed_requests.txt
 ```
+Thư mục đồ án hiện nằm trên ổ SSD ngoài: `/Volumes/BetaSoft/Desktop/Đồ án` (colima/Docker cũng lưu trên ổ này).
 
 ## 6. Giới hạn môi trường
 

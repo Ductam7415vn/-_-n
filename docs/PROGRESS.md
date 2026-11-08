@@ -311,11 +311,65 @@
   - Sửa Báo cáo đợt 1: Ranganath & Mitra là 14 công cụ GỘP phát hiện 30/42 lỗ hổng (~71%), không phải "khoảng 30%".
   - Luận văn ghép, Chương 3 riêng và chuyên đề chuyển sang khổ A4; bảng rộng hơn 16 cm được co theo tỉ lệ.
 
+- **2026-11-08 — slide bảo vệ, batch, YAML/suppression, quét động, ghép lại luận văn**
+  - Slide bảo vệ 16 trang (Artifact Slides, link trong `06_slide/README.md`): vấn đề → RQ → thiết kế → kết quả → MobSF →
+    hạn chế → kết luận; mọi số lấy từ Chương 3 / `final/summary.txt`, ghi chú người nói ở từng slide.
+  - `apiscan.py batch` → `03_benchmark/ket-qua-test/batch_20apk/` (index.html, summary.csv/json, báo cáo từng app).
+    Chạy lại 20 APK: **331 cảnh báo trên 19 app thật, khớp từng app với `final/summary.txt`**, kể cả 4 app (MMEX, Termux,
+    Catima, Briar) giải nén + JADX lại từ đầu. Thời gian phân tích lần này cao hơn bảng 3.4.7 (vd Gadgetbridge 15,3 s vs
+    6,9 s) vì đọc mã từ ổ SSD ngoài — không dùng làm số đo tốc độ.
+  - `apiscan_config.py`: YAML `min_confidence`/`app_pkg`/`rules.disable`/`suppress` (id dấu vân tay 12 ký tự bỏ số dòng,
+    rule, glob location/evidence, bắt buộc `reason`); khoá gõ sai → lỗi. Báo cáo liệt kê cảnh báo đã bỏ qua + lý do, cảnh
+    báo mục suppress không khớp. `apiscan.py baseline report.json` sinh YAML bỏ qua mọi cảnh báo hiện có. Thử trên
+    KeePassDX: baseline 50/50 bị bỏ qua; cấu hình mẫu: 2 hiện + 47 ẩn (≥ medium) + 1 luật tắt = 50.
+  - `dynamic_scan.py` + `apiscan.py dynamic` thay `pipeline.py` đã mất: cổng an toàn (chỉ loopback/mạng riêng, hoặc
+    `--authorization <tệp>` ghi SHA-256), chỉ gửi ZAP endpoint cùng host, accessUrl + yêu cầu mẫu → spider → ascan →
+    gộp theo (plugin, path, param), CWE → OWASP API 2023, gộp MobSF (high/warning trong phạm vi). Test với ZAP giả lập.
+    **Chưa chạy ZAP thật**: image `zaproxy/zap-stable` đã kéo về colima; backend AndroLabServer (Python 2) cần người
+    dùng tự dựng — lần này không chạy mã backend tải từ ngoài. Yêu cầu mẫu: `04_code/dynamic/ib_seed_requests.txt`.
+  - Test: 19 → 37 ca (`test_config_batch.py`, `test_dynamic.py`), tất cả qua.
+  - Luận văn: Chương 3 mục 3.2.6 thêm batch/YAML/dynamic, 3.4.7 thêm lần chạy batch; Kết luận chuyển batch + YAML từ
+    "hướng phát triển" sang "đạt được", hạn chế ghi rõ phần động chưa có số liệu. Ghép lại `DoAnTotNghiep_NguyenDucTam.docx`
+    (venv có python-docx, docxcompose) và xuất `Chuong3_apiscan.docx`. Máy không có Word/LibreOffice → xuất
+    `DoAnTotNghiep_NguyenDucTam.pdf` bằng Gotenberg (LibreOffice trong Docker, updateIndexes) để có mục lục điền số trang:
+    102 trang; dò tự động không thấy tiêu đề mồ côi ở thân bài, chỉ có bảng ký hiệu tràn 4 dòng sang trang 7.
+
+- **2026-11-08 (chiều) — recall trên lỗ hổng đã công bố, bộ đo đồng thuận gán nhãn**
+  - `03_benchmark/recall_cve/`: 10 lỗ hổng GitHub Security Lab trên 5 app F-Droid (Nextcloud, ownCloud, Nextcloud News,
+    Wikipedia, OsmAnd), APK bản bị ảnh hưởng từ F-Droid archive (SHA-256 khớp chỉ mục), luật đóng băng, tiêu chí
+    `TIEU_CHI.md` ghi trước khi quét. **Đúng cơ chế 3/10 (≥ medium 2/10), chỉ đúng thành phần 7/10, bỏ sót 0/10.**
+    Sai lệch tiêu chí: CVE-2021-41166 chấm trên Nextcloud 3.17.0 vì 3.18.0 đã sửa. Hai quy tắc cần xét lại (phân tích
+    sau kết quả): hạ low khi có gọi API kiểm tra bên gọi (làm mất CVE-2021-43863 ở ≥ medium); service + action tuỳ biến +
+    không permission bị xếp bề mặt (CVE-2026-65995) — nâng thành cảnh báo chỉ thêm 6 cảnh báo / 19 app.
+  - `04_code/scripts/dong_thuan.py` + `03_benchmark/ground-truth/dong_thuan/`: phiếu 80 cảnh báo (30 TP + 50 FP gốc, seed
+    42, 69 mục kèm đoạn mã), `HUONG_DAN.md`, `dap_an_an.json` (KHÔNG đưa người gán 2), lệnh `score` tính đồng ý, Cohen's
+    kappa + bootstrap. Chưa có người gán thứ hai.
+  - Quét động: `04_code/dynamic/backend/` (Dockerfile Python 2.7 cho AndroLabServer, ZAP chung network namespace). Chờ người
+    dùng tự dựng backend.
+  - Luận văn: thêm mục 3.6 (Bảng 3.11), 3.6→3.7, 3.7→3.8; TLTK [29] GitHub Security Lab, [30] Cohen 1960; Kết luận cập
+    nhật. PDF 105 trang. Slide thêm trang "Recall trên 10 lỗ hổng đã công bố" (17 trang).
+
+- **2026-11-08 (tối) — quét động thật trên InsecureBankv2**
+  - Backend AndroLabServer trong container `ib-backend` (127.0.0.1:8888), ZAP 2.17.0 chung network namespace; mỗi cấu
+    hình chạy trên container mới. → `03_benchmark/ket-qua-test/dynamic_ib/KET_QUA.md`
+  - A chỉ URL gốc: 3 cảnh báo, 0 endpoint API. B + bản đồ endpoint (GET): 9, 0 high. C + 5 POST có tham số từ mã dịch
+    ngược: 27, 2 high = **XSS phản xạ /login, /devlogin (username)** — ngoài đáp án, xác minh tay (`text/html`).
+  - ZAP không tự thấy lỗi nghiệp vụ; kiểm chứng thủ công theo bản đồ: **V07, V08 (BOLA), V09 (đổi mật khẩu không xác thực +
+    dò tên người dùng), V12 (mật khẩu 1 ký tự) đều xác nhận.**
+  - Luận văn: mục 3.7 mới (Bảng 3.12), 3.8 thảo luận, 3.9 kết luận; PDF 107 trang. Slide thêm trang quét động (18 trang).
+  - Lưu ý: khởi động lại `ib-backend` làm container `zap` (network container:ib-backend) mất mạng → tạo lại cả hai.
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [x] Trao đổi GVHD — thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).
 - [x] Cập nhật đề cương `de_cuong_DA.docx` theo hướng công cụ (commit cf8da06).
-- [ ] M1: CLI `apiscan` + lọc 4 loại FP, giữ recall 100% InsecureBankv2, đo lại precision NewPipe.
+- [x] M1: CLI `apiscan` + lọc 4 loại FP, giữ recall 100% InsecureBankv2, đo lại precision NewPipe.
+- [x] M3: batch + dashboard (2026-11-08).
+- [x] M4: chạy `apiscan dynamic` với ZAP thật trên backend InsecureBankv2 (2026-11-08).
+- [ ] Tự trích phương thức + tham số endpoint từ mã để sinh yêu cầu mẫu cho ZAP; Burp/Frida của ma trận Chương 2.
+- [ ] Tìm người gán nhãn thứ hai → `dong_thuan.py score`.
+- [ ] Holdout mới để đo 2 quy tắc CFG-EXPORT rút ra từ phép đo recall.
+- [ ] Mở `DoAnTotNghiep_NguyenDucTam.docx` bằng Word/Google Docs → cập nhật mục lục (bản PDF đã có số trang).
 
 ## Mẫu dòng cập nhật (copy khi ghi mới)
 

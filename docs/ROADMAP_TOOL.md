@@ -29,16 +29,16 @@ benchmark tĩnh.
 - **Ràng buộc:** sau khi lọc, **recall trên InsecureBankv2 phải vẫn = 100%** (test tự động).
 - Đo lại precision trên NewPipe (kỳ vọng tăng rõ).
 
-### M2 — Điểm tin cậy + cấu hình  (điểm tin cậy ✅ 2026-10-04; còn YAML config/suppression)
+### M2 — Điểm tin cậy + cấu hình  (điểm tin cậy ✅ 2026-10-04; YAML config/suppression ✅ 2026-11-08)
 - Mỗi cảnh báo có `confidence` (cao/trung bình/thấp) theo độ chắc của dấu hiệu.
 - File cấu hình YAML: bật/tắt quy tắc, danh sách suppression, ngưỡng.
 - Phân biệt "lỗ hổng" vs "bề mặt cần rà soát" trong báo cáo.
 
-### M3 — Batch + dashboard
+### M3 — Batch + dashboard  (✅ 2026-11-08: `apiscan batch`, chạy thật 20 APK)
 - `apiscan batch dir/*.apk` → quét nhiều app, xuất một dashboard HTML tổng hợp (bảng + biểu đồ).
 - Dùng để chạy trên ~20 app mã nguồn mở, ra thống kê "x% app có cấu hình Y".
 
-### M4 — Tích hợp động (chỉ app có phép)
+### M4 — Tích hợp động (chỉ app có phép)  (🔶 2026-11-08: `apiscan dynamic` có, chưa chạy ZAP thật)
 - `apiscan dynamic --apk ... --target ...` gọi pipeline MobSF + ZAP, hợp nhất với kết quả tĩnh.
 - Dùng bản đồ endpoint từ phân tích tĩnh để **dẫn đường cho ZAP** (ZAP vốn yếu khi tự dò app di động).
 - Chỉ dùng trên InsecureBankv2 hoặc app BetaSoft (có phép).
