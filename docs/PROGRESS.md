@@ -375,6 +375,18 @@
   - Test 37 → 48 ca (`test_request_extract.py`).
   - Luận văn: 3.2.6 thêm bộ trích yêu cầu, 3.7 Bảng 3.12 thêm cấu hình D + đoạn phân tích, 3.9 và Kết luận cập nhật;
     `xuat_docx.py` đặt cantSplit cho dòng bảng (Bảng 3.12 bị cắt ngang dòng). PDF 108 trang. Slide quét động thêm dòng D.
+- **2026-11-10 — holdout đợt 10: đo bộ luật CFG-EXPORT v2** (đóng băng `9fa79f2`, tiêu chí `0a96461`)
+  - Organic Maps 2026.09.29, Etar 1.0.57, FlorisBoard 0.5.2, OpenTracks 4.29.0; 19 nhãn (`b4be4d0`).
+  - v1: 11,8% (2/17), chặt 5,9%, ≥ medium 15,4% (2/13); tầng low 0/4. v2: 10,5% (2/19), ≥ medium 13,3%.
+  - Thay đổi 1 (không hạ low vì "có gọi" API kiểm tra bên gọi): 0 cảnh báo. Thay đổi 2 (service + action tuỳ biến):
+    2 cảnh báo, 0 TP (CarAppService, Health Connect — có xác thực bên gọi). Cả hai: chưa kết luận được.
+  - Tham khảo: v1 trên 19 app tái lập đúng 331 / 17,2% / ≥ medium 39,1%. v2: thay đổi 1 nâng 2 cảnh báo (1 TP Nextcloud
+    FileContentProvider, 1 FP K-9); thay đổi 2 thêm 6 cảnh báo chưa nhãn, đều service thư viện (Media3 ×3, UnifiedPush ×2,
+    Health Connect). CVE: recall đúng cơ chế 3/10 → 4/10 (43863 lên medium, 65995 thành cảnh báo).
+  - Giữ v1 mặc định; hướng sửa chưa đo: không coi action namespace thư viện là tuỳ biến.
+    → `03_benchmark/ket-qua-test/m3_holdout10/KET_QUA.md`, `cham.py`, `tham_khao/` (`274f6a4`).
+  - Luận văn: Bảng 3.4, 3.6 thêm đợt 10; 3.3.4, cuối 3.6, 3.4.4, 3.9, Kết luận; Hình 3.3 thêm đợt 10; 608 nhãn / 23 app.
+    PDF 109 trang. HOI_DAP câu 1, 4, 5, 10.
 
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
@@ -385,7 +397,7 @@
 - [x] M4: chạy `apiscan dynamic` với ZAP thật trên backend InsecureBankv2 (2026-11-08).
 - [x] Tự trích phương thức + tham số endpoint từ mã (HttpClient, Retrofit) → yêu cầu mẫu cho ZAP (2026-11-08). Còn: OkHttp builder; Burp/Frida.
 - [ ] Tìm người gán nhãn thứ hai → `dong_thuan.py score`.
-- [ ] Holdout mới để đo 2 quy tắc CFG-EXPORT rút ra từ phép đo recall.
+- [x] Holdout đợt 10 đo 2 quy tắc CFG-EXPORT rút ra từ phép đo recall (2026-11-10): chưa kết luận được (< 3 cảnh báo bị tác động), giữ v1 mặc định.
 - [ ] Mở `DoAnTotNghiep_NguyenDucTam.docx` bằng Word/Google Docs → cập nhật mục lục (bản PDF đã có số trang).
 
 ## Mẫu dòng cập nhật (copy khi ghi mới)
