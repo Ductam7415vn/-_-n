@@ -160,7 +160,11 @@ lệnh `dynamic` có cổng an toàn: chỉ cho phép loopback/mạng riêng, ho
 ### 16. Hai lỗ hổng nghiêm trọng em tìm được đã xử lý thế nào?
 
 **Ngắn:** Em ẩn danh trong luận văn và báo riêng cho nhà phát triển theo quy trình công bố có trách nhiệm.
-*(Cập nhật trước buổi bảo vệ: nhà phát triển đã phản hồi / đã sửa chưa, ngày báo.)*
+**Bổ sung:** Kiểm tra lại ngày 10/11/2026 trên bản mới nhất ở F-Droid (phân tích tĩnh): cả hai vẫn chưa được sửa. Ở bản
+4.5.21-ose của ứng dụng thứ nhất, activity xử lý chứng chỉ vẫn exported và vẫn ghi quyết định tin cậy theo extra của intent.
+Ở bản 5.5.15 của ứng dụng thứ hai, content provider vẫn exported, không permission và không kiểm tra bên gọi. Vì vậy em
+tiếp tục ẩn danh trong luận văn và slide.
+*(Còn phải tự điền trước buổi bảo vệ: ngày gửi báo cáo và kênh gửi, nhà phát triển đã phản hồi chưa.)*
 
 ---
 

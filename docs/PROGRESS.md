@@ -387,6 +387,9 @@
     → `03_benchmark/ket-qua-test/m3_holdout10/KET_QUA.md`, `cham.py`, `tham_khao/` (`274f6a4`).
   - Luận văn: Bảng 3.4, 3.6 thêm đợt 10; 3.3.4, cuối 3.6, 3.4.4, 3.9, Kết luận; Hình 3.3 thêm đợt 10; 608 nhãn / 23 app.
     PDF 109 trang. HOI_DAP câu 1, 4, 5, 10.
+  - Kiểm tra lại 2 lỗ hổng báo riêng trên bản F-Droid mới nhất: DAVx5 4.5.21-ose (SHA-256 41cf9832…081b)
+    TrustCertificateActivity vẫn exported, vẫn đọc extra `trusted`; MMEX 5.5.15 (c24a52e2…7d99) MmxContentProvider vẫn
+    exported, không permission, không kiểm tra bên gọi → chưa sửa. Repo chưa ghi ngày gửi báo cáo. HOI_DAP câu 16.
 
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
