@@ -398,7 +398,7 @@
 - [x] Tự trích phương thức + tham số endpoint từ mã (HttpClient, Retrofit) → yêu cầu mẫu cho ZAP (2026-11-08). Còn: OkHttp builder; Burp/Frida.
 - [ ] Tìm người gán nhãn thứ hai → `dong_thuan.py score`.
 - [x] Holdout đợt 10 đo 2 quy tắc CFG-EXPORT rút ra từ phép đo recall (2026-11-10): chưa kết luận được (< 3 cảnh báo bị tác động), giữ v1 mặc định.
-- [ ] Mở `DoAnTotNghiep_NguyenDucTam.docx` bằng Word/Google Docs → cập nhật mục lục (bản PDF đã có số trang).
+- [x] Mục lục `.docx` điền sẵn số trang từ bookmark PDF (`05_bao-cao/dien_muc_luc.py`, 2026-11-10); Word vẫn tự cập nhật khi mở.
 
 ## Mẫu dòng cập nhật (copy khi ghi mới)
 
