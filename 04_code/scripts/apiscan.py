@@ -37,6 +37,7 @@ import apiscan_config  # noqa: E402
 import dynamic_scan  # noqa: E402
 import static_scan  # noqa: E402
 
+__version__ = "1.0.0"
 DONE_MARKER = ".apiscan-done"
 
 
@@ -322,6 +323,7 @@ def add_scan_options(s, app_pkg: bool = True) -> None:
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="apiscan", description=__doc__.split("\n\n")[0].strip(),
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--version", action="version", version=f"apiscan {__version__}")
     sub = p.add_subparsers(dest="command", required=True)
     s = sub.add_parser("scan", help="Quét một tệp APK và xuất báo cáo HTML + JSON")
     s.add_argument("apk", help="Đường dẫn tệp .apk")

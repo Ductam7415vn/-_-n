@@ -10,3 +10,5 @@ __pycache__/
 firebase-debug.log
 *.log
 04_code/dynamic/backend/AndroLabServer/
+04_code/build/
+*.egg-info/

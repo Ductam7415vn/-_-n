@@ -390,6 +390,14 @@
   - Kiểm tra lại 2 lỗ hổng báo riêng trên bản F-Droid mới nhất: DAVx5 4.5.21-ose (SHA-256 41cf9832…081b)
     TrustCertificateActivity vẫn exported, vẫn đọc extra `trusted`; MMEX 5.5.15 (c24a52e2…7d99) MmxContentProvider vẫn
     exported, không permission, không kiểm tra bên gọi → chưa sửa. Repo chưa ghi ngày gửi báo cáo. HOI_DAP câu 16.
+- **2026-11-10 — M5: đóng gói, tài liệu, demo**
+  - `04_code/pyproject.toml`: `pip install 04_code` (tuỳ chọn `[config]` kèm PyYAML) → lệnh `apiscan`, `--version` 1.0.0;
+    cài thử trong venv sạch, chạy được từ thư mục bất kỳ.
+  - `04_code/README.md`: cài đặt, 4 lệnh, cấu hình/suppression, cổng an toàn quét động, mã thoát (0/1/2 đã kiểm), đọc
+    báo cáo, bộ luật, giới hạn.
+  - Demo `06_slide/demo/`: `DEMO.md` (kịch bản 3 phút + xử lý sự cố), `demo.sh` (`--cold`, `--newpipe`, `--offline`),
+    báo cáo chạy sẵn ≥ medium. Đo: InsecureBankv2 lần đầu 13–19 s (22 cảnh báo, recall 6/6, 6 endpoint, 5 yêu cầu),
+    có cache 0,2 s; NewPipe lần đầu 25–45 s (1 cảnh báo, 145 endpoint). Test 50/50.
 
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 

@@ -90,4 +90,4 @@ Dùng **OWASP Mobile Top 10 – 2024** và **API Security Top 10 – 2023**. KH�
   được như bộ lọc nhiễu; mục tiêu ≥50% chưa đạt trên app mới. Suppression + cấu hình YAML ✅ 2026-11-08.
 - [x] M3: Batch scan nhiều APK + dashboard tổng hợp (2026-11-08).
 - [x] M4: `apiscan dynamic` chạy thật với ZAP + backend InsecureBankv2 (2026-11-08); tự trích tham số HttpClient/Retrofit ✅; còn OkHttp, Burp/Frida.
-- [ ] M5: Đóng gói + tài liệu + demo; viết Chương 3 hoàn chỉnh từ số liệu thật.
+- [x] M5: `pip install 04_code` → lệnh `apiscan` (pyproject, 1.0.0), `04_code/README.md`, demo `06_slide/demo/` (DEMO.md, demo.sh, báo cáo chạy sẵn) — 2026-11-10; Chương 3 hoàn chỉnh.

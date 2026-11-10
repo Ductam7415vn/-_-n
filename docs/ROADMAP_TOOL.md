@@ -43,7 +43,7 @@ benchmark tĩnh.
 - Dùng bản đồ endpoint từ phân tích tĩnh để **dẫn đường cho ZAP** (ZAP vốn yếu khi tự dò app di động).
 - Chỉ dùng trên InsecureBankv2 hoặc app BetaSoft (có phép).
 
-### M5 — Đóng gói + tài liệu + demo
+### M5 — Đóng gói + tài liệu + demo ✅ (2026-11-10)
 - Đóng gói cài được (`pip install .` hoặc single-file), có `--help` rõ ràng.
 - Tài liệu sử dụng + ví dụ.
 - Viết **Chương 3 luận văn** hoàn chỉnh từ số liệu thật; cập nhật đề cương theo hướng mới.
