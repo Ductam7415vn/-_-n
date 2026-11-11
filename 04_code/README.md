@@ -89,6 +89,26 @@ Dùng bản đồ endpoint và các yêu cầu HTTP trích từ mã (phương th
 phải là loopback hoặc mạng riêng; với địa chỉ khác phải truyền `--authorization <tệp văn bản cho phép>`, SHA-256 của tệp
 được ghi vào báo cáo. Yêu cầu viết tay (ví dụ có tài khoản hợp lệ) truyền qua `--seed-requests`.
 
+### Giao diện web cục bộ
+
+```bash
+apiscan ui                                # mở http://127.0.0.1:8765 trong trình duyệt
+apiscan ui --port 9000 --data-dir ~/apiscan-ui --no-browser
+```
+
+Năm tab: **Quét 1 APK**, **Quét hàng loạt**, **Baseline**, **Quét động**, **Lịch sử**. Mỗi tab có đủ tuỳ chọn của
+lệnh tương ứng; chọn tệp bằng đường dẫn, cây thư mục trên máy hoặc tải lên. Mỗi lần chạy gọi đúng lệnh CLI, hiện nhật
+ký trực tiếp, rồi hiển thị kết quả ngay trên trang:
+- quét 1 APK: thống kê theo độ tin cậy, mức, OWASP, luật; bảng cảnh báo lọc theo tầng, luật, từ khoá; endpoint; yêu cầu
+  HTTP; bề mặt tiếp nhận intent; mục đã bỏ qua; liên kết báo cáo HTML đầy đủ;
+- quét hàng loạt: bảng tổng hợp từng app, bấm "xem" để mở chi tiết từng app;
+- baseline: nội dung `apiscan.yml` và đường dẫn để dùng lại làm tệp cấu hình;
+- quét động: bảng cảnh báo ZAP theo mức, OWASP API, đường dẫn, tham số; liên kết báo cáo hợp nhất.
+
+Máy chủ chỉ lắng nghe ở 127.0.0.1 và từ chối Host khác (chặn DNS rebinding). Khoá ZAP truyền qua biến môi trường, không
+ghi vào lịch sử. Cổng an toàn của quét động vẫn do `apiscan dynamic` kiểm tra như khi chạy dòng lệnh. Dữ liệu (lịch sử,
+tệp tải lên, cache giải nén) nằm ở `~/apiscan-ui/`; chỉ dùng thư viện chuẩn của Python.
+
 ### Mã thoát
 
 | Mã | Ý nghĩa |

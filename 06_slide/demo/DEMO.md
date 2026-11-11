@@ -20,6 +20,14 @@ InsecureBankv2 13–19 s, NewPipe 25–45 s. Khi đã có cache: dưới 1 s.
 | 4 | Cuộn xuống bản đồ endpoint và bảng yêu cầu HTTP | "Công cụ trích được 6 endpoint và 5 yêu cầu POST kèm tên tham số — đây là đầu vào cho phần quét động bằng ZAP." |
 | 5 | (Nếu còn thời gian) `bash 06_slide/demo/demo.sh --newpipe` | "Trên app thật NewPipe, ở ngưỡng ≥ medium chỉ còn 1 cảnh báo cần đọc, cùng 145 endpoint để kiểm thử tiếp." |
 
+### Cách demo bằng giao diện web (thay cho Terminal)
+
+1. Trước giờ bảo vệ: `python3 04_code/scripts/apiscan.py ui`, quét InsecureBankv2 một lần ở tab "Quét 1 APK" để có cache.
+2. Lúc demo: tab "Quét 1 APK" → "Chọn…" tới `04_code/target-app/InsecureBankv2.apk` → ngưỡng medium → **Chạy**. Nhật ký
+   chạy trực tiếp; xong thì kết quả hiện ngay bên phải.
+3. Chỉ vào thống kê theo luật/OWASP, lọc bảng cảnh báo theo "high", rồi cuộn tới endpoint và yêu cầu HTTP.
+4. (Tuỳ chọn) tab "Quét hàng loạt" hoặc "Lịch sử" → mở lần quét NewPipe đã chạy trước.
+
 ## Khi có sự cố
 
 | Sự cố | Cách xử lý |
