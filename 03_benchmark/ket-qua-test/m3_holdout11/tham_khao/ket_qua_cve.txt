@@ -1,0 +1,15 @@
+Số app: 5
+  v1: 109 cảnh báo, chưa nhãn 109 | mọi cảnh báo — | chặt — | ≥ medium — | ≥ medium chặt —
+  v2: 112 cảnh báo, chưa nhãn 112 | mọi cảnh báo — | chặt — | ≥ medium — | ≥ medium chặt —
+  v3: 111 cảnh báo, chưa nhãn 111 | mọi cảnh báo — | chặt — | ≥ medium — | ≥ medium chặt —
+
+Thay đổi 1 — cảnh báo đổi tầng tin cậy (v1 → v2): 1 cảnh báo, TP 0/0 có nhãn
+  com.nextcloud.client: CFG-EXPORT com.owncloud.android.providers.FileContentProvider | low → medium | chưa nhãn
+
+Thay đổi 2 — cảnh báo chỉ có ở v2 (so với v1): 3 cảnh báo, TP 0/0 có nhãn
+  net.osmand.plus: CFG-EXPORT net.osmand.aidl.OsmandAidlService | medium | chưa nhãn
+  net.osmand.plus: CFG-EXPORT net.osmand.aidl.OsmandAidlServiceV2 | medium | chưa nhãn
+  net.osmand.plus: CFG-EXPORT net.osmand.plus.auto.NavigationCarAppService | medium | chưa nhãn
+
+v3 — cảnh báo của v2 bị v3 bỏ: 1 cảnh báo, TP 0/0 có nhãn
+  net.osmand.plus: CFG-EXPORT net.osmand.plus.auto.NavigationCarAppService | medium | chưa nhãn

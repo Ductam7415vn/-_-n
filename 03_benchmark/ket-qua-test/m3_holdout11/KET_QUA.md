@@ -40,4 +40,16 @@ Sáu trong 12 TP là borderline. Tầng low của v1: 0/34 TP.
 - Dấu hiệu "có gọi API kiểm tra bên gọi" và "service nhận action tuỳ biến" không đủ để phân biệt service API có xác thực
   đúng với service thiếu xác thực; muốn bắt lớp lỗi này cần phân tích nội dung kiểm tra, không phải sự có mặt của lời gọi.
 - Precision holdout của v1 (14,3%, ≥ medium 24,0%) nằm trong dải 2,8–40% của mười đợt trước.
-- Số liệu tham khảo v3 trên 19 ứng dụng cũ và 10 lỗ hổng đã công bố: `tham_khao/` (chạy sau khi chấm holdout).
+
+## 4. Số liệu tham khảo của v3 (không phải holdout)
+
+Chạy sau khi chấm holdout, trên dữ liệu đã dùng để thiết kế v2/v3 (`python3 cham.py tham_khao dev|cve` →
+`tham_khao/ket_qua_dev.txt`, `ket_qua_cve.txt`).
+
+- 19 ứng dụng tập phát triển: v1 331 cảnh báo, v2 337, v3 332. v3 bỏ 5/6 cảnh báo service mới của v2 (UnifiedPush ×2,
+  Media3 ×2, Health Connect — đều chưa gán nhãn); còn lại `Media3PlaybackService` của AntennaPod vì có thêm action riêng
+  của ứng dụng. Precision trên cảnh báo có nhãn không đổi (17,2%; ≥ medium 39,3%).
+- 5 bản lỗi của phép đo CVE: v2 112 cảnh báo, v3 111. v3 chỉ bỏ `NavigationCarAppService` của OsmAnd (Android Auto), vẫn
+  giữ `OsmandAidlServiceV2` (CVE-2026-65995) → recall đúng cơ chế của v3 bằng v2 (4/10).
+- Vậy danh sách namespace làm đúng việc được thiết kế trên dữ liệu cũ, nhưng không giải quyết được trường hợp của đợt 11
+  (API công khai có xác thực dùng namespace riêng), và thay đổi (2) mà nó sửa đã bị bỏ theo tiêu chí.
