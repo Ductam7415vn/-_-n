@@ -1,0 +1,156 @@
+{
+  "meta": {
+    "app": "de.markusfisch.android.binaryeye",
+    "scope": [
+      "de.markusfisch.android.binaryeye"
+    ],
+    "time": "2026-11-11 10:52",
+    "apk": "de.markusfisch.android.binaryeye_182.apk",
+    "apk_sha256": "6dd3737392fe2df47caa70a4df735fc7ea37c00e4fc328b7980aea428268cd3f",
+    "analysis_seconds": 0.04
+  },
+  "issues": [
+    {
+      "rule_id": "CFG-BACKUP",
+      "owasp": "M8",
+      "title": "Cho phép sao lưu dữ liệu ứng dụng",
+      "severity": "medium",
+      "location": "AndroidManifest.xml:29",
+      "evidence": "android:allowBackup=\"true\"",
+      "note": "Cho phép trích xuất dữ liệu qua adb backup trên máy đã cắm. Có quy tắc backup/backupAgent — cần đọc quy tắc để biết dữ liệu nào bị sao lưu.",
+      "confidence": "medium",
+      "fingerprint": "6e4d5926b73a"
+    },
+    {
+      "rule_id": "NET-CLEAR",
+      "owasp": "M5",
+      "title": "Cho phép lưu lượng HTTP không mã hoá",
+      "severity": "high",
+      "location": "AndroidManifest.xml:29",
+      "evidence": "android:usesCleartextTraffic=\"true\"",
+      "note": "",
+      "confidence": "high",
+      "fingerprint": "506e7ca61e85"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: WelcomeActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:81",
+      "evidence": "de.markusfisch.android.binaryeye.activity.WelcomeActivity",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "b152e743e153"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: PreferencesActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:82",
+      "evidence": "de.markusfisch.android.binaryeye.activity.PreferencesActivity",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "c6bca0a1e0f1"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: HistoryActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:83",
+      "evidence": "de.markusfisch.android.binaryeye.activity.HistoryActivity",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "d50d933702ff"
+    },
+    {
+      "rule_id": "CRY-HASH",
+      "owasp": "M10",
+      "title": "Hàm băm yếu cho dữ liệu nhạy cảm",
+      "severity": "medium",
+      "location": "de/markusfisch/android/binaryeye/activity/DecodeActivity.java:271",
+      "evidence": "MessageDigest messageDigest2 = MessageDigest.getInstance(\"MD5\");",
+      "note": "MD5/SHA-1 không nên dùng để băm mật khẩu.",
+      "confidence": "low",
+      "fingerprint": "da49ff853ecd"
+    },
+    {
+      "rule_id": "CRY-HASH",
+      "owasp": "M10",
+      "title": "Hàm băm yếu cho dữ liệu nhạy cảm",
+      "severity": "medium",
+      "location": "de/markusfisch/android/binaryeye/activity/DecodeActivity.java:302",
+      "evidence": "MessageDigest messageDigest3 = MessageDigest.getInstance(\"SHA-1\");",
+      "note": "MD5/SHA-1 không nên dùng để băm mật khẩu.",
+      "confidence": "low",
+      "fingerprint": "fbc7709a947b"
+    },
+    {
+      "rule_id": "NET-HTTP",
+      "owasp": "M5",
+      "title": "Chuỗi http:// trong mã (cleartext)",
+      "severity": "medium",
+      "location": "de/markusfisch/android/binaryeye/activity/EncodeActivity.java:264",
+      "evidence": "List listU0 = go.u0(\"binaryeye://encode\", \"http://markusfisch.de/encode\", \"https://markusfisch.de/encode\");",
+      "note": "Có thể là endpoint gọi không mã hoá (đã loại URI namespace và mã kiểm tra/nâng cấp http→https).",
+      "confidence": "medium",
+      "fingerprint": "6e3f9be0622e"
+    }
+  ],
+  "suppressed": [],
+  "attack_surface": [
+    {
+      "component": "de.markusfisch.android.binaryeye.activity.SplashActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.MAIN"
+      ],
+      "reason": "Điểm vào ứng dụng (MAIN/LAUNCHER) — bắt buộc exported",
+      "location": "AndroidManifest.xml:30"
+    },
+    {
+      "component": "de.markusfisch.android.binaryeye.activity.CameraActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.SEND",
+        "com.google.zxing.client.android.SCAN",
+        "android.intent.action.VIEW",
+        "android.intent.action.VIEW",
+        "android.intent.action.VIEW"
+      ],
+      "reason": "Nhận action của app bên thứ ba (app không tự gửi action này)",
+      "location": "AndroidManifest.xml:37"
+    },
+    {
+      "component": "de.markusfisch.android.binaryeye.activity.PickActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.SEND",
+        "android.intent.action.VIEW"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:69"
+    },
+    {
+      "component": "de.markusfisch.android.binaryeye.activity.EncodeActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.VIEW",
+        "android.intent.action.VIEW"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:84"
+    }
+  ],
+  "endpoints": [
+    "markusfisch.de/encode",
+    "www.google.com/search?q="
+  ],
+  "requests": []
+}

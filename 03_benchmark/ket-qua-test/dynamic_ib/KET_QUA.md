@@ -65,4 +65,28 @@ User Agent Fuzzer. Giá trị tham số (kể cả thông tin đăng nhập hợ
 
 Trên 16 app đã giải nén (cùng phạm vi tự suy): số cảnh báo không đổi so với `batch_20apk`; trích được yêu cầu ở 3 app —
 InsecureBankv2 5 (HttpClient), Wikipedia 33 (Retrofit, 28 có tham số), Conversations 2 (Retrofit). Tusky dùng Retrofit nhưng R8
-đổi tên cả package `retrofit2` lẫn annotation → 0. OkHttp builder (`FormBody`, `HttpUrl`) chưa hỗ trợ.
+đổi tên cả package `retrofit2` lẫn annotation → 0. OkHttp builder (`FormBody`, `HttpUrl`) chưa hỗ trợ (đã thêm ở mục 4).
+
+## 4. Thêm OkHttp `Request.Builder` (2026-11-11)
+
+`extract_okhttp` (commit `0470fed` + sửa lời gọi `.url()` đứng trước builder trên cùng dòng): đường dẫn từ chuỗi literal
+hoặc `addPathSegment(s)` trong đối số `.url(...)`, hay trong phép gán gần nhất của biến được truyền vào; phương thức từ
+`.post/.put/.delete/.patch/.head` hoặc `.method("X", …)`; tham số từ `FormBody`, `addFormDataPart`, `addQueryParameter`,
+`header`. Builder viết dạng field (`builder.url = x`, gặp ở DAVx⁵, Gadgetbridge do R8) bị bỏ qua. Test 51 → 56 ca.
+
+Chạy lại `apiscan batch` trên 26 APK (19 app tập phát triển + InsecureBankv2 + 6 app holdout đợt 11) → `okhttp/`:
+- Số cảnh báo tĩnh không đổi ở cả 25 app có số cũ để so.
+- Yêu cầu: HttpClient 5, Retrofit 44, **OkHttp 7** (mới), trên 8 app. Đối chiếu tay cả 7 với mã nguồn đều đúng:
+
+| App | Phương thức | Đường dẫn | Tham số | Nguồn |
+|---|---|---|---|---|
+| AntennaPod | HEAD | `/` | — | `ProxyDialog.java:280` (kiểm tra proxy tới example.com) |
+| AntennaPod | GET | `/%s/rss/toppodcasts/limit=25/explicit=true/json` | — | `ItunesTopListLoader.java:73` (`String.format`, còn `%s`) |
+| AntennaPod | GET | `/lookup` | `id` (query) | `ItunesPodcastSearcher.java:85` (URL gán ngay trước lambda) |
+| OpenKeychain | POST | `/add` | `keytext` (form) | `HkpKeyserverClient.java:123` (HKP keyserver) |
+| Tasks.org | POST | `/desktop/confirm` | body JSON | `DesktopLinkServiceImpl.java:148` |
+| Tasks.org | GET | `/geocoding/v5/mapbox.places/` | — | `GeocoderMapbox.java:80` (chỉ tiền tố; thiếu `access_token`) |
+| Tasks.org | GET | `/reverse` | `format`, `lat` (query) | `GeocoderNominatim.java:93` |
+
+Giới hạn: phần lớn lời gọi OkHttp nhận URL chỉ biết lúc chạy (URL feed, máy chủ người dùng nhập) nên không trích; URL ghép
+nhiều literal chỉ lấy tiền tố; chưa có app có phép để chạy ZAP với các yêu cầu này, nên phần này chỉ đo khả năng trích.

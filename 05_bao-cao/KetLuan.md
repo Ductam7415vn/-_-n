@@ -102,7 +102,8 @@ Từ đó, đồ án đề xuất quy trình sử dụng công cụ trong kiểm
   tuỳ biến, không phân biệt được API liên ứng dụng có xác thực đúng với API thiếu xác thực.
 - Cải tiến bộ suy phạm vi mã cho hai trường hợp: namespace không có thành phần khai báo trong Manifest, và mã bị R8 dời
   vào package mặc định.
-- Mở rộng bộ trích yêu cầu HTTP sang OkHttp và mã đã bị R8 làm rối, và trích cả giá trị tham số khi có thể. Thực hiện
+- Mở rộng bộ trích yêu cầu HTTP sang mã đã bị R8 làm rối và URL ghép từ nhiều đoạn, và trích cả giá trị tham số khi có
+  thể. Thực hiện
   phần Burp Suite, Frida của ma trận Chương 2. Sau đó đưa kiểm thử động vào quy trình, chỉ áp dụng cho ứng dụng có sự cho
   phép của chủ sở hữu.
 - Mời thêm người gán nhãn độc lập để đo độ đồng thuận, và mở rộng tập holdout sang các miền ứng dụng chưa có (ngân hàng,

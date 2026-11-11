@@ -1,0 +1,7 @@
+apk,app,sha256,status,issues,conf_high,conf_medium,conf_low,sev_high,hidden,suppressed,endpoints,attack_surface,seconds,report,error
+com.artifex.mupdf.viewer.app_270.apk,com.artifex.mupdf.viewer.app,18c1f0b47d89870ddbf3b93d4f4d444e479c686377c696ef54dbe0e73a7b0a0e,ok,0,0,0,0,0,0,0,0,2,0.02,com.artifex.mupdf.viewer.app_270/report.html,
+de.markusfisch.android.binaryeye_182.apk,de.markusfisch.android.binaryeye,6dd3737392fe2df47caa70a4df735fc7ea37c00e4fc328b7980aea428268cd3f,ok,8,1,5,2,4,0,0,2,4,0.04,de.markusfisch.android.binaryeye_182/report.html,
+org.kde.kdeconnect_tp_13702.apk,org.kde.kdeconnect_tp,277b31e8e4ffa50e1f7d157bcefe5f41d7050675a2d554b81a6a47e97d2d3aab,ok,4,1,2,1,2,0,0,7,9,0.59,org.kde.kdeconnect_tp_13702/report.html,
+org.sufficientlysecure.keychain_60400.apk,org.sufficientlysecure.keychain,f88374b9113aa9ddba865258bd989eb3ac2ca1577d92e59d6e84228e080674ce,ok,25,1,14,10,19,0,0,8,10,0.81,org.sufficientlysecure.keychain_60400/report.html,
+org.tasks_151202.apk,org.tasks,ed972cc1cec3456a11992435a3fcf132d1311f1e8dfd27758265122fbc206ce0,ok,24,0,7,17,22,0,0,58,15,4.21,org.tasks_151202/report.html,
+org.videolan.vlc_13070206.apk,org.videolan.vlc,e748c3e0bb9ec447f3e49f71d5c73e0b48c2c0309faa7fb79806d3afb5601b66,ok,23,2,17,4,16,0,0,9,7,2.17,org.videolan.vlc_13070206/report.html,

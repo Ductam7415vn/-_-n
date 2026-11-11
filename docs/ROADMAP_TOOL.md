@@ -38,7 +38,7 @@ benchmark tĩnh.
 - `apiscan batch dir/*.apk` → quét nhiều app, xuất một dashboard HTML tổng hợp (bảng + biểu đồ).
 - Dùng để chạy trên ~20 app mã nguồn mở, ra thống kê "x% app có cấu hình Y".
 
-### M4 — Tích hợp động (chỉ app có phép)  (✅ 2026-11-08: `apiscan dynamic` chạy ZAP thật trên backend InsecureBankv2; còn OkHttp, Burp/Frida)
+### M4 — Tích hợp động (chỉ app có phép)  (✅ 2026-11-08: `apiscan dynamic` chạy ZAP thật trên backend InsecureBankv2; OkHttp ✅ 2026-11-11; còn Burp/Frida)
 - `apiscan dynamic --apk ... --target ...` gọi pipeline MobSF + ZAP, hợp nhất với kết quả tĩnh.
 - Dùng bản đồ endpoint từ phân tích tĩnh để **dẫn đường cho ZAP** (ZAP vốn yếu khi tự dò app di động).
 - Chỉ dùng trên InsecureBankv2 hoặc app BetaSoft (có phép).

@@ -84,7 +84,7 @@ báo nào được báo ra để phát hiện mục lỗi thời. Mẫu đầy �
 apiscan dynamic out/app/report.json --target http://127.0.0.1:8888 --zap-key <khoá API của ZAP>
 ```
 
-Dùng bản đồ endpoint và các yêu cầu HTTP trích từ mã (phương thức và tên tham số của Apache HttpClient, Retrofit) làm
+Dùng bản đồ endpoint và các yêu cầu HTTP trích từ mã (phương thức và tên tham số của Apache HttpClient, Retrofit, OkHttp) làm
 điểm khởi đầu cho OWASP ZAP, rồi gộp kết quả với báo cáo tĩnh thành `dynamic/merged.html`. **Cổng an toàn:** mục tiêu
 phải là loopback hoặc mạng riêng; với địa chỉ khác phải truyền `--authorization <tệp văn bản cho phép>`, SHA-256 của tệp
 được ghi vào báo cáo. Yêu cầu viết tay (ví dụ có tài khoản hợp lệ) truyền qua `--seed-requests`.

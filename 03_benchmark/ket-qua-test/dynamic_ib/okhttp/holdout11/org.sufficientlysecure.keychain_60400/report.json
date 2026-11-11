@@ -1,0 +1,427 @@
+{
+  "meta": {
+    "app": "org.sufficientlysecure.keychain",
+    "scope": [
+      "org.sufficientlysecure.keychain"
+    ],
+    "time": "2026-11-11 10:52",
+    "apk": "org.sufficientlysecure.keychain_60400.apk",
+    "apk_sha256": "f88374b9113aa9ddba865258bd989eb3ac2ca1577d92e59d6e84228e080674ce",
+    "analysis_seconds": 0.81
+  },
+  "issues": [
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: EncryptFilesActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:64",
+      "evidence": "org.sufficientlysecure.keychain.ui.EncryptFilesActivity",
+      "note": "Nhận action org.sufficientlysecure.keychain.action.ENCRYPT_DATA mà chính app tự gửi — kênh nội bộ, app khác cũng gửi được.",
+      "confidence": "medium",
+      "fingerprint": "889c68ad8cb4"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: EncryptTextActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:82",
+      "evidence": "org.sufficientlysecure.keychain.ui.EncryptTextActivity",
+      "note": "Nhận action org.sufficientlysecure.keychain.action.ENCRYPT_TEXT mà chính app tự gửi — kênh nội bộ, app khác cũng gửi được.",
+      "confidence": "medium",
+      "fingerprint": "21b08af94736"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: ImportKeysProxyActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:265",
+      "evidence": "org.sufficientlysecure.keychain.ui.ImportKeysProxyActivity",
+      "note": "Nhận action org.sufficientlysecure.keychain.action.IMPORT_KEY_FROM_QR_CODE mà chính app tự gửi — kênh nội bộ, app khác cũng gửi được.",
+      "confidence": "medium",
+      "fingerprint": "0edfcdb9cd92"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: ImportKeysActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:277",
+      "evidence": "org.sufficientlysecure.keychain.ui.ImportKeysActivity",
+      "note": "Nhận action org.sufficientlysecure.keychain.action.IMPORT_KEY_FROM_KEYSERVER mà chính app tự gửi — kênh nội bộ, app khác cũng gửi được.",
+      "confidence": "medium",
+      "fingerprint": "1b593f41a6b2"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: KeychainExternalProvider",
+      "severity": "high",
+      "location": "AndroidManifest.xml:468",
+      "evidence": "org.sufficientlysecure.keychain.remote.KeychainExternalProvider",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "f08656e28032"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: TemporaryFileProvider",
+      "severity": "high",
+      "location": "AndroidManifest.xml:512",
+      "evidence": "org.sufficientlysecure.keychain.provider.TemporaryFileProvider",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "5212d57255c2"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/sufficientlysecure/keychain/BuildConfig.java:10",
+      "evidence": "public static final String GITHUB_CLIENT_SECRET = \"f1dd17e70a0614abbd9310b00a310e23c6c8edff\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "high",
+      "fingerprint": "240e5f2d8c77"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/sufficientlysecure/keychain/Constants.java:29",
+      "evidence": "public static final String FILE_EXTENSION_BACKUP_SECRET = \".sec.asc\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "medium",
+      "fingerprint": "eab7c7022237"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/sufficientlysecure/keychain/Constants.java:31",
+      "evidence": "public static final String FILE_EXTENSION_ENCRYPTED_BACKUP_SECRET = \".sec.pgp\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "medium",
+      "fingerprint": "9a0f21d491f5"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/sufficientlysecure/keychain/Constants.java:44",
+      "evidence": "public static final String MIME_TYPE_KEYS = \"application/pgp-keys\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "medium",
+      "fingerprint": "9429b42c604f"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/sufficientlysecure/keychain/Constants.java:57",
+      "evidence": "public static final String KEY_SERVERS = \"hkps://keys.openpgp.org;hkp://zkaan2xfbuxia2wpf7ofnkbz6r5zdbbvxbunvp5g2iebopbfc4iqmbad.onion\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "fc8a2eca6ab8"
+    },
+    {
+      "rule_id": "STO-EXT",
+      "owasp": "M9",
+      "title": "Ghi dữ liệu ra bộ nhớ ngoài",
+      "severity": "medium",
+      "location": "org/sufficientlysecure/keychain/Constants.java:74",
+      "evidence": "public static final File APP_DIR = new File(Environment.getExternalStorageDirectory(), \"OpenKeychain\");",
+      "note": "App tự tạo đường dẫn tệp trong bộ nhớ ngoài — app khác có thể đọc/ghi trên thiết bị cũ.",
+      "confidence": "low",
+      "fingerprint": "666af322f077"
+    },
+    {
+      "rule_id": "NET-HTTP",
+      "owasp": "M5",
+      "title": "Chuỗi http:// trong mã (cleartext)",
+      "severity": "medium",
+      "location": "org/sufficientlysecure/keychain/ui/dialog/FidesmoInstallDialog.java:18",
+      "evidence": "private static final String PLAY_STORE_VIA_BROWSER_URI = \"http://play.google.com/store/apps/details?id=\";",
+      "note": "Có thể là endpoint gọi không mã hoá (đã loại URI namespace và mã kiểm tra/nâng cấp http→https).",
+      "confidence": "medium",
+      "fingerprint": "0b6c4a7f7b08"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/sufficientlysecure/keychain/keyimport/FacebookKeyserverClient.java:25",
+      "evidence": "private static final String FB_KEY_URL_FORMAT = \"https://www.facebook.com/%s/publickey/download\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "18045bab3202"
+    },
+    {
+      "rule_id": "CRY-HASH",
+      "owasp": "M10",
+      "title": "Hàm băm yếu cho dữ liệu nhạy cảm",
+      "severity": "medium",
+      "location": "org/sufficientlysecure/keychain/util/WebKeyDirectoryUtil.java:21",
+      "evidence": "return MessageDigest.getInstance(\"SHA-1\").digest(bArr);",
+      "note": "MD5/SHA-1 không nên dùng để băm mật khẩu.",
+      "confidence": "low",
+      "fingerprint": "7bf364a3e0aa"
+    },
+    {
+      "rule_id": "API-HIDDEN",
+      "owasp": "M8",
+      "title": "Dấu hiệu endpoint dev/test/ẩn",
+      "severity": "medium",
+      "location": "org/sufficientlysecure/keychain/util/PRNGFixes.java:28",
+      "evidence": "private static final File URANDOM_FILE = new File(\"/dev/urandom\");",
+      "note": "Có thể là endpoint lẽ ra không xuất hiện ở bản phát hành.",
+      "confidence": "medium",
+      "fingerprint": "3cf20db8e226"
+    },
+    {
+      "rule_id": "API-HIDDEN",
+      "owasp": "M8",
+      "title": "Dấu hiệu endpoint dev/test/ẩn",
+      "severity": "medium",
+      "location": "org/sufficientlysecure/keychain/util/PRNGFixes.java:129",
+      "evidence": "int iIntValue = ((Integer) Class.forName(\"org.apache.harmony.xnet.provider.jsse.NativeCrypto\").getMethod(\"RAND_load_file\", String.class, Long.TYPE).invoke(null,",
+      "note": "Có thể là endpoint lẽ ra không xuất hiện ở bản phát hành.",
+      "confidence": "medium",
+      "fingerprint": "521970f38caf"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/sufficientlysecure/keychain/ssh/key/SshEd25519PublicKey.java:5",
+      "evidence": "public static final String KEY_ID = \"ssh-ed25519\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "d916ad34f4b9"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/sufficientlysecure/keychain/securitytoken/SCP11bSecureMessaging.java:61",
+      "evidence": "private static final String SCP11B_KEY_AGREEMENT_ALGO = \"ECDH\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "4801cdcc98ad"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/sufficientlysecure/keychain/securitytoken/SCP11bSecureMessaging.java:63",
+      "evidence": "private static final String SCP11B_KEY_AGREEMENT_KEY_TYPE = \"ECDH\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "6c81674052ef"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/sufficientlysecure/keychain/securitytoken/SCP11bSecureMessaging.java:64",
+      "evidence": "private static final String SCP11B_KEY_DERIVATION_ALGO = \"SHA256\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "0a549b42443c"
+    },
+    {
+      "rule_id": "CRY-HASH",
+      "owasp": "M10",
+      "title": "Hàm băm yếu cho dữ liệu nhạy cảm",
+      "severity": "medium",
+      "location": "org/sufficientlysecure/keychain/pgp/SecurityProblem.java:100",
+      "evidence": "return Base64.toBase64String(MessageDigest.getInstance(\"SHA1\").digest(byteArrayOutputStream.toByteArray()));",
+      "note": "MD5/SHA-1 không nên dùng để băm mật khẩu.",
+      "confidence": "low",
+      "fingerprint": "1ae975d3ab07"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/sufficientlysecure/keychain/daos/LocalPublicKeyStorage.java:14",
+      "evidence": "private static final String FORMAT_STR_PUBLIC_KEY = \"0x%016x.pub\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "medium",
+      "fingerprint": "d80324b2f746"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/sufficientlysecure/keychain/daos/LocalSecretKeyStorage.java:14",
+      "evidence": "private static final String FORMAT_STR_SECRET_KEY = \"0x%016x.sec\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "medium",
+      "fingerprint": "3ec34982c934"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/sufficientlysecure/keychain/daos/LocalSecretKeyStorage.java:15",
+      "evidence": "private static final String SECRET_KEYS_DIR_NAME = \"secret_keys\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "402aad12037b"
+    }
+  ],
+  "suppressed": [],
+  "attack_surface": [
+    {
+      "component": "org.sufficientlysecure.keychain.network.orbot.OrbotStatusReceiver",
+      "type": "receiver",
+      "exported": "khai báo",
+      "actions": [
+        "org.torproject.android.intent.action.STATUS"
+      ],
+      "reason": "Nhận action của app bên thứ ba (app không tự gửi action này)",
+      "location": "AndroidManifest.xml:34"
+    },
+    {
+      "component": "org.sufficientlysecure.keychain.ui.MainActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.MAIN"
+      ],
+      "reason": "Điểm vào ứng dụng (MAIN/LAUNCHER) — bắt buộc exported",
+      "location": "AndroidManifest.xml:39"
+    },
+    {
+      "component": "org.sufficientlysecure.keychain.ui.keyview.ViewKeyActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.VIEW"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:56"
+    },
+    {
+      "component": "org.sufficientlysecure.keychain.ui.DecryptActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.VIEW",
+        "org.sufficientlysecure.keychain.action.DECRYPT_DATA",
+        "org.sufficientlysecure.keychain.action.DECRYPT_TEXT",
+        "android.intent.action.SEND",
+        "android.intent.action.SEND_MULTIPLE",
+        "android.intent.action.VIEW",
+        "android.intent.action.VIEW",
+        "android.intent.action.VIEW"
+      ],
+      "reason": "Nhận action của app bên thứ ba (app không tự gửi action này)",
+      "location": "AndroidManifest.xml:103"
+    },
+    {
+      "component": "org.sufficientlysecure.keychain.ui.SettingsActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "org.sufficientlysecure.keychain.ui.PREFS_GEN",
+        "org.sufficientlysecure.keychain.ui.PREFS_ADV"
+      ],
+      "reason": "Nhận action của app bên thứ ba (app không tự gửi action này)",
+      "location": "AndroidManifest.xml:244"
+    },
+    {
+      "component": "org.sufficientlysecure.keychain.ui.RedirectImportKeysActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.VIEW"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:437"
+    },
+    {
+      "component": "org.sufficientlysecure.keychain.ui.PanicResponderActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "info.guardianproject.panic.action.TRIGGER"
+      ],
+      "reason": "Nhận action của app bên thứ ba (app không tự gửi action này)",
+      "location": "AndroidManifest.xml:457"
+    },
+    {
+      "component": "org.sufficientlysecure.keychain.remote.OpenPgpService",
+      "type": "service",
+      "exported": "khai báo",
+      "actions": [
+        "org.openintents.openpgp.IOpenPgpService"
+      ],
+      "reason": "Nhận action của app bên thứ ba (app không tự gửi action này)",
+      "location": "AndroidManifest.xml:497"
+    },
+    {
+      "component": "org.sufficientlysecure.keychain.remote.OpenPgpService2",
+      "type": "service",
+      "exported": "khai báo",
+      "actions": [
+        "org.openintents.openpgp.IOpenPgpService2"
+      ],
+      "reason": "Nhận action của app bên thứ ba (app không tự gửi action này)",
+      "location": "AndroidManifest.xml:502"
+    },
+    {
+      "component": "org.sufficientlysecure.keychain.remote.SshAuthenticationService",
+      "type": "service",
+      "exported": "khai báo",
+      "actions": [
+        "org.openintents.ssh.authentication.ISshAuthenticationService"
+      ],
+      "reason": "Nhận action của app bên thứ ba (app không tự gửi action này)",
+      "location": "AndroidManifest.xml:507"
+    }
+  ],
+  "endpoints": [
+    "api.fidesmo.com/service/",
+    "api.fidesmo.com/service/0cdc651e/OKC-install",
+    "f-droid.org/repository/browse/?fdid=org.torproject.android",
+    "openpgpkey.",
+    "play.google.com/store/apps/details?id=",
+    "play.google.com/store/apps/details?id=com.fidesmo.sec.android",
+    "play.google.com/store/apps/details?id=org.torproject.android",
+    "www.facebook.com/%s/publickey/download"
+  ],
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/add",
+      "params": [
+        {
+          "name": "keytext",
+          "in": "form"
+        }
+      ],
+      "body": null,
+      "source": "OkHttp",
+      "locations": [
+        "org/sufficientlysecure/keychain/keyimport/HkpKeyserverClient.java:123"
+      ]
+    }
+  ]
+}

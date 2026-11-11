@@ -1,0 +1,179 @@
+{
+  "meta": {
+    "time": "2026-11-11 10:52",
+    "min_confidence": "low",
+    "config": null
+  },
+  "apps": [
+    {
+      "apk": "com.artifex.mupdf.viewer.app_270.apk",
+      "app": "com.artifex.mupdf.viewer.app",
+      "sha256": "18c1f0b47d89870ddbf3b93d4f4d444e479c686377c696ef54dbe0e73a7b0a0e",
+      "status": "ok",
+      "issues": 0,
+      "conf_high": 0,
+      "conf_medium": 0,
+      "conf_low": 0,
+      "sev_high": 0,
+      "hidden": 0,
+      "suppressed": 0,
+      "endpoints": 0,
+      "attack_surface": 2,
+      "seconds": 0.02,
+      "rules": {},
+      "owasp": {},
+      "report": "com.artifex.mupdf.viewer.app_270/report.html"
+    },
+    {
+      "apk": "de.markusfisch.android.binaryeye_182.apk",
+      "app": "de.markusfisch.android.binaryeye",
+      "sha256": "6dd3737392fe2df47caa70a4df735fc7ea37c00e4fc328b7980aea428268cd3f",
+      "status": "ok",
+      "issues": 8,
+      "conf_high": 1,
+      "conf_medium": 5,
+      "conf_low": 2,
+      "sev_high": 4,
+      "hidden": 0,
+      "suppressed": 0,
+      "endpoints": 2,
+      "attack_surface": 4,
+      "seconds": 0.04,
+      "rules": {
+        "CFG-BACKUP": 1,
+        "CFG-EXPORT": 3,
+        "CRY-HASH": 2,
+        "NET-CLEAR": 1,
+        "NET-HTTP": 1
+      },
+      "owasp": {
+        "M10": 2,
+        "M5": 2,
+        "M8": 4
+      },
+      "report": "de.markusfisch.android.binaryeye_182/report.html"
+    },
+    {
+      "apk": "org.kde.kdeconnect_tp_13702.apk",
+      "app": "org.kde.kdeconnect_tp",
+      "sha256": "277b31e8e4ffa50e1f7d157bcefe5f41d7050675a2d554b81a6a47e97d2d3aab",
+      "status": "ok",
+      "issues": 4,
+      "conf_high": 1,
+      "conf_medium": 2,
+      "conf_low": 1,
+      "sev_high": 2,
+      "hidden": 0,
+      "suppressed": 0,
+      "endpoints": 7,
+      "attack_surface": 9,
+      "seconds": 0.59,
+      "rules": {
+        "CFG-EXPORT": 2,
+        "CRY-HASH": 1,
+        "NET-NSC": 1
+      },
+      "owasp": {
+        "M10": 1,
+        "M5": 1,
+        "M8": 2
+      },
+      "report": "org.kde.kdeconnect_tp_13702/report.html"
+    },
+    {
+      "apk": "org.sufficientlysecure.keychain_60400.apk",
+      "app": "org.sufficientlysecure.keychain",
+      "sha256": "f88374b9113aa9ddba865258bd989eb3ac2ca1577d92e59d6e84228e080674ce",
+      "status": "ok",
+      "issues": 25,
+      "conf_high": 1,
+      "conf_medium": 14,
+      "conf_low": 10,
+      "sev_high": 19,
+      "hidden": 0,
+      "suppressed": 0,
+      "endpoints": 8,
+      "attack_surface": 10,
+      "seconds": 0.81,
+      "rules": {
+        "API-HIDDEN": 2,
+        "CFG-EXPORT": 6,
+        "CRY-HASH": 2,
+        "CRY-KEYLIT": 13,
+        "NET-HTTP": 1,
+        "STO-EXT": 1
+      },
+      "owasp": {
+        "M1": 13,
+        "M10": 2,
+        "M5": 1,
+        "M8": 8,
+        "M9": 1
+      },
+      "report": "org.sufficientlysecure.keychain_60400/report.html"
+    },
+    {
+      "apk": "org.tasks_151202.apk",
+      "app": "org.tasks",
+      "sha256": "ed972cc1cec3456a11992435a3fcf132d1311f1e8dfd27758265122fbc206ce0",
+      "status": "ok",
+      "issues": 24,
+      "conf_high": 0,
+      "conf_medium": 7,
+      "conf_low": 17,
+      "sev_high": 22,
+      "hidden": 0,
+      "suppressed": 0,
+      "endpoints": 58,
+      "attack_surface": 15,
+      "seconds": 4.21,
+      "rules": {
+        "CFG-BACKUP": 1,
+        "CFG-EXPORT": 7,
+        "CRY-HASH": 1,
+        "CRY-KEYLIT": 15
+      },
+      "owasp": {
+        "M1": 15,
+        "M10": 1,
+        "M8": 8
+      },
+      "report": "org.tasks_151202/report.html"
+    },
+    {
+      "apk": "org.videolan.vlc_13070206.apk",
+      "app": "org.videolan.vlc",
+      "sha256": "e748c3e0bb9ec447f3e49f71d5c73e0b48c2c0309faa7fb79806d3afb5601b66",
+      "status": "ok",
+      "issues": 23,
+      "conf_high": 2,
+      "conf_medium": 17,
+      "conf_low": 4,
+      "sev_high": 16,
+      "hidden": 0,
+      "suppressed": 0,
+      "endpoints": 9,
+      "attack_surface": 7,
+      "seconds": 2.17,
+      "rules": {
+        "API-HIDDEN": 1,
+        "CFG-BACKUP": 1,
+        "CFG-EXPORT": 12,
+        "CRY-HASH": 1,
+        "CRY-KEYLIT": 2,
+        "LOG-SENS": 1,
+        "NET-CLEAR": 1,
+        "NET-HTTP": 3,
+        "STO-PREF-WORLD": 1
+      },
+      "owasp": {
+        "M1": 2,
+        "M10": 1,
+        "M5": 4,
+        "M8": 14,
+        "M9": 2
+      },
+      "report": "org.videolan.vlc_13070206/report.html"
+    }
+  ]
+}

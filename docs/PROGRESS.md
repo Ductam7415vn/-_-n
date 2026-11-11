@@ -412,6 +412,12 @@
     → `03_benchmark/ket-qua-test/m3_holdout11/KET_QUA.md`, `cham.py`.
   - Luận văn: Bảng 3.4, 3.6 thêm đợt 11; Bảng 3.12 mới (hai thay đổi của v2 trên 10 app), bảng ZAP thành 3.13; 3.3.3, 3.3.4,
     3.4.4, 3.9, Kết luận; Hình 3.3 thêm đợt 11; 695 nhãn / 28 app. PDF 110 trang. HOI_DAP câu 1, 4, 5, 10.
+- **2026-11-11 — trích yêu cầu OkHttp**
+  - `request_extract.extract_okhttp`: `Request.Builder().url(...)` (literal, `addPathSegment(s)`, biến → phép gán gần nhất),
+    `FormBody`/`addFormDataPart`/`addQueryParameter`/`header`, `.post/.method`. Test 51 → 56 ca.
+  - `apiscan batch` 26 APK: số cảnh báo không đổi; thêm 7 yêu cầu OkHttp (AntennaPod 3, Tasks.org 3, OpenKeychain 1), đối chiếu
+    tay đúng cả 7. → `03_benchmark/ket-qua-test/dynamic_ib/KET_QUA.md` mục 4, `okhttp/`.
+  - Luận văn 3.2.6, 3.7, Kết luận (hướng phát triển); HOI_DAP câu 13.
 
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
@@ -420,7 +426,7 @@
 - [x] M1: CLI `apiscan` + lọc 4 loại FP, giữ recall 100% InsecureBankv2, đo lại precision NewPipe.
 - [x] M3: batch + dashboard (2026-11-08).
 - [x] M4: chạy `apiscan dynamic` với ZAP thật trên backend InsecureBankv2 (2026-11-08).
-- [x] Tự trích phương thức + tham số endpoint từ mã (HttpClient, Retrofit) → yêu cầu mẫu cho ZAP (2026-11-08). Còn: OkHttp builder; Burp/Frida.
+- [x] Tự trích phương thức + tham số endpoint từ mã (HttpClient, Retrofit) → yêu cầu mẫu cho ZAP (2026-11-08). OkHttp ✅ 2026-11-11. Còn: Burp/Frida.
 - [ ] Tìm người gán nhãn thứ hai → `dong_thuan.py score`.
 - [x] Holdout đợt 10 đo 2 quy tắc CFG-EXPORT rút ra từ phép đo recall (2026-11-10): chưa kết luận được (< 3 cảnh báo bị tác động), giữ v1 mặc định.
 - [x] Holdout đợt 11 (2026-11-11): bỏ cả hai quy tắc CFG-EXPORT của v2 (0/8 TP trên 10 app mới); v3 chưa kết luận; giữ v1.

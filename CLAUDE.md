@@ -89,6 +89,6 @@ Dùng **OWASP Mobile Top 10 – 2024** và **API Security Top 10 – 2023**. KH�
 - [x] M2: điểm tin cậy theo từng cảnh báo — holdout 7: ≥ medium 7,1%, nhưng tầng low không chứa TP (0/65) → dùng
   được như bộ lọc nhiễu; mục tiêu ≥50% chưa đạt trên app mới. Suppression + cấu hình YAML ✅ 2026-11-08.
 - [x] M3: Batch scan nhiều APK + dashboard tổng hợp (2026-11-08).
-- [x] M4: `apiscan dynamic` chạy thật với ZAP + backend InsecureBankv2 (2026-11-08); tự trích tham số HttpClient/Retrofit ✅; còn OkHttp, Burp/Frida.
+- [x] M4: `apiscan dynamic` chạy thật với ZAP + backend InsecureBankv2 (2026-11-08); tự trích tham số HttpClient/Retrofit ✅, OkHttp ✅ (2026-11-11); còn Burp/Frida.
 - [x] CFG-EXPORT v2/v3 (holdout 10 + 11, 2026-11-11): cả hai quy tắc v2 bị bỏ theo tiêu chí ghi trước (0/8 TP), v3 chưa kết luận; giữ v1.
 - [x] M5: `pip install 04_code` → lệnh `apiscan` (pyproject, 1.0.0), `04_code/README.md`, demo `06_slide/demo/` (DEMO.md, demo.sh, báo cáo chạy sẵn) — 2026-11-10; Chương 3 hoàn chỉnh.

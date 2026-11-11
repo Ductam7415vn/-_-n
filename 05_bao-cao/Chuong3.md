@@ -174,7 +174,9 @@ Ngoài lệnh `scan`, công cụ có ba lệnh phục vụ sử dụng thực t�
   bản cho phép (SHA-256 của tệp được ghi vào báo cáo); endpoint thuộc host khác trong bản đồ bị loại khỏi danh sách gửi
   cho ZAP. Ngoài đường dẫn, bước phân tích tĩnh còn trích phương thức và tên tham số của từng yêu cầu HTTP từ mã dịch
   ngược: lời tạo `HttpPost`/`HttpGet` kèm các `BasicNameValuePair` ngay sau đó (Apache HttpClient), và các annotation
-  `@POST`, `@Field`, `@Query`, `@Path`, `@Body` của Retrofit. Lệnh `dynamic` dùng danh sách này để tự sinh yêu cầu mẫu
+  `@POST`, `@Field`, `@Query`, `@Path`, `@Body` của Retrofit, và lời gọi `.url(...)` trên `Request.Builder` của OkHttp
+  (đường dẫn lấy từ chuỗi literal hoặc `addPathSegment` trong đối số hay trong phép gán gần nhất của biến được truyền vào,
+  tham số từ `FormBody`, `MultipartBody`, `addQueryParameter` và `header`). Lệnh `dynamic` dùng danh sách này để tự sinh yêu cầu mẫu
   với giá trị giả cho ZAP; người dùng vẫn có thể cung cấp yêu cầu viết tay (ví dụ kèm thông tin đăng nhập hợp lệ) để
   thay thế yêu cầu tự sinh cùng phương thức và đường dẫn.
 
@@ -605,8 +607,11 @@ bằng payload khi quét chủ động. Kết quả D có đúng hai cảnh báo
 Khác biệt chỉ ở mức low và medium: D có thêm hai cảnh báo lộ thông tin lỗi do `/dotransfer` trả HTTP 500 với tên người
 dùng giả, và ít hơn ba cảnh báo về header. Trên 16 ứng dụng thật đã giải nén, việc trích yêu cầu không làm thay đổi số
 cảnh báo tĩnh; công cụ trích được yêu cầu ở Wikipedia (33, Retrofit) và Conversations (2), còn Tusky dù dùng Retrofit
-nhưng bị R8 đổi tên cả thư viện lẫn annotation nên không trích được. Cách dựng yêu cầu bằng builder của OkHttp chưa được
-hỗ trợ.
+nhưng bị R8 đổi tên cả thư viện lẫn annotation nên không trích được. Sau khi thêm OkHttp, chạy lại trên 25 ứng dụng thật
+(19 ứng dụng của Bảng 3.7 và 6 ứng dụng của holdout đợt 11), số cảnh báo tĩnh vẫn không đổi; công cụ trích thêm được 7 yêu
+cầu ở AntennaPod (3), Tasks.org (3) và OpenKeychain (1), cả 7 đều khớp mã nguồn khi đối chiếu tay. Phần lớn lời gọi OkHttp
+trong các ứng dụng còn lại nhận URL chỉ biết lúc chạy (URL feed, máy chủ do người dùng cấu hình) nên không trích được; với
+URL ghép từ nhiều đoạn, công cụ chỉ lấy được phần tiền tố.
 
 ZAP không phát hiện được lỗ hổng nghiệp vụ nào của đáp án. Dựa trên bản đồ endpoint và tham số, đồ án kiểm chứng thủ công
 từng mục bằng các yêu cầu có chủ đích, và xác nhận được cả bốn:

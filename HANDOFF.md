@@ -73,7 +73,7 @@ Các FP điển hình trên NewPipe (dùng để viết luật lọc ở M1/M2):
 
 1. ✅ GVHD cho phép đổi trọng tâm (2026-10-04), đề cương đã cập nhật (cf8da06).
 2. ✅ M1–M5 xong (2026-11-10). Việc còn mở: danh sách "Việc tiếp theo" cuối `docs/PROGRESS.md`
-   (người gán nhãn thứ hai, precision holdout < 50%, OkHttp, Burp/Frida, CFG-EXPORT v2).
+   (người gán nhãn thứ hai, precision holdout < 50%, Burp/Frida, ngày công bố 2 lỗ hổng).
 
 ## 5b. Chạy công cụ (2026-10-04)
 

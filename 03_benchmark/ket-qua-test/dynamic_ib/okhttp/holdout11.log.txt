@@ -1,0 +1,38 @@
+
+[1/6] com.artifex.mupdf.viewer.app_270.apk
+APK: /Volumes/BetaSoft/Desktop/Đồ án/04_code/target-app/com.artifex.mupdf.viewer.app_270.apk
+SHA-256: 18c1f0b47d89870ddbf3b93d4f4d444e479c686377c696ef54dbe0e73a7b0a0e
+Dùng lại kết quả giải nén: /Users/ductampro/.cache/apiscan/18c1f0b47d89870d
+  0 cảnh báo · 0 endpoint · 0.02 s
+
+[2/6] de.markusfisch.android.binaryeye_182.apk
+APK: /Volumes/BetaSoft/Desktop/Đồ án/04_code/target-app/de.markusfisch.android.binaryeye_182.apk
+SHA-256: 6dd3737392fe2df47caa70a4df735fc7ea37c00e4fc328b7980aea428268cd3f
+Dùng lại kết quả giải nén: /Users/ductampro/.cache/apiscan/6dd3737392fe2df4
+  8 cảnh báo · 2 endpoint · 0.04 s
+
+[3/6] org.kde.kdeconnect_tp_13702.apk
+APK: /Volumes/BetaSoft/Desktop/Đồ án/04_code/target-app/org.kde.kdeconnect_tp_13702.apk
+SHA-256: 277b31e8e4ffa50e1f7d157bcefe5f41d7050675a2d554b81a6a47e97d2d3aab
+Dùng lại kết quả giải nén: /Users/ductampro/.cache/apiscan/277b31e8e4ffa50e
+  4 cảnh báo · 7 endpoint · 0.59 s
+
+[4/6] org.sufficientlysecure.keychain_60400.apk
+APK: /Volumes/BetaSoft/Desktop/Đồ án/04_code/target-app/org.sufficientlysecure.keychain_60400.apk
+SHA-256: f88374b9113aa9ddba865258bd989eb3ac2ca1577d92e59d6e84228e080674ce
+Dùng lại kết quả giải nén: /Users/ductampro/.cache/apiscan/f88374b9113aa9dd
+  25 cảnh báo · 8 endpoint · 0.81 s
+
+[5/6] org.tasks_151202.apk
+APK: /Volumes/BetaSoft/Desktop/Đồ án/04_code/target-app/org.tasks_151202.apk
+SHA-256: ed972cc1cec3456a11992435a3fcf132d1311f1e8dfd27758265122fbc206ce0
+Dùng lại kết quả giải nén: /Users/ductampro/.cache/apiscan/ed972cc1cec3456a
+  24 cảnh báo · 58 endpoint · 4.21 s
+
+[6/6] org.videolan.vlc_13070206.apk
+APK: /Volumes/BetaSoft/Desktop/Đồ án/04_code/target-app/org.videolan.vlc_13070206.apk
+SHA-256: e748c3e0bb9ec447f3e49f71d5c73e0b48c2c0309faa7fb79806d3afb5601b66
+Dùng lại kết quả giải nén: /Users/ductampro/.cache/apiscan/e748c3e0bb9ec447
+  23 cảnh báo · 9 endpoint · 2.17 s
+
+Đã quét 6/6 APK. Tổng hợp: /Volumes/BetaSoft/Desktop/Đồ án/03_benchmark/ket-qua-test/dynamic_ib/okhttp/holdout11/index.html
