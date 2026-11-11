@@ -121,7 +121,7 @@ Thứ tự rà soát đề xuất: high trước, medium sau; low chỉ xem khi 
 | M10 – Insufficient Cryptography | CRY-WEAK, CRY-IV0, CRY-HASH |
 
 Mô tả từng luật, các kỹ thuật giảm báo nhầm và quy tắc chấm độ tin cậy: luận văn, Chương 3, mục 3.2.
-`--export-rules v2` bật hai thay đổi thử nghiệm cho CFG-EXPORT (đo ở holdout đợt 10, chưa kết luận); mặc định là v1.
+`--export-rules v2` bật hai thay đổi thử nghiệm cho CFG-EXPORT (đo ở holdout đợt 10, chưa kết luận); `v3` như v2 nhưng không coi action thuộc namespace thư viện (`androidx.`, `org.unifiedpush.`, `com.google.android.gms.`, `com.google.firebase.`) là tuỳ biến (đo ở holdout đợt 11); mặc định là v1.
 
 ## Giới hạn
 

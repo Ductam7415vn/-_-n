@@ -200,7 +200,8 @@ LAUNCHER_CATEGORIES = {"android.intent.category.LAUNCHER", "android.intent.categ
 COMPONENT_TAGS = ("activity", "activity-alias", "service", "receiver", "provider")
 
 
-EXPORT_RULES = ("v1", "v2")
+EXPORT_RULES = ("v1", "v2", "v3")
+LIBRARY_ACTION_PREFIXES = ("androidx.", "org.unifiedpush.", "com.google.android.gms.", "com.google.firebase.")
 
 
 def classify_exported(xml: str, target_sdk: int | None, sent_actions: set[str], export_rules: str = "v1"):
@@ -214,6 +215,8 @@ def classify_exported(xml: str, target_sdk: int | None, sent_actions: set[str], 
     provider được export ngầm định khi targetSdk < 17.
     export_rules="v2": service không permission nhận action tuỳ biến của app khác cũng là cảnh báo (service chạy
     mã theo lệnh của bất kỳ app nào, khác activity cần người dùng thao tác) — rút ra từ CVE-2026-65995 (OsmAnd).
+    export_rules="v3": như v2 nhưng action thuộc namespace thư viện (LIBRARY_ACTION_PREFIXES) không tính là tuỳ biến —
+    holdout 10: cả 2 cảnh báo mới của v2 là service thư viện có xác thực bên gọi (CarAppService, Health Connect).
     """
     found = []
     try:
@@ -257,7 +260,8 @@ def classify_exported(xml: str, target_sdk: int | None, sent_actions: set[str], 
             launcher = "android.intent.action.MAIN" in actions and bool(categories & LAUNCHER_CATEGORIES)
             issues.append((tag, name, how, internal, launcher, []))
             continue
-        if export_rules == "v2" and tag == "service" and custom:
+        own = [a for a in custom if not a.startswith(LIBRARY_ACTION_PREFIXES)]
+        if tag == "service" and (export_rules == "v2" and custom or export_rules == "v3" and own):
             issues.append((tag, name, how, [], False, custom))
             continue
         if custom:
@@ -1012,7 +1016,8 @@ def analyze(apktool_dir: str, jadx_dir: str, app_pkgs: list[str] | None = None,
     disable: mã luật bị tắt hẳn. suppress: các mục bỏ qua đã kiểm tra bằng apiscan_config.parse_config;
     cảnh báo khớp được chuyển sang result["suppressed"] kèm lý do, không tính vào result["issues"].
     export_rules: "v2" = bộ luật CFG-EXPORT thử nghiệm (holdout đợt 10): không hạ low chỉ vì mã có gọi API kiểm tra
-    bên gọi (CVE-2021-43863 có gọi nhưng kiểm tra sai), và service nhận action tuỳ biến là cảnh báo.
+    bên gọi (CVE-2021-43863 có gọi nhưng kiểm tra sai), và service nhận action tuỳ biến là cảnh báo. "v3" = v2 nhưng
+    action thuộc namespace thư viện không tính là tuỳ biến (holdout đợt 11).
     """
     import datetime
     manifest_pkg = guess_app_pkg(apktool_dir)

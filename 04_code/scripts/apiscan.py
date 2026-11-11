@@ -317,7 +317,7 @@ def add_scan_options(s, app_pkg: bool = True) -> None:
                    help="Chỉ xuất cảnh báo từ mức tin cậy này trở lên (khuyến nghị: medium)")
     s.add_argument("--force-decompile", action="store_true", help="Giải nén lại kể cả khi đã có")
     s.add_argument("--export-rules", choices=static_scan.EXPORT_RULES, default="v1",
-                   help="Bộ luật CFG-EXPORT: v1 (mặc định, dùng trong đánh giá Chương 3) hoặc v2 (thử nghiệm holdout 10)")
+                   help="Bộ luật CFG-EXPORT: v1 (mặc định, dùng trong đánh giá Chương 3) v2 (thử nghiệm holdout 10) hoặc v3 (thử nghiệm holdout 11)")
 
 
 def main(argv=None) -> int:

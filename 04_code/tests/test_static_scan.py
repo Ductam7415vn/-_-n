@@ -337,9 +337,22 @@ class TestExported(unittest.TestCase):
         self.assertEqual([(i[1], i[5]) for i in issues], [("x.Api", ["x.API_CALL"])])
         self.assertEqual([s["component"] for s in surface], ["x.Sys", "x.Rcv"])
 
+    def test_v3_ignores_library_protocol_actions(self):
+        xml = '''<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="x"><application>
+<service android:name="x.Api" android:exported="true"><intent-filter><action android:name="x.API_CALL"/></intent-filter></service>
+<service android:name="x.Car" android:exported="true"><intent-filter><action android:name="androidx.car.app.CarAppService"/></intent-filter></service>
+<service android:name="x.Push" android:exported="true"><intent-filter><action android:name="org.unifiedpush.android.connector.RAISE_TO_FOREGROUND"/></intent-filter></service>
+<service android:name="x.Media" android:exported="true"><intent-filter><action android:name="androidx.media3.session.MediaSessionService"/><action android:name="x.MEDIA"/></intent-filter></service>
+</application></manifest>'''
+        issues, _ = ss.classify_exported(xml, 34, set(), "v2")
+        self.assertEqual([i[1] for i in issues], ["x.Api", "x.Car", "x.Push", "x.Media"])
+        issues, surface = ss.classify_exported(xml, 34, set(), "v3")
+        self.assertEqual([i[1] for i in issues], ["x.Api", "x.Media"])
+        self.assertEqual([s["component"] for s in surface], ["x.Car", "x.Push"])
+
     def test_v2_keeps_medium_when_caller_check_present(self):
         java = {"x/Prov.java": "class Prov { void q() { int u = Binder.getCallingUid(); } }"}
-        for rules, expected in (("v1", "low"), ("v2", "medium")):
+        for rules, expected in (("v1", "low"), ("v2", "medium"), ("v3", "medium")):
             with self.subTest(rules=rules):
                 it = ss.Issue("CFG-EXPORT", "M8", "t", "high", "AndroidManifest.xml:1", "x.Prov", "")
                 with tempfile.TemporaryDirectory() as tmp:
