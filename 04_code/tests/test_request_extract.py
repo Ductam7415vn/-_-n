@@ -90,6 +90,64 @@ class TestRetrofit(unittest.TestCase):
         self.assertIn({"name": "Authorization", "in": "header"}, r["params"])
 
 
+OKHTTP = '''class Api {
+    Object token(String code) {
+        FormBody.Builder builder = new FormBody.Builder(0);
+        builder.add("grant_type", "authorization_code");
+        builder.add("code", code);
+        FormBody formBody = new FormBody(builder.names, builder.values);
+        Request.Builder builder2 = new Request.Builder();
+        builder2.url(this.base + "/oauth/token");
+        builder2.method("POST", formBody);
+        builder2.header("Accept", "application/json");
+        return new Request(builder2);
+    }
+    Object reverse(double lat) {
+        String str = this.env.getUrl() + "/reverse?format=geocodejson&lat=" + lat;
+        Request.Builder builder = new Request.Builder();
+        builder.get();
+        builder.url(str);
+        return new Request(builder);
+    }
+    Object chained(String id, RequestBody body) {
+        HttpUrl u = this.root.newBuilder().addPathSegments("api/v2/items").addPathSegment("batch").addQueryParameter("dry_run", "1").build();
+        return new Request.Builder().url(u).put(RequestBody.create(JSON, id)).build();
+    }
+    Object runtimeOnly(String url) {
+        return new Request.Builder().url(url).build();
+    }
+    void notOkHttp(Object a, Object b) {
+        Request.Builder builder = new Request.Builder();
+        builder.url = a;
+        builder.method = b;
+    }
+}'''
+
+
+class TestOkHttp(unittest.TestCase):
+    def setUp(self):
+        self.reqs = {(r["method"], r["path"]): r for r in rx.extract_requests(OKHTTP, "a/Api.java")}
+
+    def test_form_body_declared_before_builder(self):
+        r = self.reqs[("POST", "/oauth/token")]
+        self.assertEqual([(p["name"], p["in"]) for p in r["params"]],
+                         [("grant_type", "form"), ("code", "form"), ("Accept", "header")])
+        self.assertIsNone(r["body"])
+        self.assertEqual(r["source"], "OkHttp")
+
+    def test_url_variable_resolved_from_assignment(self):
+        r = self.reqs[("GET", "/reverse")]
+        self.assertEqual([(p["name"], p["in"]) for p in r["params"]], [("format", "query"), ("lat", "query")])
+
+    def test_path_segments_query_and_json_body(self):
+        r = self.reqs[("PUT", "/api/v2/items/batch")]
+        self.assertEqual(r["params"], [{"name": "dry_run", "in": "query"}])
+        self.assertEqual(r["body"], "json")
+
+    def test_runtime_url_and_renamed_field_class_are_skipped(self):
+        self.assertEqual(len(self.reqs), 3)
+
+
 class TestMerge(unittest.TestCase):
     def test_same_endpoint_in_two_files(self):
         a = rx.extract_requests('new HttpPost(b + "/login");\nnew BasicNameValuePair("username", u);', "A.java")

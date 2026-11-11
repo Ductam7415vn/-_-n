@@ -7,6 +7,9 @@ Hỗ trợ:
     Các lời tạo HttpX liền nhau (không có tham số xen giữa) dùng chung một danh sách tham số, như
     `/login` và `/devlogin` của InsecureBankv2.
   * Retrofit: `@POST("path")` + tham số `@Field`, `@Query`, `@Path`, `@Header`, `@Part`, `@Body` trên chữ ký hàm.
+  * OkHttp: `new Request.Builder()` có lời gọi `.url(...)` — đường dẫn lấy từ chuỗi literal hoặc `addPathSegment(s)` trong
+    đối số, hay trong phép gán gần nhất của biến được truyền vào; tham số từ `addQueryParameter` của cùng biểu thức,
+    `FormBody`/`MultipartBody` và `header`. URL chỉ biết lúc chạy (biến không có literal) thì bỏ qua.
 
 Kết quả dùng để dẫn đường cho quét động (dynamic_scan.auto_requests); giá trị tham số không trích được từ mã
 tĩnh nên chỉ có tên.
@@ -24,6 +27,19 @@ RETROFIT_PARAM = re.compile(r'@(?:retrofit2\.http\.)?(Field|Query|Path|Header|Pa
 RETROFIT_BODY = re.compile(r'@(?:retrofit2\.http\.)?Body\b')
 PARAM_KIND = {"Field": "form", "Query": "query", "Path": "path", "Header": "header", "Part": "multipart"}
 PAIR_WINDOW = 60
+OKHTTP_CTOR = re.compile(r'new\s+(?:okhttp3\.)?Request\.Builder\s*\(\s*\)')
+OKHTTP_URL = re.compile(r'\.url\(')
+OKHTTP_VERB = re.compile(r'\.(post|put|delete|patch|head)\(')
+OKHTTP_METHOD = re.compile(r'\.method\(\s*"([A-Za-z]+)"')
+OKHTTP_FORM = re.compile(r'\.(?:add|addEncoded)\(\s*"([^"\\]+)"')
+OKHTTP_PART = re.compile(r'\.addFormDataPart\(\s*"([^"\\]+)"')
+OKHTTP_QUERY = re.compile(r'\.(?:add|addEncoded|set)QueryParameter\(\s*"([^"\\]+)"')
+OKHTTP_SEGMENT = re.compile(r'\.addPathSegments?\(\s*"([^"\\]+)"')
+OKHTTP_HEADER = re.compile(r'\.(?:header|addHeader)\(\s*"([^"\\]+)"')
+OKHTTP_JSON = re.compile(r'application/json|toRequestBody|RequestBody\.create|RequestBody\.Companion')
+IDENT = re.compile(r'^[A-Za-z_$][\w$]*$')
+OKHTTP_END = re.compile(r'\.build\(\)|new\s+(?:okhttp3\.)?Request\(')
+OKHTTP_WINDOW = 25
 
 
 def _ctor_args(line: str, start: int) -> str:
@@ -111,8 +127,62 @@ def extract_retrofit(lines: list[str], loc: str) -> list[dict]:
     return reqs
 
 
+def _assigned_expr(name: str, lines: list[str]) -> str:
+    """Vế phải của phép gán gần nhất `name = ...` (duyệt ngược từ cuối danh sách dòng); rỗng nếu không thấy."""
+    assign = re.compile(r'\b' + re.escape(name) + r'\s*=(?!=)(.*)')
+    for ln in reversed(lines):
+        m = assign.search(ln)
+        if m:
+            return m.group(1)
+    return ""
+
+
+def extract_okhttp(lines: list[str], loc: str) -> list[dict]:
+    starts = [i for i, ln in enumerate(lines) if OKHTTP_CTOR.search(ln)]
+    reqs = []
+    for n, i in enumerate(starts):
+        lo = max(0, i - OKHTTP_WINDOW, starts[n - 1] + 1 if n else 0)
+        hi = min(len(lines), i + OKHTTP_WINDOW, starts[n + 1] if n + 1 < len(starts) else len(lines))
+        for j in range(i, hi):
+            tail = lines[j][OKHTTP_CTOR.search(lines[j]).end():] if j == i else lines[j]
+            if OKHTTP_END.search(tail):
+                hi = j + 1
+                break
+        after = "\n".join(lines[i:hi])
+        both = "\n".join(lines[lo:hi])
+        m = OKHTTP_URL.search(after)
+        if not m:
+            continue
+        arg = _ctor_args(after, m.end()).strip()
+        if IDENT.match(arg):
+            arg = _assigned_expr(arg, lines[lo:i + after[:m.start()].count("\n") + 1])
+        found = path_from_args(arg)
+        segs = OKHTTP_SEGMENT.findall(arg)
+        if not found and segs:
+            found = ("/" + "/".join(s.strip("/") for s in segs), [])
+        if not found:
+            continue
+        path, qnames = found
+        mm, vm = OKHTTP_METHOD.search(after), OKHTTP_VERB.search(after)
+        method = mm.group(1).upper() if mm else vm.group(1).upper() if vm else "GET"
+        params = [{"name": q, "in": "query"} for q in qnames + OKHTTP_QUERY.findall(arg)]
+        if "FormBody" in both:
+            kind = "query" if method in ("GET", "DELETE", "HEAD") else "form"
+            params += [{"name": f, "in": kind} for f in OKHTTP_FORM.findall(both)]
+        params += [{"name": f, "in": "multipart"} for f in OKHTTP_PART.findall(both)]
+        params += [{"name": h, "in": "header"} for h in OKHTTP_HEADER.findall(after)]
+        uniq = []
+        for p in params:
+            if p not in uniq:
+                uniq.append(p)
+        has_json = method in ("POST", "PUT", "PATCH") and "FormBody" not in both and OKHTTP_JSON.search(both)
+        reqs.append({"method": method, "path": path, "params": uniq, "body": "json" if has_json else None,
+                     "source": "OkHttp", "location": f"{loc}:{i + 1}"})
+    return reqs
+
+
 def extract_requests(text: str, loc: str) -> list[dict]:
-    if "Http" not in text and "@" not in text:
+    if "Http" not in text and "@" not in text and "Request.Builder" not in text:
         return []
     lines = text.splitlines()
     out = []
@@ -120,6 +190,8 @@ def extract_requests(text: str, loc: str) -> list[dict]:
         out += extract_httpclient(lines, loc)
     if RETROFIT_VERB.search(text):
         out += extract_retrofit(lines, loc)
+    if "Request.Builder" in text:
+        out += extract_okhttp(lines, loc)
     return out
 
 
