@@ -9,8 +9,9 @@ Khi muốn chạy vòng lặp tự động xây–đo–cải thiện: đọc `d
 ## 1. Một câu tóm tắt
 
 Đồ án đã chuyển từ *"nghiên cứu so sánh công cụ"* sang *"xây một công cụ phát hiện lỗ hổng
-Android/API thật, có output dùng được"*, tên `apiscan`. Nền tảng đã có hai script chạy thật
-(`static_scan.py`, `pipeline.py`) và hai bộ số liệu thật (InsecureBankv2, NewPipe).
+Android/API thật, có output dùng được"*, tên `apiscan`. Tính đến 2026-11-10 công cụ đã đóng gói
+(`pip install 04_code` → lệnh `apiscan` 1.0.0, 4 lệnh `scan`/`batch`/`baseline`/`dynamic`), M1–M5 xong; số liệu
+mới nhất xem `CLAUDE.md` mục "Mục tiêu đo được" và `docs/PROGRESS.md`.
 
 ## 2. Vì sao đổi hướng (bối cảnh để tự tin trả lời hội đồng)
 
@@ -27,12 +28,10 @@ Android/API thật, có output dùng được"*, tên `apiscan`. Nền tảng đ
   (khoá cứng, IV tĩnh, mã hoá yếu, cleartext, exported, allowBackup, debuggable, log nhạy cảm, bộ
   nhớ ngoài, WebView, endpoint ẩn), gắn nhãn OWASP Mobile 2024, trích bản đồ endpoint. Xuất JSON+HTML.
   CHỈ ĐỌC FILE, không chạm mạng.
-- ⚠️ `pipeline.py`, `README_pipeline.md`, `pipeline_demo_report.html` **không còn trên máy** (kiểm
-  2026-10-03) — mô tả dưới là của bản cũ, cần tìm lại hoặc viết lại.
-- `pipeline.py` — tích hợp MobSF (REST) + OWASP ZAP (REST), gộp finding, gắn nhãn OWASP, xuất báo
-  cáo HTML hợp nhất. Có chế độ `--*-json` để gộp offline. Đã test dữ liệu mẫu.
-- `README_pipeline.md` — hướng dẫn chạy pipeline.
-- `pipeline_demo_report.html` — báo cáo mẫu.
+- `apiscan.py` — CLI hợp nhất (`scan`, `batch`, `baseline`, `dynamic`); `apiscan_config.py` — YAML + suppression.
+- `dynamic_scan.py` — quét động ZAP dẫn đường bằng bản đồ endpoint, gộp tĩnh + động (+ MobSF), cổng an toàn chỉ
+  loopback/mạng riêng. Thay `pipeline.py` bản cũ (đã mất từ 2026-10-03, không cần tìm lại).
+- `request_extract.py` — trích phương thức + tham số endpoint (HttpClient, Retrofit) làm yêu cầu mẫu cho ZAP.
 
 **Kết quả thật (`03_benchmark/ket-qua-test/`):**
 - `static_findings.md` — finding tĩnh JADX/apktool trên InsecureBankv2 (kèm tệp:dòng).
@@ -72,10 +71,9 @@ Các FP điển hình trên NewPipe (dùng để viết luật lọc ở M1/M2):
 
 ## 5. Việc tiếp theo (ưu tiên)
 
-1. ~~Trao đổi với thầy Phạm Duy Trung~~ — ✅ thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04). Còn: cập nhật đề cương cho khớp.
-2. **M1**: hợp nhất 2 script thành CLI `apiscan` + viết luật lọc 4 loại FP ở trên. Giữ recall 100%
-   trên InsecureBankv2 (có test tự động trong `docs/LOOP_BRIEF.md`).
-3. Theo `docs/ROADMAP_TOOL.md` các mốc M2–M5.
+1. ✅ GVHD cho phép đổi trọng tâm (2026-10-04), đề cương đã cập nhật (cf8da06).
+2. ✅ M1–M5 xong (2026-11-10). Việc còn mở: danh sách "Việc tiếp theo" cuối `docs/PROGRESS.md`
+   (người gán nhãn thứ hai, precision holdout < 50%, OkHttp, Burp/Frida, CFG-EXPORT v2).
 
 ## 5b. Chạy công cụ (2026-10-04)
 

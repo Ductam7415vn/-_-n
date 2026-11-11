@@ -17,7 +17,7 @@ benchmark tĩnh.
 
 ## Các mốc (milestones)
 
-### M1 — Hợp nhất CLI + lọc false positive đã biết  (✅ 2026-10-04 phần tĩnh; `dynamic`/`batch` chưa có)
+### M1 — Hợp nhất CLI + lọc false positive đã biết  (✅ 2026-10-04 phần tĩnh; `batch` + `dynamic` ✅ 2026-11-08)
 - Gộp `static_scan.py` + `pipeline.py` dưới một lệnh `apiscan` (subcommand `scan`, `dynamic`, `batch`).
 - Tự chạy apktool + JADX bên trong (hiện đang phải giải nén thủ công trước).
 - Viết luật lọc 4 loại FP phát hiện trên NewPipe:
@@ -38,7 +38,7 @@ benchmark tĩnh.
 - `apiscan batch dir/*.apk` → quét nhiều app, xuất một dashboard HTML tổng hợp (bảng + biểu đồ).
 - Dùng để chạy trên ~20 app mã nguồn mở, ra thống kê "x% app có cấu hình Y".
 
-### M4 — Tích hợp động (chỉ app có phép)  (🔶 2026-11-08: `apiscan dynamic` có, chưa chạy ZAP thật)
+### M4 — Tích hợp động (chỉ app có phép)  (✅ 2026-11-08: `apiscan dynamic` chạy ZAP thật trên backend InsecureBankv2; còn OkHttp, Burp/Frida)
 - `apiscan dynamic --apk ... --target ...` gọi pipeline MobSF + ZAP, hợp nhất với kết quả tĩnh.
 - Dùng bản đồ endpoint từ phân tích tĩnh để **dẫn đường cho ZAP** (ZAP vốn yếu khi tự dò app di động).
 - Chỉ dùng trên InsecureBankv2 hoặc app BetaSoft (có phép).
@@ -57,7 +57,7 @@ benchmark tĩnh.
 | Precision trên NewPipe (nhãn gán tay) | 33,3% (1/3) — baseline M0: 5,3% (1/19) | ≥ 50% |
 | Precision gộp 3 app thật (NewPipe, Tusky, K-9) | 35,7% (5/14) — khi mới thêm 2 app: 17,2% (5/29) | ≥ 50% |
 | Số app thật đã chạy | 11 (… + DAVx5, Feeder + holdout 5: Aegis, RedReader) | ≥ 3 |
-| **Precision holdout** (app chưa dùng để chỉnh luật) | đợt 9 (Termux, Catima): **14,3% (1/7)**, ≥ medium 25%, high 1/1 — đợt 8 (Briar, MMEX): 25,0% (4/16) — đợt 7: 2,8%, đợt 6: 3,7%, đợt 5: 31,8%, đợt 4: 40,0%, đợt 3: 15,3%, đợt 2: 5,3% | ≥ 50% |
+| **Precision holdout** (app chưa dùng để chỉnh luật) | đợt 10 (Organic Maps, Etar, FlorisBoard, OpenTracks): **11,8% (2/17)**, ≥ medium 15,4% — đợt 9 (Termux, Catima): 14,3% (1/7), ≥ medium 25%, high 1/1 — đợt 8 (Briar, MMEX): 25,0% (4/16) — đợt 7: 2,8%, đợt 6: 3,7%, đợt 5: 31,8%, đợt 4: 40,0%, đợt 3: 15,3%, đợt 2: 5,3% | ≥ 50% |
 | Precision gộp 9 app thật (tập phát triển) | 41,8% (38/91) | ≥ 50% |
 | Một lệnh ra báo cáo | có: `apiscan.py scan app.apk` (tự giải nén, tự suy phạm vi) | có |
 | Điểm tin cậy | theo từng cảnh báo — 15 app: high 80,0%, ≥ medium 42,0%, low 1,9%; holdout 7: ≥ medium 7,1%, low 0/65 TP | có |
