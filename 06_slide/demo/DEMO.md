@@ -20,13 +20,24 @@ InsecureBankv2 13–19 s, NewPipe 25–45 s. Khi đã có cache: dưới 1 s.
 | 4 | Cuộn xuống bản đồ endpoint và bảng yêu cầu HTTP | "Công cụ trích được 6 endpoint và 5 yêu cầu POST kèm tên tham số — đây là đầu vào cho phần quét động bằng ZAP." |
 | 5 | (Nếu còn thời gian) `bash 06_slide/demo/demo.sh --newpipe` | "Trên app thật NewPipe, ở ngưỡng ≥ medium chỉ còn 1 cảnh báo cần đọc, cùng 145 endpoint để kiểm thử tiếp." |
 
-### Cách demo bằng giao diện web (thay cho Terminal)
+### Cách demo bằng giao diện web (thay cho Terminal, khoảng 5 phút)
 
-1. Trước giờ bảo vệ: `python3 04_code/scripts/apiscan.py ui`, quét InsecureBankv2 một lần ở tab "Quét 1 APK" để có cache.
-2. Lúc demo: tab "Quét 1 APK" → "Chọn…" tới `04_code/target-app/InsecureBankv2.apk` → ngưỡng medium → **Chạy**. Nhật ký
-   chạy trực tiếp; xong thì kết quả hiện ngay bên phải.
-3. Chỉ vào thống kê theo luật/OWASP, lọc bảng cảnh báo theo "high", rồi cuộn tới endpoint và yêu cầu HTTP.
-4. (Tuỳ chọn) tab "Quét hàng loạt" hoặc "Lịch sử" → mở lần quét NewPipe đã chạy trước.
+Chuẩn bị: `python3 04_code/scripts/apiscan.py ui --port 8766` (cổng 8765 trùng trang BOARD), chạy thử cả 6 bước một lần
+để có cache. Ở mọi ô chọn tệp, điền "Thư mục làm việc" = `/Volumes/BetaSoft/apiscan-work` để dùng lại cache giải nén.
+Chạy thử 2026-11-11: mỗi bước xong trong 1–5 giây khi đã có cache.
+
+| Bước | Tab · thao tác | Thấy gì | Nói gì |
+|---|---|---|---|
+| 1 | **Quét 1 APK** → `InsecureBankv2.apk`, ngưỡng medium → Chạy | 22 cảnh báo (high 8, medium 14), 6 endpoint, 5 yêu cầu POST | "Một thao tác từ APK tới báo cáo; đủ 6/6 lỗ hổng tĩnh của đáp án ở ngưỡng khuyến nghị." Lọc bảng theo high, chỉ CRY-KEYHARD. |
+| 2 | **Quét 1 APK** → `org.schabi.newpipe_1015.apk`, medium | 1 cảnh báo, 145 endpoint | "App thật: ở ngưỡng khuyến nghị chỉ còn 1 cảnh báo phải đọc, nhưng có bản đồ 145 endpoint." |
+| 3 | **Quét hàng loạt** → 5 APK (InsecureBankv2, NewPipe, Tusky, DAVx⁵, Wikipedia), medium | Bảng tổng hợp; bấm "xem" ở DAVx⁵ | "Quét nhiều app một lần, so nhanh app nào nhiều rủi ro." DAVx⁵: 6 cảnh báo, 13 thành phần bề mặt tiếp nhận. |
+| 4 | **Baseline** → chọn báo cáo của bước 1 → Chạy | `apiscan.yml` 21 mục (2 cảnh báo cùng mã được gộp) | "Đánh dấu mọi cảnh báo đã rà để lần sau chỉ thấy cảnh báo mới." |
+| 5 | **Quét 1 APK** → `InsecureBankv2.apk`, ngưỡng low, Tệp cấu hình = đường dẫn `apiscan.yml` của bước 4 | 2 cảnh báo mới (STO-EXT, WEB-JS tầng low), 22 đã bỏ qua kèm lý do | "Hạ ngưỡng xuống low thì chỉ hiện đúng 2 cảnh báo chưa rà — đây là cách dùng trong quy trình liên tục." |
+| 6 | **Quét động** → báo cáo bước 1, đích `http://127.0.0.1:8888`, Cảnh báo ZAP đã xuất = `06_slide/demo/zap_alerts.json` | 27 cảnh báo ZAP, 2 XSS phản xạ `/login`, `/devlogin` | "Bản đồ endpoint dẫn đường cho ZAP. Ở đây phát lại kết quả ZAP thật đo ngày 08/11; đổi đích sang địa chỉ công cộng thì bị chặn nếu thiếu văn bản cho phép." |
+
+Ghi chú bước 6: tệp `zap_alerts.json` tạo từ `03_benchmark/ket-qua-test/dynamic_ib/merged.json` (trường `zap_raw`),
+không gọi ZAP nên không cần Docker. Muốn chạy ZAP thật thì dựng `ib-backend` + `zap` theo
+`03_benchmark/ket-qua-test/dynamic_ib/KET_QUA.md`, bỏ trống ô cảnh báo ZAP đã xuất và điền khoá API của ZAP.
 
 ## Khi có sự cố
 
