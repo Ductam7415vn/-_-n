@@ -96,6 +96,44 @@ class TestUi(unittest.TestCase):
         self.assertEqual(status, 404)
         self.assertTrue(json.loads(self.req("DELETE", f"/api/jobs/{jid}")[1])["ok"])
 
+    def test_source_triage_and_export(self):
+        m = self.srv.RequestHandlerClass.manager
+        jid = "20990101-000000-abcdef"
+        out = m.out_dir(jid)
+        os.makedirs(out)
+        with open(os.path.join(out, "report.json"), "w", encoding="utf-8") as f:
+            json.dump(REPORT, f)
+        sources = os.path.join(m.work_dir, "0" * 16)
+        os.makedirs(os.path.join(sources, "apktool"))
+        with open(os.path.join(sources, "apktool", "AndroidManifest.xml"), "w", encoding="utf-8") as f:
+            f.write("\n".join(f"line {n}" for n in range(1, 41)))
+        m.jobs[jid] = {"id": jid, "command": "scan", "params": {}, "argv": ["scan", "x.apk", "-o", out],
+                       "status": "done", "created": "", "finished": "", "returncode": 0}
+        status, data = self.req("GET", f"/api/jobs/{jid}/source?loc=AndroidManifest.xml:3")
+        self.assertEqual(status, 200)
+        src = json.loads(data)
+        self.assertEqual((src["line"], src["start"], src["lines"][2]), (3, 1, "line 3"))
+        status, _ = self.req("GET", f"/api/jobs/{jid}/source?loc=../../../etc/passwd:1")
+        self.assertEqual(status, 400)
+        status, _ = self.req("GET", f"/api/jobs/{jid}/source?report=../job.json&loc=AndroidManifest.xml:3")
+        self.assertEqual(status, 400)
+        issue = REPORT["issues"][0]
+        key = issue["fingerprint"] + "|" + issue["location"]
+        status, data = self.req("PUT", f"/api/jobs/{jid}/triage",
+                                {"key": key, "status": "fp", "note": "bản debug", "issue": issue})
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(data)[key]["status"], "fp")
+        status, _ = self.req("PUT", f"/api/jobs/{jid}/triage", {"key": key, "status": "maybe", "issue": issue})
+        self.assertEqual(status, 400)
+        status, yml = self.req("GET", f"/api/jobs/{jid}/export?kind=yml")
+        self.assertIn(b"id: abcdef123456", yml)
+        self.assertIn("bản debug".encode(), yml)
+        status, labels = self.req("GET", f"/api/jobs/{jid}/export?kind=labels")
+        lab = json.loads(labels)["labels"]
+        self.assertEqual((lab[0]["label"], lab[0]["file"]), ("FP", "AndroidManifest.xml"))
+        self.req("PUT", f"/api/jobs/{jid}/triage", {"key": key, "status": "", "issue": issue})
+        self.assertEqual(json.loads(self.req("GET", f"/api/jobs/{jid}/triage")[1])["report.json"], {})
+
 
 if __name__ == "__main__":
     unittest.main()

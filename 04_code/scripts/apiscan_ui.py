@@ -237,6 +237,108 @@ class JobManager:
                                   "label": f"{job['id']} · {os.path.relpath(root, out)}"})
         return found
 
+    def report_file(self, jid: str, rel: str) -> str:
+        base = os.path.realpath(self.out_dir(jid))
+        path = os.path.realpath(os.path.join(base, rel or "report.json"))
+        if jid not in self.jobs or not path.startswith(base + os.sep) or os.path.basename(path) != "report.json" \
+                or not os.path.isfile(path):
+            raise JobError("không có report.json này")
+        return path
+
+    def source(self, jid: str, rel: str, location: str, context: int = 12) -> dict:
+        """Đoạn mã dịch ngược (JADX) hoặc tệp đã giải nén (apktool) quanh vị trí `tệp:dòng` của một cảnh báo."""
+        with open(self.report_file(jid, rel), encoding="utf-8") as f:
+            sha = json.load(f)["meta"].get("apk_sha256", "")[:16]
+        argv = self.jobs[jid]["argv"]
+        work = argv[argv.index("--work-dir") + 1] if "--work-dir" in argv else self.work_dir
+        root = os.path.realpath(os.path.join(work, sha))
+        name, _, line = location.rpartition(":")
+        if not line.isdigit():
+            name, line = location, "0"
+        for sub in ("jadx/sources", "apktool"):
+            path = os.path.realpath(os.path.join(root, sub, name))
+            if path.startswith(root + os.sep) and os.path.isfile(path):
+                break
+        else:
+            raise JobError(f"không tìm thấy tệp nguồn {name} (đã xoá cache giải nén?)")
+        with open(path, encoding="utf-8", errors="replace") as f:
+            lines = f.read().splitlines()
+        target = int(line)
+        lo = max(1, target - context) if target else 1
+        hi = min(len(lines), target + context) if target else min(len(lines), 60)
+        return {"file": os.path.relpath(path, root), "line": target, "start": lo,
+                "lines": [x[:400] for x in lines[lo - 1:hi]], "total": len(lines)}
+
+    def _triage_path(self, jid: str) -> str:
+        return os.path.join(self.jobs_dir, jid, "triage.json")
+
+    def triage(self, jid: str) -> dict:
+        if jid not in self.jobs:
+            raise JobError("không có lần chạy này")
+        try:
+            with open(self._triage_path(jid), encoding="utf-8") as f:
+                return json.load(f)
+        except (OSError, json.JSONDecodeError):
+            return {}
+
+    def set_triage(self, jid: str, body: dict) -> dict:
+        rel = str(body.get("report") or "report.json")
+        self.report_file(jid, rel)
+        key, status = str(body.get("key") or ""), str(body.get("status") or "")
+        if not key or status not in TRIAGE_STATUS:
+            raise JobError("thiếu khoá cảnh báo hoặc trạng thái không hợp lệ")
+        issue = body.get("issue") or {}
+        with self.lock:
+            data = self.triage(jid)
+            entries = data.setdefault(rel, {})
+            if status == "":
+                entries.pop(key, None)
+            else:
+                entries[key] = {"status": status, "note": str(body.get("note") or "")[:2000], "updated": _now(),
+                                **{k: str(issue.get(k) or "") for k in ("rule_id", "location", "evidence",
+                                                                        "fingerprint", "confidence")}}
+            with open(self._triage_path(jid), "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=1)
+        return entries
+
+    def export(self, jid: str, rel: str, kind: str) -> tuple[str, str]:
+        """Xuất kết quả rà soát: 'yml' = apiscan.yml bỏ qua các mục Báo nhầm; 'labels' = tệp nhãn kiểu ground-truth."""
+        with open(self.report_file(jid, rel), encoding="utf-8") as f:
+            meta = json.load(f)["meta"]
+        entries = self.triage(jid).get(rel or "report.json", {})
+        if kind == "yml":
+            lines = [f"# Bỏ qua các cảnh báo đã rà soát là báo nhầm — {meta.get('app', '?')}",
+                     f"# SHA-256: {meta.get('apk_sha256', '?')}  xuất lúc {_now()}", "suppress:"]
+            seen = set()
+            for e in entries.values():
+                if e["status"] != "fp" or e["fingerprint"] in seen:
+                    continue
+                seen.add(e["fingerprint"])
+                reason = e["note"] or "báo nhầm (rà soát trên apiscan ui)"
+                lines.append(f"  - id: {e['fingerprint']}  # {e['rule_id']} {e['location']}")
+                lines.append(f"    reason: {json.dumps(reason, ensure_ascii=False)}")
+            if not seen:
+                lines[-1] = "suppress: []"
+            return "apiscan.yml", "\n".join(lines) + "\n"
+        if kind == "labels":
+            labels = []
+            for e in entries.values():
+                if e["status"] not in ("tp", "fp"):
+                    continue
+                name, _, line = e["location"].rpartition(":")
+                labels.append({"rule_id": e["rule_id"], "file": name if line.isdigit() else e["location"],
+                               "evidence": e["evidence"], "label": "TP" if e["status"] == "tp" else "FP",
+                               "reason": e["note"]})
+            doc = {"app": meta.get("app"), "apk_sha256": meta.get("apk_sha256"),
+                   "labeled_on": datetime.date.today().isoformat(), "labeled_from": "apiscan ui",
+                   "definition": "TP = cảnh báo chỉ đúng một điểm yếu bảo mật có thật; FP = không phải lỗ hổng.",
+                   "labels": labels}
+            return f"{meta.get('app', 'app')}_labels.json", json.dumps(doc, ensure_ascii=False, indent=1) + "\n"
+        raise JobError("kiểu xuất không hỗ trợ")
+
+
+TRIAGE_STATUS = ("", "tp", "fp", "unsure")
+
 
 def browse(path: str) -> dict:
     path = os.path.abspath(os.path.expanduser(path or "~"))
@@ -325,6 +427,23 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json({"ok": m.delete(api[1])})
             if method == "PUT" and api == ["upload"]:
                 return self._upload(q.get("name", "upload.bin"))
+            if len(api) == 3 and api[0] == "jobs" and api[2] == "source" and method == "GET":
+                return self._json(m.source(api[1], q.get("report", "report.json"), q.get("loc", "")))
+            if len(api) == 3 and api[0] == "jobs" and api[2] == "triage":
+                if method == "GET":
+                    return self._json(m.triage(api[1]))
+                if method == "PUT":
+                    return self._json(m.set_triage(api[1], self._body_json()))
+            if len(api) == 3 and api[0] == "jobs" and api[2] == "export" and method == "GET":
+                name, text = m.export(api[1], q.get("report", "report.json"), q.get("kind", ""))
+                body = text.encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/plain; charset=utf-8")
+                self.send_header("Content-Disposition", f"attachment; filename=\"{SAFE_NAME.sub('_', name)}\"")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return None
             return self._error(404, "không có API này")
         except JobError as exc:
             return self._error(HTTPStatus.BAD_REQUEST, str(exc))
@@ -436,6 +555,11 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:12px;overflow-wrap:anywh
 #browser div{padding:2px 6px;cursor:pointer}#browser div:hover{background:#e6eefc}
 .err{color:#b91c1c;margin-top:6px}
 a{color:#1d4ed8}
+.t-tp{background:#fecaca}.t-fp{background:#d1fae5}.t-unsure{background:#e9d5ff}
+.srcrow td{background:#fafafa;padding:0}.src{margin:0;max-height:360px;background:#0f172a;color:#e2e8f0}
+.src .hl{background:#854d0e;color:#fff;display:block}
+.tri select{width:auto;padding:2px}.tri input{margin-top:4px;padding:3px;font-size:12px}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;background:#f0f4ff;border:1px solid #c7d2fe;padding:8px;border-radius:4px;margin:6px 0}
 </style></head><body>
 <header><b>apiscan</b><nav id="tabs"></nav><span class="hint" style="color:#cbd5e1">chỉ chạy trên máy này · phân tích tĩnh chỉ đọc APK</span></header>
 <main>
@@ -522,7 +646,7 @@ async function showJob(id){clearTimeout(timer);current=id;if(location.hash!=='#j
  h+='<div id="view"></div>';$('#detail').innerHTML=h;const lg=$('#log');lg.scrollTop=lg.scrollHeight;
  if(j.status==='running'){timer=setTimeout(()=>showJob(id),1500);return;}
  if(j.status!=='done')return;
- if(j.command==='scan'&&j.files.includes('report.json'))renderReport(await api(f('report.json')),f('report.html'));
+ if(j.command==='scan'&&j.files.includes('report.json'))renderReport(await api(f('report.json')),f('report.html'),'#view',{job:id,rel:'report.json'});
  if(j.command==='batch'&&j.files.includes('summary.json'))renderBatch(await api(f('summary.json')),id,f);
  if(j.command==='baseline'&&j.files.includes('apiscan.yml')){const t=await (await fetch(f('apiscan.yml'))).text();
   $('#view').innerHTML=`<h3>apiscan.yml</h3><p class="hint">Dùng đường dẫn sau làm "Tệp cấu hình YAML" khi quét lại: <code>${esc(j.out_dir+'/apiscan.yml')}</code></p><pre>${esc(t)}</pre>`;}
@@ -531,22 +655,47 @@ async function showJob(id){clearTimeout(timer);current=id;if(location.hash!=='#j
 const count=(xs,k)=>xs.reduce((m,x)=>(m[x[k]]=(m[x[k]]||0)+1,m),{});
 const chips=o=>`<div class="chips">${Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span>${esc(k==='null'||k==='undefined'||k===''?'—':k)}: <b>${v}</b></span>`).join('')}</div>`;
 
-function renderReport(r,htmlUrl,into='#view'){const m=r.meta||{},is=r.issues||[];
+async function renderReport(r,htmlUrl,into='#view',ctx=null){const m=r.meta||{},is=r.issues||[];
  let h=`<h3>Báo cáo: ${esc(m.app)}</h3><p class="hint">APK <code>${esc(m.apk)}</code> · SHA-256 <code>${esc((m.apk_sha256||'').slice(0,16))}…</code> · phạm vi mã <code>${esc((m.scope||[]).join(', '))}</code> · ${esc(m.time)}${m.min_confidence?' · ngưỡng ≥ '+esc(m.min_confidence):''}${m.export_rules?' · CFG-EXPORT '+esc(m.export_rules):''}</p>
  ${htmlUrl?`<p><a href="${htmlUrl}" target="_blank" rel="noopener">Mở báo cáo HTML đầy đủ ↗</a></p>`:''}
  <p><b>${is.length}</b> cảnh báo · ${(r.endpoints||[]).length} endpoint · ${(r.requests||[]).length} yêu cầu HTTP · ${(r.attack_surface||[]).length} thành phần bề mặt tiếp nhận · ${(r.suppressed||[]).length} đã bỏ qua</p>
  <b>Theo độ tin cậy</b>${chips(count(is,'confidence'))}<b>Theo mức nghiêm trọng</b>${chips(count(is,'severity'))}<b>Theo OWASP Mobile 2024</b>${chips(count(is,'owasp'))}<b>Theo luật</b>${chips(count(is,'rule_id'))}
- <h3>Cảnh báo</h3><div class="row"><select id="fconf"><option value="">mọi tầng tin cậy</option><option>high</option><option>medium</option><option>low</option></select>
- <select id="frule"><option value="">mọi luật</option>${Object.keys(count(is,'rule_id')).sort().map(x=>`<option>${esc(x)}</option>`).join('')}</select><input type="text" id="fq" placeholder="tìm trong vị trí / bằng chứng / ghi chú"></div>
+ <h3>Cảnh báo</h3>${ctx?'<div class="bar" id="tribar"></div>':''}<div class="row"><select id="fconf"><option value="">mọi tầng tin cậy</option><option>high</option><option>medium</option><option>low</option></select>
+ <select id="frule"><option value="">mọi luật</option>${Object.keys(count(is,'rule_id')).sort().map(x=>`<option>${esc(x)}</option>`).join('')}</select><input type="text" id="fq" placeholder="tìm trong vị trí / bằng chứng / ghi chú">${ctx?'<select id="ftri"><option value="">mọi kết quả rà soát</option><option value="none">chưa rà</option><option value="tp">lỗ hổng thật</option><option value="fp">báo nhầm</option><option value="unsure">chưa chắc</option></select>':''}</div>
  <div class="scroll"><table id="itab"></table></div>
  <h3>Endpoint (${(r.endpoints||[]).length})</h3><div class="scroll" style="max-height:220px"><table>${(r.endpoints||[]).map(e=>`<tr><td><code>${esc(e)}</code></td></tr>`).join('')}</table></div>
  <h3>Yêu cầu HTTP trích từ mã (${(r.requests||[]).length})</h3><div class="scroll" style="max-height:260px"><table><tr><th>Phương thức</th><th>Đường dẫn</th><th>Tham số</th><th>Nguồn</th><th>Vị trí</th></tr>${(r.requests||[]).map(q=>`<tr><td>${esc(q.method)}</td><td><code>${esc(q.path)}</code></td><td>${esc((q.params||[]).map(p=>p.name+':'+p.in).join(', '))}${q.body?' · body '+esc(q.body):''}</td><td>${esc(q.source)}</td><td><code>${esc((q.locations||[]).join(' '))}</code></td></tr>`).join('')}</table></div>
  <h3>Bề mặt tiếp nhận intent (${(r.attack_surface||[]).length})</h3><div class="scroll" style="max-height:260px"><table><tr><th>Thành phần</th><th>Loại</th><th>Exported</th><th>Action</th><th>Lý do</th></tr>${(r.attack_surface||[]).map(s=>`<tr><td><code>${esc(s.component)}</code></td><td>${esc(s.type)}</td><td>${esc(s.exported)}</td><td><code>${esc([...new Set(s.actions||[])].join(', '))}</code></td><td>${esc(s.reason)}</td></tr>`).join('')}</table></div>
  ${(r.suppressed||[]).length?`<h3>Đã bỏ qua theo cấu hình (${r.suppressed.length})</h3><div class="scroll" style="max-height:220px"><table><tr><th>Luật</th><th>Vị trí</th><th>Bằng chứng</th><th>Lý do bỏ qua</th></tr>${r.suppressed.map(s=>`<tr><td>${esc(s.rule_id)}</td><td><code>${esc(s.location)}</code></td><td><code>${esc(s.evidence)}</code></td><td>${esc(s.suppress_reason)}</td></tr>`).join('')}</table></div>`:''}`;
- $(into).innerHTML=h;const draw=()=>{const c=$('#fconf').value,ru=$('#frule').value,q=$('#fq').value.toLowerCase();
-  const rows=is.filter(i=>(!c||i.confidence===c)&&(!ru||i.rule_id===ru)&&(!q||(i.location+' '+i.evidence+' '+i.note+' '+i.title).toLowerCase().includes(q)));
-  $('#itab').innerHTML=`<tr><th>Tin cậy</th><th>Mức</th><th>Luật</th><th>OWASP</th><th>Vị trí</th><th>Bằng chứng</th><th>Ghi chú</th></tr>`+rows.map(i=>`<tr class="c-${esc(i.confidence)}"><td>${esc(i.confidence)}</td><td>${esc(i.severity)}</td><td title="${esc(i.title)}">${esc(i.rule_id)}</td><td>${esc(i.owasp)}</td><td><code>${esc(i.location)}</code></td><td><code>${esc(i.evidence)}</code></td><td>${esc(i.note)}</td></tr>`).join('')+(rows.length?'':'<tr><td colspan="7">Không có cảnh báo khớp bộ lọc.</td></tr>');};
- ['#fconf','#frule','#fq'].forEach(s=>$(s).oninput=draw);draw();}
+ $(into).innerHTML=h;
+ const T=ctx?((await api(`/api/jobs/${ctx.job}/triage`).catch(()=>({})))[ctx.rel]||{}):{};
+ const key=i=>i.fingerprint+'|'+i.location;
+ const TL={tp:'Lỗ hổng thật',fp:'Báo nhầm',unsure:'Chưa chắc'};
+ const bar=()=>{if(!ctx)return;const v=is.map(i=>(T[key(i)]||{}).status).filter(Boolean);const tp=v.filter(x=>x==='tp').length,fp=v.filter(x=>x==='fp').length,un=v.filter(x=>x==='unsure').length;
+  const q=`report=${encodeURIComponent(ctx.rel)}`;
+  $('#tribar').innerHTML=`<b>Rà soát: ${v.length}/${is.length}</b><span>Lỗ hổng thật <b>${tp}</b></span><span>Báo nhầm <b>${fp}</b></span><span>Chưa chắc <b>${un}</b></span>
+   <span>Precision tạm tính: <b>${tp+fp?(100*tp/(tp+fp)).toFixed(1)+'% ('+tp+'/'+(tp+fp)+')':'—'}</b></span>
+   <a href="/api/jobs/${ctx.job}/export?${q}&kind=yml">Tải apiscan.yml (bỏ qua các mục báo nhầm)</a><a href="/api/jobs/${ctx.job}/export?${q}&kind=labels">Tải tệp nhãn JSON</a>`;};
+ const save=async(i,status,note)=>{const k=key(i);
+  const res=await api(`/api/jobs/${ctx.job}/triage`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({report:ctx.rel,key:k,status,note,issue:i})});
+  for(const x in T)delete T[x];Object.assign(T,res);bar();};
+ const draw=()=>{const c=$('#fconf').value,ru=$('#frule').value,q=$('#fq').value.toLowerCase(),tr=ctx?$('#ftri').value:'';
+  const rows=is.filter(i=>(!c||i.confidence===c)&&(!ru||i.rule_id===ru)&&(!q||(i.location+' '+i.evidence+' '+i.note+' '+i.title).toLowerCase().includes(q))
+   &&(!tr||(tr==='none'?!T[key(i)]:(T[key(i)]||{}).status===tr)));
+  const cols=ctx?9:7;
+  $('#itab').innerHTML=`<tr>${ctx?'<th>Rà soát</th>':''}<th>Tin cậy</th><th>Mức</th><th>Luật</th><th>OWASP</th><th>Vị trí</th><th>Bằng chứng</th><th>Ghi chú</th>${ctx?'<th>Mã</th>':''}</tr>`+rows.map((i,n)=>{const t=T[key(i)]||{};
+   return `<tr class="${t.status?'t-'+t.status:'c-'+esc(i.confidence)}" data-n="${is.indexOf(i)}">${ctx?`<td class="tri"><select data-a="st"><option value="">— chưa rà —</option>${Object.entries(TL).map(([k,v])=>`<option value="${k}"${t.status===k?' selected':''}>${v}</option>`).join('')}</select><input type="text" data-a="note" placeholder="lý do / ghi chú" value="${esc(t.note||'')}"></td>`:''}
+   <td>${esc(i.confidence)}</td><td>${esc(i.severity)}</td><td title="${esc(i.title)}">${esc(i.rule_id)}</td><td>${esc(i.owasp)}</td><td><code>${esc(i.location)}</code></td><td><code>${esc(i.evidence)}</code></td><td>${esc(i.note)}</td>${ctx?'<td><button data-a="src">Xem mã</button></td>':''}</tr>`;}).join('')+(rows.length?'':`<tr><td colspan="${cols}">Không có cảnh báo khớp bộ lọc.</td></tr>`);
+  if(!ctx)return;
+  document.querySelectorAll('#itab tr[data-n]').forEach(tr=>{const i=is[tr.dataset.n];const st=tr.querySelector('[data-a=st]'),nt=tr.querySelector('[data-a=note]');
+   const upd=()=>save(i,st.value,nt.value).then(()=>{tr.className=st.value?'t-'+st.value:'c-'+i.confidence;}).catch(e=>alert('Lỗi lưu: '+e.message));
+   st.onchange=upd;nt.onchange=()=>{if(st.value)upd();};
+   tr.querySelector('[data-a=src]').onclick=async()=>{const nx=tr.nextElementSibling;if(nx&&nx.classList.contains('srcrow')){nx.remove();return;}
+    const row=document.createElement('tr');row.className='srcrow';row.innerHTML=`<td colspan="${cols}"><pre class="src">Đang tải…</pre></td>`;tr.after(row);
+    try{const d=await api(`/api/jobs/${ctx.job}/source?report=${encodeURIComponent(ctx.rel)}&loc=${encodeURIComponent(i.location)}`);
+     row.querySelector('pre').innerHTML=`<b>${esc(d.file)}</b> (${d.total} dòng)\n`+d.lines.map((l,k)=>{const no=d.start+k;const t=String(no).padStart(5)+'  '+esc(l);return no===d.line?`<span class="hl">${t}</span>`:t;}).join('\n');}
+    catch(e){row.querySelector('pre').textContent='Không đọc được mã: '+e.message;}};});};
+ ['#fconf','#frule','#fq'].concat(ctx?['#ftri']:[]).forEach(s=>$(s).oninput=draw);bar();draw();}
 
 function renderBatch(s,id,f){const apps=s.apps||[];
  $('#view').innerHTML=`<h3>Tổng hợp ${apps.length} APK</h3><p class="hint">${esc(s.meta&&s.meta.time)} · ngưỡng ${esc(s.meta&&s.meta.min_confidence)}</p>
@@ -555,7 +704,7 @@ function renderBatch(s,id,f){const apps=s.apps||[];
  ${apps.map((a,k)=>`<tr><td><b>${esc(a.app)}</b><br><span class="hint">${esc(a.apk)}</span></td><td>${esc(a.status)}${a.error?'<br>'+esc(a.error):''}</td><td>${esc(a.issues)}</td><td>${esc(a.conf_high)}/${esc(a.conf_medium)}/${esc(a.conf_low)}</td><td>${esc(a.sev_high)}</td><td>${esc(a.endpoints)}</td><td>${esc(a.attack_surface)}</td><td>${esc(a.suppressed)}</td><td>${esc(a.seconds)}</td>
  <td>${a.report?`<a href="#" data-k="${k}">xem</a> · <a href="${f(a.report)}" target="_blank" rel="noopener">HTML ↗</a>`:''}</td></tr>`).join('')}</table></div><div id="sub"></div>`;
  document.querySelectorAll('#view a[data-k]').forEach(el=>el.onclick=async e=>{e.preventDefault();const a=apps[el.dataset.k];
-  const rj=a.report.replace(/report\.html$/,'report.json');renderReport(await api(f(rj)),f(a.report),'#sub');$('#sub').scrollIntoView();});}
+  const rj=a.report.replace(/report\.html$/,'report.json');renderReport(await api(f(rj)),f(a.report),'#sub',{job:id,rel:rj});$('#sub').scrollIntoView();});}
 
 function renderDynamic(m,htmlUrl){const meta=m.meta||{},d=m.dynamic||[];
  $('#view').innerHTML=`<h3>Quét động: ${esc(meta.target)}</h3><p class="hint">${esc(meta.time)} · cho phép: ${esc(JSON.stringify(meta.authorization||{}))} · ${esc(meta.seeds)} URL dẫn đường · ${esc(meta.seed_requests)} yêu cầu mẫu</p>
