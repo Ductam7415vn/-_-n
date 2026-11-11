@@ -113,6 +113,10 @@ OKHTTP = '''class Api {
         HttpUrl u = this.root.newBuilder().addPathSegments("api/v2/items").addPathSegment("batch").addQueryParameter("dry_run", "1").build();
         return new Request.Builder().url(u).put(RequestBody.create(JSON, id)).build();
     }
+    void add(String key, Object proxy) {
+        HttpUrl httpUrlBuild = getHttpUrl(proxy).newBuilder().addPathSegment("add").build();
+        Response r = factory(httpUrlBuild.url(), proxy).newCall(new Request.Builder().url(httpUrlBuild).post(new FormBody.Builder().add("keytext", key).build()).build()).execute();
+    }
     Object runtimeOnly(String url) {
         return new Request.Builder().url(url).build();
     }
@@ -144,8 +148,12 @@ class TestOkHttp(unittest.TestCase):
         self.assertEqual(r["params"], [{"name": "dry_run", "in": "query"}])
         self.assertEqual(r["body"], "json")
 
+    def test_url_call_before_builder_on_same_line_is_ignored(self):
+        r = self.reqs[("POST", "/add")]
+        self.assertEqual(r["params"], [{"name": "keytext", "in": "form"}])
+
     def test_runtime_url_and_renamed_field_class_are_skipped(self):
-        self.assertEqual(len(self.reqs), 3)
+        self.assertEqual(len(self.reqs), 4)
 
 
 class TestMerge(unittest.TestCase):

@@ -148,8 +148,9 @@ def extract_okhttp(lines: list[str], loc: str) -> list[dict]:
             if OKHTTP_END.search(tail):
                 hi = j + 1
                 break
-        after = "\n".join(lines[i:hi])
-        both = "\n".join(lines[lo:hi])
+        first = lines[i][OKHTTP_CTOR.search(lines[i]).end():]
+        after = "\n".join([first] + lines[i + 1:hi])
+        both = "\n".join(lines[lo:i] + [first] + lines[i + 1:hi])
         m = OKHTTP_URL.search(after)
         if not m:
             continue
