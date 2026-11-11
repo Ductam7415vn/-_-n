@@ -128,6 +128,8 @@ Mô tả từng luật, các kỹ thuật giảm báo nhầm và quy tắc chấ
 - Precision trên ứng dụng chưa dùng để chỉnh luật dao động 2,8–40% tuỳ ứng dụng: cảnh báo là gợi ý cho người rà soát,
   không phải kết luận.
 - Luồng dữ liệu chỉ được theo dõi trong một tệp; mã bị R8 đổi tên hoặc dời vào package mặc định có thể bị bỏ sót.
+- Phạm vi mã tự suy loại các thư viện đã biết (gồm SDK quảng cáo/đo lường phổ biến); thư viện lạ khai báo từ 2 thành phần
+  trong Manifest vẫn có thể bị coi là mã app — khi đó chỉ định phạm vi bằng `--app-pkg`.
 - Không thấy lỗi phía máy chủ và lỗi "vắng mặt cơ chế", ví dụ thiếu certificate pinning.
 
 ## Kiểm thử

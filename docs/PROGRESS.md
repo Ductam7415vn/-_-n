@@ -418,6 +418,15 @@
   - `apiscan batch` 26 APK: số cảnh báo không đổi; thêm 7 yêu cầu OkHttp (AntennaPod 3, Tasks.org 3, OpenKeychain 1), đối chiếu
     tay đúng cả 7. → `03_benchmark/ket-qua-test/dynamic_ib/KET_QUA.md` mục 4, `okhttp/`.
   - Luận văn 3.2.6, 3.7, Kết luận (hướng phát triển); HOI_DAP câu 13.
+- **2026-11-11 — bộ suy phạm vi loại SDK quảng cáo/đo lường**
+  - Quét thử 2 app thương mại có SDK quảng cáo (không lưu kết quả trong repo, chưa có văn bản cho phép dùng trong luận văn):
+    bộ suy coi `com.bytedance`, `com.mbridge`, `com.unity3d`, `com.applovin`, `com.chuckerteam`, `com.android.billingclient`
+    là mã app vì chúng khai báo ≥ 2 thành phần trong Manifest → khoảng 2/3 cảnh báo nằm trong mã SDK. Tập đánh giá F-Droid
+    gần như không có SDK quảng cáo nên chưa lộ.
+  - `AD_SDK_NAMESPACES` (30 SDK quảng cáo/đo lường phổ biến) + `com.android.billingclient.`, `com.chuckerteam.` vào
+    `LIBRARY_NAMESPACES`; không loại cả `com.android.` vì InsecureBankv2. Test 56 → 58 ca.
+  - Hồi quy 35 APK (19 app tập phát triển, InsecureBankv2, holdout 10–11, 5 bản CVE): phạm vi, cảnh báo, tầng tin cậy giống hệt
+    lần chạy trước → số liệu Chương 3 không đổi. Hai app thương mại: 109 → 45 và 110 → 34 cảnh báo.
 
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
