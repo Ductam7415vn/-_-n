@@ -1,0 +1,38 @@
+{
+  "meta": {
+    "app": "com.artifex.mupdf.viewer.app",
+    "scope": [
+      "com.artifex.mupdf.viewer"
+    ],
+    "time": "2026-11-11 09:56",
+    "apk": "com.artifex.mupdf.viewer.app_270.apk",
+    "apk_sha256": "18c1f0b47d89870ddbf3b93d4f4d444e479c686377c696ef54dbe0e73a7b0a0e",
+    "analysis_seconds": 0.02
+  },
+  "issues": [],
+  "suppressed": [],
+  "attack_surface": [
+    {
+      "component": "com.artifex.mupdf.viewer.app.LibraryActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.MAIN"
+      ],
+      "reason": "Điểm vào ứng dụng (MAIN/LAUNCHER) — bắt buộc exported",
+      "location": "AndroidManifest.xml:5"
+    },
+    {
+      "component": "com.artifex.mupdf.viewer.DocumentActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.VIEW"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:11"
+    }
+  ],
+  "endpoints": [],
+  "requests": []
+}

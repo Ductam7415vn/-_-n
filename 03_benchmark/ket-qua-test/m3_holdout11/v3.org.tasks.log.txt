@@ -1,0 +1,13 @@
+APK: /Volumes/BetaSoft/Desktop/Đồ án/04_code/target-app/org.tasks_151202.apk
+SHA-256: ed972cc1cec3456a11992435a3fcf132d1311f1e8dfd27758265122fbc206ce0
+Dùng lại kết quả giải nén: /Users/ductampro/.cache/apiscan/ed972cc1cec3456a
+
+Gói ứng dụng: org.tasks  |  phạm vi mã: com.todoroo, org.tasks
+Tổng cảnh báo: 24  |  theo mức: {'medium': 2, 'high': 22}
+Theo độ tin cậy: {'medium': 9, 'low': 15}
+Theo OWASP: {'M1': 15, 'M10': 1, 'M8': 8}
+Bề mặt tiếp nhận intent (không tính cảnh báo): 15
+Endpoint phát hiện: 58  |  yêu cầu HTTP trích từ mã: 0
+
+Báo cáo: 03_benchmark/ket-qua-test/m3_holdout11/v3/org.tasks/report.html
+JSON:    03_benchmark/ket-qua-test/m3_holdout11/v3/org.tasks/report.json

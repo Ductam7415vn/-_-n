@@ -1,0 +1,72 @@
+{
+ "app": "Binary Eye 1.75.7",
+ "apk_sha256": "6dd3737392fe2df47caa70a4df735fc7ea37c00e4fc328b7980aea428268cd3f",
+ "labeled_on": "2026-11-11",
+ "labeled_from": "03_benchmark/ket-qua-test/m3_holdout11/v2/de.markusfisch.android.binaryeye/report.json (v2 = v3 ⊇ v1 trên đợt này; mục [chỉ v2/v3] không có ở v1)",
+ "note": "Holdout đợt 11: quét bằng `apiscan.py scan` v1, `--export-rules v2` và `--export-rules v3`, luật đóng băng ở commit f660870, tiêu chí ghi trước ở 03_benchmark/ket-qua-test/m3_holdout11/TIEU_CHI.md, KHÔNG dùng để chỉnh.",
+ "definition": "Định nghĩa: TP = cảnh báo chỉ đúng một điểm yếu bảo mật có thật (đối chiếu mã/manifest). FP = không phải lỗ hổng; fp_type: 'pattern' = khớp mẫu sai, 'intended' = hành vi cố ý/bắt buộc của app. borderline = nhận định có thể tranh luận (báo cả số chặt khi coi là FP).",
+ "labels": [
+  {
+   "rule_id": "CFG-BACKUP",
+   "file": "AndroidManifest.xml",
+   "evidence": "android:allowBackup=\"true\"",
+   "label": "TP",
+   "reason": "backup_rules và extraction_rules include toàn bộ root (gồm DB lịch sử quét — nội dung mã QR có thể là mật khẩu Wi-Fi, URI OTP), không yêu cầu mã hoá — nhất quán với Catima"
+  },
+  {
+   "rule_id": "NET-CLEAR",
+   "file": "AndroidManifest.xml",
+   "evidence": "android:usesCleartextTraffic=\"true\"",
+   "label": "TP",
+   "reason": "Cho phép HTTP cleartext toàn cục; app có quyền INTERNET và gửi nội dung quét tới URL người dùng cấu hình. Cố ý nhưng là điểm yếu thật — nhất quán với các app trước"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "de.markusfisch.android.binaryeye.activity.WelcomeActivity",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Activity chỉ mở giao diện, thao tác vẫn do người dùng thực hiện — nhất quán với các đợt trước"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "de.markusfisch.android.binaryeye.activity.PreferencesActivity",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Activity chỉ mở giao diện, thao tác vẫn do người dùng thực hiện — nhất quán với các đợt trước; là đích của lối tắt tĩnh (shortcuts.xml)"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "de.markusfisch.android.binaryeye.activity.HistoryActivity",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Activity chỉ mở giao diện, thao tác vẫn do người dùng thực hiện — nhất quán với các đợt trước; là đích của lối tắt tĩnh (shortcuts.xml)"
+  },
+  {
+   "rule_id": "CRY-HASH",
+   "file": "de/markusfisch/android/binaryeye/activity/DecodeActivity.java",
+   "evidence": "MessageDigest messageDigest2 = MessageDigest.getInstance(\"MD5\");",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "MD5 hiển thị giá trị băm của nội dung mã vừa quét, không dùng cho bảo mật"
+  },
+  {
+   "rule_id": "CRY-HASH",
+   "file": "de/markusfisch/android/binaryeye/activity/DecodeActivity.java",
+   "evidence": "MessageDigest messageDigest3 = MessageDigest.getInstance(\"SHA-1\");",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "SHA-1 hiển thị giá trị băm của nội dung mã vừa quét, không dùng cho bảo mật"
+  },
+  {
+   "rule_id": "NET-HTTP",
+   "file": "de/markusfisch/android/binaryeye/activity/EncodeActivity.java",
+   "evidence": "List listU0 = go.u0(\"binaryeye://encode\", \"http://markusfisch.de/encode\", \"https://markusfisch.de/encode\");",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Danh sách tiền tố deep link để so khớp URI đầu vào, không kết nối"
+  }
+ ]
+}

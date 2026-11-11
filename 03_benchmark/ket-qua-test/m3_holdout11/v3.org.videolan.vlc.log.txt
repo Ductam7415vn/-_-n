@@ -1,0 +1,13 @@
+APK: /Volumes/BetaSoft/Desktop/Đồ án/04_code/target-app/org.videolan.vlc_13070206.apk
+SHA-256: e748c3e0bb9ec447f3e49f71d5c73e0b48c2c0309faa7fb79806d3afb5601b66
+Dùng lại kết quả giải nén: /Users/ductampro/.cache/apiscan/e748c3e0bb9ec447
+
+Gói ứng dụng: org.videolan.vlc  |  phạm vi mã: org.videolan
+Tổng cảnh báo: 23  |  theo mức: {'medium': 7, 'high': 16}
+Theo độ tin cậy: {'medium': 18, 'high': 2, 'low': 3}
+Theo OWASP: {'M1': 2, 'M10': 1, 'M5': 4, 'M8': 14, 'M9': 2}
+Bề mặt tiếp nhận intent (không tính cảnh báo): 7
+Endpoint phát hiện: 9  |  yêu cầu HTTP trích từ mã: 8
+
+Báo cáo: 03_benchmark/ket-qua-test/m3_holdout11/v3/org.videolan.vlc/report.html
+JSON:    03_benchmark/ket-qua-test/m3_holdout11/v3/org.videolan.vlc/report.json

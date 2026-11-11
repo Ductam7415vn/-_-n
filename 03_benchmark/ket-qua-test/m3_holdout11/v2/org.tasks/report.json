@@ -1,0 +1,501 @@
+{
+  "meta": {
+    "app": "org.tasks",
+    "scope": [
+      "com.todoroo",
+      "org.tasks"
+    ],
+    "time": "2026-11-11 09:55",
+    "export_rules": "v2",
+    "apk": "org.tasks_151202.apk",
+    "apk_sha256": "ed972cc1cec3456a11992435a3fcf132d1311f1e8dfd27758265122fbc206ce0",
+    "analysis_seconds": 3.09
+  },
+  "issues": [
+    {
+      "rule_id": "CFG-BACKUP",
+      "owasp": "M8",
+      "title": "Cho phép sao lưu dữ liệu ứng dụng",
+      "severity": "medium",
+      "location": "AndroidManifest.xml:76",
+      "evidence": "android:allowBackup=\"true\"",
+      "note": "Cho phép trích xuất dữ liệu qua adb backup trên máy đã cắm. Có quy tắc backup/backupAgent — cần đọc quy tắc để biết dữ liệu nào bị sao lưu.",
+      "confidence": "medium",
+      "fingerprint": "6e4d5926b73a"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: FilterSelectionActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:102",
+      "evidence": "org.tasks.compose.FilterSelectionActivity",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "afdf3c8e5fd6"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: IconPickerActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:103",
+      "evidence": "org.tasks.compose.IconPickerActivity",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "128be59b6de7"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: Astrid2TaskProvider",
+      "severity": "high",
+      "location": "AndroidManifest.xml:180",
+      "evidence": "com.todoroo.astrid.provider.Astrid2TaskProvider",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp. Mã có kiểm tra danh tính app gọi.",
+      "confidence": "medium",
+      "fingerprint": "6462aa8d1b5a"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: TasksContentProvider",
+      "severity": "high",
+      "location": "AndroidManifest.xml:181",
+      "evidence": "org.tasks.provider.TasksContentProvider",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp. Mã có kiểm tra danh tính app gọi.",
+      "confidence": "medium",
+      "fingerprint": "78f0bde424ca"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: WidgetIconProvider",
+      "severity": "high",
+      "location": "AndroidManifest.xml:186",
+      "evidence": "org.tasks.widget.WidgetIconProvider",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "124dc2ab4170"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: DashClockSettings",
+      "severity": "high",
+      "location": "AndroidManifest.xml:247",
+      "evidence": "org.tasks.dashclock.DashClockSettings",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "c440d424a23b"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: TrustCertificateActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:441",
+      "evidence": "at.bitfire.cert4android.TrustCertificateActivity",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "92897522825a"
+    },
+    {
+      "rule_id": "CRY-HASH",
+      "owasp": "M10",
+      "title": "Hàm băm yếu cho dữ liệu nhạy cảm",
+      "severity": "medium",
+      "location": "com/todoroo/astrid/provider/Astrid2TaskProvider.java:143",
+      "evidence": "MessageDigest messageDigest = MessageDigest.getInstance(\"MD5\");",
+      "note": "MD5/SHA-1 không nên dùng để băm mật khẩu.",
+      "confidence": "low",
+      "fingerprint": "7939dc6e1354"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/tasks/calendars/CalendarPicker.java:24",
+      "evidence": "public static final String REQUEST_KEY = \"calendar_picker_result\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "963532afe8ae"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/tasks/locale/LocalePickerDialog.java:23",
+      "evidence": "public static final String REQUEST_KEY = \"locale_picker_result\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "3d641237bea1"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/tasks/repeats/BasicRecurrenceDialog.java:37",
+      "evidence": "public static final String REQUEST_KEY = \"basic_recurrence_result\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "732cb0edea31"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/tasks/dialogs/ExportTasksDialog.java:27",
+      "evidence": "public static final String REQUEST_KEY = \"export_tasks_result\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "9ebb4dd42d6d"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/tasks/dialogs/ThemePickerDialog.java:39",
+      "evidence": "public static final String REQUEST_KEY = \"theme_picker_result\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "1162cc334e7d"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/tasks/data/GoogleTask.java:23",
+      "evidence": "public static final String KEY = \"gtasks\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "4f7818a5de5b"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/tasks/data/entity/Tag.java:23",
+      "evidence": "public static final String KEY = \"tags-tag\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "a47ee1bbfafd"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/tasks/data/entity/Place.java:30",
+      "evidence": "public static final String KEY = \"place\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "ed9aec16ae5b"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/tasks/data/entity/TaskAttachment.java:22",
+      "evidence": "public static final String KEY = \"attachment\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "6be1f92ae966"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/tasks/data/entity/CaldavTask.java:29",
+      "evidence": "public static final String KEY = \"caldav\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "14f2eee6856c"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/tasks/data/entity/CaldavAccount.java:36",
+      "evidence": "public static final String ERROR_PURCHASE_TOKEN_IN_USE = \"purchase_token_in_use:\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "medium",
+      "fingerprint": "04643c554caf"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/tasks/caldav/TasksBasicAuth.java:30",
+      "evidence": "private static final String TOKEN = \"tasks-token\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "380d280e201d"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/tasks/caldav/TasksClient.java:48",
+      "evidence": "private static final String ENDPOINT_PASSWORDS = \"/app-passwords\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "dd7354685806"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/tasks/caldav/TasksClient.java:49",
+      "evidence": "private static final String ENDPOINT_PUSH_TOKEN = \"/push-token\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "b650c1eb914a"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/tasks/notifications/NotificationManager.java:86",
+      "evidence": "private static final String GROUP_KEY = \"tasks\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "ebe59584f406"
+    }
+  ],
+  "suppressed": [],
+  "attack_surface": [
+    {
+      "component": "net.openid.appauth.RedirectUriReceiverActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.VIEW",
+        "android.intent.action.VIEW",
+        "android.intent.action.VIEW"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:78"
+    },
+    {
+      "component": "org.tasks.activities.UriHandler",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.VIEW",
+        "android.intent.action.VIEW",
+        "android.intent.action.VIEW"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:105"
+    },
+    {
+      "component": "org.tasks.widget.ShortcutConfigActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.CREATE_SHORTCUT"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:123"
+    },
+    {
+      "component": "com.todoroo.astrid.activity.ShareLinkActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.PROCESS_TEXT",
+        "android.intent.action.SEND",
+        "android.intent.action.SEND_MULTIPLE"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:129"
+    },
+    {
+      "component": "org.tasks.widget.WidgetConfigActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.appwidget.action.APPWIDGET_CONFIGURE"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:150"
+    },
+    {
+      "component": "org.tasks.widget.TasksWidget",
+      "type": "receiver",
+      "exported": "khai báo",
+      "actions": [
+        "android.appwidget.action.APPWIDGET_UPDATE"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:158"
+    },
+    {
+      "component": "org.tasks.receivers.SystemEventReceiver",
+      "type": "receiver",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.BOOT_COMPLETED",
+        "android.intent.action.USER_PRESENT"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:211"
+    },
+    {
+      "component": "org.tasks.receivers.ScheduleExactAlarmsPermissionReceiver",
+      "type": "receiver",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:217"
+    },
+    {
+      "component": "org.tasks.receivers.MyPackageReplacedReceiver",
+      "type": "receiver",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.MY_PACKAGE_REPLACED"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:223"
+    },
+    {
+      "component": "org.tasks.locale.ui.activity.TaskerCreateTaskActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "com.twofortyfouram.locale.intent.action.EDIT_SETTING"
+      ],
+      "reason": "Nhận action của app bên thứ ba (app không tự gửi action này)",
+      "location": "AndroidManifest.xml:253"
+    },
+    {
+      "component": "com.twofortyfouram.locale.example.setting.toast.ui.activity.PluginActivity",
+      "type": "activity-alias",
+      "exported": "khai báo",
+      "actions": [
+        "com.twofortyfouram.locale.intent.action.EDIT_SETTING"
+      ],
+      "reason": "Nhận action của app bên thứ ba (app không tự gửi action này)",
+      "location": "AndroidManifest.xml:259"
+    },
+    {
+      "component": "org.tasks.locale.receiver.FireReceiver",
+      "type": "receiver",
+      "exported": "khai báo",
+      "actions": [
+        "com.twofortyfouram.locale.intent.action.FIRE_SETTING"
+      ],
+      "reason": "Nhận action của app bên thứ ba (app không tự gửi action này)",
+      "location": "AndroidManifest.xml:264"
+    },
+    {
+      "component": "com.todoroo.astrid.activity.MainActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.MAIN"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:270"
+    },
+    {
+      "component": "com.todoroo.astrid.activity.TaskListActivity",
+      "type": "activity-alias",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.MAIN"
+      ],
+      "reason": "Điểm vào ứng dụng (MAIN/LAUNCHER) — bắt buộc exported",
+      "location": "AndroidManifest.xml:408"
+    },
+    {
+      "component": "org.tasks.preferences.NotificationPreferences",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.MAIN"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:420"
+    }
+  ],
+  "endpoints": [
+    "/api/account",
+    "/app-passwords",
+    "/checklistItems/",
+    "/desktop/confirm",
+    "/inbound-email",
+    "/lists/",
+    "/push-token",
+    "/tasks/",
+    "api.etebase.com",
+    "api.mapbox.com/geocoding/v5/mapbox.places/",
+    "apps.repebble.com/13e39c547aee442eb19a4755",
+    "caldav.tasks.org",
+    "f-droid.org/packages/",
+    "github.com/andstatus/todoagenda",
+    "github.com/google/material-design-icons/blob/master/LICENSE",
+    "github.com/google/material-design-icons/tree/master/symbols/web",
+    "github.com/tasks/tasks/blob/main/CONTENT_PROVIDER.md",
+    "github.com/tasks/tasks/blob/main/kmp/src/commonMain/kotlin/org/tasks/compose/settings/WorksWithCatalog.kt",
+    "github.com/tasks/tasks/issues",
+    "graph.microsoft.com/v1.0/me/todo",
+    "kvaesitso.mm20.de/",
+    "login.microsoftonline.com/consumers/v2.0/.well-known/openid-configuration",
+    "nextcloud.com/",
+    "nominatim.tasks.org",
+    "org.tasks/ns/",
+    "owncloud.org/ns",
+    "owncloud.org/ns\\",
+    "places.tasks.org",
+    "play.google.com/store/account/subscriptions",
+    "play.google.com/store/apps/details?id=com.infomaniak.sync",
+    "play.google.com/store/apps/details?id=org.tasks",
+    "play.google.com/store/apps/details?id=org.withouthat.acalendarplus",
+    "radicale.org/",
+    "reddit.com/r/tasks",
+    "staging.tasks.org",
+    "support.apple.com/guide/reminders/welcome/mac",
+    "tasks.googleapis.com/",
+    "tasks.mtls.googleapis.com/",
+    "tasks.org/",
+    "tasks.org/blog/rss.xml",
+    "tasks.org/changelog",
+    "tasks.org/davx5",
+    "tasks.org/decsync",
+    "tasks.org/docs/sync_google_tasks",
+    "tasks.org/docs/sync_microsoft",
+    "tasks.org/download",
+    "tasks.org/etesync",
+    "tasks.org/help/tasker",
+    "tasks.org/license",
+    "tasks.org/notifications",
+    "tasks.org/privacy",
+    "tasks.org/source",
+    "tasks.org/sync",
+    "tasks.org/terms",
+    "www.googleapis.com/",
+    "www.mtls.googleapis.com/",
+    "www.thunderbird.net/",
+    "x.com/tasks_org"
+  ],
+  "requests": []
+}

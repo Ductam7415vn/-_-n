@@ -1,0 +1,15 @@
+APK: /Volumes/BetaSoft/Desktop/Đồ án/04_code/target-app/org.kde.kdeconnect_tp_13702.apk
+SHA-256: 277b31e8e4ffa50e1f7d157bcefe5f41d7050675a2d554b81a6a47e97d2d3aab
+Đang giải nén bằng apktool…
+Đang dịch ngược bằng JADX (có thể mất vài phút)…
+  (JADX báo một số phương thức không dịch được — bình thường với app lớn)
+
+Gói ứng dụng: org.kde.kdeconnect_tp  |  phạm vi mã: com.android, org.kde
+Tổng cảnh báo: 4  |  theo mức: {'high': 2, 'medium': 2}
+Theo độ tin cậy: {'medium': 2, 'high': 1, 'low': 1}
+Theo OWASP: {'M10': 1, 'M5': 1, 'M8': 2}
+Bề mặt tiếp nhận intent (không tính cảnh báo): 9
+Endpoint phát hiện: 7  |  yêu cầu HTTP trích từ mã: 0
+
+Báo cáo: 03_benchmark/ket-qua-test/m3_holdout11/v1/org.kde.kdeconnect_tp/report.html
+JSON:    03_benchmark/ket-qua-test/m3_holdout11/v1/org.kde.kdeconnect_tp/report.json

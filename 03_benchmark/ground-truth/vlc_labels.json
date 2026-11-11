@@ -1,0 +1,193 @@
+{
+ "app": "VLC 3.7.2",
+ "apk_sha256": "e748c3e0bb9ec447f3e49f71d5c73e0b48c2c0309faa7fb79806d3afb5601b66",
+ "labeled_on": "2026-11-11",
+ "labeled_from": "03_benchmark/ket-qua-test/m3_holdout11/v2/org.videolan.vlc/report.json (v2 = v3 ⊇ v1 trên đợt này; mục [chỉ v2/v3] không có ở v1)",
+ "note": "Holdout đợt 11: quét bằng `apiscan.py scan` v1, `--export-rules v2` và `--export-rules v3`, luật đóng băng ở commit f660870, tiêu chí ghi trước ở 03_benchmark/ket-qua-test/m3_holdout11/TIEU_CHI.md, KHÔNG dùng để chỉnh.",
+ "definition": "Định nghĩa: TP = cảnh báo chỉ đúng một điểm yếu bảo mật có thật (đối chiếu mã/manifest). FP = không phải lỗ hổng; fp_type: 'pattern' = khớp mẫu sai, 'intended' = hành vi cố ý/bắt buộc của app. borderline = nhận định có thể tranh luận (báo cả số chặt khi coi là FP).",
+ "labels": [
+  {
+   "rule_id": "CFG-BACKUP",
+   "file": "AndroidManifest.xml",
+   "evidence": "android:allowBackup=\"true\"",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "backup_rules loại trừ db, app_db, keystore, app_keystore — chỉ còn cài đặt giao diện/phát; nhất quán với Wikipedia/Organic Maps"
+  },
+  {
+   "rule_id": "NET-CLEAR",
+   "file": "AndroidManifest.xml",
+   "evidence": "android:usesCleartextTraffic=\"true\"",
+   "label": "TP",
+   "reason": "Cho phép HTTP cleartext toàn cục (phát luồng http). Cố ý nhưng là điểm yếu thật — nhất quán với các app trước"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.videolan.television.ui.DetailsActivity",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Activity chỉ mở giao diện, thao tác vẫn do người dùng thực hiện — nhất quán với các đợt trước (giao diện Android TV)"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.videolan.television.ui.MediaScrapingTvshowDetailsActivity",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Activity chỉ mở giao diện, thao tác vẫn do người dùng thực hiện — nhất quán với các đợt trước (giao diện Android TV)"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.videolan.television.ui.browser.VerticalGridActivity",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Activity chỉ mở giao diện, thao tác vẫn do người dùng thực hiện — nhất quán với các đợt trước (giao diện Android TV)"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.videolan.television.ui.details.MediaListActivity",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Activity chỉ mở giao diện, thao tác vẫn do người dùng thực hiện — nhất quán với các đợt trước (giao diện Android TV)"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.videolan.television.ui.browser.TVActivity",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Activity chỉ mở giao diện, thao tác vẫn do người dùng thực hiện — nhất quán với các đợt trước (giao diện Android TV)"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.videolan.television.ui.MediaScrapingTvActivity",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Activity chỉ mở giao diện, thao tác vẫn do người dùng thực hiện — nhất quán với các đợt trước (giao diện Android TV)"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.videolan.television.ui.SearchActivity",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Activity chỉ mở giao diện, thao tác vẫn do người dùng thực hiện — nhất quán với các đợt trước (giao diện Android TV)"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.videolan.television.ui.audioplayer.AudioPlayerActivity",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Activity chỉ mở giao diện, thao tác vẫn do người dùng thực hiện — nhất quán với các đợt trước (giao diện Android TV)"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.videolan.television.util.TVSearchProvider",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Provider gợi ý tìm kiếm toàn cục của Android TV — phải exported để hệ thống truy vấn"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.videolan.vlc.gui.video.benchmark.BenchActivity",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "BenchActivity là giao thức với app VLC Benchmark (phát tệp đo hiệu năng) — exported có chủ đích"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.videolan.vlc.FileProvider",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "FileProvider chỉ đọc: chặn '..', chỉ cho đường dẫn thư mục medialib (ảnh thu nhỏ) và danh sách mount cho phép"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.videolan.vlc.ArtworkProvider",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "ArtworkProvider: openFile kiểm tra AccessControl.isAuthorized(Binder.getCallingUid())"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/videolan/tools/SettingsKt.java",
+   "evidence": "public static final String ENCRYPTED_KEY_NAME = \"encryption_key\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "API-HIDDEN",
+   "file": "org/videolan/resources/AndroidDevices.java",
+   "evidence": "deviceWL = new String[]{\"/dev/block/vold\", \"/dev/fuse\", \"/mnt/media_rw\", \"passthrough\", \"//\"};",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Danh sách đường dẫn mount thiết bị, không phải endpoint"
+  },
+  {
+   "rule_id": "NET-HTTP",
+   "file": "org/videolan/vlc/util/AutoUpdate$checkUpdate$2$1$1$1.java",
+   "evidence": "this.$listener.invoke(\"http://artifacts.videolan.org/vlc-android/nightly-\" + this.$abi + '/' + this.$decodedUrl, this.$nightlyDate);",
+   "label": "TP",
+   "borderline": true,
+   "reason": "URL tải bản nightly dùng http://artifacts.videolan.org (cleartext). Borderline: chỉ dùng ở kênh cập nhật nightly"
+  },
+  {
+   "rule_id": "NET-HTTP",
+   "file": "org/videolan/vlc/remoteaccessserver/RemoteAccessServer.java",
+   "evidence": "sb.append(\"http://\");",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Ghép địa chỉ hiển thị của máy chủ điều khiển từ xa chạy ngay trên máy, không phải kết nối đi"
+  },
+  {
+   "rule_id": "LOG-SENS",
+   "file": "org/videolan/vlc/remoteaccessserver/ssl/SecretGenerator.java",
+   "evidence": "Log.d(LOG_TAG, \"Cleared secret key shared preferences \" + zCommit);",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Log kết quả boolean của commit(), không in giá trị bí mật"
+  },
+  {
+   "rule_id": "STO-PREF-WORLD",
+   "file": "org/videolan/vlc/gui/video/benchmark/StartActivityOnCrash.java",
+   "evidence": "SharedPreferences sharedPreferences = context.getSharedPreferences(SHARED_PREFERENCE, 1);",
+   "label": "TP",
+   "borderline": true,
+   "reason": "getSharedPreferences(..., 1) = MODE_WORLD_READABLE cho trạng thái crash của benchmark; minSdk 17 → trên Android < 7 app khác đọc được. Borderline: chỉ chứa stack trace"
+  },
+  {
+   "rule_id": "CRY-HASH",
+   "file": "org/videolan/vlc/gui/dialogs/AboutVersionDialog.java",
+   "evidence": "MessageDigest messageDigest = MessageDigest.getInstance(\"SHA1\");",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "SHA-1 hiển thị dấu vân tay chữ ký trong hộp thoại phiên bản, không dùng cho bảo mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/videolan/vlc/gui/helpers/hf/WriteExternalDelegate.java",
+   "evidence": "public static final String KEY_STORAGE_PATH = \"VLC/storage_path\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "NET-HTTP",
+   "file": "org/videolan/medialibrary/interfaces/media/MediaWrapper.java",
+   "evidence": "return \"http://\" + strSubstring;",
+   "label": "TP",
+   "borderline": true,
+   "reason": "Liên kết vlc:// không có scheme bị mặc định thành http:// (cleartext) — nhất quán với Feeder/KeePassDX"
+  }
+ ]
+}

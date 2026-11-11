@@ -1,0 +1,233 @@
+{
+ "app": "OpenKeychain 6.0.4",
+ "apk_sha256": "f88374b9113aa9ddba865258bd989eb3ac2ca1577d92e59d6e84228e080674ce",
+ "labeled_on": "2026-11-11",
+ "labeled_from": "03_benchmark/ket-qua-test/m3_holdout11/v2/org.sufficientlysecure.keychain/report.json (v2 = v3 ⊇ v1 trên đợt này; mục [chỉ v2/v3] không có ở v1)",
+ "note": "Holdout đợt 11: quét bằng `apiscan.py scan` v1, `--export-rules v2` và `--export-rules v3`, luật đóng băng ở commit f660870, tiêu chí ghi trước ở 03_benchmark/ket-qua-test/m3_holdout11/TIEU_CHI.md, KHÔNG dùng để chỉnh.",
+ "definition": "Định nghĩa: TP = cảnh báo chỉ đúng một điểm yếu bảo mật có thật (đối chiếu mã/manifest). FP = không phải lỗ hổng; fp_type: 'pattern' = khớp mẫu sai, 'intended' = hành vi cố ý/bắt buộc của app. borderline = nhận định có thể tranh luận (báo cả số chặt khi coi là FP).",
+ "labels": [
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.sufficientlysecure.keychain.ui.EncryptFilesActivity",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Intent API công khai (ENCRYPT_DATA) cho app khác; mở giao diện, người dùng xác nhận thao tác"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.sufficientlysecure.keychain.ui.EncryptTextActivity",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Intent API công khai (ENCRYPT_TEXT) cho app khác; mở giao diện, người dùng xác nhận thao tác"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.sufficientlysecure.keychain.ui.ImportKeysProxyActivity",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Intent API công khai (nhập khoá từ QR); mở giao diện, người dùng xác nhận thao tác"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.sufficientlysecure.keychain.ui.ImportKeysActivity",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Intent API công khai (nhập khoá từ keyserver); mở giao diện, người dùng xác nhận thao tác"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.sufficientlysecure.keychain.remote.KeychainExternalProvider",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Provider API cho app khác; query() gọi ApiPermissionHelper.isAllowedIgnoreErrors() — chỉ app đã được người dùng cấp phép"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.sufficientlysecure.keychain.remote.OpenPgpService",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "[chỉ v2/v3] OpenPGP API: mọi lệnh qua ApiPermissionHelper.isAllowedOrReturnIntent() — danh sách app được người dùng cấp phép kèm chữ ký"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.sufficientlysecure.keychain.remote.OpenPgpService2",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "[chỉ v2/v3] OpenPgpService2 kế thừa OpenPgpService — cùng kiểm tra ApiPermissionHelper"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.sufficientlysecure.keychain.remote.SshAuthenticationService",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "[chỉ v2/v3] SSH authentication API: kiểm tra ApiPermissionHelper.isAllowedOrReturnIntent() trước khi xử lý"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.sufficientlysecure.keychain.provider.TemporaryFileProvider",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "TemporaryFileProvider: có writePermission, URI đọc theo UUID ngẫu nhiên — cơ chế chia sẻ tệp tạm có chủ đích"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/sufficientlysecure/keychain/BuildConfig.java",
+   "evidence": "public static final String GITHUB_CLIENT_SECRET = \"f1dd17e70a0614abbd9310b00a310e23c6c8edff\";",
+   "label": "TP",
+   "reason": "GITHUB_CLIENT_SECRET (OAuth client secret) nhúng cứng trong BuildConfig — trích được từ APK. Rủi ro thấp, không thấy mã còn dùng — nhất quán với AntennaPod PODCASTINDEX_API_KEY"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/sufficientlysecure/keychain/Constants.java",
+   "evidence": "public static final String FILE_EXTENSION_BACKUP_SECRET = \".sec.asc\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/sufficientlysecure/keychain/Constants.java",
+   "evidence": "public static final String FILE_EXTENSION_ENCRYPTED_BACKUP_SECRET = \".sec.pgp\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/sufficientlysecure/keychain/Constants.java",
+   "evidence": "public static final String MIME_TYPE_KEYS = \"application/pgp-keys\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/sufficientlysecure/keychain/Constants.java",
+   "evidence": "public static final String KEY_SERVERS = \"hkps://keys.openpgp.org;hkp://zkaan2xfbuxia2wpf7ofnkbz6r5zdbbvxbunvp5g2iebopbfc4iqmbad.onion\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "STO-EXT",
+   "file": "org/sufficientlysecure/keychain/Constants.java",
+   "evidence": "public static final File APP_DIR = new File(Environment.getExternalStorageDirectory(), \"OpenKeychain\");",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Thư mục mặc định cho tệp sao lưu khoá do người dùng chủ động xuất (bản sao lưu được mã hoá bằng mã sao lưu)"
+  },
+  {
+   "rule_id": "NET-HTTP",
+   "file": "org/sufficientlysecure/keychain/ui/dialog/FidesmoInstallDialog.java",
+   "evidence": "private static final String PLAY_STORE_VIA_BROWSER_URI = \"http://play.google.com/store/apps/details?id=\";",
+   "label": "TP",
+   "borderline": true,
+   "reason": "Liên kết Play Store dùng http:// khi mở qua trình duyệt (cleartext, máy chủ chuyển hướng sang https). Rủi ro thấp — nhất quán với KeePassDX/Feeder"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/sufficientlysecure/keychain/keyimport/FacebookKeyserverClient.java",
+   "evidence": "private static final String FB_KEY_URL_FORMAT = \"https://www.facebook.com/%s/publickey/download\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-HASH",
+   "file": "org/sufficientlysecure/keychain/util/WebKeyDirectoryUtil.java",
+   "evidence": "return MessageDigest.getInstance(\"SHA-1\").digest(bArr);",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "SHA-1 theo đặc tả Web Key Directory (băm phần local của địa chỉ), không phải băm mật khẩu"
+  },
+  {
+   "rule_id": "API-HIDDEN",
+   "file": "org/sufficientlysecure/keychain/util/PRNGFixes.java",
+   "evidence": "private static final File URANDOM_FILE = new File(\"/dev/urandom\");",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Đường dẫn /dev/urandom của bản vá PRNG, không phải endpoint"
+  },
+  {
+   "rule_id": "API-HIDDEN",
+   "file": "org/sufficientlysecure/keychain/util/PRNGFixes.java",
+   "evidence": "int iIntValue = ((Integer) Class.forName(\"org.apache.harmony.xnet.provider.jsse.NativeCrypto\").getMethod(\"RAND_load_file\", String.class, Long.TYPE).invoke(null,",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Tên lớp nội bộ gọi qua reflection của bản vá PRNG, không phải endpoint"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/sufficientlysecure/keychain/ssh/key/SshEd25519PublicKey.java",
+   "evidence": "public static final String KEY_ID = \"ssh-ed25519\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/sufficientlysecure/keychain/securitytoken/SCP11bSecureMessaging.java",
+   "evidence": "private static final String SCP11B_KEY_AGREEMENT_ALGO = \"ECDH\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/sufficientlysecure/keychain/securitytoken/SCP11bSecureMessaging.java",
+   "evidence": "private static final String SCP11B_KEY_AGREEMENT_KEY_TYPE = \"ECDH\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/sufficientlysecure/keychain/securitytoken/SCP11bSecureMessaging.java",
+   "evidence": "private static final String SCP11B_KEY_DERIVATION_ALGO = \"SHA256\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-HASH",
+   "file": "org/sufficientlysecure/keychain/pgp/SecurityProblem.java",
+   "evidence": "return Base64.toBase64String(MessageDigest.getInstance(\"SHA1\").digest(byteArrayOutputStream.toByteArray()));",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "SHA-1 làm định danh cho mục cảnh báo bảo mật đã bỏ qua, không dùng cho bảo mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/sufficientlysecure/keychain/daos/LocalPublicKeyStorage.java",
+   "evidence": "private static final String FORMAT_STR_PUBLIC_KEY = \"0x%016x.pub\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/sufficientlysecure/keychain/daos/LocalSecretKeyStorage.java",
+   "evidence": "private static final String FORMAT_STR_SECRET_KEY = \"0x%016x.sec\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/sufficientlysecure/keychain/daos/LocalSecretKeyStorage.java",
+   "evidence": "private static final String SECRET_KEYS_DIR_NAME = \"secret_keys\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  }
+ ]
+}

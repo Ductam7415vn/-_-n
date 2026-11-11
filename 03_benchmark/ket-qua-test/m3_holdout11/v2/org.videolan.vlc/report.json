@@ -1,0 +1,487 @@
+{
+  "meta": {
+    "app": "org.videolan.vlc",
+    "scope": [
+      "org.videolan"
+    ],
+    "time": "2026-11-11 09:54",
+    "export_rules": "v2",
+    "apk": "org.videolan.vlc_13070206.apk",
+    "apk_sha256": "e748c3e0bb9ec447f3e49f71d5c73e0b48c2c0309faa7fb79806d3afb5601b66",
+    "analysis_seconds": 2.06
+  },
+  "issues": [
+    {
+      "rule_id": "CFG-BACKUP",
+      "owasp": "M8",
+      "title": "Cho phép sao lưu dữ liệu ứng dụng",
+      "severity": "medium",
+      "location": "AndroidManifest.xml:50",
+      "evidence": "android:allowBackup=\"true\"",
+      "note": "Cho phép trích xuất dữ liệu qua adb backup trên máy đã cắm. Có quy tắc backup/backupAgent — cần đọc quy tắc để biết dữ liệu nào bị sao lưu.",
+      "confidence": "medium",
+      "fingerprint": "6e4d5926b73a"
+    },
+    {
+      "rule_id": "NET-CLEAR",
+      "owasp": "M5",
+      "title": "Cho phép lưu lượng HTTP không mã hoá",
+      "severity": "high",
+      "location": "AndroidManifest.xml:50",
+      "evidence": "android:usesCleartextTraffic=\"true\"",
+      "note": "",
+      "confidence": "high",
+      "fingerprint": "506e7ca61e85"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: DetailsActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:54",
+      "evidence": "org.videolan.television.ui.DetailsActivity",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "71a534f5deca"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: MediaScrapingTvshowDetailsActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:55",
+      "evidence": "org.videolan.television.ui.MediaScrapingTvshowDetailsActivity",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "ed2a252e447a"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: VerticalGridActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:56",
+      "evidence": "org.videolan.television.ui.browser.VerticalGridActivity",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "468b7ccf5ecb"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: MediaListActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:57",
+      "evidence": "org.videolan.television.ui.details.MediaListActivity",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "9a57f19f06f3"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: TVActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:58",
+      "evidence": "org.videolan.television.ui.browser.TVActivity",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "4793ecf84317"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: MediaScrapingTvActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:59",
+      "evidence": "org.videolan.television.ui.MediaScrapingTvActivity",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "f680f799a597"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: SearchActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:60",
+      "evidence": "org.videolan.television.ui.SearchActivity",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "5529dceff157"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: AudioPlayerActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:61",
+      "evidence": "org.videolan.television.ui.audioplayer.AudioPlayerActivity",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "9546575f07ab"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: TVSearchProvider",
+      "severity": "high",
+      "location": "AndroidManifest.xml:65",
+      "evidence": "org.videolan.television.util.TVSearchProvider",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "0194bfc6c13f"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: BenchActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:982",
+      "evidence": "org.videolan.vlc.gui.video.benchmark.BenchActivity",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "eecff2b0f263"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: FileProvider",
+      "severity": "high",
+      "location": "AndroidManifest.xml:1002",
+      "evidence": "org.videolan.vlc.FileProvider",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "50a82b72a051"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: ArtworkProvider",
+      "severity": "high",
+      "location": "AndroidManifest.xml:1003",
+      "evidence": "org.videolan.vlc.ArtworkProvider",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp. Mã có kiểm tra danh tính app gọi.",
+      "confidence": "medium",
+      "fingerprint": "dbd868f0fb32"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/videolan/tools/SettingsKt.java:46",
+      "evidence": "public static final String ENCRYPTED_KEY_NAME = \"encryption_key\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "8986538f3865"
+    },
+    {
+      "rule_id": "API-HIDDEN",
+      "owasp": "M8",
+      "title": "Dấu hiệu endpoint dev/test/ẩn",
+      "severity": "medium",
+      "location": "org/videolan/resources/AndroidDevices.java:80",
+      "evidence": "deviceWL = new String[]{\"/dev/block/vold\", \"/dev/fuse\", \"/mnt/media_rw\", \"passthrough\", \"//\"};",
+      "note": "Có thể là endpoint lẽ ra không xuất hiện ở bản phát hành.",
+      "confidence": "medium",
+      "fingerprint": "1c3a1c3fe3f6"
+    },
+    {
+      "rule_id": "NET-HTTP",
+      "owasp": "M5",
+      "title": "Chuỗi http:// trong mã (cleartext)",
+      "severity": "medium",
+      "location": "org/videolan/vlc/util/AutoUpdate$checkUpdate$2$1$1$1.java:52",
+      "evidence": "this.$listener.invoke(\"http://artifacts.videolan.org/vlc-android/nightly-\" + this.$abi + '/' + this.$decodedUrl, this.$nightlyDate);",
+      "note": "Có thể là endpoint gọi không mã hoá (đã loại URI namespace và mã kiểm tra/nâng cấp http→https).",
+      "confidence": "medium",
+      "fingerprint": "a18f47f25e6f"
+    },
+    {
+      "rule_id": "NET-HTTP",
+      "owasp": "M5",
+      "title": "Chuỗi http:// trong mã (cleartext)",
+      "severity": "medium",
+      "location": "org/videolan/vlc/remoteaccessserver/RemoteAccessServer.java:2077",
+      "evidence": "sb.append(\"http://\");",
+      "note": "Có thể là endpoint gọi không mã hoá (đã loại URI namespace và mã kiểm tra/nâng cấp http→https).",
+      "confidence": "medium",
+      "fingerprint": "d758ca4a99f9"
+    },
+    {
+      "rule_id": "LOG-SENS",
+      "owasp": "M9",
+      "title": "Ghi log có thể chứa dữ liệu nhạy cảm",
+      "severity": "medium",
+      "location": "org/videolan/vlc/remoteaccessserver/ssl/SecretGenerator.java:129",
+      "evidence": "Log.d(LOG_TAG, \"Cleared secret key shared preferences \" + zCommit);",
+      "note": "Log in ra giá trị nhạy cảm (không tính thông điệp cố định chỉ chứa từ khoá); bản phát hành nên loại bỏ.",
+      "confidence": "low",
+      "fingerprint": "41bce5926942"
+    },
+    {
+      "rule_id": "STO-PREF-WORLD",
+      "owasp": "M9",
+      "title": "SharedPreferences chế độ WORLD_READABLE/WRITEABLE",
+      "severity": "high",
+      "location": "org/videolan/vlc/gui/video/benchmark/StartActivityOnCrash.java:25",
+      "evidence": "SharedPreferences sharedPreferences = context.getSharedPreferences(SHARED_PREFERENCE, 1);",
+      "note": "Mode 1/2 cho app khác đọc/ghi.",
+      "confidence": "high",
+      "fingerprint": "087382f4c80c"
+    },
+    {
+      "rule_id": "CRY-HASH",
+      "owasp": "M10",
+      "title": "Hàm băm yếu cho dữ liệu nhạy cảm",
+      "severity": "medium",
+      "location": "org/videolan/vlc/gui/dialogs/AboutVersionDialog.java:195",
+      "evidence": "MessageDigest messageDigest = MessageDigest.getInstance(\"SHA1\");",
+      "note": "MD5/SHA-1 không nên dùng để băm mật khẩu.",
+      "confidence": "low",
+      "fingerprint": "748abfbf5649"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "org/videolan/vlc/gui/helpers/hf/WriteExternalDelegate.java:40",
+      "evidence": "public static final String KEY_STORAGE_PATH = \"VLC/storage_path\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "medium",
+      "fingerprint": "14b55f8307da"
+    },
+    {
+      "rule_id": "NET-HTTP",
+      "owasp": "M5",
+      "title": "Chuỗi http:// trong mã (cleartext)",
+      "severity": "medium",
+      "location": "org/videolan/medialibrary/interfaces/media/MediaWrapper.java:224",
+      "evidence": "return \"http://\" + strSubstring;",
+      "note": "Có thể là endpoint gọi không mã hoá (đã loại URI namespace và mã kiểm tra/nâng cấp http→https).",
+      "confidence": "medium",
+      "fingerprint": "e41104af55da"
+    }
+  ],
+  "suppressed": [],
+  "attack_surface": [
+    {
+      "component": "org.videolan.vlc.StartActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.MAIN",
+        "android.intent.action.VIEW",
+        "android.intent.action.VIEW",
+        "android.intent.action.VIEW",
+        "android.intent.action.VIEW",
+        "android.intent.action.VIEW",
+        "android.intent.action.SEND",
+        "android.intent.action.SEARCH",
+        "com.google.android.gms.actions.SEARCH_ACTION",
+        "android.media.action.MEDIA_PLAY_FROM_SEARCH"
+      ],
+      "reason": "Nhận action của app bên thứ ba (app không tự gửi action này)",
+      "location": "AndroidManifest.xml:82"
+    },
+    {
+      "component": "org.videolan.vlc.gui.video.VideoPlayerActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "com.samsung.android.support.REMOTE_ACTION"
+      ],
+      "reason": "Nhận action của app bên thứ ba (app không tự gửi action này)",
+      "location": "AndroidManifest.xml:928"
+    },
+    {
+      "component": "org.videolan.vlc.widget.MiniPlayerConfigureActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.MAIN",
+        "android.appwidget.action.APPWIDGET_CONFIGURE"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:935"
+    },
+    {
+      "component": "org.videolan.vlc.PlaybackService",
+      "type": "service",
+      "exported": "khai báo",
+      "actions": [
+        "android.media.browse.MediaBrowserService"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:941"
+    },
+    {
+      "component": "org.videolan.vlc.widget.MiniPlayerAppWidgetProvider",
+      "type": "receiver",
+      "exported": "khai báo",
+      "actions": [
+        "android.appwidget.action.APPWIDGET_UPDATE",
+        "org.videolan.vlc.widget.mini.INIT",
+        "org.videolan.vlc.widget.mini.UPDATE",
+        "org.videolan.vlc.widget.mini.UPDATE_COVER",
+        "org.videolan.vlc.widget.mini.UPDATE_POSITION"
+      ],
+      "reason": "Nhận action của app bên thứ ba (app không tự gửi action này)",
+      "location": "AndroidManifest.xml:967"
+    },
+    {
+      "component": "androidx.media.session.MediaButtonReceiver",
+      "type": "receiver",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.MEDIA_BUTTON"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:977"
+    },
+    {
+      "component": "org.videolan.vlc.TvReceiver",
+      "type": "receiver",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.BOOT_COMPLETED",
+        "android.media.tv.action.PREVIEW_PROGRAM_ADDED_TO_WATCH_NEXT",
+        "android.media.tv.ACTION_WATCH_NEXT_PROGRAM_BROWSABLE_DISABLED",
+        "android.media.tv.action.PREVIEW_PROGRAM_BROWSABLE_DISABLED",
+        "android.media.tv.action.INITIALIZE_PROGRAMS"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:984"
+    }
+  ],
+  "endpoints": [
+    "api.opensubtitles.com/api/v1/",
+    "appgallery.huawei.com/#/app/C101924579",
+    "artifacts.videolan.org/vlc-android/nightly-",
+    "code.videolan.org/videolan/vlc-android",
+    "play.google.com/store/apps/details?id=org.videolan.vlc",
+    "www.amazon.fr/VLC-Mobile-Team-for-Fire/dp/B00U65KQMQ",
+    "www.gnu.org/licenses/old-licenses/gpl-2.0.txt",
+    "www.opensubtitles.com/en/users/sign_up",
+    "www.videolan.org/vlc/"
+  ],
+  "requests": [
+    {
+      "method": "POST",
+      "path": "/download",
+      "params": [],
+      "body": "json",
+      "source": "Retrofit",
+      "locations": [
+        "org/videolan/resources/opensubtitles/IOpenSubtitleService.java:23"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/infos/user",
+      "params": [],
+      "body": null,
+      "source": "Retrofit",
+      "locations": [
+        "org/videolan/resources/opensubtitles/IOpenSubtitleService.java:26"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "params": [],
+      "body": "json",
+      "source": "Retrofit",
+      "locations": [
+        "org/videolan/resources/opensubtitles/IOpenSubtitleService.java:17"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/media/{media}",
+      "params": [
+        {
+          "name": "media",
+          "in": "path"
+        }
+      ],
+      "body": null,
+      "source": "Retrofit",
+      "locations": [
+        "org/videolan/moviepedia/IMoviepediaApiService.java:21"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/media/{media}/cast",
+      "params": [
+        {
+          "name": "media",
+          "in": "path"
+        }
+      ],
+      "body": null,
+      "source": "Retrofit",
+      "locations": [
+        "org/videolan/moviepedia/IMoviepediaApiService.java:24"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/search-media/batchidentify",
+      "params": [],
+      "body": "json",
+      "source": "Retrofit",
+      "locations": [
+        "org/videolan/moviepedia/IMoviepediaApiService.java:30"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/search-media/identify",
+      "params": [],
+      "body": "json",
+      "source": "Retrofit",
+      "locations": [
+        "org/videolan/moviepedia/IMoviepediaApiService.java:27"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/subtitles",
+      "params": [
+        {
+          "name": "hearing_impaired",
+          "in": "query"
+        },
+        {
+          "name": "imdb_id",
+          "in": "query"
+        },
+        {
+          "name": "languages",
+          "in": "query"
+        },
+        {
+          "name": "moviehash",
+          "in": "query"
+        },
+        {
+          "name": "query",
+          "in": "query"
+        },
+        {
+          "name": "order_by",
+          "in": "query"
+        }
+      ],
+      "body": null,
+      "source": "Retrofit",
+      "locations": [
+        "org/videolan/resources/opensubtitles/IOpenSubtitleService.java:20"
+      ]
+    }
+  ]
+}

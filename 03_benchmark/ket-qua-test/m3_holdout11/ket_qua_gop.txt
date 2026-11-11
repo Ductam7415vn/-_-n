@@ -1,0 +1,14 @@
+Gộp đợt 10 + 11 (10 app)
+  v1: 101 cảnh báo, chưa nhãn 0 | mọi cảnh báo 13.9% (14/101) | chặt 6.9% (7/101) | ≥ medium 22.2% (14/63) | ≥ medium chặt 11.1% (7/63)
+
+Thay đổi 1 — cảnh báo đổi tầng tin cậy: 3 cảnh báo, TP 0/3 có nhãn
+  Tasks.org 15.12: CFG-EXPORT com.todoroo.astrid.provider.Astrid2TaskProvider | low → medium | FP
+  Tasks.org 15.12: CFG-EXPORT org.tasks.provider.TasksContentProvider | low → medium | FP
+  VLC 3.7.2: CFG-EXPORT org.videolan.vlc.ArtworkProvider | low → medium | FP
+
+Thay đổi 2 — cảnh báo chỉ có ở v2: 5 cảnh báo, TP 0/5 có nhãn
+  Organic Maps 2026.09.29-32-FDroid: CFG-EXPORT app.organicmaps.car.AndroidAutoService | medium | FP
+  OpenTracks v4.29.0: CFG-EXPORT androidx.health.platform.client.impl.sdkservice.HealthDataSdkService | medium | FP
+  OpenKeychain 6.0.4: CFG-EXPORT org.sufficientlysecure.keychain.remote.OpenPgpService | medium | FP
+  OpenKeychain 6.0.4: CFG-EXPORT org.sufficientlysecure.keychain.remote.OpenPgpService2 | medium | FP
+  OpenKeychain 6.0.4: CFG-EXPORT org.sufficientlysecure.keychain.remote.SshAuthenticationService | medium | FP

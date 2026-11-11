@@ -1,0 +1,201 @@
+{
+ "app": "Tasks.org 15.12",
+ "apk_sha256": "ed972cc1cec3456a11992435a3fcf132d1311f1e8dfd27758265122fbc206ce0",
+ "labeled_on": "2026-11-11",
+ "labeled_from": "03_benchmark/ket-qua-test/m3_holdout11/v2/org.tasks/report.json (v2 = v3 ⊇ v1 trên đợt này; mục [chỉ v2/v3] không có ở v1)",
+ "note": "Holdout đợt 11: quét bằng `apiscan.py scan` v1, `--export-rules v2` và `--export-rules v3`, luật đóng băng ở commit f660870, tiêu chí ghi trước ở 03_benchmark/ket-qua-test/m3_holdout11/TIEU_CHI.md, KHÔNG dùng để chỉnh.",
+ "definition": "Định nghĩa: TP = cảnh báo chỉ đúng một điểm yếu bảo mật có thật (đối chiếu mã/manifest). FP = không phải lỗ hổng; fp_type: 'pattern' = khớp mẫu sai, 'intended' = hành vi cố ý/bắt buộc của app. borderline = nhận định có thể tranh luận (báo cả số chặt khi coi là FP).",
+ "labels": [
+  {
+   "rule_id": "CFG-BACKUP",
+   "file": "AndroidManifest.xml",
+   "evidence": "android:allowBackup=\"true\"",
+   "label": "TP",
+   "borderline": true,
+   "reason": "backupAgent TasksBackupAgent sao lưu backup.json (toàn bộ công việc và cấu hình tài khoản) qua Android backup, không yêu cầu mã hoá phía client — nhất quán với MMEX. Borderline: có công tắc tắt trong cài đặt"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.tasks.compose.FilterSelectionActivity",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Activity chỉ mở giao diện, thao tác vẫn do người dùng thực hiện — nhất quán với các đợt trước (chọn bộ lọc cho widget/lối tắt)"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.tasks.compose.IconPickerActivity",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Activity chỉ mở giao diện, thao tác vẫn do người dùng thực hiện — nhất quán với các đợt trước (chọn biểu tượng)"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "com.todoroo.astrid.provider.Astrid2TaskProvider",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Provider API công khai: đọc cần readPermission READ_TASKS; insert/update/delete là hàm rỗng"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.tasks.provider.TasksContentProvider",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Provider API công khai: đọc cần readPermission READ_TASKS; insert/update/delete là hàm rỗng"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.tasks.widget.WidgetIconProvider",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Provider chỉ phục vụ ảnh biểu tượng cho widget (RemoteViews cần URI đọc được từ launcher)"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.tasks.dashclock.DashClockSettings",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "Màn hình cấu hình tiện ích DashClock — phải exported để app DashClock mở"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "at.bitfire.cert4android.TrustCertificateActivity",
+   "label": "TP",
+   "reason": "cert4android TrustCertificateActivity exported không permission, vẫn đọc extra 'trusted' rồi registerDecision() — cùng dạng với DAVx5 (đã báo riêng cho nhà phát triển)"
+  },
+  {
+   "rule_id": "CRY-HASH",
+   "file": "com/todoroo/astrid/provider/Astrid2TaskProvider.java",
+   "evidence": "MessageDigest messageDigest = MessageDigest.getInstance(\"MD5\");",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "MD5 tạo màu/định danh cho tag trong provider tương thích Astrid, không dùng cho bảo mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/tasks/calendars/CalendarPicker.java",
+   "evidence": "public static final String REQUEST_KEY = \"calendar_picker_result\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/tasks/locale/LocalePickerDialog.java",
+   "evidence": "public static final String REQUEST_KEY = \"locale_picker_result\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/tasks/repeats/BasicRecurrenceDialog.java",
+   "evidence": "public static final String REQUEST_KEY = \"basic_recurrence_result\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/tasks/dialogs/ExportTasksDialog.java",
+   "evidence": "public static final String REQUEST_KEY = \"export_tasks_result\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/tasks/dialogs/ThemePickerDialog.java",
+   "evidence": "public static final String REQUEST_KEY = \"theme_picker_result\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/tasks/data/GoogleTask.java",
+   "evidence": "public static final String KEY = \"gtasks\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/tasks/data/entity/Tag.java",
+   "evidence": "public static final String KEY = \"tags-tag\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/tasks/data/entity/Place.java",
+   "evidence": "public static final String KEY = \"place\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/tasks/data/entity/TaskAttachment.java",
+   "evidence": "public static final String KEY = \"attachment\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/tasks/data/entity/CaldavTask.java",
+   "evidence": "public static final String KEY = \"caldav\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/tasks/data/entity/CaldavAccount.java",
+   "evidence": "public static final String ERROR_PURCHASE_TOKEN_IN_USE = \"purchase_token_in_use:\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/tasks/caldav/TasksBasicAuth.java",
+   "evidence": "private static final String TOKEN = \"tasks-token\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/tasks/caldav/TasksClient.java",
+   "evidence": "private static final String ENDPOINT_PASSWORDS = \"/app-passwords\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/tasks/caldav/TasksClient.java",
+   "evidence": "private static final String ENDPOINT_PUSH_TOKEN = \"/push-token\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  },
+  {
+   "rule_id": "CRY-KEYLIT",
+   "file": "org/tasks/notifications/NotificationManager.java",
+   "evidence": "private static final String GROUP_KEY = \"tasks\";",
+   "label": "FP",
+   "fp_type": "pattern",
+   "reason": "Hằng tên/định dạng (tên khoá, đuôi tệp, MIME, tên thuật toán, đường dẫn API), không phải bí mật"
+  }
+ ]
+}

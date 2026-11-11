@@ -1,0 +1,170 @@
+{
+  "meta": {
+    "app": "org.kde.kdeconnect_tp",
+    "scope": [
+      "com.android",
+      "org.kde"
+    ],
+    "time": "2026-11-11 09:53",
+    "apk": "org.kde.kdeconnect_tp_13702.apk",
+    "apk_sha256": "277b31e8e4ffa50e1f7d157bcefe5f41d7050675a2d554b81a6a47e97d2d3aab",
+    "analysis_seconds": 0.45
+  },
+  "issues": [
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: TransactionService",
+      "severity": "high",
+      "location": "AndroidManifest.xml:58",
+      "evidence": "com.android.mms.transaction.TransactionService",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "4f01a2382d01"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: SendFileActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:85",
+      "evidence": "org.kde.kdeconnect.plugins.share.SendFileActivity",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "87102c24e12c"
+    },
+    {
+      "rule_id": "NET-NSC",
+      "owasp": "M5",
+      "title": "network_security_config cho phép cleartext",
+      "severity": "medium",
+      "location": "res/xml/network_security_config.xml",
+      "evidence": "cleartextTrafficPermitted=\"true\"",
+      "note": "base-config: áp cho mọi kết nối.",
+      "confidence": "high",
+      "fingerprint": "8343f37cc05d"
+    },
+    {
+      "rule_id": "CRY-HASH",
+      "owasp": "M10",
+      "title": "Hàm băm yếu cho dữ liệu nhạy cảm",
+      "severity": "medium",
+      "location": "org/kde/kdeconnect/plugins/notifications/NotificationsPlugin.java:782",
+      "evidence": "MessageDigest messageDigest = MessageDigest.getInstance(\"MD5\");",
+      "note": "MD5/SHA-1 không nên dùng để băm mật khẩu.",
+      "confidence": "low",
+      "fingerprint": "9667435b190a"
+    }
+  ],
+  "suppressed": [],
+  "attack_surface": [
+    {
+      "component": "org.kde.kdeconnect.ui.MainActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.MAIN",
+        "android.service.quicksettings.action.QS_TILE_PREFERENCES",
+        "android.intent.action.MAIN"
+      ],
+      "reason": "Điểm vào ứng dụng (MAIN/LAUNCHER) — bắt buộc exported",
+      "location": "AndroidManifest.xml:66"
+    },
+    {
+      "component": "org.kde.kdeconnect.KdeConnectBroadcastReceiver",
+      "type": "receiver",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.MY_PACKAGE_REPLACED",
+        "android.intent.action.BOOT_COMPLETED",
+        "android.net.conn.CONNECTIVITY_CHANGE",
+        "android.net.wifi.WIFI_STATE_CHANGED"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:88"
+    },
+    {
+      "component": "org.kde.kdeconnect.plugins.findmyphone.FindMyPhoneReceiver",
+      "type": "receiver",
+      "exported": "khai báo",
+      "actions": [
+        "org.kde.kdeconnect.plugins.findmyphone.foundIt"
+      ],
+      "reason": "Nhận action của app bên thứ ba (app không tự gửi action này)",
+      "location": "AndroidManifest.xml:103"
+    },
+    {
+      "component": "org.kde.kdeconnect.plugins.mpris.MprisMediaNotificationReceiver",
+      "type": "receiver",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.MEDIA_BUTTON"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:112"
+    },
+    {
+      "component": "org.kde.kdeconnect.plugins.runcommand.RunCommandWidgetProvider",
+      "type": "receiver",
+      "exported": "khai báo",
+      "actions": [
+        "android.appwidget.action.APPWIDGET_UPDATE",
+        "RUN_COMMAND_ACTION"
+      ],
+      "reason": "Nhận action của app bên thứ ba (app không tự gửi action này)",
+      "location": "AndroidManifest.xml:122"
+    },
+    {
+      "component": "org.kde.kdeconnect.plugins.runcommand.RunCommandUrlActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.VIEW",
+        "android.nfc.action.NDEF_DISCOVERED"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:131"
+    },
+    {
+      "component": "org.kde.kdeconnect.plugins.mousepad.SendKeystrokesToHostActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.SEND"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:149"
+    },
+    {
+      "component": "org.kde.kdeconnect.plugins.share.ShareActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.SEND",
+        "android.intent.action.SEND_MULTIPLE"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:160"
+    },
+    {
+      "component": "org.kde.kdeconnect.plugins.share.ShareBroadcastReceiver",
+      "type": "receiver",
+      "exported": "khai báo",
+      "actions": [
+        "org.kde.kdeconnect.plugins.share.CancelShare"
+      ],
+      "reason": "Nhận action của app bên thứ ba (app không tự gửi action này)",
+      "location": "AndroidManifest.xml:173"
+    }
+  ],
+  "endpoints": [
+    "bugs.kde.org/enter_bug.cgi?product=kdeconnect&amp;component=android-application",
+    "invent.kde.org/network/kdeconnect-android/",
+    "kde.org/community/donations/?app=kdeconnect-android",
+    "kdeconnect.kde.org/",
+    "storage.googleapis.com/play_public/supported_devices.csv",
+    "www.youtube.com/",
+    "www.youtube.com/tv#/"
+  ],
+  "requests": []
+}

@@ -1,0 +1,16 @@
+Số app: 6
+  v1: 84 cảnh báo, chưa nhãn 0 | mọi cảnh báo 14.3% (12/84) | chặt 7.1% (6/84) | ≥ medium 24.0% (12/50) | ≥ medium chặt 12.0% (6/50)
+  v2: 87 cảnh báo, chưa nhãn 0 | mọi cảnh báo 13.8% (12/87) | chặt 6.9% (6/87) | ≥ medium 21.4% (12/56) | ≥ medium chặt 10.7% (6/56)
+  v3: 87 cảnh báo, chưa nhãn 0 | mọi cảnh báo 13.8% (12/87) | chặt 6.9% (6/87) | ≥ medium 21.4% (12/56) | ≥ medium chặt 10.7% (6/56)
+
+Thay đổi 1 — cảnh báo đổi tầng tin cậy (v1 → v2): 3 cảnh báo, TP 0/3 có nhãn
+  Tasks.org 15.12: CFG-EXPORT com.todoroo.astrid.provider.Astrid2TaskProvider | low → medium | FP
+  Tasks.org 15.12: CFG-EXPORT org.tasks.provider.TasksContentProvider | low → medium | FP
+  VLC 3.7.2: CFG-EXPORT org.videolan.vlc.ArtworkProvider | low → medium | FP
+
+Thay đổi 2 — cảnh báo chỉ có ở v2 (so với v1): 3 cảnh báo, TP 0/3 có nhãn
+  OpenKeychain 6.0.4: CFG-EXPORT org.sufficientlysecure.keychain.remote.OpenPgpService | medium | FP
+  OpenKeychain 6.0.4: CFG-EXPORT org.sufficientlysecure.keychain.remote.OpenPgpService2 | medium | FP
+  OpenKeychain 6.0.4: CFG-EXPORT org.sufficientlysecure.keychain.remote.SshAuthenticationService | medium | FP
+
+v3 — cảnh báo của v2 bị v3 bỏ: 0 cảnh báo, TP 0/0 có nhãn

@@ -1,0 +1,13 @@
+APK: /Volumes/BetaSoft/Desktop/Đồ án/04_code/target-app/com.artifex.mupdf.viewer.app_270.apk
+SHA-256: 18c1f0b47d89870ddbf3b93d4f4d444e479c686377c696ef54dbe0e73a7b0a0e
+Dùng lại kết quả giải nén: /Users/ductampro/.cache/apiscan/18c1f0b47d89870d
+
+Gói ứng dụng: com.artifex.mupdf.viewer.app  |  phạm vi mã: com.artifex.mupdf.viewer
+Tổng cảnh báo: 0  |  theo mức: {}
+Theo độ tin cậy: {}
+Theo OWASP: {}
+Bề mặt tiếp nhận intent (không tính cảnh báo): 2
+Endpoint phát hiện: 0  |  yêu cầu HTTP trích từ mã: 0
+
+Báo cáo: 03_benchmark/ket-qua-test/m3_holdout11/v2/com.artifex.mupdf.viewer.app/report.html
+JSON:    03_benchmark/ket-qua-test/m3_holdout11/v2/com.artifex.mupdf.viewer.app/report.json

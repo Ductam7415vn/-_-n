@@ -1,0 +1,15 @@
+APK: /Volumes/BetaSoft/Desktop/Đồ án/04_code/target-app/org.sufficientlysecure.keychain_60400.apk
+SHA-256: f88374b9113aa9ddba865258bd989eb3ac2ca1577d92e59d6e84228e080674ce
+Đang giải nén bằng apktool…
+Đang dịch ngược bằng JADX (có thể mất vài phút)…
+  (JADX báo một số phương thức không dịch được — bình thường với app lớn)
+
+Gói ứng dụng: org.sufficientlysecure.keychain  |  phạm vi mã: org.sufficientlysecure.keychain
+Tổng cảnh báo: 25  |  theo mức: {'high': 19, 'medium': 6}
+Theo độ tin cậy: {'medium': 14, 'high': 1, 'low': 10}
+Theo OWASP: {'M1': 13, 'M10': 2, 'M5': 1, 'M8': 8, 'M9': 1}
+Bề mặt tiếp nhận intent (không tính cảnh báo): 10
+Endpoint phát hiện: 8  |  yêu cầu HTTP trích từ mã: 0
+
+Báo cáo: 03_benchmark/ket-qua-test/m3_holdout11/v1/org.sufficientlysecure.keychain/report.html
+JSON:    03_benchmark/ket-qua-test/m3_holdout11/v1/org.sufficientlysecure.keychain/report.json

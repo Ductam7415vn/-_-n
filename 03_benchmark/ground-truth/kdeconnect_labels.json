@@ -1,0 +1,41 @@
+{
+ "app": "KDE Connect 1.37.2",
+ "apk_sha256": "277b31e8e4ffa50e1f7d157bcefe5f41d7050675a2d554b81a6a47e97d2d3aab",
+ "labeled_on": "2026-11-11",
+ "labeled_from": "03_benchmark/ket-qua-test/m3_holdout11/v2/org.kde.kdeconnect_tp/report.json (v2 = v3 ⊇ v1 trên đợt này; mục [chỉ v2/v3] không có ở v1)",
+ "note": "Holdout đợt 11: quét bằng `apiscan.py scan` v1, `--export-rules v2` và `--export-rules v3`, luật đóng băng ở commit f660870, tiêu chí ghi trước ở 03_benchmark/ket-qua-test/m3_holdout11/TIEU_CHI.md, KHÔNG dùng để chỉnh.",
+ "definition": "Định nghĩa: TP = cảnh báo chỉ đúng một điểm yếu bảo mật có thật (đối chiếu mã/manifest). FP = không phải lỗ hổng; fp_type: 'pattern' = khớp mẫu sai, 'intended' = hành vi cố ý/bắt buộc của app. borderline = nhận định có thể tranh luận (báo cả số chặt khi coi là FP).",
+ "labels": [
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "com.android.mms.transaction.TransactionService",
+   "label": "TP",
+   "borderline": true,
+   "reason": "TransactionService của thư viện gửi/nhận MMS exported không permission, không intent-filter; mã xử lý extras của intent mà không kiểm tra bên gọi. Borderline: tác động phụ thuộc trạng thái MMS của máy, chưa kiểm chứng động"
+  },
+  {
+   "rule_id": "CFG-EXPORT",
+   "file": "AndroidManifest.xml",
+   "evidence": "org.kde.kdeconnect.plugins.share.SendFileActivity",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "SendFileActivity chỉ mở trình chọn tệp; người dùng tự chọn tệp gửi tới thiết bị đã ghép đôi"
+  },
+  {
+   "rule_id": "NET-NSC",
+   "file": "res/xml/network_security_config.xml",
+   "evidence": "cleartextTrafficPermitted=\"true\"",
+   "label": "TP",
+   "reason": "base-config cleartextTrafficPermitted=true. Cố ý nhưng là điểm yếu thật — gán TP nhất quán với các app trước"
+  },
+  {
+   "rule_id": "CRY-HASH",
+   "file": "org/kde/kdeconnect/plugins/notifications/NotificationsPlugin.java",
+   "evidence": "MessageDigest messageDigest = MessageDigest.getInstance(\"MD5\");",
+   "label": "FP",
+   "fp_type": "intended",
+   "reason": "MD5 làm checksum biểu tượng thông báo, không dùng cho bảo mật"
+  }
+ ]
+}

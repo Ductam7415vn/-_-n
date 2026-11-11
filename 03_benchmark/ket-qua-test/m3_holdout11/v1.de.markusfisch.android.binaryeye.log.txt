@@ -1,0 +1,15 @@
+APK: /Volumes/BetaSoft/Desktop/Đồ án/04_code/target-app/de.markusfisch.android.binaryeye_182.apk
+SHA-256: 6dd3737392fe2df47caa70a4df735fc7ea37c00e4fc328b7980aea428268cd3f
+Đang giải nén bằng apktool…
+Đang dịch ngược bằng JADX (có thể mất vài phút)…
+  (JADX báo một số phương thức không dịch được — bình thường với app lớn)
+
+Gói ứng dụng: de.markusfisch.android.binaryeye  |  phạm vi mã: de.markusfisch.android.binaryeye
+Tổng cảnh báo: 8  |  theo mức: {'medium': 4, 'high': 4}
+Theo độ tin cậy: {'medium': 5, 'high': 1, 'low': 2}
+Theo OWASP: {'M10': 2, 'M5': 2, 'M8': 4}
+Bề mặt tiếp nhận intent (không tính cảnh báo): 4
+Endpoint phát hiện: 2  |  yêu cầu HTTP trích từ mã: 0
+
+Báo cáo: 03_benchmark/ket-qua-test/m3_holdout11/v1/de.markusfisch.android.binaryeye/report.html
+JSON:    03_benchmark/ket-qua-test/m3_holdout11/v1/de.markusfisch.android.binaryeye/report.json
