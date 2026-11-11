@@ -35,6 +35,11 @@ Chạy thử 2026-11-11: mỗi bước xong trong 1–5 giây khi đã có cache
 | 5 | **Quét 1 APK** → `InsecureBankv2.apk`, ngưỡng low, Tệp cấu hình = đường dẫn `apiscan.yml` của bước 4 | 2 cảnh báo mới (STO-EXT, WEB-JS tầng low), 22 đã bỏ qua kèm lý do | "Hạ ngưỡng xuống low thì chỉ hiện đúng 2 cảnh báo chưa rà — đây là cách dùng trong quy trình liên tục." |
 | 6 | **Quét động** → báo cáo bước 1, đích `http://127.0.0.1:8888`, Cảnh báo ZAP đã xuất = `06_slide/demo/zap_alerts.json` | 27 cảnh báo ZAP, 2 XSS phản xạ `/login`, `/devlogin` | "Bản đồ endpoint dẫn đường cho ZAP. Ở đây phát lại kết quả ZAP thật đo ngày 08/11; đổi đích sang địa chỉ công cộng thì bị chặn nếu thiếu văn bản cho phép." |
 
+Rà soát sau khi quét (bước 1 hoặc chi tiết một app ở bước 3): bấm **Xem mã** ở dòng CRY-KEYHARD → thấy
+`new SecretKeySpec(keyBytes, "AES")` dòng 27 `CryptoClass.java` được tô sáng → chọn "Lỗ hổng thật", ghi lý do. Thanh rà
+soát cập nhật precision tạm tính; "Tải tệp nhãn JSON" ra đúng định dạng nhãn dùng trong Chương 3. Nói: "Người kiểm thử
+không phải mở JADX riêng; kết quả rà soát xuất thành cấu hình bỏ qua cho lần quét sau, hoặc thành nhãn để đo precision."
+
 Ghi chú bước 6: tệp `zap_alerts.json` tạo từ `03_benchmark/ket-qua-test/dynamic_ib/merged.json` (trường `zap_raw`),
 không gọi ZAP nên không cần Docker. Muốn chạy ZAP thật thì dựng `ib-backend` + `zap` theo
 `03_benchmark/ket-qua-test/dynamic_ib/KET_QUA.md`, bỏ trống ô cảnh báo ZAP đã xuất và điền khoá API của ZAP.
