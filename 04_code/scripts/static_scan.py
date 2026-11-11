@@ -111,12 +111,20 @@ def guess_app_pkg(apktool_dir: str) -> str | None:
 
 
 # Namespace của thư viện phổ biến — không coi là mã của app khi suy phạm vi từ component trong Manifest.
+AD_SDK_NAMESPACES = (
+    "com.bytedance.", "com.mbridge.", "com.unity3d.", "com.applovin.", "com.ironsource.", "com.vungle.",
+    "com.inmobi.", "com.fyber.", "com.chartboost.", "com.my.target.", "com.yandex.mobile.ads.", "com.smaato.",
+    "io.bidmachine.", "com.amazon.device.ads.", "com.moloco.", "sg.bigo.ads.", "net.pubnative.", "com.startapp.",
+    "com.tapjoy.", "com.criteo.", "io.presage.", "com.adcolony.", "com.appsflyer.", "com.adjust.sdk.",
+    "com.onesignal.", "io.branch.", "com.revenuecat.", "com.mixpanel.", "com.amplitude.", "com.braze.",
+)
 LIBRARY_NAMESPACES = (
     "android.", "androidx.", "com.google.", "kotlin.", "kotlinx.", "org.jetbrains.", "com.squareup.", "okhttp3.",
     "retrofit2.", "io.reactivex.", "org.acra.", "com.jakewharton.", "com.canhub.", "net.openid.", "org.unifiedpush.",
     "com.bumptech.", "org.bouncycastle.", "com.facebook.", "com.journeyapps.", "com.mikepenz.", "org.chromium.",
     "io.sentry.", "com.github.", "leakcanary.", "dagger.", "com.firebase.", "j$.", "org.osmdroid.",
-)
+    "com.android.billingclient.", "com.chuckerteam.",
+) + AD_SDK_NAMESPACES
 
 
 def _common_prefix(a: list[str], b: list[str]) -> list[str]:

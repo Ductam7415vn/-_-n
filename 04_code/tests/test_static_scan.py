@@ -407,6 +407,34 @@ class TestScopeInference(unittest.TestCase):
             })
             self.assertEqual(ss.infer_app_packages(apk, jadx), ["app.k9mail", "com.fsck.k9", "net.thunderbird"])
 
+    def test_ad_sdks_and_billing_are_not_app_code(self):
+        manifest = '''<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.demo.draw">
+<application android:name="com.demo.draw.App">
+<activity android:name="com.bytedance.sdk.openadsdk.activity.TTWebsiteActivity"/>
+<activity android:name="com.bytedance.sdk.openadsdk.activity.TTAppOpenAdActivity"/>
+<activity android:name="com.mbridge.msdk.activity.MBCommonActivity"/>
+<activity android:name="com.mbridge.msdk.reward.player.MBRewardVideoActivity"/>
+<activity android:name="com.applovin.adview.AppLovinFullscreenActivity"/>
+<activity android:name="com.applovin.sdk.AppLovinWebViewActivity"/>
+<activity android:name="com.android.billingclient.api.ProxyBillingActivity"/>
+<activity android:name="com.android.billingclient.api.ProxyBillingActivityV2"/>
+<activity android:name="com.chuckerteam.chucker.internal.ui.MainActivity"/>
+<activity android:name="com.chuckerteam.chucker.internal.ui.transaction.TransactionActivity"/></application></manifest>'''
+        java = {"com/demo/draw/App.java": "class App {}"}
+        for path in ("com/bytedance/sdk/A.java", "com/mbridge/msdk/A.java", "com/applovin/sdk/A.java",
+                     "com/android/billingclient/api/A.java", "com/chuckerteam/chucker/A.java"):
+            java[path] = "class A {}"
+        with tempfile.TemporaryDirectory() as tmp:
+            apk, jadx = _make_app(tmp, manifest, java)
+            self.assertEqual(ss.infer_app_packages(apk, jadx), ["com.demo.draw"])
+
+    def test_android_prefix_app_is_still_in_scope(self):
+        manifest = '''<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.android.insecurebankv2">
+<application><activity android:name=".LoginActivity"/></application></manifest>'''
+        with tempfile.TemporaryDirectory() as tmp:
+            apk, jadx = _make_app(tmp, manifest, {"com/android/insecurebankv2/LoginActivity.java": "class L {}"})
+            self.assertEqual(ss.infer_app_packages(apk, jadx), ["com.android.insecurebankv2"])
+
 
 class TestAnalyzeEndToEnd(unittest.TestCase):
     def test_mini_app(self):
