@@ -11,6 +11,7 @@ Một lệnh từ APK tới báo cáo:
     python3 apiscan.py batch apks/ -o out/                # nhiều APK → out/index.html tổng hợp
     python3 apiscan.py baseline out/app/report.json -o apiscan.yml
     python3 apiscan.py dynamic out/app/report.json --target http://127.0.0.1:8888 --zap-key <khoá>
+    python3 apiscan.py ui                                 # giao diện web cục bộ: http://127.0.0.1:8765
 
 Các bước: tính SHA-256 → giải nén bằng apktool + dịch ngược bằng JADX vào thư mục làm việc (dùng lại nếu
 đã có cho cùng SHA-256) → tự suy phạm vi mã của app từ Manifest → chạy bộ luật của static_scan → ghi
@@ -355,6 +356,12 @@ def main(argv=None) -> int:
     d.add_argument("--max-minutes", type=float, default=60, help="Giới hạn thời gian active scan (phút)")
     d.add_argument("-o", "--output", help="Thư mục kết quả (mặc định <thư mục report>/dynamic)")
     d.set_defaults(func=cmd_dynamic)
+    u = sub.add_parser("ui", help="Mở giao diện web cục bộ (127.0.0.1) cho mọi lệnh trên", add_help=False)
+    u.set_defaults(func=None)
+    argv = sys.argv[1:] if argv is None else list(argv)
+    if argv[:1] == ["ui"]:
+        import apiscan_ui
+        return apiscan_ui.main(argv[1:])
     a = p.parse_args(argv)
     try:
         return a.func(a)

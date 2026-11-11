@@ -19,4 +19,4 @@ apiscan = "apiscan:main"
 
 [tool.setuptools]
 package-dir = { "" = "scripts" }
-py-modules = ["apiscan", "static_scan", "apiscan_config", "dynamic_scan", "request_extract", "compare_mobsf"]
+py-modules = ["apiscan", "static_scan", "apiscan_config", "dynamic_scan", "request_extract", "compare_mobsf", "apiscan_ui"]
