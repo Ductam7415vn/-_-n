@@ -399,6 +399,20 @@
     báo cáo chạy sẵn ≥ medium. Đo: InsecureBankv2 lần đầu 13–19 s (22 cảnh báo, recall 6/6, 6 endpoint, 5 yêu cầu),
     có cache 0,2 s; NewPipe lần đầu 25–45 s (1 cảnh báo, 145 endpoint). Test 50/50.
 
+- **2026-11-11 — holdout đợt 11: đo lại v2 và bộ luật v3** (đóng băng `f660870`, tiêu chí `150cf55`)
+  - v3 = v2 nhưng không coi action thuộc namespace thư viện (`androidx.`, `org.unifiedpush.`, `com.google.android.gms.`,
+    `com.google.firebase.`) là tuỳ biến. Test 50 → 51 ca.
+  - KDE Connect 1.37.2, OpenKeychain 6.0.4, VLC 3.7.2, Tasks.org 15.12, Binary Eye 1.75.7, MuPDF viewer 1.28.5a (0 cảnh
+    báo); 87 nhãn (`9f9af36`). Sai lệch tiêu chí: Binary Eye trùng danh mục Multimedia.
+  - v1: 14,3% (12/84), chặt 7,1%, ≥ medium 24,0% (12/50); tầng low 0/34. v2 = v3: 13,8% (12/87), ≥ medium 21,4%.
+  - Gộp đợt 10 + 11: thay đổi 1 tác động 3 cảnh báo (0 TP), thay đổi 2 thêm 5 (0 TP) → **bỏ cả hai** (precision ≥ medium
+    của v1 trên 10 app: 22,2%). v3 không bỏ cảnh báo nào ở đợt 11 (action `org.openintents.*`) → chưa kết luận được.
+  - Tham khảo v3 (`47da111`): tập phát triển 332 cảnh báo (bỏ 5/6 service thư viện của v2); CVE vẫn 4/10.
+  - Tasks.org 15.12 cũng đóng gói cert4android `TrustCertificateActivity` exported, vẫn đọc extra `trusted` (cùng dạng DAVx5).
+    → `03_benchmark/ket-qua-test/m3_holdout11/KET_QUA.md`, `cham.py`.
+  - Luận văn: Bảng 3.4, 3.6 thêm đợt 11; Bảng 3.12 mới (hai thay đổi của v2 trên 10 app), bảng ZAP thành 3.13; 3.3.3, 3.3.4,
+    3.4.4, 3.9, Kết luận; Hình 3.3 thêm đợt 11; 695 nhãn / 28 app. PDF 110 trang. HOI_DAP câu 1, 4, 5, 10.
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [x] Trao đổi GVHD — thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).
@@ -409,6 +423,7 @@
 - [x] Tự trích phương thức + tham số endpoint từ mã (HttpClient, Retrofit) → yêu cầu mẫu cho ZAP (2026-11-08). Còn: OkHttp builder; Burp/Frida.
 - [ ] Tìm người gán nhãn thứ hai → `dong_thuan.py score`.
 - [x] Holdout đợt 10 đo 2 quy tắc CFG-EXPORT rút ra từ phép đo recall (2026-11-10): chưa kết luận được (< 3 cảnh báo bị tác động), giữ v1 mặc định.
+- [x] Holdout đợt 11 (2026-11-11): bỏ cả hai quy tắc CFG-EXPORT của v2 (0/8 TP trên 10 app mới); v3 chưa kết luận; giữ v1.
 - [x] Mục lục `.docx` điền sẵn số trang từ bookmark PDF (`05_bao-cao/dien_muc_luc.py`, 2026-11-10); Word vẫn tự cập nhật khi mở.
 
 ## Mẫu dòng cập nhật (copy khi ghi mới)

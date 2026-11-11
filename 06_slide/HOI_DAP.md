@@ -9,9 +9,9 @@ chưa có trong luận văn. Mỗi câu: **trả lời ngắn (≈ 30 giây)** t
 
 ### 1. Mục tiêu precision ≥ 50% không đạt — vậy công cụ có giá trị gì?
 
-**Ngắn:** Đúng, trên ứng dụng mới precision chỉ 2,8–40% qua 10 đợt holdout, em ghi rõ là không đạt. Giá trị của công cụ
+**Ngắn:** Đúng, trên ứng dụng mới precision chỉ 2,8–40% qua 11 đợt holdout, em ghi rõ là không đạt. Giá trị của công cụ
 nằm ở ba điểm: (1) recall 6/6 trên bộ đáp án ở ngưỡng khuyến nghị; (2) tầng tin cậy low lọc được khoảng 58% cảnh báo mà
-gần như không mất lỗ hổng thật — trên holdout đợt 7–9 tầng low không có TP nào (0/71), đợt 10 cũng vậy (0/4); (3) so với MobSF trên cùng nhãn,
+gần như không mất lỗ hổng thật — trên holdout đợt 7–9 tầng low không có TP nào (0/71), đợt 10 và 11 cũng vậy (0/4 và 0/34); (3) so với MobSF trên cùng nhãn,
 precision 17,2% so với 5,0%, tức là người kiểm thử đọc ít hơn khoảng 3,6 lần số cảnh báo để có cùng số lỗ hổng thật.
 
 **Bổ sung:** Lọc ≥ medium: 331 → 138 cảnh báo (−58,3%), chỉ mất 3/57 TP. Kết quả "không đạt" cũng là một phát hiện: nó
@@ -50,10 +50,13 @@ apiscan để tránh thiên lệch. Có một sai lệch so với tiêu chí ghi
 
 **Nếu hỏi "đã sửa luật để bắt 2 CVE bị lọt chưa?":** Em cài 2 quy tắc rút ra từ phép đo này thành bộ luật v2 (tuỳ chọn,
 không đổi mặc định) và đo bằng holdout đợt 10 trên 4 app mới, tiêu chí kết luận ghi trước. Trên 4 app đó, quy tắc 1 không
-chạm cảnh báo nào, quy tắc 2 thêm 2 cảnh báo đều là FP — dưới ngưỡng 3 cảnh báo nên em ghi "chưa kết luận được". Trên dữ
-liệu cũ (chỉ tham khảo), v2 nâng recall đúng cơ chế 3/10 → 4/10, nhưng 8/8 cảnh báo mới ngoài OsmAnd là service của thư
-viện (Media3, UnifiedPush, Health Connect). Vì vậy em giữ v1 làm mặc định. *Minh chứng:* cuối mục 3.6,
-`03_benchmark/ket-qua-test/m3_holdout10/KET_QUA.md`.
+chạm cảnh báo nào, quy tắc 2 thêm 2 cảnh báo đều là FP — dưới ngưỡng 3 cảnh báo nên chưa kết luận được. Em đo tiếp holdout
+đợt 11 trên 6 app mới. Gộp hai đợt (10 app): quy tắc 1 tác động 3 cảnh báo, quy tắc 2 thêm 5 cảnh báo, **không cảnh báo nào
+là TP (0/8)**, thấp hơn precision ≥ medium 22,2% của v1 nên theo tiêu chí ghi trước em **bỏ cả hai quy tắc**. Cả 8 đều là
+provider/service có xác thực bên gọi đúng (Tasks.org, VLC, OpenKeychain, Android Auto, Health Connect). Bài học: dấu hiệu
+"có gọi API kiểm tra" hay "service nhận action tuỳ biến" không phân biệt được API có xác thực đúng với API thiếu xác thực;
+trên dữ liệu cũ hai quy tắc trông như cải tiến (recall 3/10 → 4/10), chỉ holdout mới cho thấy không phải. Em giữ v1 làm
+mặc định. *Minh chứng:* Bảng 3.12, `03_benchmark/ket-qua-test/m3_holdout11/KET_QUA.md`.
 
 ---
 
@@ -61,7 +64,7 @@ viện (Media3, UnifiedPush, Health Connect). Vì vậy em giữ v1 làm mặc �
 
 ### 5. Nhãn TP/FP do một mình em gán — có đáng tin không?
 
-**Ngắn:** Đây là hạn chế em đã ghi trong luận văn. Để giảm chủ quan, mỗi nhãn đều kèm lý do (608 dòng nhãn), quy ước gán
+**Ngắn:** Đây là hạn chế em đã ghi trong luận văn. Để giảm chủ quan, mỗi nhãn đều kèm lý do (695 dòng nhãn), quy ước gán
 được công bố rõ, các mục có thể tranh luận gắn nhãn *borderline* và báo thêm precision "chặt" khi coi chúng là FP.
 
 **Bổ sung:** Em đã chuẩn bị bộ đo đồng thuận: phiếu 80 cảnh báo lấy mẫu phân tầng (30 TP + 50 FP, seed 42), ẩn nhãn gốc,
@@ -114,7 +117,7 @@ cảnh báo khi log in ra giá trị (loại 9/9 ở K-9 Mail).
 high là bằng chứng trực tiếp, medium là dấu hiệu mạnh nhưng có thể có kiểm tra mà phân tích tĩnh không thấy, low là bề mặt
 rủi ro chưa phải lỗ hổng. Tách riêng với mức nghiêm trọng (hậu quả nếu đúng).
 
-**Bổ sung (nếu hỏi "sao không dùng ML"):** Tập nhãn chỉ 608 dòng trên 23 app, quá nhỏ để huấn luyện mà không overfit —
+**Bổ sung (nếu hỏi "sao không dùng ML"):** Tập nhãn chỉ 695 dòng trên 28 app, quá nhỏ để huấn luyện mà không overfit —
 chính bài học của RQ2. Quy tắc giải thích được cho người kiểm thử vì sao cảnh báo bị hạ tầng.
 
 ### 11. Mã bị làm rối (R8/ProGuard) thì sao?
@@ -139,7 +142,7 @@ phản xạ ở `/login` và `/devlogin` — ngoài đáp án, đã xác minh ta
 **Bổ sung:** V07, V08 (BOLA), V09, V12 ZAP không tự phát hiện; em kiểm chứng thủ công bằng yêu cầu có chủ đích dựa trên bản
 đồ endpoint, chỉ trên container cục bộ. Kết luận: lỗi phân quyền — trọng tâm của OWASP API Top 10 — cần yêu cầu có chủ
 đích mà phân tích tĩnh giúp xác định. Hạn chế: một app, ZAP cấu hình mặc định; giá trị tham số (kể cả mật khẩu hợp lệ) không trích được
-từ mã tĩnh; bộ trích chưa hỗ trợ OkHttp và mã bị R8 làm rối (Tusky). *Minh chứng:* Bảng 3.12, `03_benchmark/ket-qua-test/dynamic_ib/KET_QUA.md`.
+từ mã tĩnh; bộ trích chưa hỗ trợ OkHttp và mã bị R8 làm rối (Tusky). *Minh chứng:* Bảng 3.13, `03_benchmark/ket-qua-test/dynamic_ib/KET_QUA.md`.
 
 ### 14. Sao benchmark 7 công cụ ở Chương 2 chưa chạy đủ?
 

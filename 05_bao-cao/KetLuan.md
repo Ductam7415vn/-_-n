@@ -53,12 +53,12 @@ trước khi dùng đáp án để chấm công cụ.
   - Số lỗ hổng thật hai công cụ tìm được tương đương, nhưng `apiscan` đưa ra ít cảnh báo hơn khoảng 3,6 lần.
 
 **Thứ tư, về phương pháp và dữ liệu.** Đồ án đóng góp:
-- Giao thức đánh giá holdout mười đợt: luật được đóng băng trước khi gặp ứng dụng mới.
-- Bộ dữ liệu 608 nhãn đúng/sai có ghi lý do trên 23 ứng dụng, cùng 100 nhãn cho mẫu cảnh báo của MobSF. Bộ dữ liệu tái
+- Giao thức đánh giá holdout mười một đợt: luật được đóng băng trước khi gặp ứng dụng mới.
+- Bộ dữ liệu 695 nhãn đúng/sai có ghi lý do trên 28 ứng dụng, cùng 100 nhãn cho mẫu cảnh báo của MobSF. Bộ dữ liệu tái
   lập được để đánh giá các công cụ khác.
 
 Kết quả quan trọng nhất về phương pháp là precision đo trên tập ứng dụng dùng để chỉnh luật không phản ánh precision trên
-ứng dụng mới. Trên tập phát triển, precision ở ngưỡng ≥ medium là 40–63%, trong khi trên mười đợt holdout precision chỉ
+ứng dụng mới. Trên tập phát triển, precision ở ngưỡng ≥ medium là 40–63%, trong khi trên mười một đợt holdout precision chỉ
 dao động 2,8–40% và không hội tụ.
 
 **Thứ năm, về giá trị thực tế.** Khi rà soát cảnh báo của công cụ trên ứng dụng thật, đồ án ghi nhận một số phát hiện bảo
@@ -97,9 +97,9 @@ Từ đó, đồ án đề xuất quy trình sử dụng công cụ trong kiểm
 
 - Mở rộng phân tích luồng dữ liệu xuyên lớp để theo dõi khoá, mật khẩu và URL được khai báo ở lớp này nhưng dùng ở lớp
   khác.
-- Kết luận hai quy tắc CFG-EXPORT mà phép đo recall chỉ ra. Holdout đợt 10 chưa đủ cảnh báo để kết luận. Cần một đợt
-  holdout có nhiều thành phần exported hơn, và không coi action thuộc namespace thư viện (`androidx.`, `org.unifiedpush.`)
-  là action tuỳ biến của ứng dụng.
+- Phân tích nội dung bước kiểm tra bên gọi của thành phần exported. Hai quy tắc CFG-EXPORT mà phép đo recall chỉ ra đã bị
+  bỏ sau holdout đợt 10 và 11 (0/8 cảnh báo bị tác động là TP): sự có mặt của lời gọi kiểm tra, hay việc dịch vụ nhận action
+  tuỳ biến, không phân biệt được API liên ứng dụng có xác thực đúng với API thiếu xác thực.
 - Cải tiến bộ suy phạm vi mã cho hai trường hợp: namespace không có thành phần khai báo trong Manifest, và mã bị R8 dời
   vào package mặc định.
 - Mở rộng bộ trích yêu cầu HTTP sang OkHttp và mã đã bị R8 làm rối, và trích cả giá trị tham số khi có thể. Thực hiện

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 Vẽ các hình cho Chương 3. Số liệu lấy từ các lần chạy thật đã commit:
-  - holdout từng đợt: test_output*.txt trong 03_benchmark/ket-qua-test/m1_* và m2_holdout*/; đợt 10: m3_holdout10/KET_QUA.md
+  - holdout từng đợt: test_output*.txt trong 03_benchmark/ket-qua-test/m1_* và m2_holdout*/; đợt 10, 11: m3_holdout10/KET_QUA.md, m3_holdout11/KET_QUA.md
   - tập phát triển tại thời điểm đóng băng mỗi đợt: docs/PROGRESS.md
   - phân tầng tin cậy 19 app: 03_benchmark/ket-qua-test/final/summary.txt
 
@@ -52,19 +52,19 @@ def hinh_kien_truc():
 
 
 def hinh_holdout():
-    rounds = list(range(1, 11))
-    dev_all = [14.3, 35.7, 34.9, 35.0, 41.8, 39.8, 28.1, 16.7, 17.3, 17.2]
-    hold_all = [18.2, 5.3, 15.3, 40.0, 31.8, 3.7, 2.8, 25.0, 14.3, 11.8]
-    hold_n = [22, 169, 85, 25, 22, 54, 107, 16, 7, 17]
-    conf_rounds = [6, 7, 8, 9, 10]
-    dev_med = [53.1, 62.9, 39.5, 39.6, 39.1]
-    hold_med = [3.8, 7.1, 30.8, 25.0, 15.4]
+    rounds = list(range(1, 12))
+    dev_all = [14.3, 35.7, 34.9, 35.0, 41.8, 39.8, 28.1, 16.7, 17.3, 17.2, 17.2]
+    hold_all = [18.2, 5.3, 15.3, 40.0, 31.8, 3.7, 2.8, 25.0, 14.3, 11.8, 14.3]
+    hold_n = [22, 169, 85, 25, 22, 54, 107, 16, 7, 17, 84]
+    conf_rounds = [6, 7, 8, 9, 10, 11]
+    dev_med = [53.1, 62.9, 39.5, 39.6, 39.1, 39.1]
+    hold_med = [3.8, 7.1, 30.8, 25.0, 15.4, 24.0]
 
     fig, (a, b) = plt.subplots(1, 2, figsize=(11, 4.2), gridspec_kw={"width_ratios": [1.6, 1]})
     a.plot(rounds, dev_all, "-o", color=BLUE, label="Tập phát triển (tại thời điểm đóng băng)")
     a.plot(rounds, hold_all, "-s", color=ORANGE, label="Holdout (app mới, đo trước khi sửa luật)")
     a.axhline(50, ls="--", color=GREY, lw=1)
-    a.text(10.2, 51, "mục tiêu 50%", fontsize=9, color=GREY, ha="right")
+    a.text(11.2, 51, "mục tiêu 50%", fontsize=9, color=GREY, ha="right")
     a.set_xticks(rounds, [f"{r}\n(n={n})" for r, n in zip(rounds, hold_n)], fontsize=10)
     a.set_xlabel("Đợt holdout (n = số cảnh báo holdout)"), a.set_ylabel("Precision (%) — mọi cảnh báo")
     a.set_ylim(0, 70), a.legend(frameon=False, fontsize=9.5, loc="upper left")

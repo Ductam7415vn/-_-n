@@ -18,7 +18,7 @@ OUTPUT dùng được**:
 
 1. Một lệnh: `apiscan scan app.apk` → ra báo cáo + endpoint map + JSON.
 2. **Giữ recall 100%** trên nhóm lỗ hổng tĩnh của InsecureBankv2 (đáp án V01–V12).
-3. **Tăng precision trên app thật**: baseline NewPipe 5,3% = 1/19 theo nhãn gán tay, hiện 33,3% = 1/3 sau lọc `NET-HTTP` + `CFG-EXPORT` + `LOG-SENS` + `STO-EXT`; gộp 3 app thật (+Tusky, K-9 Mail) 35,7% = 5/14; holdout đợt 2 (AntennaPod, Nextcloud) chỉ 5,3% = 9/169 do CRY-KEYLIT → sau sửa CRY-KEYLIT gộp 5 app 34,9% = 15/43 (tập phát triển); **holdout đợt 3 (Conversations, Jellyfin) 15,3% = 13/85, chặt 9,4%** → sau NET-HTTP theo ngữ cảnh gộp 7 app 35,0% = 28/80 (tập phát triển); **holdout đợt 4 (DAVx5, Feeder) 40,0% = 10/25, chặt 32,0%** → sau CRY-KEYHARD gộp 9 app 41,8% = 38/91 (tập phát triển); holdout đợt 5 (Aegis, RedReader) 31,8% = 7/22; **holdout đợt 6 (KeePassDX, Breezy) 3,7% = 2/54** — điểm tin cậy M2 chưa kiểm chứng được. Mục tiêu ≥ 50% sau khi
+3. **Tăng precision trên app thật**: baseline NewPipe 5,3% = 1/19 theo nhãn gán tay, hiện 33,3% = 1/3 sau lọc `NET-HTTP` + `CFG-EXPORT` + `LOG-SENS` + `STO-EXT`; gộp 3 app thật (+Tusky, K-9 Mail) 35,7% = 5/14; holdout đợt 2 (AntennaPod, Nextcloud) chỉ 5,3% = 9/169 do CRY-KEYLIT → sau sửa CRY-KEYLIT gộp 5 app 34,9% = 15/43 (tập phát triển); **holdout đợt 3 (Conversations, Jellyfin) 15,3% = 13/85, chặt 9,4%** → sau NET-HTTP theo ngữ cảnh gộp 7 app 35,0% = 28/80 (tập phát triển); **holdout đợt 4 (DAVx5, Feeder) 40,0% = 10/25, chặt 32,0%** → sau CRY-KEYHARD gộp 9 app 41,8% = 38/91 (tập phát triển); holdout đợt 5 (Aegis, RedReader) 31,8% = 7/22; **holdout đợt 6 (KeePassDX, Breezy) 3,7% = 2/54** — điểm tin cậy M2 chưa kiểm chứng được; holdout đợt 10: 11,8% = 2/17; **holdout đợt 11 (6 app): 14,3% = 12/84, ≥ medium 24,0%, tầng low 0/34**. Mục tiêu ≥ 50% sau khi
    thêm lọc + điểm tin cậy.
 4. Chạy được batch nhiều APK, có bảng tổng hợp.
 5. (Tùy chọn, chỉ khi có phép chủ app) tích hợp quét động qua `pipeline.py` (MobSF + ZAP).
@@ -90,4 +90,5 @@ Dùng **OWASP Mobile Top 10 – 2024** và **API Security Top 10 – 2023**. KH�
   được như bộ lọc nhiễu; mục tiêu ≥50% chưa đạt trên app mới. Suppression + cấu hình YAML ✅ 2026-11-08.
 - [x] M3: Batch scan nhiều APK + dashboard tổng hợp (2026-11-08).
 - [x] M4: `apiscan dynamic` chạy thật với ZAP + backend InsecureBankv2 (2026-11-08); tự trích tham số HttpClient/Retrofit ✅; còn OkHttp, Burp/Frida.
+- [x] CFG-EXPORT v2/v3 (holdout 10 + 11, 2026-11-11): cả hai quy tắc v2 bị bỏ theo tiêu chí ghi trước (0/8 TP), v3 chưa kết luận; giữ v1.
 - [x] M5: `pip install 04_code` → lệnh `apiscan` (pyproject, 1.0.0), `04_code/README.md`, demo `06_slide/demo/` (DEMO.md, demo.sh, báo cáo chạy sẵn) — 2026-11-10; Chương 3 hoàn chỉnh.

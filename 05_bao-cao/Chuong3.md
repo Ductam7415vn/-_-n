@@ -230,6 +230,7 @@ máy chủ của bên thứ ba.
 | Holdout đợt 8 | Briar 1.5.21; Money Manager Ex 5.5.13 | Nhắn tin qua Tor; tài chính cá nhân |
 | Holdout đợt 9 | Termux 0.118.3; Catima 2.45.1 | Terminal; ví thẻ |
 | Holdout đợt 10 | Organic Maps 2026.09.29; Etar 1.0.57; FlorisBoard 0.5.2; OpenTracks 4.29.0 | Bản đồ; lịch; bàn phím; theo dõi thể thao |
+| Holdout đợt 11 | KDE Connect 1.37.2; OpenKeychain 6.0.4; VLC 3.7.2; Tasks.org 15.12; Binary Eye 1.75.7; MuPDF viewer 1.28.5a | Kết nối thiết bị; khoá OpenPGP; phát media; công việc; quét mã vạch; đọc tài liệu |
 
 ### 3.3.3. Quy trình gán nhãn
 
@@ -239,7 +240,7 @@ namespace bị coi là kết nối) và *intended* (hành vi cố ý hoặc bắ
 JavaScript). Nhãn *borderline* đánh dấu các nhận định có thể tranh luận; với các mục này, chương báo cáo thêm số liệu
 "chặt" khi coi chúng là FP. Một số quy ước được giữ nhất quán xuyên ứng dụng: mật mã do giao thức quy định (CRAM-MD5,
 APOP, giao thức thiết bị đeo) là FP *intended*; cho phép cleartext hoặc tin CA người dùng ở cấp toàn ứng dụng là TP
-(điểm yếu có thật dù có chủ đích). Tổng cộng có 608 dòng nhãn trên 23 ứng dụng (589 dòng trên 19 ứng dụng của Bảng 3.7 và 19 dòng của holdout đợt 10), lưu ở `03_benchmark/ground-truth/`. Các lỗ hổng mà công
+(điểm yếu có thật dù có chủ đích). Tổng cộng có 695 dòng nhãn trên 28 ứng dụng (589 dòng trên 19 ứng dụng của Bảng 3.7, 19 dòng của holdout đợt 10 và 87 dòng của holdout đợt 11; ứng dụng thứ sáu của đợt 11, MuPDF viewer, không sinh cảnh báo nào), lưu ở `03_benchmark/ground-truth/`. Các lỗ hổng mà công
 cụ bỏ sót nhưng phát hiện được khi rà soát được ghi riêng ở trường `known_false_negatives`.
 
 ### 3.3.4. Giao thức đánh giá holdout
@@ -251,7 +252,8 @@ nhiều đợt**: trước mỗi đợt, toàn bộ luật được đóng băng
 chuyển thành tập phát triển. Đợt kế tiếp lại dùng hai ứng dụng mới. Từ đợt 8, holdout được đo bằng chính lệnh
 `apiscan scan` với phạm vi mã tự suy, tức là đúng hành vi mặc định mà người dùng nhận được. Đợt 10 dùng bốn ứng dụng
 thay vì hai, vì mục đích chính của đợt này là đo hai thay đổi chỉ tác động tới luật CFG-EXPORT (mục 3.6), nên cần nhiều
-thành phần exported hơn; tiêu chí chọn ứng dụng và tiêu chí kết luận được commit trước khi tải APK.
+thành phần exported hơn; tiêu chí chọn ứng dụng và tiêu chí kết luận được commit trước khi tải APK. Đợt 11 dùng sáu ứng
+dụng với cùng mục đích, vì đợt 10 chưa đủ cảnh báo để kết luận.
 
 ### 3.3.5. Chỉ số đánh giá
 
@@ -296,8 +298,8 @@ ngưỡng ≥ medium (Hình 3.3). Nếu chỉ nhìn các con số này, có th�
 
 ### 3.4.3. Precision trên holdout (RQ2)
 
-Bảng 3.6 trình bày precision của mười đợt holdout, mỗi đợt đo trên các ứng dụng mới trước khi luật được sửa dựa trên chúng.
-Đợt 10 được đo bằng bộ luật của chương này (v1).
+Bảng 3.6 trình bày precision của mười một đợt holdout, mỗi đợt đo trên các ứng dụng mới trước khi luật được sửa dựa trên chúng.
+Đợt 10 và đợt 11 được đo bằng bộ luật của chương này (v1).
 
 *Bảng 3.6. Precision trên holdout theo đợt*
 
@@ -313,6 +315,7 @@ Bảng 3.6 trình bày precision của mười đợt holdout, mỗi đợt đo 
 | 8 | Briar, Money Manager Ex | 16 | 4 | 25,0% | 18,8% |
 | 9 | Termux, Catima | 7 | 1 | 14,3% | 14,3% |
 | 10 | Organic Maps, Etar, FlorisBoard, OpenTracks | 17 | 2 | 11,8% | 5,9% |
+| 11 | KDE Connect, OpenKeychain, VLC, Tasks.org, Binary Eye, MuPDF viewer | 84 | 12 | 14,3% | 7,1% |
 
 ![Hình 3.3. Precision trên tập phát triển và trên holdout qua các đợt](hinh/hinh3_3_holdout.png)
 
@@ -320,7 +323,7 @@ Bảng 3.6 trình bày precision của mười đợt holdout, mỗi đợt đo 
 
 Kết quả trả lời RQ2 một cách rõ ràng: **precision trên tập phát triển không phản ánh precision trên ứng dụng mới.** Precision
 holdout dao động từ 2,8% đến 40% và không hội tụ theo thời gian, dù luật được cải tiến sau mỗi đợt. Ở ngưỡng ≥ medium,
-khoảng cách giữa tập phát triển và holdout ở các đợt 6–10 là từ 9 đến 56 điểm phần trăm (Hình 3.3b). **Mục tiêu precision
+khoảng cách giữa tập phát triển và holdout ở các đợt 6–11 là từ 9 đến 56 điểm phần trăm (Hình 3.3b). **Mục tiêu precision
 ≥ 50% trên ứng dụng mới không đạt** ở bất kỳ đợt nào.
 
 Nguyên nhân là mỗi miền ứng dụng sinh ra một lớp báo nhầm mới mà luật chưa gặp (mục 3.4.5). Ví dụ, đợt 2 làm lộ việc luật
@@ -347,7 +350,7 @@ Ba nhận xét rút ra:
 
 - **Tầng low là bộ lọc nhiễu đáng tin cậy.** Chỉ 3/193 cảnh báo tầng low là TP. Lọc ở ngưỡng ≥ medium giảm số cảnh báo
   từ 331 xuống 138 (−58,3%) và chỉ mất 3/57 TP. Trên holdout đợt 7–9 (đo khi điểm tin cậy đã đóng băng), tầng low không
-  chứa TP nào (0/71); holdout đợt 10 cho kết quả cùng chiều (0/4). Đây là đóng góp thực tế nhất của điểm tin cậy: người kiểm thử chỉ cần đọc khoảng 40% số cảnh báo mà
+  chứa TP nào (0/71); holdout đợt 10 và đợt 11 cho kết quả cùng chiều (0/4 và 0/34). Đây là đóng góp thực tế nhất của điểm tin cậy: người kiểm thử chỉ cần đọc khoảng 40% số cảnh báo mà
   gần như không bỏ sót lỗ hổng thật.
 - **Tầng high có precision cao (80,6%) nhưng phụ thuộc mạnh vào quy ước gán nhãn.** 22/25 TP của tầng high là cấu hình
   mạng hoặc sao lưu ở cấp toàn ứng dụng. Nếu hội đồng coi nhóm này là hành vi có chủ đích (FP), precision tầng high chỉ
@@ -540,7 +543,34 @@ triển và tập lỗ hổng đã công bố (chỉ để tham khảo, vì đâ
   mới trên 19 ứng dụng đều là dịch vụ của thư viện (Media3, UnifiedPush, Health Connect) nhận action giao thức của thư
   viện, cùng dạng với 2 FP của holdout: luật coi action của thư viện là action tuỳ biến của ứng dụng.
 
-Vì vậy bộ luật mặc định vẫn là v1, và mọi số liệu khác của chương dùng v1. Chi tiết ở `03_benchmark/ket-qua-test/m3_holdout10/`.
+Holdout đợt 11 lặp lại phép đo trên sáu ứng dụng mới, chọn theo tiêu chí ưu tiên ứng dụng có tích hợp với ứng dụng hoặc
+thiết bị khác để có nhiều thành phần exported hơn. Đợt này đo thêm bộ luật v3: giống v2, nhưng không coi action thuộc
+namespace của thư viện (`androidx.`, `org.unifiedpush.`, `com.google.android.gms.`, `com.google.firebase.`) là action tuỳ
+biến. Tiêu chí kết luận cho hai thay đổi của v2 được ghi trước là gộp đợt 10 và đợt 11.
+
+*Bảng 3.12. Hai thay đổi của v2 trên holdout đợt 10 và 11 (10 ứng dụng mới)*
+
+| Thay đổi | Cảnh báo bị tác động | TP | Precision ≥ medium của v1 trên cùng 10 ứng dụng | Kết luận |
+|---|---|---|---|---|
+| (1) Không hạ low khi mã có gọi API kiểm tra bên gọi | 3 | 0 | 22,2% (14/63) | Bỏ |
+| (2) Service nhận action tuỳ biến, không permission → cảnh báo | 5 | 0 | 22,2% (14/63) | Bỏ |
+
+- Ba cảnh báo của thay đổi thứ nhất là hai provider của Tasks.org (đọc cần permission, các hàm ghi rỗng) và provider ảnh bìa
+  của VLC (kiểm tra UID bên gọi với danh sách cho phép). Cả ba kiểm tra bên gọi đúng, nên hạ xuống low như v1 là hợp lý.
+- Ba cảnh báo mới của thay đổi thứ hai ở đợt 11 là các dịch vụ API của OpenKeychain (OpenPGP API, SSH authentication API).
+  Mọi lệnh đều đi qua bước kiểm tra danh sách ứng dụng được người dùng cấp phép.
+- v3 không bỏ được cảnh báo nào trong ba cảnh báo trên, vì action của chúng thuộc namespace riêng của giao thức
+  (`org.openintents.*`), không phải của thư viện. Theo tiêu chí ghi trước, v3 chưa kết luận được. Trên dữ liệu cũ (chỉ tham
+  khảo), v3 bỏ 5/6 cảnh báo dịch vụ thư viện của tập phát triển và vẫn giữ CVE-2026-65995.
+
+Theo tiêu chí ghi trước, **cả hai thay đổi bị bỏ**: chúng bắt được hai CVE mà chúng được thiết kế theo, nhưng trên 10 ứng
+dụng mới không thêm được TP nào (0/8). Sự có mặt của lời gọi kiểm tra bên gọi, hay việc dịch vụ nhận action tuỳ biến, không
+đủ để phân biệt một API liên ứng dụng có xác thực đúng với một API thiếu xác thực; muốn bắt lớp lỗi này cần phân tích nội
+dung của bước kiểm tra. Đây là một kết quả âm, nhưng có được nhờ tiêu chí ghi trước: nếu chỉ nhìn tập lỗ hổng đã công bố,
+hai thay đổi trông như cải tiến (recall 3/10 → 4/10).
+
+Vì vậy bộ luật mặc định vẫn là v1, và mọi số liệu khác của chương dùng v1. Chi tiết ở `03_benchmark/ket-qua-test/m3_holdout10/`
+và `m3_holdout11/`.
 
 Trên các bản đã sửa, công cụ phân biệt được bản sửa dạng cấu hình: khi Nextcloud thêm `android:permission`, cảnh báo biến
 mất. Các bản sửa logic (Nextcloud News, OsmAnd, Wikipedia) thì công cụ không phân biệt được. Tập lỗ hổng còn nhỏ và thiên
@@ -552,9 +582,9 @@ vì vậy chưa được đo. Dữ liệu và báo cáo nằm ở `03_benchmark/
 Phần này kiểm tra lệnh `dynamic` (mục 3.2.6) trên backend của InsecureBankv2. Backend chạy trong container chỉ lắng nghe ở
 127.0.0.1, và OWASP ZAP 2.17.0 dùng chung network namespace với nó. Để đo phân tích tĩnh giúp quét động được bao nhiêu,
 ZAP được chạy với bốn cấu hình. Mỗi cấu hình dùng một cặp container mới để cơ sở dữ liệu luôn ở trạng thái sạch. Kết quả ở
-Bảng 3.12.
+Bảng 3.13.
 
-*Bảng 3.12. Kết quả ZAP trên backend InsecureBankv2 theo đầu vào dẫn đường*
+*Bảng 3.13. Kết quả ZAP trên backend InsecureBankv2 theo đầu vào dẫn đường*
 
 | Cấu hình | Đầu vào cho ZAP | Cảnh báo | Mức high | Endpoint API được quét |
 |---|---|---|---|---|
@@ -637,7 +667,7 @@ và xuất báo cáo HTML/JSON gắn nhãn OWASP trong khoảng một giây phâ
 - **RQ1:** các kỹ thuật giảm báo nhầm giữ được recall 6/6 trên các lỗ hổng tĩnh của InsecureBankv2, kể cả khi lọc ở ngưỡng
   tin cậy ≥ medium.
 - **RQ2:** precision trên tập phát triển (14–42% với mọi cảnh báo, 40–63% ở ngưỡng ≥ medium) không phản ánh precision
-  trên ứng dụng mới; qua mười đợt holdout, precision dao động 2,8–40% và không hội tụ. Mục tiêu precision ≥ 50% trên ứng dụng mới không đạt.
+  trên ứng dụng mới; qua mười một đợt holdout, precision dao động 2,8–40% và không hội tụ. Mục tiêu precision ≥ 50% trên ứng dụng mới không đạt.
 - **RQ3:** điểm tin cậy theo từng cảnh báo lọc được khoảng 60% cảnh báo mà gần như không mất lỗ hổng thật (tầng low không
   chứa TP nào trên holdout đợt 7–9), nhưng không nâng precision ở ngưỡng ≥ medium lên mức mục tiêu.
 - **Recall trên lỗ hổng đã công bố:** trên 10 lỗ hổng do GitHub Security Lab công bố, công cụ phát hiện đúng cơ chế 3/10
@@ -653,7 +683,7 @@ So với MobSF trên cùng tập ứng dụng và cùng định nghĩa nhãn:
 - Trên ứng dụng thật, precision của `apiscan` là 17,2%, của MobSF ước lượng 5,0%. Số lỗ hổng thật tìm được tương đương
   nhau, nhưng `apiscan` đưa ra ít cảnh báo hơn khoảng 3,6 lần.
 
-Bên cạnh công cụ, đồ án đóng góp một bộ dữ liệu đánh giá gồm 23 ứng dụng thật với 608 nhãn có lý do (thêm 100 nhãn cho mẫu cảnh báo MobSF), một giao thức đánh
+Bên cạnh công cụ, đồ án đóng góp một bộ dữ liệu đánh giá gồm 28 ứng dụng thật với 695 nhãn có lý do (thêm 100 nhãn cho mẫu cảnh báo MobSF), một giao thức đánh
 giá holdout nhiều đợt, và một số phát hiện bảo mật trên ứng dụng thật. Phần Kết luận chung sẽ tổng kết các kết quả này và
 nêu hướng phát triển: phân tích luồng dữ liệu xuyên lớp, tự suy phạm vi cho namespace không có thành
 phần khai báo và cho mã bị R8 dời vào package mặc định, và kết hợp kiểm thử động trên ứng dụng được phép.
