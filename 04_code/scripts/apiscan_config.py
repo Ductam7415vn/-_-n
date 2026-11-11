@@ -143,8 +143,13 @@ def baseline_yaml(report: dict) -> str:
     lines = ["# Baseline sinh từ báo cáo apiscan — rà từng mục, sửa 'reason' cho đúng thực tế.",
              f"# App: {report['meta'].get('app', '?')}  SHA-256: {report['meta'].get('apk_sha256', '?')}",
              "suppress:"]
+    locations: dict[str, list[str]] = {}
+    rules: dict[str, str] = {}
     for i in report["issues"]:
-        lines.append(f"  - id: {i['fingerprint']}  # {i['rule_id']} {i['location']}")
+        locations.setdefault(i["fingerprint"], []).append(i["location"])
+        rules.setdefault(i["fingerprint"], i["rule_id"])
+    for fp, locs in locations.items():
+        lines.append(f"  - id: {fp}  # {rules[fp]} {', '.join(locs)}")
         lines.append('    reason: "baseline — chưa rà soát"')
     if not report["issues"]:
         lines[-1] = "suppress: []"

@@ -133,6 +133,16 @@ class TestSuppressionInAnalyze(unittest.TestCase):
         self.assertEqual(result["issues"], [])
         self.assertEqual(result["unmatched_suppressions"], [])
 
+    def test_baseline_writes_shared_fingerprint_once(self):
+        issues = [{"fingerprint": "c66b150a7379", "rule_id": "CRY-KEYHARD", "location": "a/Crypto.java:27"},
+                  {"fingerprint": "c66b150a7379", "rule_id": "CRY-KEYHARD", "location": "a/Crypto.java:35"},
+                  {"fingerprint": "1dcd3297e240", "rule_id": "CFG-DEBUG", "location": "AndroidManifest.xml:16"}]
+        import yaml
+        text = cfgmod.baseline_yaml({"meta": {"app": "x"}, "issues": issues})
+        ids = [e["id"] for e in yaml.safe_load(text)["suppress"]]
+        self.assertEqual(ids, ["c66b150a7379", "1dcd3297e240"])
+        self.assertIn("a/Crypto.java:27, a/Crypto.java:35", text)
+
 
 class TestBatch(unittest.TestCase):
     def test_batch_continues_after_failure_and_writes_summary(self):
