@@ -113,6 +113,26 @@ def build_argv(command: str, p: dict, out: str, work_dir: str, job_dir: str) -> 
     raise JobError(f"lệnh không hỗ trợ: {command}")
 
 
+def _app_version(work_dir: str, meta: dict) -> dict:
+    """versionName/versionCode từ apktool.yml trong cache giải nén; nếu không còn cache thì lấy versionCode ở đuôi tên APK
+    kiểu F-Droid (<package>_<versionCode>.apk)."""
+    name = code = ""
+    sha = (meta.get("apk_sha256") or "")[:16]
+    try:
+        with open(os.path.join(work_dir, sha, "apktool", "apktool.yml"), encoding="utf-8") as f:
+            for line in f:
+                k, _, v = line.strip().partition(":")
+                if k in ("versionName", "versionCode"):
+                    v = v.strip().strip("'\"")
+                    name, code = (v, code) if k == "versionName" else (name, v)
+    except OSError:
+        pass
+    if not code:
+        m = re.search(r"_(\d+)\.apk$", meta.get("apk") or "")
+        code = m.group(1) if m else ""
+    return {"version_name": name, "version_code": code}
+
+
 class JobManager:
     def __init__(self, data_dir: str):
         self.data_dir = os.path.abspath(data_dir)
@@ -237,6 +257,63 @@ class JobManager:
                                   "label": f"{job['id']} · {os.path.relpath(root, out)}"})
         return found
 
+    def library(self) -> list[dict]:
+        """Mỗi report.json của lần quét đã xong (scan, batch, import) kèm phiên bản app và số đếm — cho thư viện ứng dụng."""
+        items = []
+        for job in self.listing():
+            if job["command"] not in ("scan", "batch", "import") or job["status"] != "done":
+                continue
+            out = self.out_dir(job["id"])
+            argv = job.get("argv") or []
+            work = argv[argv.index("--work-dir") + 1] if "--work-dir" in argv else self.work_dir
+            for root, _, names in os.walk(out):
+                if "report.json" not in names:
+                    continue
+                try:
+                    with open(os.path.join(root, "report.json"), encoding="utf-8") as f:
+                        rep = json.load(f)
+                except (OSError, json.JSONDecodeError):
+                    continue
+                meta, issues = rep.get("meta") or {}, rep.get("issues") or []
+                count = lambda k: {v: sum(1 for i in issues if i.get(k) == v) for v in ("high", "medium", "low")}
+                rel = os.path.relpath(os.path.join(root, "report.json"), out).replace(os.sep, "/")
+                items.append({"job": job["id"], "rel": rel, "label": (job.get("params") or {}).get("label", ""),
+                              "command": job["command"], "finished": job.get("finished") or job.get("created"),
+                              "app": meta.get("app", ""), "apk": meta.get("apk", ""), "sha256": meta.get("apk_sha256", ""),
+                              "time": meta.get("time", ""), "min_confidence": meta.get("min_confidence") or "low",
+                              **_app_version(work, meta), "issues": len(issues), "confidence": count("confidence"),
+                              "severity": count("severity"), "endpoints": len(rep.get("endpoints") or []),
+                              "surface": len(rep.get("attack_surface") or []), "html": os.path.isfile(os.path.join(root, "report.html"))})
+        return items
+
+    def import_reports(self, path: str, label: str = "") -> dict:
+        """Ghi nhận các báo cáo apiscan có sẵn (một thư mục chứa report.json, hoặc thư mục cha của nhiều thư mục như vậy)
+        thành một lần chạy 'import' để xem trong thư viện. Chỉ sao chép report.json/report.html, không quét lại."""
+        src = _existing(path, "thư mục báo cáo")
+        if os.path.isfile(src):
+            src = os.path.dirname(src)
+        dirs = [src] if os.path.isfile(os.path.join(src, "report.json")) else \
+            [os.path.join(src, n) for n in sorted(os.listdir(src)) if os.path.isfile(os.path.join(src, n, "report.json"))]
+        if not dirs:
+            raise JobError("không thấy report.json trong thư mục này")
+        jid = datetime.datetime.now().strftime("%Y%m%d-%H%M%S-") + secrets.token_hex(3)
+        out = self.out_dir(jid)
+        os.makedirs(out)
+        for d in dirs:
+            dest = out if len(dirs) == 1 else os.path.join(out, os.path.basename(d))
+            os.makedirs(dest, exist_ok=True)
+            for n in ("report.json", "report.html"):
+                if os.path.isfile(os.path.join(d, n)):
+                    shutil.copy2(os.path.join(d, n), os.path.join(dest, n))
+        job = {"id": jid, "command": "import", "params": {"label": label or f"Nhập {os.path.basename(src)}", "source": src},
+               "argv": ["import", src], "status": "done", "created": _now(), "finished": _now(), "returncode": 0}
+        with open(os.path.join(self.jobs_dir, jid, "log.txt"), "w", encoding="utf-8") as f:
+            f.write(f"Nhập {len(dirs)} báo cáo có sẵn từ {src}\n")
+        self._save(job)
+        with self.lock:
+            self.jobs[jid] = job
+        return job
+
     def report_file(self, jid: str, rel: str) -> str:
         base = os.path.realpath(self.out_dir(jid))
         path = os.path.realpath(os.path.join(base, rel or "report.json"))
@@ -295,6 +372,7 @@ class JobManager:
                 entries.pop(key, None)
             else:
                 entries[key] = {"status": status, "note": str(body.get("note") or "")[:2000], "updated": _now(),
+                                "assignee": str(body.get("assignee") or "")[:120],
                                 **{k: str(issue.get(k) or "") for k in ("rule_id", "location", "evidence",
                                                                         "fingerprint", "confidence")}}
             with open(self._triage_path(jid), "w", encoding="utf-8") as f:
@@ -373,11 +451,11 @@ class JobManager:
         if kind == "labels":
             labels = []
             for e in entries.values():
-                if e["status"] not in ("tp", "fp"):
+                if e["status"] not in ("tp", "fp", "fixed"):
                     continue
                 name, _, line = e["location"].rpartition(":")
                 labels.append({"rule_id": e["rule_id"], "file": name if line.isdigit() else e["location"],
-                               "evidence": e["evidence"], "label": "TP" if e["status"] == "tp" else "FP",
+                               "evidence": e["evidence"], "label": "FP" if e["status"] == "fp" else "TP",
                                "reason": e["note"]})
             doc = {"app": meta.get("app"), "apk_sha256": meta.get("apk_sha256"),
                    "labeled_on": datetime.date.today().isoformat(), "labeled_from": "apiscan ui",
@@ -387,7 +465,7 @@ class JobManager:
         raise JobError("kiểu xuất không hỗ trợ")
 
 
-TRIAGE_STATUS = ("", "tp", "fp", "unsure")
+TRIAGE_STATUS = ("", "tp", "fp", "unsure", "fixed")
 
 
 def browse(path: str) -> dict:
@@ -453,6 +531,8 @@ class Handler(BaseHTTPRequestHandler):
         m = self.manager
         try:
             if method == "GET" and not parts:
+                return self._send(200, _app_page(), "text/html; charset=utf-8")
+            if method == "GET" and parts == ["classic"]:
                 return self._send(200, PAGE.encode("utf-8"), "text/html; charset=utf-8")
             if parts[:1] != ["api"] and parts[:1] != ["files"]:
                 return self._error(404, "không có trang này")
@@ -461,11 +541,19 @@ class Handler(BaseHTTPRequestHandler):
             api = parts[1:]
             if method == "GET" and api == ["jobs"]:
                 return self._json(m.listing())
+            if method == "GET" and api == ["library"]:
+                return self._json(m.library())
+            if method == "POST" and api == ["import"]:
+                body = self._body_json()
+                return self._json(m.import_reports(_req(body, "path"), str(body.get("label") or "")), 201)
             if method == "GET" and api == ["reports"]:
                 return self._json(m.reports())
             if method == "GET" and api == ["config"]:
                 gt = os.path.normpath(os.path.join(HERE, "..", "..", "03_benchmark", "ground-truth"))
-                return self._json({"ground_truth": gt if os.path.isdir(gt) else ""})
+                samples = os.path.normpath(os.path.join(HERE, "..", "target-app"))
+                return self._json({"ground_truth": gt if os.path.isdir(gt) else "",
+                                   "samples": samples if os.path.isdir(samples) else "",
+                                   "project": os.path.normpath(os.path.join(HERE, "..", ".."))})
             if method == "GET" and api == ["browse"]:
                 return self._json(browse(q.get("path", "")))
             if method == "GET" and len(api) == 2 and api[0] == "jobs":
@@ -548,6 +636,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_DELETE(self):
         self._route("DELETE")
+
+
+def _app_page() -> bytes:
+    """Giao diện chính (apiscan_app.html cạnh tệp này); thiếu tệp thì dùng giao diện cổ điển."""
+    try:
+        with open(os.path.join(HERE, "apiscan_app.html"), "rb") as f:
+            return f.read()
+    except OSError:
+        return PAGE.encode("utf-8")
 
 
 def make_server(data_dir: str, port: int) -> ThreadingHTTPServer:
@@ -648,9 +745,11 @@ a{color:var(--blue-ink);text-decoration:none}a:hover{text-decoration:underline}
 .bar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;background:var(--fill2);padding:12px 14px;border-radius:12px;margin:8px 0}
 .bar b{font-weight:600}
 .tot>td{font-weight:600;background:var(--fill2)}
+header .home{color:var(--blue-ink);font-size:13px;font-weight:500;padding:5px 12px;border-radius:980px;background:var(--fill);white-space:nowrap}
+header .home:hover{text-decoration:none;filter:brightness(.96)}
 #detail>h2+.hint{font-size:14px}
 </style></head><body>
-<header><b>apiscan</b><nav id="tabs"></nav><span class="hint">Chỉ chạy trên máy này · phân tích tĩnh chỉ đọc APK</span></header>
+<header><a class="home" href="/">‹ Giao diện chính</a><b>apiscan</b><nav id="tabs"></nav><span class="hint">Chỉ chạy trên máy này · phân tích tĩnh chỉ đọc APK</span></header>
 <main>
 <section id="form"></section>
 <section id="detail"><h2>Kết quả</h2><p class="hint">Chọn một lần chạy ở tab "Lịch sử" hoặc bắt đầu quét.</p></section>

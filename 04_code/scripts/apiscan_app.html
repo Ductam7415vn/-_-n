@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APIScan</title>
+<style>
+:root{
+ --bg:#f5f5f7;--side:#ececef;--card:#fff;--fill:#e8e8ed;--fill2:#f2f2f4;--ink:#1d1d1f;--ink2:#6e6e73;--ink3:#8e8e93;--sep:#d8d8dd;
+ --blue:#0071e3;--blue-ink:#0066cc;--blue-soft:#e8f1fc;--red:#d70015;--red-soft:#fdeceb;--orange:#c25e00;--orange-soft:#fdf1e3;
+ --green:#1d8838;--green-soft:#e6f4ea;--purple:#8944ab;--purple-soft:#f3e8f9;--code:#1d1d1f;--code-ink:#f5f5f7;--hl:#6b5200;
+ --seg-on:#fff;--shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.05);
+ --f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;--fm:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{
+ --bg:#1e1e1e;--side:#252527;--card:#2c2c2e;--fill:#3a3a3c;--fill2:#333336;--ink:#f5f5f7;--ink2:#a1a1a6;--ink3:#7c7c80;--sep:#3d3d40;
+ --blue:#0a84ff;--blue-ink:#4aa3ff;--blue-soft:#10304f;--red:#ff6961;--red-soft:#3d1d1b;--orange:#ffb340;--orange-soft:#3d2c14;
+ --green:#30d158;--green-soft:#173a22;--purple:#da8fff;--purple-soft:#33203d;--code:#141416;--seg-on:#636366;--shadow:none;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:var(--f);font-size:14px;line-height:1.45;color:var(--ink);background:var(--bg);letter-spacing:-.01em;-webkit-font-smoothing:antialiased;display:grid;grid-template-columns:232px minmax(0,1fr)}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 45%,transparent);outline-offset:2px;border-radius:8px}
+h1,h2,h3,p{margin:0}
+h1{font-size:30px;font-weight:700;letter-spacing:-.025em;line-height:1.15}
+h2{font-size:20px;font-weight:600;letter-spacing:-.02em}
+h3{font-size:15px;font-weight:600}
+code,.mono{font-family:var(--fm);font-size:12px;letter-spacing:0}
+a{color:var(--blue-ink);text-decoration:none}
+
+/* sidebar */
+aside{background:var(--side);border-right:1px solid var(--sep);padding:18px 10px;display:flex;flex-direction:column;gap:2px;height:100vh;position:sticky;top:0;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 10px 18px}
+.brand .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(#2e8bff,#0058d0);display:grid;place-items:center}
+.brand .logo svg{width:20px;height:20px}
+.brand b{font-size:17px;font-weight:700;letter-spacing:-.02em;display:block}
+.brand span{font-size:11px;color:var(--ink2)}
+.nav{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;color:var(--ink);border:0;background:none;width:100%;text-align:left;font-size:14px}
+.nav svg{width:18px;height:18px;color:var(--blue);flex:none}
+.nav:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.nav[aria-current="page"]{background:color-mix(in srgb,var(--ink) 10%,transparent);font-weight:500}
+.nav .count{margin-left:auto;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.side-label{font-size:11px;font-weight:600;color:var(--ink3);padding:16px 10px 4px}
+.side-foot{margin-top:auto;padding:12px 10px 0;font-size:11px;color:var(--ink3);line-height:1.5}
+.side-foot a{color:var(--ink2)}
+main{min-width:0;height:100vh;overflow:auto}
+.page{max-width:1080px;margin:0 auto;padding:34px 40px 64px;display:flex;flex-direction:column;gap:24px}
+.head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.head .sub{color:var(--ink2);font-size:15px;margin-top:4px}
+.head .actions{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+/* controls */
+.btn{border:0;border-radius:980px;padding:7px 16px;font-size:13px;font-weight:500;background:var(--fill);color:var(--ink);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{filter:brightness(.96)}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.big{padding:11px 24px;font-size:15px}
+.btn.ghost{background:transparent;color:var(--blue-ink)}
+.btn svg{width:15px;height:15px}
+.btn:disabled{opacity:.5;cursor:default}
+.seg{display:inline-flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px}
+.seg button{border:0;background:none;border-radius:7px;padding:4px 12px;font-size:12.5px;font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--seg-on);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.field{border:1px solid transparent;background:var(--fill2);border-radius:8px;padding:7px 10px;font-size:13px;width:100%}
+.field:focus{outline:none;border-color:var(--blue);background:var(--card);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 18%,transparent)}
+.search{display:flex;align-items:center;gap:6px;background:var(--fill);border-radius:8px;padding:0 10px;min-width:220px}
+.search svg{width:14px;height:14px;color:var(--ink2)}
+.search input{border:0;background:none;padding:6px 0;outline:none;width:100%;font-size:13px}
+
+.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:22px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.muted{color:var(--ink2)}
+.small{font-size:12px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){body{grid-template-columns:1fr}aside{display:none}.g2,.g3{grid-template-columns:1fr}.page{padding:24px 18px}}
+.empty{color:var(--ink2);text-align:center;padding:40px 16px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.empty svg{width:42px;height:42px;color:var(--ink3)}
+
+/* drop zone */
+.drop{border:2px dashed var(--sep);border-radius:22px;background:var(--card);padding:56px 24px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;transition:all .2s}
+.drop.over{border-color:var(--blue);background:var(--blue-soft);transform:scale(1.005)}
+.drop .ico{width:72px;height:72px;border-radius:20px;background:var(--blue-soft);display:grid;place-items:center;color:var(--blue)}
+.drop .ico svg{width:38px;height:38px}
+.drop h2{font-size:24px}
+.drop p{color:var(--ink2);max-width:46ch}
+.samples{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chip{border:0;background:var(--fill2);border-radius:980px;padding:6px 13px;font-size:12.5px;color:var(--ink)}
+.chip:hover{background:var(--fill)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.feature{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start}
+.feature .i{width:36px;height:36px;border-radius:10px;display:grid;place-items:center}
+.feature .i svg{width:19px;height:19px}
+.feature p{font-size:13px;color:var(--ink2)}
+
+/* progress */
+.steps{display:flex;flex-direction:column;gap:2px}
+.step{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 4px}
+.step .dot{width:22px;height:22px;border-radius:50%;border:2px solid var(--sep);display:grid;place-items:center}
+.step.done .dot{background:var(--green);border-color:var(--green);color:#fff}
+.step.done .dot svg{width:12px;height:12px}
+.step.now .dot{border-color:var(--blue);border-top-color:transparent;animation:spin .8s linear infinite}
+.step.now b{color:var(--blue-ink)}
+.step b{font-weight:500}
+.step .t{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bar{height:6px;background:var(--fill);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:3px;transition:width .4s}
+details.log summary{cursor:pointer;color:var(--ink2);font-size:12px}
+pre{background:var(--code);color:var(--code-ink);border-radius:12px;padding:12px 14px;font-family:var(--fm);font-size:11.5px;white-space:pre-wrap;word-break:break-all;max-height:280px;overflow:auto;margin:8px 0 0}
+
+/* verdict */
+.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
+.ring{position:relative;width:148px;height:148px}
+.ring svg{width:148px;height:148px;transform:rotate(-90deg)}
+.ring .n{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring .n b{font-size:42px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.ring .n span{font-size:11px;color:var(--ink2);margin-top:4px}
+.grade{display:inline-flex;align-items:center;gap:6px;border-radius:980px;padding:4px 12px;font-size:13px;font-weight:600}
+.grade.bad{background:var(--red-soft);color:var(--red)}.grade.mid{background:var(--orange-soft);color:var(--orange)}.grade.good{background:var(--green-soft);color:var(--green)}
+.verdict h1{margin:8px 0 6px}
+.verdict .say{font-size:16px;color:var(--ink2);max-width:60ch;line-height:1.5}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--ink2);margin-top:10px}
+.kpi{background:var(--card);border-radius:14px;box-shadow:var(--shadow);padding:16px 18px;display:flex;flex-direction:column;gap:2px}
+.kpi b{font-size:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12px;color:var(--ink2)}
+.compare{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;background:var(--blue-soft);border-radius:14px;padding:14px 18px;font-size:13.5px}
+.compare b{font-variant-numeric:tabular-nums}
+.up{color:var(--red)}.down{color:var(--green)}
+
+/* issue groups */
+.groups{display:flex;flex-direction:column;gap:10px}
+.grp{background:var(--card);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.grp>button{width:100%;border:0;background:none;text-align:left;padding:16px 18px;display:grid;grid-template-columns:10px minmax(0,1fr) auto 14px;gap:14px;align-items:center}
+.grp>button:hover{background:var(--fill2)}
+.sev{width:10px;height:10px;border-radius:50%}
+.sev.high{background:var(--red)}.sev.medium{background:var(--orange)}.sev.low{background:var(--ink3)}
+.grp .t{font-size:15px;font-weight:600}
+.grp .d{font-size:13px;color:var(--ink2);margin-top:2px}
+.grp .r{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--ink2);white-space:nowrap}
+.chev{width:8px;height:14px;color:var(--ink3);transition:transform .2s}
+.grp.open .chev{transform:rotate(90deg)}
+.grp-body{padding:0 18px 18px 42px;display:flex;flex-direction:column;gap:14px}
+.explain{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.explain div{background:var(--fill2);border-radius:12px;padding:12px 14px;font-size:13px}
+.explain div b{display:block;font-size:12px;margin-bottom:4px}
+.explain .fix{background:var(--green-soft)}
+.explain .fix b{color:var(--green)}
+@media(max-width:820px){.explain{grid-template-columns:1fr}}
+.badge{display:inline-block;font-size:11px;font-weight:600;border-radius:6px;padding:2px 7px;white-space:nowrap}
+.b-high{background:var(--red-soft);color:var(--red)}.b-medium{background:var(--orange-soft);color:var(--orange)}.b-low,.b-plain{background:var(--fill);color:var(--ink2)}
+.st-tp{background:var(--red-soft);color:var(--red)}.st-fp{background:var(--fill);color:var(--ink2)}.st-unsure{background:var(--purple-soft);color:var(--purple)}.st-fixed{background:var(--green-soft);color:var(--green)}.st-open{background:var(--blue-soft);color:var(--blue-ink)}
+.locs{border:1px solid var(--sep);border-radius:12px;overflow:hidden}
+.loc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-top:1px solid var(--sep);background:var(--card);border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left}
+.loc:first-child{border-top:0}
+.loc:hover{background:var(--fill2)}
+.loc .p{font-family:var(--fm);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.loc .e{font-family:var(--fm);font-size:11px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,94vw);background:var(--card);box-shadow:-10px 0 40px rgba(0,0,0,.18);transform:translateX(102%);transition:transform .25s ease;z-index:21;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer header{padding:18px 22px;border-bottom:1px solid var(--sep);display:flex;gap:12px;align-items:flex-start}
+.drawer header .x{margin-left:auto}
+.drawer .body{padding:18px 22px;overflow:auto;display:flex;flex-direction:column;gap:16px}
+.code{font-family:var(--fm);font-size:11.5px;background:var(--code);color:var(--code-ink);border-radius:12px;overflow:auto;max-height:340px;padding:8px 0}
+.code div{white-space:pre;padding:0 12px}
+.code .ln{display:inline-block;width:3.4em;color:#7c7c80;user-select:none}
+.code .hit{background:var(--hl)}
+.review{display:flex;flex-direction:column;gap:10px;background:var(--fill2);border-radius:14px;padding:14px}
+.review .opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.review .opts button{border:1px solid var(--sep);background:var(--card);border-radius:10px;padding:8px 6px;font-size:12px;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:4px}
+.review .opts button svg{width:16px;height:16px}
+.review .opts button[aria-pressed="true"].tp{border-color:var(--red);background:var(--red-soft);color:var(--red)}
+.review .opts button[aria-pressed="true"].fp{border-color:var(--ink2);background:var(--fill);color:var(--ink)}
+.review .opts button[aria-pressed="true"].unsure{border-color:var(--purple);background:var(--purple-soft);color:var(--purple)}
+.review .opts button[aria-pressed="true"].fixed{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+.kv{display:grid;grid-template-columns:120px minmax(0,1fr);gap:6px 12px;font-size:13px}
+.kv dt{color:var(--ink2)}.kv dd{margin:0;overflow-wrap:anywhere}
+
+/* library */
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.app{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:12px;border:0;text-align:left;transition:transform .15s}
+.app:hover{transform:translateY(-2px)}
+.app .top{display:flex;gap:12px;align-items:center}
+.avatar{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff;flex:none}
+.app .nm{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app .pk{font-size:11px;color:var(--ink2);font-family:var(--fm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.app .row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2)}
+.score-pill{font-weight:700;font-size:13px;border-radius:8px;padding:3px 8px;font-variant-numeric:tabular-nums}
+.timeline{display:flex;flex-direction:column}
+.ver{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:12px 6px;border-top:1px solid var(--sep)}
+.ver:first-child{border-top:0}
+.ver input{accent-color:var(--blue);width:16px;height:16px}
+.ver .v{font-weight:600}
+.diff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.diff .col{background:var(--fill2);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.diff .col h3{display:flex;justify-content:space-between}
+.diff .it{font-size:12px;background:var(--card);border-radius:8px;padding:7px 9px}
+.diff .it code{display:block;color:var(--ink2);font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:820px){.diff{grid-template-columns:1fr}}
+
+/* inbox */
+.inbox-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.itab{border:0;background:var(--card);box-shadow:var(--shadow);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:2px;min-width:118px;text-align:left}
+.itab b{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.itab span{font-size:12px;color:var(--ink2)}
+.itab[aria-pressed="true"]{outline:2px solid var(--blue)}
+.ilist{background:var(--card);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+.irow{display:grid;grid-template-columns:10px minmax(0,1.5fr) minmax(0,1fr) auto auto;gap:14px;align-items:center;padding:11px 16px;border:0;border-top:1px solid var(--sep);background:none;width:100%;text-align:left}
+.irow:first-child{border-top:0}
+.irow:hover{background:var(--fill2)}
+.irow .t{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.irow .s{font-size:11.5px;color:var(--ink2);font-family:var(--fm);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.irow .a{font-size:12px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ihead{padding:8px 16px;background:var(--fill2);font-size:12px;font-weight:600;color:var(--ink2);border-top:1px solid var(--sep);display:flex;justify-content:space-between}
+.ihead:first-child{border-top:0}
+.table{background:var(--card);border-radius:14px;box-shadow:var(--shadow);overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--sep);vertical-align:middle}
+th{font-size:11.5px;font-weight:600;color:var(--ink2)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+
+/* report */
+.report{background:#fff;color:#1d1d1f;border-radius:16px;box-shadow:var(--shadow);padding:48px 56px;display:flex;flex-direction:column;gap:26px;max-width:880px;margin:0 auto;width:100%}
+.report .muted{color:#6e6e73}
+.report h1{font-size:32px}
+.report .cover{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid #d8d8dd;padding-bottom:22px}
+.report .rk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.report .rk div{background:#f5f5f7;border-radius:12px;padding:12px}
+.report .rk b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.report .rk span{font-size:11.5px;color:#6e6e73}
+.report table th,.report table td{border-bottom:1px solid #e5e5ea;padding:8px 10px;font-size:12px;color:#1d1d1f}
+.report .risk{border:1px solid #e5e5ea;border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;break-inside:avoid}
+.report .risk p{font-size:13px}
+.report .note{font-size:11.5px;color:#6e6e73;border-top:1px solid #e5e5ea;padding-top:14px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,16px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:980px;font-size:13px;transition:all .25s;z-index:40;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media print{
+ @page{margin:14mm}
+ body{display:block;background:#fff}
+ aside,.no-print,.toast,.scrim,.drawer{display:none!important}
+ main{height:auto;overflow:visible}
+ .page{padding:0;max-width:none}
+ .report{box-shadow:none;padding:0;border-radius:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head>
+<body>
+<aside class="no-print">
+ <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg></div><div><b>APIScan</b><span>Kiểm tra bảo mật ứng dụng Android</span></div></div>
+ <button class="nav" data-go="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>Quét ứng dụng</button>
+ <button class="nav" data-go="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Ứng dụng<span class="count" id="n-apps"></span></button>
+ <button class="nav" data-go="inbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 01-2 2H4a2 2 0 01-2-2v-6z"/></svg>Cần xử lý<span class="count" id="n-open"></span></button>
+ <button class="nav" data-go="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Lịch sử quét</button>
+ <div class="side-label">Gần đây</div>
+ <div id="recent"></div>
+ <div class="side-foot">Chạy hoàn toàn trên máy này. Chỉ đọc tệp APK, không gửi dữ liệu đi đâu.<br><a href="/classic">Chế độ nâng cao ›</a></div>
+</aside>
+<main id="main"></main>
+<div class="scrim" id="scrim"></div>
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Chi tiết vấn đề"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const api=async(p,o={})=>{const r=await fetch(p,o);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.statusText);return j;};
+const fileURL=(job,rel)=>`/files/${job}/${rel.split('/').map(encodeURIComponent).join('/')}`;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200);}
+const I={
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>',
+ chev:'<svg class="chev" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1 1l6 6-6 6"/></svg>',
+ upload:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>',
+ doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/></svg>',
+ bug:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>',
+ x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ q:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 .5c0 1.5-2.5 2-2.5 3.5M12 17h.01"/></svg>',
+ wrench:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>',
+ shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/></svg>',
+ search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+ grid:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>'
+};
+
+/* ---- plain-language guide for every rule ---- */
+const GUIDE={
+ 'CFG-DEBUG':{t:'Bản phát hành vẫn bật chế độ gỡ lỗi',w:'Ứng dụng được build với cờ debuggable. Ai cắm máy vào máy tính cũng có thể gắn trình gỡ lỗi, đọc bộ nhớ và dữ liệu riêng của app.',f:'Build bản phát hành bằng cấu hình release; bỏ android:debuggable="true" khỏi AndroidManifest.xml.'},
+ 'CFG-BACKUP':{t:'Dữ liệu app có thể bị sao lưu ra ngoài',w:'allowBackup đang bật, dữ liệu riêng của app có thể bị trích ra bằng adb backup hoặc sao lưu đám mây, kể cả token đăng nhập.',f:'Đặt android:allowBackup="false", hoặc khai báo dataExtractionRules / fullBackupContent để loại tệp nhạy cảm.'},
+ 'CFG-EXPORT':{t:'Màn hình hoặc dịch vụ mở cho app khác gọi',w:'Thành phần được exported mà không yêu cầu quyền. App độc hại trên cùng máy có thể mở thẳng màn hình đó, bỏ qua bước đăng nhập, hoặc gửi dữ liệu giả.',f:'Đặt android:exported="false" nếu không cần; nếu cần thì thêm android:permission và kiểm tra dữ liệu intent nhận vào.'},
+ 'API-HIDDEN':{t:'Có đường dẫn API dành cho dev hoặc test',w:'Trong mã có endpoint kiểu /dev, /test, /debug. Những đường này thường bỏ qua kiểm tra bảo mật và hay bị quên khi phát hành.',f:'Gỡ endpoint thử nghiệm khỏi bản phát hành và tắt chúng ở phía máy chủ.'},
+ 'CRY-KEYLIT':{t:'Khoá bí mật viết thẳng trong mã',w:'Mật khẩu, khoá mã hoá hoặc API key nằm nguyên dạng chữ trong mã. Ai dịch ngược APK cũng đọc được trong vài phút.',f:'Không nhúng bí mật vào app. Lấy từ máy chủ sau khi đăng nhập, hoặc sinh khoá trong Android Keystore.'},
+ 'CRY-KEYHARD':{t:'Dữ liệu được mã hoá bằng khoá cố định',w:'Khoá AES được tạo từ một hằng số viết sẵn, nên mọi bản cài đều dùng chung một khoá và ai có APK cũng giải mã được.',f:'Sinh khoá ngẫu nhiên cho từng máy trong Android Keystore (KeyGenerator) và không lưu khoá dạng chữ.'},
+ 'KEY-SERVICE':{t:'Khoá dịch vụ bên thứ ba nằm trong app',w:'API key của dịch vụ ngoài (bản đồ, thanh toán, đám mây) nằm trong APK. Nếu khoá không bị giới hạn, người khác có thể dùng tiền hoặc dữ liệu của bạn.',f:'Giới hạn khoá theo package và chữ ký trên bảng điều khiển của dịch vụ, hoặc gọi qua máy chủ của bạn.'},
+ 'WEB-JS':{t:'WebView chạy JavaScript',w:'WebView bật JavaScript. Nếu trang tải vào không đáng tin hoặc tải qua HTTP, mã độc có thể chạy bên trong app.',f:'Chỉ bật JavaScript khi cần và chỉ cho nội dung HTTPS của chính bạn.'},
+ 'WEB-IFACE':{t:'WebView cho trang web gọi mã Java của app',w:'addJavascriptInterface cho phép JavaScript trong trang gọi hàm của app. Trang độc hại có thể dùng cầu nối này để làm việc ngoài ý muốn.',f:'Chỉ dùng với nội dung tin cậy, đánh dấu @JavascriptInterface tối thiểu và kiểm tra URL trước khi gắn.'},
+ 'NET-CLEAR':{t:'App cho phép kết nối không mã hoá',w:'usesCleartextTraffic đang bật: dữ liệu có thể đi qua HTTP thường, người cùng mạng Wi-Fi đọc và sửa được.',f:'Đặt android:usesCleartextTraffic="false" và chuyển mọi máy chủ sang HTTPS.'},
+ 'NET-NSC':{t:'Cấu hình mạng cho phép HTTP',w:'network_security_config cho phép kết nối không mã hoá tới một số tên miền. Dữ liệu tới các địa chỉ đó có thể bị nghe lén.',f:'Gỡ cleartextTrafficPermitted="true", chỉ giữ ngoại lệ cho máy chủ cục bộ khi phát triển.'},
+ 'NET-TRUST':{t:'App tin cả chứng chỉ do người dùng tự cài',w:'App chấp nhận CA mà người dùng cài thêm. Kẻ tấn công có thể lừa người dùng cài chứng chỉ rồi đọc toàn bộ lưu lượng HTTPS.',f:'Bỏ <certificates src="user"/> khỏi bản phát hành; chỉ giữ trong debug-overrides.'},
+ 'NET-SDK':{t:'Nhắm phiên bản Android cũ, HTTP được phép mặc định',w:'targetSdkVersion thấp hơn 28 nên Android vẫn cho phép HTTP thường và bỏ qua nhiều bảo vệ mới.',f:'Nâng targetSdkVersion lên mức Google Play yêu cầu và kiểm tra lại các thay đổi hành vi.'},
+ 'NET-HTTP':{t:'Gọi máy chủ qua địa chỉ http://',w:'Mã có địa chỉ http:// tới máy chủ. Dữ liệu đi qua đường này không được mã hoá.',f:'Đổi sang https:// và bật HTTPS ở máy chủ.'},
+ 'STO-EXT':{t:'Ghi dữ liệu ra bộ nhớ dùng chung',w:'App ghi tệp vào bộ nhớ ngoài, nơi app khác có quyền lưu trữ cũng đọc được.',f:'Lưu dữ liệu nhạy cảm trong bộ nhớ riêng của app (getFilesDir) hoặc mã hoá trước khi ghi.'},
+ 'STO-PREF-WORLD':{t:'Cài đặt của app ai cũng đọc được',w:'SharedPreferences mở chế độ WORLD_READABLE/WRITEABLE: app khác có thể đọc hoặc sửa thông tin đã lưu, như tài khoản.',f:'Dùng MODE_PRIVATE và EncryptedSharedPreferences cho dữ liệu nhạy cảm.'},
+ 'LOG-SENS':{t:'Ghi mật khẩu hoặc dữ liệu riêng vào log',w:'Log có chứa thông tin như tài khoản, mật khẩu, token. Log có thể bị đọc qua adb hoặc gửi kèm báo lỗi.',f:'Xoá các lệnh Log chứa dữ liệu người dùng, hoặc tắt log ở bản phát hành bằng R8.'},
+ 'CRY-WEAK':{t:'Dùng thuật toán mã hoá đã lỗi thời',w:'App dùng DES, RC4 hoặc chế độ ECB. Các cách này đã bị phá hoặc làm lộ cấu trúc dữ liệu.',f:'Chuyển sang AES-GCM với khoá 256 bit từ Android Keystore.'},
+ 'CRY-IV0':{t:'Mã hoá dùng vector khởi tạo cố định',w:'IV toàn số 0 hoặc cố định: cùng một nội dung luôn ra cùng một bản mã, kẻ tấn công so sánh được dữ liệu.',f:'Sinh IV ngẫu nhiên cho mỗi lần mã hoá (SecureRandom) và lưu kèm bản mã.'},
+ 'CRY-HASH':{t:'Dùng hàm băm yếu',w:'MD5 hoặc SHA-1 được dùng cho dữ liệu có thể nhạy cảm. Hai hàm này không còn an toàn để bảo vệ mật khẩu hay chữ ký.',f:'Dùng SHA-256 trở lên; với mật khẩu dùng PBKDF2, bcrypt hoặc Argon2.'}
+};
+const guide=id=>GUIDE[id]||{t:id,w:'',f:''};
+const SEVVI={high:'Nghiêm trọng',medium:'Trung bình',low:'Thấp'};
+const CONFVI={high:'Chắc chắn',medium:'Khả năng cao',low:'Cần xem thêm'};
+const ST={'':{l:'Chưa xử lý',c:'st-open'},tp:{l:'Cần sửa',c:'st-tp'},fp:{l:'Báo nhầm',c:'st-fp'},unsure:{l:'Chưa chắc',c:'st-unsure'},fixed:{l:'Đã sửa',c:'st-fixed'}};
+const RANK={low:0,medium:1,high:2};
+
+/* ---- score: transparent heuristic ---- */
+const SEVW={high:10,medium:4,low:1},CONFW={high:1,medium:.6,low:0};
+function score(issues,tri={}){
+ const by={};
+ issues.forEach(i=>{const s=(tri[key(i)]||{}).status;if(s==='fp'||s==='fixed')return;const p=SEVW[i.severity]*CONFW[i.confidence];if(!p)return;
+  const g=by[i.rule_id]||(by[i.rule_id]={sum:0,max:0});g.sum+=p;g.max=Math.max(g.max,p);});
+ const pen=Object.values(by).reduce((a,g)=>a+Math.min(g.sum,2*g.max),0);
+ return Math.max(0,Math.round(100-pen));
+}
+const gradeOf=s=>s>=80?['good','Khá an toàn']:s>=50?['mid','Cần chú ý']:['bad','Rủi ro cao'];
+const scoreColor=s=>s>=80?'var(--green)':s>=50?'var(--orange)':'var(--red)';
+const key=i=>i.fingerprint+'|'+i.location;
+
+/* ---- app identity ---- */
+const KNOWN={'com.android.insecurebankv2':'InsecureBankv2','org.schabi.newpipe':'NewPipe','com.keylesspalace.tusky':'Tusky','com.fsck.k9':'K-9 Mail','de.danoeh.antennapod':'AntennaPod','com.nextcloud.client':'Nextcloud','eu.siacs.conversations':'Conversations','org.jellyfin.mobile':'Jellyfin','at.bitfire.davdroid':'DAVx⁵','com.nononsenseapps.feeder':'Feeder','com.beemdevelopment.aegis':'Aegis','org.quantumbadger.redreader':'RedReader','com.kunzisoft.keepass.libre':'KeePassDX','org.breezyweather':'Breezy Weather','nodomain.freeyourgadget.gadgetbridge':'Gadgetbridge','org.wikipedia':'Wikipedia','org.briarproject.briar.android':'Briar','com.money.manager.ex':'Money Manager Ex','com.termux':'Termux','me.hackerchick.catima':'Catima','org.kde.kdeconnect_tp':'KDE Connect','org.sufficientlysecure.keychain':'OpenKeychain','org.videolan.vlc':'VLC','org.tasks':'Tasks.org','de.markusfisch.android.binaryeye':'Binary Eye','com.artifex.mupdf.viewer.app':'MuPDF','app.organicmaps':'Organic Maps','de.dennisguse.opentracks':'OpenTracks','dev.patrickgold.florisboard':'FlorisBoard','ws.xsoh.etar':'Etar','com.owncloud.android':'ownCloud','de.luhmer.owncloudnewsreader':'Nextcloud News','net.osmand.plus':'OsmAnd~'};
+const appName=pkg=>KNOWN[pkg]||(pkg||'Ứng dụng').split('.').filter(x=>!['com','org','net','de','app','android','mobile','client'].includes(x)).pop()?.replace(/^./,c=>c.toUpperCase())||pkg;
+const HUES=[211,262,330,14,32,142,174,190];
+const avatar=pkg=>{let h=0;for(const c of pkg||'')h=(h*31+c.charCodeAt(0))>>>0;const hue=HUES[h%HUES.length];return `<div class="avatar" style="background:linear-gradient(hsl(${hue} 75% 58%),hsl(${hue} 70% 44%))">${esc(appName(pkg)[0]||'?')}</div>`;};
+const verLabel=s=>s.version_name?`Phiên bản ${s.version_name}`:s.version_code?`Mã bản ${s.version_code}`:'Không rõ phiên bản';
+const fmtTime=t=>{if(!t)return'';const d=new Date(t.replace(' ','T'));if(isNaN(d))return t;return d.toLocaleString('vi-VN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});};
+
+/* ---- data ---- */
+const S={lib:[],jobs:[],cfg:{},reports:{},tri:{}};
+async function loadLib(){S.lib=await api('/api/library').catch(()=>[]);const apps=groupApps();$('#n-apps').textContent=apps.length||'';renderRecent();return apps;}
+function groupApps(){const m={};S.lib.forEach(s=>{if(!s.app)return;(m[s.app]=m[s.app]||[]).push(s);});
+ return Object.entries(m).map(([pkg,scans])=>{scans.sort(cmpScan);return {pkg,scans,latest:scans[scans.length-1]};}).sort((a,b)=>(b.latest.finished||'').localeCompare(a.latest.finished||''));}
+function cmpScan(a,b){const ca=+a.version_code||0,cb=+b.version_code||0;if(ca!==cb)return ca-cb;return (a.finished||'').localeCompare(b.finished||'');}
+async function getReport(job,rel){const k=job+'|'+rel;if(!S.reports[k])S.reports[k]=await api(fileURL(job,rel));return S.reports[k];}
+async function getTri(job,rel,force){if(force||!S.tri[job])S.tri[job]=await api(`/api/jobs/${job}/triage`).catch(()=>({}));return S.tri[job][rel]||{};}
+function renderRecent(){const apps=groupApps().slice(0,6);
+ $('#recent').innerHTML=apps.map(a=>`<button class="nav" data-href="#result/${a.latest.job}/${encodeURIComponent(a.latest.rel)}" style="font-size:13px"><span style="width:18px;height:18px;border-radius:5px;flex:none;background:hsl(211 70% 55%);display:inline-grid;place-items:center;color:#fff;font-size:10px;font-weight:700">${esc(appName(a.pkg)[0])}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(appName(a.pkg))}</span></button>`).join('')||'<p class="small muted" style="padding:0 10px">Chưa có lần quét nào.</p>';}
+
+/* ---- router ---- */
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){location.hash='#'+g.dataset.go;return;}const h=e.target.closest('[data-href]');if(h){location.hash=h.dataset.href;}});
+async function route(){
+ closeDrawer();$('#main').onclick=null;
+ const h=decodeURIComponent(location.hash.slice(1))||'scan';const [view,...args]=h.split('/');
+ document.querySelectorAll('aside .nav[data-go]').forEach(b=>b.toggleAttribute('aria-current',false));
+ const cur=document.querySelector(`aside .nav[data-go="${view==='app'?'library':view==='result'||view==='report'?'library':view==='progress'?'scan':view}"]`);if(cur)cur.setAttribute('aria-current','page');
+ $('#main').scrollTop=0;
+ try{
+  if(view==='scan')return viewScan();
+  if(view==='progress')return viewProgress(args[0]);
+  if(view==='result')return viewResult(args[0],args.slice(1).join('/'));
+  if(view==='report')return viewReport(args[0],args.slice(1).join('/'));
+  if(view==='library')return viewLibrary();
+  if(view==='app')return viewApp(args.join('/'));
+  if(view==='inbox')return viewInbox(args[0]);
+  if(view==='history')return viewHistory();
+  viewScan();
+ }catch(err){$('#main').innerHTML=`<div class="page"><div class="card empty">${I.bug}<h2>Không mở được trang này</h2><p>${esc(err.message)}</p><button class="btn" data-go="scan">Về trang quét</button></div></div>`;}
+}
+addEventListener('hashchange',route);
+
+/* ---- SCAN ---- */
+async function viewScan(){
+ const apps=groupApps();
+ $('#main').innerHTML=`<div class="page">
+  <div class="head"><div><h1>Quét ứng dụng</h1><p class="sub">Thả tệp APK vào đây. APIScan tự kiểm tra 20 nhóm lỗi bảo mật theo OWASP và cho bạn kết quả dễ hiểu.</p></div></div>
+  <label class="drop" id="drop" for="apk-in">
+   <div class="ico">${I.upload}</div>
+   <h2>Thả tệp APK vào đây</h2>
+   <p>Hoặc chọn tệp trên máy. Có thể chọn nhiều tệp một lúc. Lần đầu mất khoảng 15–45 giây cho mỗi app, những lần sau gần như tức thì.</p>
+   <span class="btn primary big">Chọn tệp APK…</span>
+   <input type="file" id="apk-in" accept=".apk" multiple hidden>
+  </label>
+  <div class="card"><h3>Hoặc thử ngay với app mẫu có sẵn</h3><div class="samples" id="samples" style="justify-content:flex-start"><span class="small muted">Đang tải danh sách…</span></div></div>
+  <div class="grid g3">
+   <div class="feature"><div class="i" style="background:var(--blue-soft);color:var(--blue)">${I.shield}</div><div><h3>Điểm an toàn</h3><p>Một con số và lời giải thích ngắn: app này đang ổn hay cần sửa gấp.</p></div></div>
+   <div class="feature"><div class="i" style="background:var(--green-soft);color:var(--green)">${I.wrench}</div><div><h3>Cách sửa cụ thể</h3><p>Mỗi vấn đề có giải thích bằng lời thường và việc cần làm để khắc phục.</p></div></div>
+   <div class="feature"><div class="i" style="background:var(--purple-soft);color:var(--purple)">${I.doc}</div><div><h3>Báo cáo để gửi</h3><p>Xuất PDF gọn gàng cho quản lý hoặc khách hàng, không cần kiến thức bảo mật.</p></div></div>
+  </div>
+ </div>`;
+ const drop=$('#drop');
+ ['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over');}));
+ ['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over');}));
+ drop.addEventListener('drop',e=>startUpload([...e.dataTransfer.files]));
+ $('#apk-in').onchange=e=>startUpload([...e.target.files]);
+ try{
+  if(!S.cfg.samples)S.cfg=await api('/api/config');
+  const d=S.cfg.samples?await api('/api/browse?path='+encodeURIComponent(S.cfg.samples)):{entries:[]};
+  const apks=d.entries.filter(x=>!x.dir&&x.name.endsWith('.apk'));
+  const pri=['InsecureBankv2.apk','org.schabi.newpipe_1015.apk','at.bitfire.davdroid_405200005.apk','com.money.manager.ex_1118.apk','com.nextcloud.client_350000090.apk','org.wikipedia_50606.apk'];
+  apks.sort((a,b)=>((pri.indexOf(a.name)+1)||99)-((pri.indexOf(b.name)+1)||99));
+  $('#samples').innerHTML=apks.length?apks.slice(0,10).map(a=>{const pkg=a.name.replace(/_\d+\.apk$/,'').replace(/\.apk$/,'');const nm=a.name==='InsecureBankv2.apk'?'InsecureBankv2':appName(pkg);return `<button class="chip" data-path="${esc(a.path)}" data-name="${esc(nm)}">${esc(nm)}</button>`;}).join(''):'<span class="small muted">Không thấy thư mục app mẫu.</span>';
+  $('#samples').onclick=e=>{const b=e.target.closest('[data-path]');if(b)startScan(b.dataset.path,b.dataset.name);};
+ }catch(e){$('#samples').innerHTML='<span class="small muted">Không đọc được thư mục app mẫu.</span>';}
+}
+async function startUpload(files){
+ files=files.filter(f=>/\.apk$/i.test(f.name));
+ if(!files.length)return toast('Chỉ nhận tệp .apk');
+ const paths=[];
+ for(const [i,f] of files.entries()){
+  toast(`Đang chép ${f.name} (${i+1}/${files.length})…`);
+  try{const r=await api('/api/upload?name='+encodeURIComponent(f.name),{method:'PUT',body:f});paths.push([r.path,f.name]);}
+  catch(e){toast('Không chép được '+f.name+': '+e.message);}
+ }
+ if(paths.length===1)return startScan(paths[0][0],paths[0][1].replace(/\.apk$/i,''));
+ if(paths.length>1){
+  try{const job=await api('/api/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({command:'batch',params:{apks:paths.map(p=>p[0]).join('\n'),label:`${paths.length} ứng dụng`,min_confidence:''}})});location.hash='#progress/'+job.id;}
+  catch(e){toast('Không bắt đầu được: '+e.message);}
+ }
+}
+async function startScan(path,name){
+ try{const job=await api('/api/jobs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({command:'scan',params:{apk:path,label:name,min_confidence:''}})});location.hash='#progress/'+job.id;}
+ catch(e){toast('Không bắt đầu được: '+e.message);}
+}
+
+/* ---- PROGRESS ---- */
+const STEPS=[['Đọc tệp APK','SHA-256:'],['Giải nén và dịch ngược mã','Gói ứng dụng:'],['Tìm phần mã của ứng dụng','Gói ứng dụng:'],['Chạy 20 nhóm kiểm tra','Tổng cảnh báo:'],['Viết báo cáo','JSON:']];
+async function viewProgress(id){
+ const t0=Date.now();
+ $('#main').innerHTML=`<div class="page" style="max-width:720px">
+  <div class="head"><div><h1 id="p-title">Đang quét…</h1><p class="sub" id="p-sub"></p></div><div class="actions"><button class="btn" id="p-cancel">Dừng</button></div></div>
+  <div class="card"><div class="bar"><i id="p-bar" style="width:4%"></i></div><div class="steps" id="p-steps"></div>
+  <details class="log"><summary>Xem nhật ký kỹ thuật</summary><pre id="p-log"></pre></details></div>
+ </div>`;
+ $('#p-cancel').onclick=async()=>{await api(`/api/jobs/${id}/cancel`,{method:'POST'}).catch(()=>{});toast('Đã dừng');};
+ for(;;){
+  if(!location.hash.startsWith('#progress/'+id))return;
+  let j;try{j=await api('/api/jobs/'+id);}catch(e){$('#p-title').textContent='Không tìm thấy lần quét này';return;}
+  const log=j.log||'';const p=j.params||{};
+  $('#p-sub').textContent=(p.label||'')+(j.command==='batch'?' · quét hàng loạt':'');
+  const batchN=(log.match(/^\[\d+\/(\d+)\]/m)||[])[1];
+  let done=0;
+  if(j.command==='batch'){const k=(log.match(/^\[(\d+)\/\d+\]/gm)||[]).length;done=batchN?Math.min(5,Math.floor(5*(k-1)/batchN)):0;}
+  else STEPS.forEach(([,m],i)=>{if(log.includes(m))done=Math.max(done,i+1);});
+  if(log.includes('SHA-256:'))done=Math.max(done,1);
+  if(j.status==='done')done=5;
+  const secs=Math.round((Date.now()-t0)/1000);
+  $('#p-steps').innerHTML=(j.command==='batch'?[[`Quét ${batchN||'các'} ứng dụng`],['Tổng hợp kết quả']]:STEPS).map(([l],i,arr)=>{const n=j.command==='batch'?(j.status==='done'?2:i===0?0:-1):done;const st=i<n?'done':i===n&&j.status==='running'?'now':'';return `<div class="step ${st}"><span class="dot">${st==='done'?I.check:''}</span><b>${l}</b><span class="t">${st==='now'?secs+' giây':''}</span></div>`;}).join('');
+  $('#p-bar').style.width=(j.status==='done'?100:Math.max(4,done*19))+'%';
+  const lg=$('#p-log');lg.textContent=log.slice(-6000);
+  if(j.status==='done'){
+   $('#p-title').textContent='Xong';await loadLib();
+   const mine=S.lib.filter(s=>s.job===id);
+   if(j.command==='scan'&&mine.length){location.hash=`#result/${id}/${encodeURIComponent(mine[0].rel)}`;return;}
+   location.hash='#library';return;
+  }
+  if(j.status!=='running'){$('#p-title').textContent=j.status==='cancelled'?'Đã dừng quét':'Quét không thành công';$('#p-sub').textContent='Mở nhật ký kỹ thuật bên dưới để xem lý do.';$('#p-cancel').textContent='Quét app khác';$('#p-cancel').onclick=()=>location.hash='#scan';document.querySelector('details.log').open=true;return;}
+  await sleep(900);
+ }
+}
+
+/* ---- RESULT / VERDICT ---- */
+let CUR=null;
+async function viewResult(job,rel){
+ if(!S.lib.length)await loadLib();
+ const r=await getReport(job,rel);const T=await getTri(job,rel);
+ const scan=S.lib.find(s=>s.job===job&&s.rel===rel)||{};
+ const m=r.meta||{};const pkg=m.app;const all=r.issues||[];
+ CUR={job,rel,r,pkg};
+ const showLow=sessionStorage.getItem('showLow')==='1';
+ const issues=all.filter(i=>showLow||RANK[i.confidence]>=1);
+ const sc=score(all,T);const [gc,gl]=gradeOf(sc);
+ const important=all.filter(i=>RANK[i.confidence]>=1);
+ const sevHigh=important.filter(i=>i.severity==='high').length;
+ const say=important.length===0?'Không thấy vấn đề nào đáng lo ở mức tin cậy khuyến nghị. Vẫn nên xem bề mặt tiếp nhận intent trước khi phát hành.'
+  :`Tìm thấy ${important.length} vấn đề cần xem${sevHigh?`, trong đó ${sevHigh} vấn đề nghiêm trọng`:''}. Bắt đầu từ nhóm đứng đầu danh sách bên dưới: mỗi nhóm có giải thích và cách sửa.`;
+ const groups={};issues.forEach(i=>{(groups[i.rule_id]=groups[i.rule_id]||[]).push(i);});
+ const gl2=Object.entries(groups).map(([id,xs])=>({id,xs,sev:Math.max(...xs.map(x=>RANK[x.severity])),conf:Math.max(...xs.map(x=>RANK[x.confidence]))})).sort((a,b)=>b.sev-a.sev||b.conf-a.conf||b.xs.length-a.xs.length);
+ const versions=(groupApps().find(a=>a.pkg===pkg)||{scans:[]}).scans;
+ const idx=versions.findIndex(s=>s.job===job&&s.rel===rel);const prev=idx>0?versions[idx-1]:null;
+ let cmp='';
+ if(prev){const pr=await getReport(prev.job,prev.rel);const a=new Set((pr.issues||[]).filter(i=>RANK[i.confidence]>=1).map(i=>i.fingerprint));const b=new Set(important.map(i=>i.fingerprint));
+  const nw=[...b].filter(x=>!a.has(x)).length,gone=[...a].filter(x=>!b.has(x)).length;const ps=score(pr.issues||[],await getTri(prev.job,prev.rel));
+  cmp=`<div class="compare"><b>So với ${esc(verLabel(prev))}</b><span>Điểm ${ps} → <b>${sc}</b> <span class="${sc<ps?'up':'down'}">${sc===ps?'':sc>ps?'▲ tốt hơn':'▼ kém hơn'}</span></span><span><b class="${nw?'up':''}">${nw}</b> vấn đề mới</span><span><b class="${gone?'down':''}">${gone}</b> vấn đề đã hết</span><button class="btn ghost" data-href="#app/${encodeURIComponent(pkg)}">Xem lịch sử phiên bản ›</button></div>`;}
+ const open=important.filter(i=>!(T[key(i)]||{}).status).length;
+ const C=2*Math.PI*62;
+ $('#main').innerHTML=`<div class="page">
+  <div class="card"><div class="verdict">
+   <div class="ring"><svg viewBox="0 0 148 148"><circle cx="74" cy="74" r="62" fill="none" stroke="var(--fill)" stroke-width="14"/><circle cx="74" cy="74" r="62" fill="none" stroke="${scoreColor(sc)}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-sc/100)}"/></svg><div class="n"><b>${sc}</b><span>trên 100</span></div></div>
+   <div><span class="grade ${gc}">${gl}</span><h1>${esc(scan.label&&scan.command==='scan'?scan.label:appName(pkg))}</h1><p class="say">${say}</p>
+    <div class="meta"><span>${esc(pkg)}</span><span>${esc(verLabel(scan))}</span><span>Quét ${esc(fmtTime(m.time))}</span><span class="mono">SHA-256 ${esc((m.apk_sha256||'').slice(0,12))}…</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px" class="no-print">
+     <button class="btn primary" data-href="#report/${job}/${encodeURIComponent(rel)}">${I.doc}Tạo báo cáo</button>
+     <button class="btn" data-href="#inbox/${encodeURIComponent(pkg)}">Rà soát ${open?`(${open} chưa xử lý)`:''}</button>
+     <button class="btn ghost" id="how">Cách tính điểm</button>
+    </div></div>
+  </div>
+  <div id="howbox" hidden class="small muted" style="background:var(--fill2);border-radius:12px;padding:12px 14px;line-height:1.6">Điểm bắt đầu từ 100 và trừ dần theo từng vấn đề ở mức tin cậy Chắc chắn hoặc Khả năng cao: Nghiêm trọng trừ 10, Trung bình trừ 4, Thấp trừ 1, nhân 1 nếu Chắc chắn và 0,6 nếu Khả năng cao. Mỗi nhóm lỗi trừ tối đa gấp đôi mục nặng nhất của nhóm, để một lỗi lặp nhiều chỗ không chiếm hết điểm. Vấn đề bạn đánh dấu Báo nhầm hoặc Đã sửa không bị trừ. Đây là chỉ số để ưu tiên công việc, không phải số đo độ chính xác của công cụ.</div>
+  </div>
+  ${cmp}
+  <div class="grid g4">
+   <div class="kpi"><b style="color:var(--red)">${sevHigh}</b><span>Vấn đề nghiêm trọng</span></div>
+   <div class="kpi"><b>${important.length}</b><span>Vấn đề cần xem</span></div>
+   <div class="kpi"><b>${(r.endpoints||[]).length}</b><span>Địa chỉ API tìm thấy</span></div>
+   <div class="kpi"><b>${(r.attack_surface||[]).length}</b><span>Cổng nhận dữ liệu từ app khác</span></div>
+  </div>
+  <div class="head"><div><h2>Vấn đề cần xem</h2><p class="sub small">${gl2.length} nhóm, xếp theo mức nghiêm trọng. Bấm vào một nhóm để xem giải thích và cách sửa.</p></div>
+   <div class="actions"><div class="seg" role="group" aria-label="Phạm vi"><button id="lo0" aria-pressed="${!showLow}">Mức khuyến nghị</button><button id="lo1" aria-pressed="${showLow}">Tất cả (${all.length})</button></div></div></div>
+  <div class="groups" id="groups">${gl2.length?gl2.map((g,gi)=>groupHTML(g,gi,T)).join(''):`<div class="card empty">${I.shield}<h2>Không có vấn đề nào ở mức này</h2><p>Chọn "Tất cả" để xem cả các mục ít chắc chắn.</p></div>`}</div>
+  <div class="grid g2">
+   <div class="card"><h3>Địa chỉ API trong mã</h3><p class="small muted">Danh sách máy chủ và đường dẫn app gọi tới, dùng để kiểm thử máy chủ ở bước sau.</p>${(r.endpoints||[]).length?`<div class="mono" style="max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:3px">${r.endpoints.slice(0,300).map(e=>`<span>${esc(e)}</span>`).join('')}</div>`:'<p class="small muted">Không tìm thấy.</p>'}</div>
+   <div class="card"><h3>Cổng nhận dữ liệu từ app khác</h3><p class="small muted">Các thành phần buộc phải mở cho hệ thống hoặc app khác gọi. Không phải lỗi, nhưng nên kiểm tra dữ liệu chúng nhận vào.</p>${(r.attack_surface||[]).length?`<div style="display:flex;flex-direction:column;gap:8px;max-height:220px;overflow:auto">${r.attack_surface.map(a=>`<div><div class="mono">${esc(a.component.split('.').pop())} <span class="muted">· ${esc(a.type)}</span></div><div class="small muted">${esc(a.reason)}</div></div>`).join('')}</div>`:'<p class="small muted">Không có.</p>'}</div>
+  </div>
+  <p class="small muted">Tệp gốc: <a href="${fileURL(job,rel.replace(/report\.json$/,'report.html'))}" target="_blank">báo cáo kỹ thuật HTML</a> · <a href="${fileURL(job,rel)}" target="_blank">report.json</a></p>
+ </div>`;
+ $('#how').onclick=()=>{$('#howbox').hidden=!$('#howbox').hidden;};
+ $('#lo0').onclick=()=>{sessionStorage.setItem('showLow','0');viewResult(job,rel);};
+ $('#lo1').onclick=()=>{sessionStorage.setItem('showLow','1');viewResult(job,rel);};
+ $('#groups').onclick=e=>{const l=e.target.closest('[data-iss]');if(l){openIssue(job,rel,+l.dataset.iss);return;}const b=e.target.closest('.grp>button');if(b)b.parentElement.classList.toggle('open');};
+}
+function groupHTML(g,gi,T){
+ const G=guide(g.id);const top=g.xs[0];const sev=['low','medium','high'][g.sev];
+ const st=g.xs.map(x=>(T[key(x)]||{}).status||'');const done=st.filter(Boolean).length;
+ return `<div class="grp${gi===0?' open':''}"><button aria-label="${esc(G.t)}"><span class="sev ${sev}"></span><span style="min-width:0"><div class="t">${esc(G.t)}</div><div class="d">${g.xs.length} chỗ trong mã · ${esc(top.owasp)} · ${esc(g.id)}</div></span>
+  <span class="r"><span class="badge b-${sev}">${SEVVI[sev]}</span><span class="badge b-plain">${CONFVI[['low','medium','high'][g.conf]]}</span>${done?`<span class="badge st-fixed">${done}/${g.xs.length} đã rà</span>`:''}</span>${I.chev}</button>
+  <div class="grp-body">${G.w?`<div class="explain"><div><b>Vì sao đáng lo</b>${esc(G.w)}</div><div class="fix"><b>Cách sửa</b>${esc(G.f)}</div></div>`:''}
+  <div class="locs">${g.xs.map(x=>{const s=(T[key(x)]||{}).status||'';return `<button class="loc" data-iss="${CUR.r.issues.indexOf(x)}"><span style="min-width:0"><div class="p">${esc(x.location)}</div><div class="e">${esc(x.evidence)}</div></span><span class="badge ${ST[s].c}">${ST[s].l}</span></button>`;}).join('')}</div></div></div>`;
+}
+
+/* ---- issue drawer ---- */
+function closeDrawer(){$('#drawer').classList.remove('on');$('#scrim').classList.remove('on');}
+$('#scrim').onclick=closeDrawer;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer();});
+async function openIssue(job,rel,n,after){
+ const r=await getReport(job,rel);const T=await getTri(job,rel);const i=r.issues[n];const G=guide(i.rule_id);const t=T[key(i)]||{};
+ const people=JSON.parse(localStorage.getItem('apiscan-people')||'[]');
+ const d=$('#drawer');
+ d.innerHTML=`<header><div><span class="badge b-${i.severity}">${SEVVI[i.severity]}</span> <span class="badge b-plain">${CONFVI[i.confidence]}</span><h2 style="margin-top:8px">${esc(G.t)}</h2><p class="small muted" style="margin-top:2px">${esc(appName(r.meta.app))} · ${esc(i.rule_id)} · ${esc(i.owasp)}</p></div><button class="btn x" id="dx" aria-label="Đóng">${I.x}</button></header>
+ <div class="body">
+  ${G.w?`<div class="explain"><div><b>Vì sao đáng lo</b>${esc(G.w)}</div><div class="fix"><b>Cách sửa</b>${esc(G.f)}</div></div>`:''}
+  <div><h3 style="margin-bottom:8px">Vị trí trong mã</h3><div class="code" id="src"><div class="muted" style="padding:6px 12px">Đang mở mã…</div></div></div>
+  <dl class="kv"><dt>Tệp</dt><dd class="mono">${esc(i.location)}</dd><dt>Bằng chứng</dt><dd class="mono">${esc(i.evidence)}</dd>${i.note?`<dt>Ghi chú công cụ</dt><dd>${esc(i.note)}</dd>`:''}</dl>
+  <div class="review"><h3>Kết luận của bạn</h3>
+   <div class="opts" role="group" aria-label="Kết luận">
+    ${[['tp','Cần sửa',I.bug],['fixed','Đã sửa',I.check],['fp','Báo nhầm',I.x],['unsure','Chưa chắc',I.q]].map(([k,l,ic])=>`<button class="${k}" data-st="${k}" aria-pressed="${t.status===k}">${ic}${l}</button>`).join('')}
+   </div>
+   <label class="small" for="as">Người phụ trách</label><input class="field" id="as" list="people" value="${esc(t.assignee||'')}" placeholder="Tên người sửa, ví dụ Tâm"><datalist id="people">${people.map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
+   <label class="small" for="nt">Ghi chú</label><textarea class="field" id="nt" rows="3" placeholder="Lý do kết luận, hoặc việc cần làm">${esc(t.note||'')}</textarea>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" id="sv">Lưu</button>${t.status?'<button class="btn" id="clr">Bỏ kết luận</button>':''}<span class="small muted" style="align-self:center">${t.updated?'Cập nhật '+esc(fmtTime(t.updated)):''}</span></div>
+  </div>
+ </div>`;
+ d.classList.add('on');$('#scrim').classList.add('on');
+ let chosen=t.status||'';
+ $('#dx').onclick=closeDrawer;
+ d.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{chosen=chosen===b.dataset.st?'':b.dataset.st;d.querySelectorAll('[data-st]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.st===chosen));});
+ const save=async st=>{
+  const as=$('#as').value.trim();if(as&&!people.includes(as)){people.unshift(as);localStorage.setItem('apiscan-people',JSON.stringify(people.slice(0,20)));}
+  if(st===''&&!$('#nt').value&&!as){}
+  try{await api(`/api/jobs/${job}/triage`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({report:rel,key:key(i),status:st,note:$('#nt').value,assignee:as,issue:i})});
+   await getTri(job,rel,true);toast(st?'Đã lưu kết luận':'Đã bỏ kết luận');closeDrawer();refreshCounts();(after||route)();}
+  catch(e){toast('Không lưu được: '+e.message);}
+ };
+ $('#sv').onclick=()=>{if(!chosen)return toast('Chọn một kết luận trước');save(chosen);};
+ const c=$('#clr');if(c)c.onclick=()=>save('');
+ try{const s=await api(`/api/jobs/${job}/source?report=${encodeURIComponent(rel)}&loc=${encodeURIComponent(i.location)}`);
+  $('#src').innerHTML=s.lines.map((l,k)=>{const no=s.start+k;return `<div class="${no===s.line?'hit':''}"><span class="ln">${no}</span>${esc(l)}</div>`;}).join('');
+  const h=$('#src .hit');if(h)h.scrollIntoView({block:'center'});}
+ catch(e){$('#src').innerHTML=`<div style="padding:6px 12px;white-space:normal">${esc(i.evidence)}<br><span style="color:#8e8e93">Không mở được mã nguồn: ${esc(e.message)}</span></div>`;}
+}
+
+/* ---- LIBRARY ---- */
+async function viewLibrary(){
+ const apps=await loadLib();
+ const q=sessionStorage.getItem('libq')||'';
+ $('#main').innerHTML=`<div class="page">
+  <div class="head"><div><h1>Ứng dụng</h1><p class="sub">${apps.length} ứng dụng đã quét. Mỗi ứng dụng giữ lại mọi phiên bản để bạn so sánh.</p></div>
+   <div class="actions"><div class="search">${I.search}<input id="lq" placeholder="Tìm ứng dụng" value="${esc(q)}" aria-label="Tìm ứng dụng"></div><button class="btn primary" data-go="scan">Quét ứng dụng mới</button></div></div>
+  <div class="apps" id="apps"></div></div>`;
+ const draw=async()=>{const s=$('#lq').value.toLowerCase();sessionStorage.setItem('libq',s);
+  const list=apps.filter(a=>(appName(a.pkg)+' '+a.pkg).toLowerCase().includes(s));
+  $('#apps').innerHTML=list.length?list.map(a=>`<button class="app" data-href="#app/${encodeURIComponent(a.pkg)}"><div class="top">${avatar(a.pkg)}<div style="min-width:0"><div class="nm">${esc(appName(a.pkg))}</div><div class="pk">${esc(a.pkg)}</div></div></div>
+   <div class="row"><span class="score-pill" data-score="${a.latest.job}|${esc(a.latest.rel)}" style="background:var(--fill2)">…</span><span>${esc(verLabel(a.latest))}</span></div>
+   <div class="row"><span>${a.scans.length} lần quét</span><span>·</span><span>${a.latest.confidence.high+a.latest.confidence.medium} vấn đề cần xem</span></div></button>`).join('')
+   :`<div class="card empty" style="grid-column:1/-1">${I.grid}<h2>${apps.length?'Không có ứng dụng khớp':'Chưa có ứng dụng nào'}</h2><p>${apps.length?'Thử từ khoá khác.':'Quét một tệp APK để bắt đầu thư viện.'}</p>${apps.length?'':'<button class="btn primary" data-go="scan">Quét ứng dụng</button>'}</div>`;
+  for(const el of document.querySelectorAll('[data-score]')){const [j,rel]=el.dataset.score.split('|');try{const r=await getReport(j,rel);const sc=score(r.issues||[],await getTri(j,rel));el.textContent=sc+' điểm';el.style.color=scoreColor(sc);el.style.background=`color-mix(in srgb,${scoreColor(sc)} 14%,transparent)`;}catch(e){el.textContent='–';}}
+ };
+ $('#lq').oninput=draw;draw();
+}
+async function viewApp(pkg){
+ await loadLib();
+ const a=groupApps().find(x=>x.pkg===pkg);if(!a)throw new Error('Không có ứng dụng này trong thư viện');
+ const sc=[];for(const s of a.scans){const r=await getReport(s.job,s.rel);sc.push(score(r.issues||[],await getTri(s.job,s.rel)));}
+ let A=Math.max(0,a.scans.length-2),B=a.scans.length-1;
+ const W=640,H=150,pad=28;
+ const xs=i=>a.scans.length<2?W/2:pad+i*(W-2*pad)/(a.scans.length-1),ys=v=>H-pad-(v/100)*(H-2*pad);
+ const chart=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Điểm an toàn qua các phiên bản">${[0,50,100].map(v=>`<line x1="${pad}" x2="${W-pad}" y1="${ys(v)}" y2="${ys(v)}" stroke="var(--sep)" stroke-dasharray="${v?'3 4':''}"/><text x="${pad-8}" y="${ys(v)+4}" font-size="10" fill="var(--ink3)" text-anchor="end">${v}</text>`).join('')}
+  ${a.scans.length>1?`<polyline points="${sc.map((v,i)=>xs(i)+','+ys(v)).join(' ')}" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linejoin="round"/>`:''}
+  ${sc.map((v,i)=>`<circle cx="${xs(i)}" cy="${ys(v)}" r="5" fill="${scoreColor(v)}" stroke="var(--card)" stroke-width="2"/><text x="${xs(i)}" y="${ys(v)-11}" font-size="11" font-weight="600" fill="var(--ink)" text-anchor="middle">${v}</text>`).join('')}</svg>`;
+ $('#main').innerHTML=`<div class="page">
+  <div class="head"><div style="display:flex;gap:14px;align-items:center">${avatar(pkg)}<div><h1>${esc(appName(pkg))}</h1><p class="sub mono" style="font-size:12px">${esc(pkg)}</p></div></div>
+   <div class="actions"><button class="btn" data-go="library">‹ Tất cả ứng dụng</button><button class="btn primary" data-href="#result/${a.latest.job}/${encodeURIComponent(a.latest.rel)}">Mở kết quả mới nhất</button></div></div>
+  <div class="card"><h3>Điểm an toàn qua các phiên bản</h3>${chart}</div>
+  <div class="card"><div class="head"><div><h3>Các phiên bản đã quét</h3><p class="small muted">Chọn hai bản ở cột A và B để so sánh.</p></div></div>
+   <div class="timeline">${a.scans.map((s,i)=>`<div class="ver"><span style="display:flex;gap:6px"><input type="radio" name="va" value="${i}" ${i===A?'checked':''} aria-label="Bản A"><input type="radio" name="vb" value="${i}" ${i===B?'checked':''} aria-label="Bản B"></span>
+    <div><div class="v">${esc(verLabel(s))}</div><div class="small muted">${esc(fmtTime(s.time))} · ${s.command==='import'?'nhập từ báo cáo có sẵn':esc(s.label||'quét')}${s.min_confidence!=='low'?` · lưu ở ngưỡng ${esc(s.min_confidence)}`:''}</div></div>
+    <span class="score-pill" style="color:${scoreColor(sc[i])};background:color-mix(in srgb,${scoreColor(sc[i])} 14%,transparent)">${sc[i]} điểm</span>
+    <button class="btn" data-href="#result/${s.job}/${encodeURIComponent(s.rel)}">Mở</button></div>`).join('')}</div></div>
+  <div class="card" id="diffcard"></div></div>`;
+ const doDiff=async()=>{A=+document.querySelector('[name=va]:checked').value;B=+document.querySelector('[name=vb]:checked').value;
+  const card=$('#diffcard');if(A===B){card.innerHTML='<p class="muted">Chọn hai phiên bản khác nhau để so sánh.</p>';return;}
+  const ra=await getReport(a.scans[A].job,a.scans[A].rel),rb=await getReport(a.scans[B].job,a.scans[B].rel);
+  const f=x=>(x.issues||[]).filter(i=>RANK[i.confidence]>=1);const ma=new Map(f(ra).map(i=>[i.fingerprint,i])),mb=new Map(f(rb).map(i=>[i.fingerprint,i]));
+  const nw=[...mb].filter(([k])=>!ma.has(k)).map(x=>x[1]),gone=[...ma].filter(([k])=>!mb.has(k)).map(x=>x[1]),same=[...mb].filter(([k])=>ma.has(k)).map(x=>x[1]);
+  const col=(title,xs,cls)=>`<div class="col"><h3><span>${title}</span><span class="${cls}">${xs.length}</span></h3>${xs.slice(0,40).map(i=>`<div class="it">${esc(guide(i.rule_id).t)}<code>${esc(i.location)}</code></div>`).join('')||'<p class="small muted">Không có.</p>'}${xs.length>40?`<p class="small muted">và ${xs.length-40} mục nữa</p>`:''}</div>`;
+  card.innerHTML=`<h3>${esc(verLabel(a.scans[A]))} → ${esc(verLabel(a.scans[B]))}</h3><p class="small muted">So theo dấu vân tay của từng cảnh báo (không phụ thuộc số dòng), ở mức tin cậy khuyến nghị.</p><div class="diff">${col('Mới xuất hiện',nw,'up')}${col('Đã hết',gone,'down')}${col('Vẫn còn',same,'')}</div>`;};
+ document.querySelectorAll('[name=va],[name=vb]').forEach(r=>r.onchange=doDiff);doDiff();
+}
+
+/* ---- INBOX ---- */
+async function viewInbox(filterPkg){
+ await loadLib();
+ const apps=groupApps().filter(a=>!filterPkg||a.pkg===filterPkg);
+ const rows=[];
+ for(const a of apps){const s=a.latest;const r=await getReport(s.job,s.rel);const T=await getTri(s.job,s.rel);
+  (r.issues||[]).forEach((i,n)=>{if(RANK[i.confidence]<1)return;const t=T[key(i)]||{};rows.push({a,s,i,n,t,st:t.status||''});});}
+ const F=sessionStorage.getItem('inboxF')||'';
+ const cnt=k=>rows.filter(x=>x.st===k).length;
+ const tabs=[['','Chưa xử lý'],['tp','Cần sửa'],['unsure','Chưa chắc'],['fixed','Đã sửa'],['fp','Báo nhầm']];
+ const people=[...new Set(rows.map(x=>x.t.assignee).filter(Boolean))];
+ const who=sessionStorage.getItem('inboxWho')||'';
+ const list=rows.filter(x=>x.st===F&&(!who||x.t.assignee===who)).sort((p,q)=>RANK[q.i.severity]-RANK[p.i.severity]||RANK[q.i.confidence]-RANK[p.i.confidence]);
+ const byApp={};list.forEach(x=>{(byApp[x.a.pkg]=byApp[x.a.pkg]||[]).push(x);});
+ $('#main').innerHTML=`<div class="page">
+  <div class="head"><div><h1>Cần xử lý</h1><p class="sub">${filterPkg?`Vấn đề của ${esc(appName(filterPkg))}, bản quét mới nhất.`:'Vấn đề ở mức tin cậy khuyến nghị trong bản quét mới nhất của mỗi ứng dụng.'}</p></div>
+   <div class="actions">${filterPkg?'<button class="btn" data-go="inbox">Tất cả ứng dụng</button>':''}${people.length?`<select class="field" id="who" style="width:auto"><option value="">Mọi người phụ trách</option>${people.map(p=>`<option ${p===who?'selected':''}>${esc(p)}</option>`).join('')}</select>`:''}</div></div>
+  <div class="inbox-tabs">${tabs.map(([k,l])=>`<button class="itab" data-f="${k}" aria-pressed="${F===k}"><b>${cnt(k)}</b><span>${l}</span></button>`).join('')}</div>
+  <div class="ilist" id="ilist">${list.length?Object.entries(byApp).map(([pkg,xs])=>`<div class="ihead"><span>${esc(appName(pkg))}</span><span>${xs.length}</span></div>`+xs.map(x=>`<button class="irow" data-job="${x.s.job}" data-rel="${esc(x.s.rel)}" data-n="${x.n}"><span class="sev ${x.i.severity}"></span><span style="min-width:0"><div class="t">${esc(guide(x.i.rule_id).t)}</div><div class="s">${esc(x.i.location)}</div></span><span class="a">${x.t.assignee?'Phụ trách: '+esc(x.t.assignee):''}${x.t.note?` · ${esc(x.t.note.slice(0,40))}`:''}</span><span class="badge b-plain">${CONFVI[x.i.confidence]}</span><span class="badge ${ST[x.st].c}">${ST[x.st].l}</span></button>`).join('')).join('')
+   :`<div class="empty">${I.check.replace('stroke-width="3"','stroke-width="2"')}<h2>${F===''?'Không còn gì chưa xử lý':'Chưa có mục nào ở đây'}</h2><p>${F===''?'Mọi vấn đề đã có kết luận. Tạo báo cáo để gửi kết quả.':'Mở một vấn đề và chọn kết luận để chuyển nó vào đây.'}</p></div>`}</div>
+ </div>`;
+ document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{sessionStorage.setItem('inboxF',b.dataset.f);viewInbox(filterPkg);});
+ const w=$('#who');if(w)w.onchange=()=>{sessionStorage.setItem('inboxWho',w.value);viewInbox(filterPkg);};
+ $('#ilist').onclick=e=>{const b=e.target.closest('.irow');if(b)openIssue(b.dataset.job,b.dataset.rel,+b.dataset.n,()=>viewInbox(filterPkg));};
+}
+async function refreshCounts(){
+ try{let n=0;for(const a of groupApps()){const r=await getReport(a.latest.job,a.latest.rel);const T=await getTri(a.latest.job,a.latest.rel);n+=(r.issues||[]).filter(i=>RANK[i.confidence]>=1&&!(T[key(i)]||{}).status).length;}$('#n-open').textContent=n||'';}catch(e){}
+}
+
+/* ---- REPORT ---- */
+async function viewReport(job,rel){
+ if(!S.lib.length)await loadLib();
+ const r=await getReport(job,rel);const T=await getTri(job,rel);const m=r.meta||{};const scan=S.lib.find(s=>s.job===job&&s.rel===rel)||{};
+ const imp=(r.issues||[]).filter(i=>RANK[i.confidence]>=1);const sc=score(r.issues||[],T);const [gc,gl]=gradeOf(sc);
+ const groups={};imp.forEach(i=>{(groups[i.rule_id]=groups[i.rule_id]||[]).push(i);});
+ const gs=Object.entries(groups).map(([id,xs])=>({id,xs,sev:Math.max(...xs.map(x=>RANK[x.severity]))})).sort((a,b)=>b.sev-a.sev||b.xs.length-a.xs.length);
+ const stc=k=>imp.filter(i=>((T[key(i)]||{}).status||'')===k).length;
+ const today=new Date().toLocaleDateString('vi-VN',{day:'numeric',month:'long',year:'numeric'});
+ const sevHigh=imp.filter(i=>i.severity==='high').length;
+ $('#main').innerHTML=`<div class="page">
+  <div class="head no-print"><div><h1>Báo cáo</h1><p class="sub">Bản dành cho người không chuyên bảo mật. Xuất PDF để gửi cho quản lý hoặc khách hàng.</p></div>
+   <div class="actions"><button class="btn" data-href="#result/${job}/${encodeURIComponent(rel)}">‹ Quay lại kết quả</button><button class="btn primary" id="pdf">${I.doc}Xuất PDF</button></div></div>
+  <article class="report">
+   <div class="cover"><div><div class="muted" style="font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase">Báo cáo kiểm tra bảo mật</div><h1 style="margin-top:6px">${esc(appName(m.app))}</h1><div class="muted" style="margin-top:4px">${esc(m.app)} · ${esc(verLabel(scan))}</div></div>
+    <div style="text-align:right"><div style="font-size:44px;font-weight:700;line-height:1;color:${sc>=80?'#1d8838':sc>=50?'#c25e00':'#d70015'}">${sc}<span style="font-size:16px;color:#6e6e73">/100</span></div><div style="font-weight:600;margin-top:4px">${gl}</div><div class="muted" style="font-size:12px;margin-top:2px">Lập ngày ${today}</div></div></div>
+   <section><h2 style="margin-bottom:8px">Tóm tắt</h2><p style="font-size:14px;line-height:1.6">APIScan đã phân tích tệp cài đặt của ứng dụng (không chạy app, không gửi dữ liệu ra ngoài) và tìm thấy <b>${imp.length} vấn đề</b> cần xem${sevHigh?`, trong đó <b>${sevHigh} vấn đề nghiêm trọng</b>`:''}, thuộc ${gs.length} nhóm. ${stc('fp')||stc('fixed')||stc('tp')?`Sau khi rà soát: ${stc('tp')} cần sửa, ${stc('fixed')} đã sửa, ${stc('fp')} là báo nhầm, ${stc('')+stc('unsure')} chưa có kết luận.`:'Các vấn đề chưa được rà soát bởi người kiểm thử.'} Ứng dụng gọi tới ${(r.endpoints||[]).length} địa chỉ API và có ${(r.attack_surface||[]).length} điểm nhận dữ liệu từ app khác.</p></section>
+   <div class="rk"><div><b>${sevHigh}</b><span>Nghiêm trọng</span></div><div><b>${imp.length-sevHigh}</b><span>Trung bình và thấp</span></div><div><b>${stc('tp')}</b><span>Đã xác nhận cần sửa</span></div><div><b>${stc('fixed')}</b><span>Đã sửa</span></div></div>
+   <section style="display:flex;flex-direction:column;gap:10px"><h2>Việc cần làm, theo thứ tự ưu tiên</h2>
+    ${gs.map((g,k)=>{const G=guide(g.id);const sev=['low','medium','high'][g.sev];return `<div class="risk"><div style="display:flex;justify-content:space-between;gap:10px"><b>${k+1}. ${esc(G.t)}</b><span class="badge b-${sev}">${SEVVI[sev]} · ${g.xs.length} chỗ</span></div>${G.w?`<p><b>Vì sao:</b> ${esc(G.w)}</p><p><b>Cách sửa:</b> ${esc(G.f)}</p>`:''}</div>`;}).join('')||'<p class="muted">Không có vấn đề ở mức tin cậy khuyến nghị.</p>'}
+   </section>
+   <section><h2 style="margin-bottom:10px">Chi tiết từng vị trí</h2><table><thead><tr><th>#</th><th>Vấn đề</th><th>Vị trí</th><th>Mức</th><th>Kết luận</th><th>Phụ trách</th></tr></thead><tbody>
+    ${imp.sort((a,b)=>RANK[b.severity]-RANK[a.severity]).map((i,k)=>{const t=T[key(i)]||{};return `<tr><td>${k+1}</td><td>${esc(guide(i.rule_id).t)}</td><td class="mono" style="font-size:10.5px;word-break:break-all">${esc(i.location)}</td><td>${SEVVI[i.severity]}</td><td>${ST[t.status||''].l}</td><td>${esc(t.assignee||'')}</td></tr>`;}).join('')}
+   </tbody></table></section>
+   <p class="note">Phương pháp: phân tích tĩnh tệp APK bằng APIScan 1.0.0 (apktool, JADX và 20 luật theo OWASP Mobile Top 10 – 2024), chỉ tính cảnh báo ở mức tin cậy Chắc chắn và Khả năng cao. Điểm an toàn là chỉ số ưu tiên tính từ số và mức của các vấn đề; không phải chứng nhận an toàn. Phân tích tĩnh không thấy lỗi phía máy chủ và lỗi thiếu cơ chế như certificate pinning. Mã SHA-256 của tệp: <span class="mono">${esc(m.apk_sha256||'')}</span>. Thời điểm quét: ${esc(m.time||'')}.</p>
+  </article></div>`;
+ $('#pdf').onclick=()=>{const h=window.webkit&&window.webkit.messageHandlers&&window.webkit.messageHandlers.apiscan;if(h)h.postMessage({action:'print',name:`Bao-cao-${appName(m.app)}`});else window.print();};
+}
+
+/* ---- HISTORY ---- */
+async function viewHistory(){
+ const js=await api('/api/jobs');if(!S.cfg.project)S.cfg=await api('/api/config').catch(()=>({}));
+ const CMD={scan:'Quét 1 app',batch:'Quét nhiều app',import:'Nhập báo cáo',baseline:'Baseline',dynamic:'Quét động'};
+ const STV={done:['st-fixed','Xong'],running:['st-open','Đang chạy'],failed:['st-tp','Lỗi'],cancelled:['st-fp','Đã dừng'],interrupted:['st-fp','Bị ngắt']};
+ $('#main').innerHTML=`<div class="page">
+  <div class="head"><div><h1>Lịch sử quét</h1><p class="sub">${js.length} lần chạy. Mở một lần quét để xem lại kết quả.</p></div></div>
+  <div class="table"><table><thead><tr><th>Thời gian</th><th>Loại</th><th>Nội dung</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+  ${js.map(j=>{const p=j.params||{};const what=p.label||(p.apk||p.report||p.apks||'').toString().split(/[\\/\n]/).filter(Boolean).pop()||'';const sv=STV[j.status]||['st-fp',j.status];
+   return `<tr><td class="small">${esc(fmtTime(j.created))}</td><td>${esc(CMD[j.command]||j.command)}</td><td style="max-width:360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(what)}</td><td><span class="badge ${sv[0]}">${sv[1]}</span></td>
+   <td style="text-align:right;white-space:nowrap">${['scan','batch','import'].includes(j.command)&&j.status==='done'?`<button class="btn" data-open="${j.id}">Mở</button>`:j.status==='running'?`<button class="btn" data-href="#progress/${j.id}">Theo dõi</button>`:''} <button class="btn ghost" data-del="${j.id}">Xoá</button></td></tr>`;}).join('')}
+  </tbody></table></div>
+  <div class="card"><h3>Nhập báo cáo có sẵn</h3><p class="small muted">Đưa các thư mục báo cáo apiscan đã chạy trước đây (mỗi thư mục có report.json) vào thư viện, ví dụ các phiên bản cũ dùng trong phần đánh giá CVE. Không quét lại.</p>
+   <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="field" id="imp" style="flex:1 1 380px" value="${esc(S.cfg.project?S.cfg.project+'/03_benchmark/recall_cve/bao_cao':'')}"><button class="btn primary" id="impb">Nhập</button></div></div>
+ </div>`;
+ $('#main').onclick=async e=>{
+  const o=e.target.closest('[data-open]');if(o){await loadLib();const ss=S.lib.filter(s=>s.job===o.dataset.open);if(ss.length===1)location.hash=`#result/${ss[0].job}/${encodeURIComponent(ss[0].rel)}`;else location.hash='#library';return;}
+  const d=e.target.closest('[data-del]');if(d){if(!confirm('Xoá lần chạy này và toàn bộ kết quả của nó?'))return;await api('/api/jobs/'+d.dataset.del,{method:'DELETE'}).catch(err=>toast(err.message));S.reports={};await loadLib();viewHistory();}
+ };
+ $('#impb').onclick=async()=>{try{await api('/api/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:$('#imp').value.trim()})});toast('Đã nhập vào thư viện');await loadLib();viewHistory();}catch(err){toast('Không nhập được: '+err.message);}};
+}
+
+loadLib().then(()=>{route();refreshCounts();});
+</script>
+</body></html>
