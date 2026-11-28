@@ -105,7 +105,9 @@ ký trực tiếp, rồi hiển thị kết quả ngay trên trang:
 - **rà soát kết quả** (quét 1 APK và từng app của quét hàng loạt): nút "Xem mã" mở đoạn mã dịch ngược quanh dòng bị báo
   (dòng đó được tô sáng); mỗi cảnh báo đánh dấu được *Lỗ hổng thật / Báo nhầm / Chưa chắc* kèm ghi chú, lọc theo kết quả
   rà; thanh trên bảng đếm số đã rà và tính precision tạm tính; tải `apiscan.yml` bỏ qua các mục báo nhầm (dùng cho lần
-  quét sau) hoặc tệp nhãn JSON cùng định dạng `03_benchmark/ground-truth/`. Kết quả rà lưu ở `<data-dir>/jobs/<id>/triage.json`;
+  quét sau) hoặc tệp nhãn JSON cùng định dạng `03_benchmark/ground-truth/`. Ngược lại, nút "Nạp nhãn" ghép tệp nhãn
+  có sẵn (hoặc cả thư mục `ground-truth`, chọn theo SHA-256 của APK) vào kết quả rà bằng đúng hàm `match_label` của
+  `test_groundtruth.py`; bảng quét hàng loạt có cột precision, precision chặt từng app và dòng tổng. Kết quả rà lưu ở `<data-dir>/jobs/<id>/triage.json`;
 - baseline: nội dung `apiscan.yml` và đường dẫn để dùng lại làm tệp cấu hình;
 - quét động: bảng cảnh báo ZAP theo mức, OWASP API, đường dẫn, tham số; liên kết báo cáo hợp nhất.
 

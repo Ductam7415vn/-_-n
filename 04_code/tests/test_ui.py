@@ -131,6 +131,16 @@ class TestUi(unittest.TestCase):
         status, labels = self.req("GET", f"/api/jobs/{jid}/export?kind=labels")
         lab = json.loads(labels)["labels"]
         self.assertEqual((lab[0]["label"], lab[0]["file"]), ("FP", "AndroidManifest.xml"))
+        gt = os.path.join(self.tmp.name, "gt")
+        os.makedirs(gt)
+        with open(os.path.join(gt, "demo_labels.json"), "w", encoding="utf-8") as f:
+            json.dump({"app": "demo", "apk_sha256": "0" * 64, "labels": [
+                {"rule_id": "CFG-DEBUG", "file": "AndroidManifest.xml", "evidence": "android:debuggable=\"true\"",
+                 "label": "TP", "borderline": True, "reason": "bật debug"}]}, f)
+        status, data = self.req("POST", f"/api/jobs/{jid}/import-labels", {"path": gt})
+        self.assertEqual(json.loads(data)["report.json"], {"labels": "demo_labels.json", "matched": 1, "issues": 1})
+        entry = json.loads(self.req("GET", f"/api/jobs/{jid}/triage")[1])["report.json"][key]
+        self.assertEqual((entry["status"], entry["borderline"], entry["note"]), ("tp", True, "[borderline] bật debug"))
         self.req("PUT", f"/api/jobs/{jid}/triage", {"key": key, "status": "", "issue": issue})
         self.assertEqual(json.loads(self.req("GET", f"/api/jobs/{jid}/triage")[1])["report.json"], {})
 

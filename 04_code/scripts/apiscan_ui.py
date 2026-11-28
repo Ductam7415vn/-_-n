@@ -301,6 +301,56 @@ class JobManager:
                 json.dump(data, f, ensure_ascii=False, indent=1)
         return entries
 
+    def import_labels(self, jid: str, path: str, rel: str = "") -> dict:
+        """Nạp nhãn gán tay (tệp *_labels.json, hoặc thư mục chứa chúng — chọn theo SHA-256 của APK) thành kết quả
+        rà soát, ghép bằng đúng hàm match_label của test_groundtruth để precision khớp số liệu đánh giá."""
+        import test_groundtruth
+        path = _existing(path, "tệp/thư mục nhãn")
+        files = [os.path.join(path, n) for n in sorted(os.listdir(path)) if n.endswith("_labels.json")] \
+            if os.path.isdir(path) else [path]
+        by_sha = {}
+        for fp in files:
+            try:
+                with open(fp, encoding="utf-8") as f:
+                    doc = json.load(f)
+            except (OSError, json.JSONDecodeError):
+                continue
+            if isinstance(doc, dict) and doc.get("labels"):
+                by_sha.setdefault(doc.get("apk_sha256") or "", (fp, doc))
+        out = self.out_dir(jid)
+        rels = [rel] if rel else sorted(os.path.relpath(os.path.join(r, "report.json"), out).replace(os.sep, "/")
+                                        for r, _, names in os.walk(out) if "report.json" in names)
+        result = {}
+        with self.lock:
+            data = self.triage(jid)
+            for rr in rels:
+                with open(self.report_file(jid, rr), encoding="utf-8") as f:
+                    rep = json.load(f)
+                sha = rep["meta"].get("apk_sha256", "")
+                found = by_sha.get(sha) or (by_sha.get("") if len(files) == 1 else None)
+                if not found:
+                    result[rr] = {"labels": None}
+                    continue
+                fp, doc = found
+                entries, used, matched = data.setdefault(rr, {}), set(), 0
+                for i in rep["issues"]:
+                    lb = test_groundtruth.match_label(i, doc["labels"], used)
+                    if lb is None:
+                        continue
+                    used.add(id(lb))
+                    matched += 1
+                    note = ("[borderline] " if lb.get("borderline") else "") + \
+                           (f"[{lb['fp_type']}] " if lb.get("fp_type") else "") + lb.get("reason", "")
+                    entries[i["fingerprint"] + "|" + i["location"]] = {
+                        "status": "tp" if lb["label"] == "TP" else "fp", "note": note[:2000],
+                        "borderline": bool(lb.get("borderline")), "updated": _now(), "source": os.path.basename(fp),
+                        **{k: str(i.get(k) or "") for k in ("rule_id", "location", "evidence", "fingerprint",
+                                                            "confidence")}}
+                result[rr] = {"labels": os.path.basename(fp), "matched": matched, "issues": len(rep["issues"])}
+            with open(self._triage_path(jid), "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=1)
+        return result
+
     def export(self, jid: str, rel: str, kind: str) -> tuple[str, str]:
         """Xuất kết quả rà soát: 'yml' = apiscan.yml bỏ qua các mục Báo nhầm; 'labels' = tệp nhãn kiểu ground-truth."""
         with open(self.report_file(jid, rel), encoding="utf-8") as f:
@@ -413,6 +463,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(m.listing())
             if method == "GET" and api == ["reports"]:
                 return self._json(m.reports())
+            if method == "GET" and api == ["config"]:
+                gt = os.path.normpath(os.path.join(HERE, "..", "..", "03_benchmark", "ground-truth"))
+                return self._json({"ground_truth": gt if os.path.isdir(gt) else ""})
             if method == "GET" and api == ["browse"]:
                 return self._json(browse(q.get("path", "")))
             if method == "GET" and len(api) == 2 and api[0] == "jobs":
@@ -434,6 +487,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json(m.triage(api[1]))
                 if method == "PUT":
                     return self._json(m.set_triage(api[1], self._body_json()))
+            if len(api) == 3 and api[0] == "jobs" and api[2] == "import-labels" and method == "POST":
+                body = self._body_json()
+                return self._json(m.import_labels(api[1], _req(body, "path"), str(body.get("report") or "")))
             if len(api) == 3 and api[0] == "jobs" and api[2] == "export" and method == "GET":
                 name, text = m.export(api[1], q.get("report", "report.json"), q.get("kind", ""))
                 body = text.encode("utf-8")
@@ -525,43 +581,76 @@ PAGE = r"""<!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>apiscan</title>
 <style>
-body{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;margin:0;background:#f6f6f4;color:#1b1b1b;font-size:14px}
-header{background:#1d2b44;color:#fff;padding:10px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-header b{font-size:16px}
-nav button{background:none;border:1px solid #5a6b8a;color:#fff;padding:6px 12px;border-radius:4px;cursor:pointer;margin-right:4px}
-nav button.on{background:#fff;color:#1d2b44}
-main{display:grid;grid-template-columns:minmax(320px,420px) 1fr;gap:16px;padding:16px}
-@media(max-width:900px){main{grid-template-columns:1fr}}
-section{background:#fff;border:1px solid #ddd;border-radius:6px;padding:12px;min-width:0}
-h2{font-size:15px;margin:0 0 10px}h3{font-size:14px;margin:16px 0 6px}
-label{display:block;margin:8px 0 2px;font-weight:600}
-input[type=text],input[type=number],textarea,select{width:100%;box-sizing:border-box;padding:6px;border:1px solid #bbb;border-radius:4px;font:inherit}
-textarea{min-height:70px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
-.row{display:flex;gap:6px;align-items:center}.row>*{flex:1}.row>button{flex:none}
-button{padding:6px 12px;border:1px solid #888;background:#eee;border-radius:4px;cursor:pointer;font:inherit;white-space:nowrap}
-button.primary{background:#1d4ed8;color:#fff;border-color:#1d4ed8}
-.hint{color:#666;font-size:12px;margin:2px 0;overflow-wrap:anywhere}
-.chk{font-weight:normal;display:flex;gap:6px;align-items:center}
-table{border-collapse:collapse;width:100%;font-size:12px}
-th,td{border:1px solid #ddd;padding:4px 6px;text-align:left;vertical-align:top;overflow-wrap:break-word}
-th{background:#f0f0ec;position:sticky;top:0}
-pre{background:#111;color:#ddd;padding:8px;max-height:300px;overflow:auto;font-size:12px;white-space:pre-wrap;word-break:break-all}
-code{font-family:ui-monospace,Menlo,monospace;font-size:12px;overflow-wrap:anywhere}
-.st-running{color:#b45309}.st-done{color:#15803d}.st-failed,.st-interrupted,.st-cancelled{color:#b91c1c}
-.c-high{background:#fde2e2}.c-medium{background:#fff4d6}.c-low{background:#eef}
-.chips span{display:inline-block;border:1px solid #ccc;border-radius:10px;padding:1px 8px;margin:2px;font-size:12px}
-.scroll{max-height:520px;overflow:auto}
-#browser{border:1px solid #bbb;max-height:220px;overflow:auto;margin-top:4px;display:none;background:#fafafa}
-#browser div{padding:2px 6px;cursor:pointer}#browser div:hover{background:#e6eefc}
-.err{color:#b91c1c;margin-top:6px}
-a{color:#1d4ed8}
-.t-tp{background:#fecaca}.t-fp{background:#d1fae5}.t-unsure{background:#e9d5ff}
-.srcrow td{background:#fafafa;padding:0}.src{margin:0;max-height:360px;background:#0f172a;color:#e2e8f0}
-.src .hl{background:#854d0e;color:#fff;display:block}
-.tri select{width:auto;padding:2px}.tri input{margin-top:4px;padding:3px;font-size:12px}
-.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;background:#f0f4ff;border:1px solid #c7d2fe;padding:8px;border-radius:4px;margin:6px 0}
+:root{--bg:#f5f5f7;--card:#fff;--fill:#e8e8ed;--fill2:#f2f2f4;--ink:#1d1d1f;--ink2:#6e6e73;--sep:#d2d2d7;--blue:#0071e3;--blue-ink:#0066cc;--blue-soft:#e8f1fc;
+ --red:#d70015;--red-soft:#fdecec;--orange:#b25000;--orange-soft:#fdf1e3;--green:#1d8838;--green-soft:#e6f4ea;--purple:#8944ab;--purple-soft:#f3e8f9;
+ --code-bg:#1d1d1f;--code-ink:#f5f5f7;--hl:#7a5c00;--nav:rgba(245,245,247,.78);--seg-on:#fff;
+ --f:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;--fm:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--fill:#2c2c2e;--fill2:#232325;--ink:#f5f5f7;--ink2:#98989d;--sep:#38383a;--blue:#0a84ff;--blue-ink:#2997ff;--blue-soft:#0b2a4a;
+ --red:#ff6961;--red-soft:#3a1614;--orange:#ffb340;--orange-soft:#3a2810;--green:#30d158;--green-soft:#0f2e18;--purple:#da8fff;--purple-soft:#2e1a38;
+ --code-bg:#141416;--nav:rgba(22,22,23,.78);--seg-on:#636366;color-scheme:dark}}
+*{box-sizing:border-box}
+html{-webkit-font-smoothing:antialiased}
+body{font-family:var(--f);margin:0;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;letter-spacing:-.01em}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 50%,transparent);outline-offset:2px}
+header{position:sticky;top:0;z-index:10;background:var(--nav);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+ border-bottom:1px solid color-mix(in srgb,var(--sep) 60%,transparent);padding:0 max(20px,env(safe-area-inset-right,0px)) 0 max(20px,env(safe-area-inset-left,0px));
+ min-height:56px;display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+header b{font-size:19px;font-weight:600;letter-spacing:-.02em;display:flex;align-items:center;gap:7px}
+header b::before{content:"";width:18px;height:18px;background:var(--ink);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E") center/contain no-repeat}
+nav{display:inline-flex;background:var(--fill);border-radius:9px;padding:2px;gap:2px;overflow-x:auto;max-width:100%}
+nav button{background:none;border:0;color:var(--ink);padding:5px 14px;border-radius:7px;cursor:pointer;font:inherit;font-size:13px;font-weight:500;white-space:nowrap}
+nav button.on{background:var(--seg-on);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
+header .hint{margin-left:auto;color:var(--ink2)}
+main{display:grid;grid-template-columns:minmax(320px,420px) minmax(0,1fr);gap:20px;padding:24px max(20px,env(safe-area-inset-right,0px)) 48px max(20px,env(safe-area-inset-left,0px));max-width:1480px;margin:0 auto;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--card);border-radius:18px;padding:22px 24px;min-width:0}
+#form{position:sticky;top:76px;max-height:calc(100vh - 96px);overflow:auto}
+@media(max-width:900px){#form{position:static;max-height:none}}
+h2{font-size:22px;font-weight:600;letter-spacing:-.02em;margin:0 0 14px;line-height:1.25}
+h3{font-size:17px;font-weight:600;letter-spacing:-.015em;margin:26px 0 10px}
+label{display:block;margin:14px 0 5px;font-weight:500;font-size:13px}
+input[type=text],input[type=number],textarea,select{width:100%;padding:8px 10px;border:1px solid transparent;background:var(--fill2);color:var(--ink);border-radius:8px;font:inherit;font-size:14px;transition:border-color .15s,background .15s}
+input[type=text]:focus,input[type=number]:focus,textarea:focus,select:focus{outline:none;border-color:var(--blue);background:var(--card);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 20%,transparent)}
+input[type=file]{font-size:12px;color:var(--ink2)}
+input[type=file]::file-selector-button{border:0;background:var(--fill);color:var(--ink);border-radius:980px;padding:5px 12px;margin-right:8px;font:inherit;cursor:pointer}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--blue)}
+textarea{min-height:76px;font-family:var(--fm);font-size:12px;resize:vertical}
+.row{display:flex;gap:8px;align-items:center}.row>*{flex:1}.row>button{flex:none}
+button{padding:6px 14px;border:0;background:var(--fill);color:var(--ink);border-radius:980px;cursor:pointer;font:inherit;font-size:13px;font-weight:500;white-space:nowrap}
+button:hover{filter:brightness(.96)}
+button.primary{background:var(--blue);color:#fff;padding:10px 26px;font-size:15px}
+button.primary:hover{filter:brightness(1.08)}
+.hint{color:var(--ink2);font-size:12px;margin:4px 0;overflow-wrap:anywhere;line-height:1.4}
+.chk{font-weight:400;display:flex;gap:8px;align-items:center;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{border-bottom:1px solid var(--sep);padding:8px 10px;text-align:left;vertical-align:top;overflow-wrap:break-word}
+th{background:var(--card);position:sticky;top:0;z-index:1;font-size:11.5px;font-weight:600;color:var(--ink2);border-bottom:1px solid var(--sep)}
+tr:last-child>td{border-bottom:0}
+pre{background:var(--code-bg);color:var(--code-ink);padding:12px 14px;border-radius:12px;max-height:300px;overflow:auto;font-size:12px;font-family:var(--fm);white-space:pre-wrap;word-break:break-all;margin:0}
+code{font-family:var(--fm);font-size:12px;overflow-wrap:anywhere}
+td code{background:var(--fill2);padding:1px 5px;border-radius:5px}
+.st-running,.st-done,.st-failed,.st-interrupted,.st-cancelled{font-weight:600}
+.st-running{color:var(--orange)}.st-done{color:var(--green)}.st-failed,.st-interrupted,.st-cancelled{color:var(--red)}
+.c-high>td:first-child{box-shadow:inset 3px 0 0 var(--red)}.c-medium>td:first-child{box-shadow:inset 3px 0 0 var(--orange)}.c-low>td:first-child{box-shadow:inset 3px 0 0 var(--sep)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.chips span{display:inline-block;background:var(--fill2);border-radius:980px;padding:3px 11px;font-size:12px}
+.chips a{color:var(--blue-ink);text-decoration:none}
+.scroll{max-height:520px;overflow:auto;border:1px solid var(--sep);border-radius:12px}
+#browser{border:1px solid var(--sep);border-radius:12px;max-height:240px;overflow:auto;margin-top:8px;display:none;background:var(--card)}
+#browser div{padding:6px 12px;cursor:pointer;border-bottom:1px solid var(--fill2)}#browser div:hover{background:var(--blue-soft)}
+#browser a{color:var(--blue-ink);cursor:pointer}
+.err{color:var(--red);margin-top:8px}
+a{color:var(--blue-ink);text-decoration:none}a:hover{text-decoration:underline}
+.t-tp>td{background:var(--red-soft)}.t-fp>td{background:var(--green-soft)}.t-unsure>td{background:var(--purple-soft)}
+.srcrow td{background:var(--card);padding:6px}.src{margin:0;max-height:360px;background:var(--code-bg);color:var(--code-ink)}
+.src .hl{background:var(--hl);color:#fff;display:block;border-radius:3px}
+.tri select{width:auto;padding:3px 6px;font-size:12px}.tri input{margin-top:5px;padding:4px 8px;font-size:12px}
+.bar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;background:var(--fill2);padding:12px 14px;border-radius:12px;margin:8px 0}
+.bar b{font-weight:600}
+.tot>td{font-weight:600;background:var(--fill2)}
+#detail>h2+.hint{font-size:14px}
 </style></head><body>
-<header><b>apiscan</b><nav id="tabs"></nav><span class="hint" style="color:#cbd5e1">chỉ chạy trên máy này · phân tích tĩnh chỉ đọc APK</span></header>
+<header><b>apiscan</b><nav id="tabs"></nav><span class="hint">Chỉ chạy trên máy này · phân tích tĩnh chỉ đọc APK</span></header>
 <main>
 <section id="form"></section>
 <section id="detail"><h2>Kết quả</h2><p class="hint">Chọn một lần chạy ở tab "Lịch sử" hoặc bắt đầu quét.</p></section>
@@ -571,7 +660,13 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const api=async(path,opt={})=>{const r=await fetch(path,opt);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error||r.statusText);return j;};
 const TABS={scan:'Quét 1 APK',batch:'Quét hàng loạt',baseline:'Baseline',dynamic:'Quét động',history:'Lịch sử'};
-let tab='scan',current=null,timer=null,browseTarget=null;
+let tab='scan',current=null,timer=null,browseTarget=null,CFG={};api('/api/config').then(c=>CFG=c).catch(()=>{});
+const labelBox=(id,rel)=>`<span class="row" style="flex:1 1 420px"><input type="text" id="lbl_${id}" placeholder="tệp *_labels.json hoặc thư mục ground-truth" value="${esc(CFG.ground_truth||'')}"><button type="button" data-imp="${id}" data-rel="${esc(rel)}">Nạp nhãn</button></span>`;
+async function importLabels(id,rel){const path=$('#lbl_'+id).value.trim();if(!path)return alert('Chọn tệp hoặc thư mục nhãn');
+ try{const r=await api(`/api/jobs/${id}/import-labels`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({path,report:rel})});
+  const v=Object.entries(r);alert(v.map(([k,x])=>x.labels?`${k}: ghép ${x.matched}/${x.issues} cảnh báo với ${x.labels}`:`${k}: không có tệp nhãn cùng SHA-256`).join('\n'));showJob(id);}
+ catch(e){alert('Lỗi: '+e.message);}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-imp]');if(b)importLabels(b.dataset.imp,b.dataset.rel);});
 
 function renderTabs(){$('#tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-t="${k}" class="${k===tab?'on':''}">${v}</button>`).join('');
  document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;renderTabs();renderForm();});}
@@ -590,8 +685,8 @@ async function reportSelect(id){const rs=await api('/api/reports').catch(()=>[])
 
 async function renderForm(){const f=$('#form');let h='';
  if(tab==='scan')h=`<h2>Quét một APK</h2>${field('apk','Tệp APK','Đường dẫn trên máy, chọn trong cây thư mục, hoặc tải lên.','file')}${uploadField('apk','.apk')}
-  ${field('app_pkg','Phạm vi mã (tuỳ chọn)','Package mã của app, cách nhau bằng dấu phẩy. Để trống = tự suy từ Manifest.')}${scanOpts()}`;
- if(tab==='batch')h=`<h2>Quét hàng loạt</h2><label for="apks">Tệp APK hoặc thư mục (mỗi dòng một mục)</label><textarea id="apks"></textarea>
+  ${field('label','Tên lần chạy (tuỳ chọn)','Hiện trong Lịch sử, vd "InsecureBankv2 – ngưỡng medium".')}${field('app_pkg','Phạm vi mã (tuỳ chọn)','Package mã của app, cách nhau bằng dấu phẩy. Để trống = tự suy từ Manifest.')}${scanOpts()}`;
+ if(tab==='batch')h=`<h2>Quét hàng loạt</h2>${field('label','Tên lần chạy (tuỳ chọn)','vd "Tập phát triển 19 app".')}<label for="apks">Tệp APK hoặc thư mục (mỗi dòng một mục)</label><textarea id="apks"></textarea>
   <div class="row"><button type="button" onclick="openBrowse('apks',true)">Thêm từ cây thư mục…</button></div>${uploadField('apks','.apk')}${scanOpts()}`;
  if(tab==='baseline')h=`<h2>Sinh baseline</h2><p class="hint">Tạo apiscan.yml bỏ qua mọi cảnh báo hiện có của một báo cáo — dùng làm "Tệp cấu hình YAML" cho lần quét sau để chỉ thấy cảnh báo mới.</p>
   ${await reportSelect('report')}${field('report','report.json','','file')}`;
@@ -632,13 +727,13 @@ async function run(){const params={};document.querySelectorAll('#form input,#for
 async function loadJobs(){const js=await api('/api/jobs');$('#jobs').innerHTML=js.length?`<table><tr><th>Lần chạy</th><th>Lệnh</th><th>Trạng thái</th><th></th></tr>${js.map(j=>`
  <tr><td><a href="#" onclick="showJob('${j.id}');return false">${esc(j.id)}</a><br><span class="hint">${esc(j.created)}</span></td><td>${esc(TABS[j.command]||j.command)}<br><span class="hint">${esc(shortArg(j))}</span></td>
  <td class="st-${j.status}">${esc(j.status)}</td><td><button onclick="delJob('${j.id}')">Xoá</button></td></tr>`).join('')}</table>`:'<p class="hint">Chưa có lần chạy nào.</p>';}
-const shortArg=j=>{const p=j.params||{};return (p.apk||p.report||p.apks||'').toString().split(/[\\/\n]/).filter(Boolean).slice(-1)[0]||'';};
+const shortArg=j=>{const p=j.params||{};if(p.label)return p.label;return (p.apk||p.report||p.apks||'').toString().split(/[\\/\n]/).filter(Boolean).slice(-1)[0]||'';};
 async function delJob(id){if(!confirm('Xoá lần chạy '+id+' và toàn bộ kết quả của nó?'))return;await api('/api/jobs/'+id,{method:'DELETE'});loadJobs();}
 
 async function showJob(id){clearTimeout(timer);current=id;if(location.hash!=='#job='+id)history.replaceState(null,'','#job='+id);const j=await api('/api/jobs/'+id);if(current!==id)return;
  const f=p=>`/files/${id}/${p.split('/').map(encodeURIComponent).join('/')}`;
- const links=j.files.filter(p=>/\.(html|json|csv|yml)$/.test(p)&&p.split('/').length<=2);
- let h=`<h2>${esc(TABS[j.command]||j.command)} · ${esc(j.id)} · <span class="st-${j.status}">${esc(j.status)}</span>${j.returncode!==null?` (mã thoát ${j.returncode})`:''}</h2>
+ const links=j.files.filter(p=>/\.(html|json|csv|yml)$/.test(p)&&p.split('/').length<=(j.command==='batch'?1:2));
+ let h=`<h2>${esc(TABS[j.command]||j.command)}${j.params&&j.params.label?' — '+esc(j.params.label):''} · ${esc(j.id)} · <span class="st-${j.status}">${esc(j.status)}</span>${j.returncode!==null?` (mã thoát ${j.returncode})`:''}</h2>
  <p class="hint">Bắt đầu ${esc(j.created)}${j.finished?' · xong '+esc(j.finished):''} · kết quả ở <code>${esc(j.out_dir)}</code></p>
  ${j.status==='running'?`<button onclick="api('/api/jobs/${id}/cancel',{method:'POST'}).then(()=>showJob('${id}'))">Dừng</button>`:''}
  <h3>Nhật ký</h3><pre id="log">${esc(j.log)}</pre>`;
@@ -672,10 +767,11 @@ async function renderReport(r,htmlUrl,into='#view',ctx=null){const m=r.meta||{},
  const key=i=>i.fingerprint+'|'+i.location;
  const TL={tp:'Lỗ hổng thật',fp:'Báo nhầm',unsure:'Chưa chắc'};
  const bar=()=>{if(!ctx)return;const v=is.map(i=>(T[key(i)]||{}).status).filter(Boolean);const tp=v.filter(x=>x==='tp').length,fp=v.filter(x=>x==='fp').length,un=v.filter(x=>x==='unsure').length;
+  const bl=is.filter(i=>(T[key(i)]||{}).status==='tp'&&(T[key(i)]||{}).borderline).length;
   const q=`report=${encodeURIComponent(ctx.rel)}`;
   $('#tribar').innerHTML=`<b>Rà soát: ${v.length}/${is.length}</b><span>Lỗ hổng thật <b>${tp}</b></span><span>Báo nhầm <b>${fp}</b></span><span>Chưa chắc <b>${un}</b></span>
-   <span>Precision tạm tính: <b>${tp+fp?(100*tp/(tp+fp)).toFixed(1)+'% ('+tp+'/'+(tp+fp)+')':'—'}</b></span>
-   <a href="/api/jobs/${ctx.job}/export?${q}&kind=yml">Tải apiscan.yml (bỏ qua các mục báo nhầm)</a><a href="/api/jobs/${ctx.job}/export?${q}&kind=labels">Tải tệp nhãn JSON</a>`;};
+   <span>Precision: <b>${tp+fp?(100*tp/(tp+fp)).toFixed(1)+'% ('+tp+'/'+(tp+fp)+')':'—'}</b>${bl?` · chặt <b>${(100*(tp-bl)/(tp+fp)).toFixed(1)}% (${tp-bl}/${tp+fp})</b>`:''}</span>
+   <a href="/api/jobs/${ctx.job}/export?${q}&kind=yml">Tải apiscan.yml (bỏ qua các mục báo nhầm)</a><a href="/api/jobs/${ctx.job}/export?${q}&kind=labels">Tải tệp nhãn JSON</a>${labelBox(ctx.job,ctx.rel)}`;};
  const save=async(i,status,note)=>{const k=key(i);
   const res=await api(`/api/jobs/${ctx.job}/triage`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({report:ctx.rel,key:k,status,note,issue:i})});
   for(const x in T)delete T[x];Object.assign(T,res);bar();};
@@ -697,14 +793,21 @@ async function renderReport(r,htmlUrl,into='#view',ctx=null){const m=r.meta||{},
     catch(e){row.querySelector('pre').textContent='Không đọc được mã: '+e.message;}};});};
  ['#fconf','#frule','#fq'].concat(ctx?['#ftri']:[]).forEach(s=>$(s).oninput=draw);bar();draw();}
 
-function renderBatch(s,id,f){const apps=s.apps||[];
+async function renderBatch(s,id,f){const apps=s.apps||[];const T=await api(`/api/jobs/${id}/triage`).catch(()=>({}));
+ const rel=a=>a.report?a.report.replace(/report\.html$/,'report.json'):'';
+ const st=a=>{const e=Object.values(T[rel(a)]||{});const tp=e.filter(x=>x.status==='tp').length,fp=e.filter(x=>x.status==='fp').length,bl=e.filter(x=>x.status==='tp'&&x.borderline).length;return {tp,fp,bl,n:e.length};};
+ const pc=(a,b)=>b?(100*a/b).toFixed(1)+'% ('+a+'/'+b+')':'—';
+ const tot=apps.reduce((m,a)=>{const x=st(a);m.tp+=x.tp;m.fp+=x.fp;m.bl+=x.bl;m.n+=x.n;m.issues+=a.issues||0;m.h+=a.conf_high||0;m.md+=a.conf_medium||0;m.l+=a.conf_low||0;m.ep+=a.endpoints||0;return m;},{tp:0,fp:0,bl:0,n:0,issues:0,h:0,md:0,l:0,ep:0});
  $('#view').innerHTML=`<h3>Tổng hợp ${apps.length} APK</h3><p class="hint">${esc(s.meta&&s.meta.time)} · ngưỡng ${esc(s.meta&&s.meta.min_confidence)}</p>
  <p><a href="${f('index.html')}" target="_blank" rel="noopener">index.html ↗</a> · <a href="${f('summary.csv')}" target="_blank" rel="noopener">summary.csv ↗</a></p>
- <div class="scroll"><table><tr><th>App</th><th>Trạng thái</th><th>Cảnh báo</th><th>high/med/low</th><th>Mức high</th><th>Endpoint</th><th>Bề mặt</th><th>Bỏ qua</th><th>Giây</th><th></th></tr>
- ${apps.map((a,k)=>`<tr><td><b>${esc(a.app)}</b><br><span class="hint">${esc(a.apk)}</span></td><td>${esc(a.status)}${a.error?'<br>'+esc(a.error):''}</td><td>${esc(a.issues)}</td><td>${esc(a.conf_high)}/${esc(a.conf_medium)}/${esc(a.conf_low)}</td><td>${esc(a.sev_high)}</td><td>${esc(a.endpoints)}</td><td>${esc(a.attack_surface)}</td><td>${esc(a.suppressed)}</td><td>${esc(a.seconds)}</td>
- <td>${a.report?`<a href="#" data-k="${k}">xem</a> · <a href="${f(a.report)}" target="_blank" rel="noopener">HTML ↗</a>`:''}</td></tr>`).join('')}</table></div><div id="sub"></div>`;
+ <div class="bar"><b>Nhãn đúng/sai cho cả lần quét</b>${labelBox(id,'')}<span class="hint">Mỗi app tự ghép với tệp nhãn cùng SHA-256 của APK.</span></div>
+ <div class="scroll"><table><tr><th>App</th><th>Trạng thái</th><th>Cảnh báo</th><th>high/med/low</th><th>Endpoint</th><th>Bề mặt</th><th>Đã rà</th><th>Precision</th><th>Chặt</th><th>Giây</th><th></th></tr>
+ ${apps.map((a,k)=>{const x=st(a);return `<tr><td><b>${esc(a.app)}</b><br><span class="hint">${esc(a.apk)}</span></td><td>${esc(a.status)}${a.error?'<br>'+esc(a.error):''}</td><td>${esc(a.issues)}</td><td>${esc(a.conf_high)}/${esc(a.conf_medium)}/${esc(a.conf_low)}</td><td>${esc(a.endpoints)}</td><td>${esc(a.attack_surface)}</td>
+ <td>${x.n}/${esc(a.issues)}</td><td>${pc(x.tp,x.tp+x.fp)}</td><td>${x.bl?pc(x.tp-x.bl,x.tp+x.fp):pc(x.tp,x.tp+x.fp)}</td><td>${esc(a.seconds)}</td>
+ <td>${a.report?`<a href="#" data-k="${k}">xem</a> · <a href="${f(a.report)}" target="_blank" rel="noopener">HTML ↗</a>`:''}</td></tr>`;}).join('')}
+ <tr class="tot"><td>Tổng ${apps.length} app</td><td></td><td>${tot.issues}</td><td>${tot.h}/${tot.md}/${tot.l}</td><td>${tot.ep}</td><td></td><td>${tot.n}/${tot.issues}</td><td>${pc(tot.tp,tot.tp+tot.fp)}</td><td>${pc(tot.tp-tot.bl,tot.tp+tot.fp)}</td><td></td><td></td></tr></table></div><div id="sub"></div>`;
  document.querySelectorAll('#view a[data-k]').forEach(el=>el.onclick=async e=>{e.preventDefault();const a=apps[el.dataset.k];
-  const rj=a.report.replace(/report\.html$/,'report.json');renderReport(await api(f(rj)),f(a.report),'#sub',{job:id,rel:rj});$('#sub').scrollIntoView();});}
+  const rj=rel(a);renderReport(await api(f(rj)),f(a.report),'#sub',{job:id,rel:rj});$('#sub').scrollIntoView();});}
 
 function renderDynamic(m,htmlUrl){const meta=m.meta||{},d=m.dynamic||[];
  $('#view').innerHTML=`<h3>Quét động: ${esc(meta.target)}</h3><p class="hint">${esc(meta.time)} · cho phép: ${esc(JSON.stringify(meta.authorization||{}))} · ${esc(meta.seeds)} URL dẫn đường · ${esc(meta.seed_requests)} yêu cầu mẫu</p>
