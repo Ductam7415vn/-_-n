@@ -171,6 +171,102 @@ tiếp tục ẩn danh trong luận văn và slide.
 
 ---
 
+## E. Câu hỏi bổ sung
+
+### 17. Số liệu có tái lập được không? Em chứng minh ngay được không?
+
+**Ngắn:** Được. Ngày 28/11/2026 em quét lại 19 app thật từ đầu bằng bản công cụ hiện tại rồi chấm bằng tệp nhãn: ra đúng
+331 cảnh báo, 57 TP, precision 17,2%; theo tầng high 80,6%, medium 27,1%, low 1,6%; InsecureBankv2 vẫn 6/6. Khớp từng số
+với `final/summary.txt`.
+
+**Bổ sung:** Nếu hội đồng muốn xem, em chạy `test_groundtruth.py` với báo cáo InsecureBankv2 và NewPipe, mất vài giây vì đã
+có cache giải nén. Mỗi APK có SHA-256 ghi trong `04_code/target-app/APK_SOURCES.md`, nên ai cũng tải lại đúng bản em dùng.
+*Minh chứng:* `03_benchmark/ket-qua-test/final/summary.txt`, `03_benchmark/ground-truth/*_labels.json`.
+
+### 18. Làm sao em biết bộ lọc báo nhầm không xoá mất lỗ hổng thật?
+
+**Ngắn:** Có hai lớp kiểm tra tự động. Một, recall 6/6 trên InsecureBankv2 là ràng buộc trong bộ test hồi quy, sửa luật làm
+tụt recall thì test hỏng. Hai, `test_groundtruth.py` so với 695 nhãn và báo riêng nếu một TP đã gán nhãn biến mất.
+
+**Bổ sung:** Ở ngưỡng khuyến nghị ≥ medium, công cụ mất 3/57 TP trên 19 app, và em công bố con số này chứ không giấu. Ràng
+buộc này đã từng loại một quy tắc làm recall ở ≥ medium tụt còn 5/6 (câu 7). *Minh chứng:* `04_code/tests/`, Bảng 3.6.
+
+### 19. 19 app đều là mã nguồn mở trên F-Droid, có đại diện cho app thương mại không?
+
+**Ngắn:** Chưa đại diện đầy đủ, em ghi trong hạn chế. App F-Droid gần như không có SDK quảng cáo, trong khi app thương mại
+có rất nhiều. Em chọn F-Droid vì có mã nguồn để kiểm chứng nhãn và được phép phân tích.
+
+**Bổ sung:** Em có thử 2 app thương mại có SDK quảng cáo, kết quả không đưa vào luận văn vì chưa có văn bản cho phép. Lần
+thử cho thấy bộ suy phạm vi coi mã SDK là mã app (khoảng 2/3 cảnh báo nằm trong mã SDK). Em đã thêm danh sách 30 SDK quảng
+cáo, đo lường vào bộ loại trừ, hai app giảm từ 109 xuống 45 và từ 110 xuống 34 cảnh báo. Em chạy lại 35 APK cũ thì kết quả
+giống hệt, nên số liệu Chương 3 không đổi. *Minh chứng:* `docs/PROGRESS.md` (2026-11-11).
+
+### 20. Holdout dao động 2,8–40%, có phải do em chọn app tuỳ tiện không?
+
+**Ngắn:** Không. Mỗi đợt có tệp tiêu chí commit **trước khi** tải APK: luật đóng băng theo mã commit, app chọn theo miền
+chức năng F-Droid chưa có trong các đợt trước, chọn khi chưa mở APK hay Manifest. Sai lệch so với tiêu chí đều được ghi lại.
+
+**Bổ sung:** Dao động lớn vì mỗi đợt chỉ 2–6 app và mỗi miền mang một lớp báo nhầm riêng (ví dụ app quản lý mật khẩu như
+KeePassDX chỉ đúng 1/50). Chính vì dao động như vậy, em không báo một con số precision duy nhất cho "app thật" mà báo cả
+khoảng. *Minh chứng:* `03_benchmark/ket-qua-test/m3_holdout11/TIEU_CHI.md` và các thư mục holdout khác.
+
+### 21. Điểm an toàn 0–100 trong ứng dụng APIScan có cơ sở khoa học không?
+
+**Ngắn:** Đó là chỉ số để ưu tiên công việc, không phải kết quả đánh giá và không xuất hiện trong số liệu luận văn. Công
+thức công khai trong ứng dụng: bắt đầu 100, trừ theo mức nghiêm trọng × độ tin cậy (chỉ tính high và medium), mỗi nhóm luật
+trừ tối đa gấp đôi mục nặng nhất. Mục người dùng đánh dấu Báo nhầm hoặc Đã sửa không bị trừ.
+
+**Bổ sung:** Em chưa kiểm chứng điểm này với đánh giá của chuyên gia, nên chỉ dùng để sắp xếp. Ví dụ InsecureBankv2 được
+8/100, NewPipe ở ngưỡng khuyến nghị chỉ trừ một mục allowBackup. Muốn nâng thành chỉ số có cơ sở thì phải đối chiếu với xếp
+hạng rủi ro của người kiểm thử trên nhiều app, đó là hướng phát triển.
+
+### 22. Ứng dụng giao diện có phải đóng góp của đồ án, hay chỉ là phần trình bày?
+
+**Ngắn:** Đóng góp chính vẫn là công cụ, bộ luật, phương pháp holdout và bộ nhãn. Ứng dụng là lớp sử dụng: nó gọi đúng lệnh
+`apiscan`, nên kết quả giống hệt dòng lệnh. Giá trị của nó là đưa đúng quy trình đề xuất trong luận văn (sàng lọc ≥ medium,
+rà high trước, rồi mới kiểm thử động) tới người không chuyên.
+
+**Bổ sung:** Ứng dụng có thêm ba việc dòng lệnh khó làm: rà soát và lưu kết luận từng cảnh báo (xuất được thành tệp nhãn đúng
+định dạng ground-truth), so sánh hai phiên bản theo dấu vân tay cảnh báo, và xuất báo cáo PDF.
+
+### 23. Phân tích tĩnh có lợi gì so với kiểm thử xâm nhập bằng tay hoặc chỉ quét động?
+
+**Ngắn:** Ba lợi ích. Không cần phép của chủ máy chủ vì không gửi yêu cầu nào. Nhanh: trung vị 0,82 giây mỗi app, chạy được
+trên hàng loạt APK. Thấy được lỗi trong mã mà quét động không chạm tới, như khoá viết cứng, IV tĩnh, log lộ mật khẩu.
+
+**Bổ sung:** Hai cách bổ sung nhau chứ không thay nhau: không có bản đồ endpoint từ phân tích tĩnh, ZAP quét được 0/6 endpoint
+API của InsecureBankv2 (câu 13). Ngược lại, lỗi phía máy chủ như BOLA thì phân tích tĩnh không thấy.
+
+### 24. Đồ án mới ở đâu so với các công cụ đã có như MobSF hay FlowDroid?
+
+**Ngắn:** Ba điểm. Độ tin cậy cho từng cảnh báo, đã đo được là tách nhiễu (tầng low 1,6%). Đánh giá bằng giao thức holdout
+có tiêu chí ghi trước, thay vì báo precision trên chính tập dùng để chỉnh luật. Một bộ 695 nhãn có lý do, tái lập được để
+đánh giá công cụ khác.
+
+**Bổ sung:** MobSF em đã so trực tiếp bằng số (câu 6). FlowDroid theo dõi luồng dữ liệu giữa các hàm, là hướng em chưa làm:
+apiscan chỉ theo dõi trong một tệp. Em không tự nhận là tốt hơn mọi công cụ, mà nói rõ phạm vi đã đo.
+
+### 25. Trong thực tế, một nhóm phát triển dùng apiscan thế nào?
+
+**Ngắn:** Ba bước như đề xuất trong luận văn: quét tự động ở ngưỡng ≥ medium, người kiểm thử rà high trước rồi medium, chỉ
+quét động khi có văn bản cho phép của chủ app.
+
+**Bổ sung:** Sau lần rà đầu, lệnh `baseline` ghi mọi cảnh báo đã xem vào `apiscan.yml`. Từ lần quét sau chỉ hiện cảnh báo
+mới: trên InsecureBankv2, quét lại với tệp này chỉ còn 2 cảnh báo mới, 22 mục được bỏ qua kèm lý do. Công cụ chạy được
+trong CI trước mỗi bản phát hành; hiện mã thoát là 0 dù có hay không có cảnh báo, nên bước CI phải đọc `report.json` để
+quyết định chặn bản phát hành. Thêm mã thoát riêng khi có cảnh báo mới là việc nhỏ em để ở hướng phát triển.
+
+### 26. Nếu có thêm ba tháng, em làm gì trước?
+
+**Ngắn:** Theo thứ tự tác động lên điểm yếu lớn nhất: (1) phân tích luồng dữ liệu liên tệp để thay luật so khớp từ khoá, vì
+đó là nguồn báo nhầm chính trên app mới; (2) có người gán nhãn thứ hai và đo kappa; (3) thêm các đợt holdout, gồm app thương
+mại khi có văn bản cho phép.
+
+**Bổ sung:** Sau đó mới đến Burp và Frida cho quét động, vì phần này phụ thuộc vào việc có phép quét máy chủ. Mọi thay đổi
+luật vẫn đi qua giao thức holdout như các đợt trước.
+
+---
+
 ## Câu chốt khi bị dồn về hạn chế
 
 "Em không đạt mục tiêu precision 50% trên ứng dụng mới, và em báo cáo đúng như vậy. Đóng góp của đồ án là một công cụ chạy
