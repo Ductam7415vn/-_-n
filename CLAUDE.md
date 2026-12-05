@@ -92,3 +92,15 @@ Dùng **OWASP Mobile Top 10 – 2024** và **API Security Top 10 – 2023**. KH�
 - [x] M4: `apiscan dynamic` chạy thật với ZAP + backend InsecureBankv2 (2026-11-08); tự trích tham số HttpClient/Retrofit ✅, OkHttp ✅ (2026-11-11); còn Burp/Frida.
 - [x] CFG-EXPORT v2/v3 (holdout 10 + 11, 2026-11-11): cả hai quy tắc v2 bị bỏ theo tiêu chí ghi trước (0/8 TP), v3 chưa kết luận; giữ v1.
 - [x] M5: `pip install 04_code` → lệnh `apiscan` (pyproject, 1.0.0), `04_code/README.md`, demo `06_slide/demo/` (DEMO.md, demo.sh, báo cáo chạy sẵn) — 2026-11-10; Chương 3 hoàn chỉnh.
+
+## Skill routing
+
+When the user's request matches an available skill, invoke it via the Skill tool. Route only to skills in the session's available-skills list; answer directly for quick questions or small scoped edits.
+
+Key routing rules:
+- Product ideas/brainstorming → invoke /office-hours
+- QA/testing site behavior → invoke /qa
+- Code review/diff check → invoke /review
+- Ship/deploy/PR → invoke /ship
+
+Do not suggest or auto-invoke other gstack skills: they run when the user types them, or when a running skill hands off to them (`gstack-config set proactive all` routes every skill).
