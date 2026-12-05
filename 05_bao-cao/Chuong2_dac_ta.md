@@ -7,7 +7,7 @@ hình use case (2.2), đặc tả hình thức phần lõi phân tích (2.3) và
 
 Phần lõi — cách sinh cảnh báo, lọc báo nhầm, chấm độ tin cậy và bỏ qua cảnh báo đã duyệt — được đặc tả bằng ký hiệu
 tập hợp và logic vị từ, vì đây là nơi đóng góp chính của đồ án nằm và là nơi cần lập luận chặt về recall. Các phần
-còn lại (giao diện dòng lệnh, giao diện web, quét động) được đặc tả bằng UML.
+còn lại (giao diện dòng lệnh, giao diện web, quét động) được đặc tả bằng UML 2.5.1 [31].
 
 ## 2.1. Phân tích yêu cầu
 
@@ -311,6 +311,23 @@ Unmatched(Σ) = { q : ∀ i ∈ I, ¬match(σ_q, i) }
 và lệnh `baseline` là trường hợp riêng với `τ(i) = fp` cho mọi cảnh báo của báo cáo. Theo (P-ID), áp `Σ_τ` lên bản
 build sau sẽ ẩn đúng các cảnh báo đã xác nhận là báo nhầm, chỉ để lại cảnh báo mới hoặc cảnh báo đúng.
 
+**Điểm an toàn.** Màn hình kết quả của giao diện (UC06) hiển thị một điểm từ 0 đến 100 để sắp xếp ưu tiên. Điểm tính
+trên các cảnh báo của báo cáo (`Shown`) chưa bị đánh dấu báo nhầm hay đã sửa:
+
+```
+w_s(high) = 10, w_s(medium) = 4, w_s(low) = 1, w_s(info) = 0
+w_c(high) = 1,  w_c(medium) = 0,6, w_c(low) = 0
+p(i)   = w_s(s(i)) · w_c(c(i))
+A      = { i ∈ Shown : τ(i) ∉ {fp, fixed} ∧ p(i) > 0 },   A_r = { i ∈ A : r(i) = r }
+pen(r) = min( Σ_{i ∈ A_r} p(i),  2 · max_{i ∈ A_r} p(i) )
+score  = max( 0, round(100 − Σ_r pen(r)) )
+```
+
+Mức hiển thị: `score ≥ 80` là "Khá an toàn", `50 ≤ score < 80` là "Cần chú ý", còn lại là "Rủi ro cao". Trần `2 · max`
+cho mỗi luật ngăn một luật lặp lại nhiều lần (ví dụ hàng chục chuỗi `http://`) kéo điểm về 0, và `w_c(low) = 0` giữ điểm
+nhất quán với ngưỡng tin cậy khuyến nghị `medium`. Đây là chỉ số sắp xếp do đồ án đặt ra, chưa được đối chiếu với xếp
+hạng rủi ro của chuyên gia, nên không được dùng trong phần đánh giá ở Chương 3.
+
 ### 2.3.7. Hàm phân tích tổng thể
 
 Với APK `a`, tập luật bị tắt `D ⊆ R`, danh sách bỏ qua `Σ` và ngưỡng `θ ∈ Conf`:
@@ -346,7 +363,7 @@ exit(a, D, Σ, θ, φ) = 3   nếu φ ≠ ⊥ ∧ ∃ i ∈ Shown : c(i) ≥ φ
 
 Lệnh `batch` trên tập APK `B` trả 1 nếu có APK lỗi, ngược lại trả 3 nếu `∃ a ∈ B` có `exit(a, …) = 3`, còn lại trả 0;
 lỗi đầu vào luôn trả 2. Vì `exit` xét trên `Shown`, theo (P1) một cảnh báo đã bị bỏ qua (`Supp`) hay bị tắt (`Dis`)
-không bao giờ làm hỏng bản build, và theo (P2) nâng `φ` chỉ có thể làm `exit` từ 3 về 0. Báo cáo SARIF chứa mọi phần
+không bao giờ làm hỏng bản build, và theo (P2) nâng `φ` chỉ có thể làm `exit` từ 3 về 0. Báo cáo SARIF 2.1.0 [32] chứa mọi phần
 tử của `Shown ∪ π₁(Supp)`; phần tử của `Supp` mang thêm `suppressions` ghi lý do, dấu vân tay `k(i)` nằm ở
 `partialFingerprints`.
 

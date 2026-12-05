@@ -55,6 +55,10 @@ REFS_MOI = [
     "[29]. GitHub Security Lab. Advisories. Online: https://securitylab.github.com/advisories/ [Truy cập: 8/11/2026].",
     "[30]. Cohen, J. A Coefficient of Agreement for Nominal Scales. Educational and Psychological Measurement, 20(1), "
     "37–46, 1960.",
+    "[31]. Object Management Group. OMG Unified Modeling Language (OMG UML), Version 2.5.1. formal/17-12-05, 2017. "
+    "Online: https://www.omg.org/spec/UML/2.5.1 [Truy cập: 5/12/2026].",
+    "[32]. OASIS. Static Analysis Results Interchange Format (SARIF) Version 2.1.0. OASIS Standard, 2020. Online: "
+    "https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html [Truy cập: 5/12/2026].",
 ]
 
 KY_HIEU_MOI = [
@@ -70,6 +74,14 @@ KY_HIEU_MOI = [
     ("TN", "True Negative"),
     ("TP", "True Positive"),
     ("XMPP", "Extensible Messaging and Presence Protocol"),
+    ("CI", "Continuous Integration (tích hợp liên tục)"),
+    ("FR", "Functional Requirement (yêu cầu chức năng)"),
+    ("NFR", "Non-Functional Requirement (yêu cầu phi chức năng)"),
+    ("SARIF", "Static Analysis Results Interchange Format"),
+    ("SHA", "Secure Hash Algorithm"),
+    ("UC", "Use Case"),
+    ("UML", "Unified Modeling Language"),
+    ("YAML", "YAML Ain't Markup Language"),
 ]
 
 HINH_CH3 = [
@@ -78,6 +90,13 @@ HINH_CH3 = [
     "Hình 3.3. Precision trên tập phát triển (tại thời điểm đóng băng) và trên holdout qua các đợt",
     "Hình 3.4. TP và FP theo tầng tin cậy: (a) 19 ứng dụng thật; (b) gộp holdout đợt 7–9",
 ]
+
+KET_LUAN_CH1_CU = "Những nội dung này là cơ sở cần thiết để Chương 2"
+KET_LUAN_CH1_MOI = (
+    "Những nội dung này là cơ sở để Chương 2 đặc tả công cụ apiscan: phân tích yêu cầu, mô hình use case, đặc tả hình "
+    "thức phần lõi phân tích và thiết kế hệ thống; Chương 3 trình bày cài đặt và đánh giá công cụ trên ứng dụng có lỗ "
+    "hổng có chủ đích InsecureBankv2 [17] và các ứng dụng mã nguồn mở. Phân tích chi tiết bảy công cụ, môi trường thực "
+    "nghiệm và ma trận kiểm thử dùng làm cơ sở lựa chọn kỹ thuật được trình bày ở Phụ lục E.")
 
 LOI_CAM_ON = [
     "Em xin bày tỏ lòng biết ơn sâu sắc tới Ban Giám đốc Học viện Kỹ thuật mật mã và các thầy cô trong Khoa An toàn "
@@ -306,6 +325,7 @@ def build_front_and_ch1(path):
         table._tbl.append(tr)
 
     doi_so_hinh_1_2_va_1_3(doc)
+    replace_starting(doc, KET_LUAN_CH1_CU, KET_LUAN_CH1_MOI)
 
     front = []
     for para in d2.paragraphs:

@@ -144,7 +144,7 @@ phản xạ ở `/login` và `/devlogin` — ngoài đáp án, đã xác minh ta
 đích mà phân tích tĩnh giúp xác định. Hạn chế: một app, ZAP cấu hình mặc định; giá trị tham số (kể cả mật khẩu hợp lệ) không trích được
 từ mã tĩnh; bộ trích hỗ trợ HttpClient, Retrofit, OkHttp nhưng chưa đọc được mã bị R8 làm rối (Tusky) và URL chỉ biết lúc chạy. *Minh chứng:* Bảng 3.13, `03_benchmark/ket-qua-test/dynamic_ib/KET_QUA.md`.
 
-### 14. Sao benchmark 7 công cụ ở Chương 2 chưa chạy đủ?
+### 14. Sao benchmark 7 công cụ ở Phụ lục E chưa chạy đủ?
 
 **Ngắn:** Trọng tâm đồ án đã chuyển sang xây công cụ (được thầy hướng dẫn đồng ý ngày 2026-10-04); benchmark giữ vai trò
 đối chứng. Đã có số chạy thật cho JADX, apktool, MobSF và ZAP; Burp Suite và Frida cần emulator và chưa chạy.
@@ -253,8 +253,12 @@ quét động khi có văn bản cho phép của chủ app.
 
 **Bổ sung:** Sau lần rà đầu, lệnh `baseline` ghi mọi cảnh báo đã xem vào `apiscan.yml`. Từ lần quét sau chỉ hiện cảnh báo
 mới: trên InsecureBankv2, quét lại với tệp này chỉ còn 2 cảnh báo mới, 22 mục được bỏ qua kèm lý do. Công cụ chạy được
-trong CI trước mỗi bản phát hành; hiện mã thoát là 0 dù có hay không có cảnh báo, nên bước CI phải đọc `report.json` để
-quyết định chặn bản phát hành. Thêm mã thoát riêng khi có cảnh báo mới là việc nhỏ em để ở hướng phát triển.
+trong CI trước mỗi bản phát hành: `apiscan scan app.apk --config apiscan.yml --fail-on high` trả mã thoát 3 khi còn cảnh
+báo tin cậy high chưa được bỏ qua, nên CI chặn được bản build mà không phải đọc `report.json`. Tệp `report.sarif` (chuẩn
+SARIF 2.1.0) đưa cảnh báo lên GitHub Code Scanning, hiện thẳng trên pull request. Trên InsecureBankv2, `--fail-on high`
+chặn vì còn 8 cảnh báo tin cậy high; 24 cảnh báo cho 24 kết quả SARIF.
+
+*Minh chứng:* `04_code/tests/test_ci_sarif.py`, mục 2.3.7 (hàm `exit`), `04_code/README.md` mục "Dùng trong CI".
 
 ### 26. Nếu có thêm ba tháng, em làm gì trước?
 
@@ -264,6 +268,35 @@ mại khi có văn bản cho phép.
 
 **Bổ sung:** Sau đó mới đến Burp và Frida cho quét động, vì phần này phụ thuộc vào việc có phép quét máy chủ. Mọi thay đổi
 luật vẫn đi qua giao thức holdout như các đợt trước.
+
+---
+
+## E. Đặc tả và thiết kế (Chương 2)
+
+### 27. Đặc tả hình thức trong Chương 2 để làm gì, khi công cụ đã chạy được?
+
+**Ngắn:** Để nói chính xác công cụ đảm bảo điều gì, và kiểm được điều đó. Phần lõi (cảnh báo, phạm vi mã, luật, độ tin
+cậy, bỏ qua cảnh báo, mã thoát) được viết bằng tập hợp và vị từ; từ đó rút ra bốn tính chất P1–P4, và mỗi tính chất có ca
+kiểm thử hồi quy tương ứng (Bảng 2.10).
+
+**Bổ sung:** Phần giao diện và quét động chỉ đặc tả bằng UML, vì ở đó không có tính chất nào cần lập luận chặt. Em chọn
+đặc tả hình thức đúng chỗ đóng góp chính của đồ án là giảm báo nhầm mà không mất lỗ hổng.
+
+### 28. P3 nói lọc ngữ cảnh "chỉ thu hẹp" — vậy lấy gì bảo đảm không mất lỗ hổng thật?
+
+**Ngắn:** P3 không bảo đảm điều đó, và chính vì vậy em nêu nó ra. Mỗi luật là mẫu cú pháp ∧ điều kiện ngữ cảnh, nên thêm
+điều kiện chỉ có thể bớt cảnh báo; một lỗ hổng còn được bắt khi và chỉ khi điều kiện ngữ cảnh đúng tại dòng của nó. Hệ
+quả là recall phải đo lại sau mỗi lần sửa luật, không suy ra được từ precision.
+
+**Bổ sung:** Ca `TestInsecureBankv2` chạy lại bộ đáp án sau mọi thay đổi, ở cả ngưỡng low và ≥ medium. Một quy tắc tin cậy
+ban đầu đã bị loại đúng nhờ phép kiểm này: recall ở ngưỡng ≥ medium tụt còn 5/6 (mục 3.2.5).
+
+### 29. Cảnh báo em đã đánh dấu báo nhầm có làm hỏng bản build trong CI không?
+
+**Ngắn:** Không. Hàm `exit` chỉ xét tập `Shown`; theo P1, cảnh báo đã bỏ qua hay luật đã tắt nằm ở tập khác, nên không thể
+làm lệnh trả mã 3. Dấu vân tay không chứa số dòng (tính chất P-ID), nên mục bỏ qua vẫn khớp khi mã xung quanh dịch dòng.
+
+*Minh chứng:* `test_scan_passes_once_high_alerts_are_suppressed`, `test_stable_across_line_shift`.
 
 ---
 
