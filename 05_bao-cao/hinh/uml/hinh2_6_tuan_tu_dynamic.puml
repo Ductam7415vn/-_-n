@@ -1,0 +1,22 @@
+@startuml
+actor "Người kiểm thử" as U
+participant "apiscan.py" as CLI
+participant "dynamic_scan" as DS
+participant "OWASP ZAP" as Z
+participant "Máy chủ API" as S
+U -> CLI : dynamic report.json ~--target URL [~--authorization tệp]
+CLI -> DS : check_target(URL, tệp)
+alt ¬Allowed(URL, tệp)
+  DS --> CLI : từ chối
+  CLI --> U : lỗi, không gửi yêu cầu nào
+else Allowed
+  DS --> CLI : căn cứ (authorization | private-network)
+  CLI -> DS : endpoint + yêu cầu mẫu từ report.json
+  DS -> Z : nạp URL khởi đầu, active scan (giới hạn thời gian)
+  Z -> S : yêu cầu kiểm thử
+  S --> Z : phản hồi
+  Z --> DS : cảnh báo
+  DS --> CLI : gộp tĩnh + động (+ MobSF)
+  CLI --> U : báo cáo động
+end
+@enduml

@@ -1,10 +1,11 @@
-# CHƯƠNG 3. XÂY DỰNG VÀ ĐÁNH GIÁ CÔNG CỤ PHÁT HIỆN LỖ HỔNG TĨNH APISCAN
+# CHƯƠNG 3. CÀI ĐẶT VÀ ĐÁNH GIÁ CÔNG CỤ PHÁT HIỆN LỖ HỔNG APISCAN
 
-Chương 2 đã phân tích các công cụ hiện có, xây dựng môi trường thực nghiệm và bộ đáp án lỗ hổng trên ứng dụng
-InsecureBankv2. Chương 3 trình bày phần đóng góp chính của đồ án: thiết kế, cài đặt và đánh giá công cụ `apiscan` —
+Chương 2 đã đặc tả yêu cầu, phần lõi phân tích và thiết kế của công cụ `apiscan`. Chương 3 trình bày cách cài đặt các
+đặc tả đó và đánh giá công cụ trên ứng dụng có chủ đích InsecureBankv2 cùng các ứng dụng mã nguồn mở; môi trường thực
+nghiệm, ứng dụng đích và ma trận kiểm thử được mô tả chi tiết ở Phụ lục E. `apiscan` là
 một công cụ phân tích tĩnh tệp APK nhằm phát hiện dấu hiệu lỗ hổng theo OWASP Mobile Top 10 (2024) [1] và OWASP API
 Security Top 10 (2023) [2], có khả năng giảm báo nhầm theo ngữ cảnh và chấm điểm tin cậy cho từng cảnh báo. Chương gồm
-bảy phần: bối cảnh và câu hỏi nghiên cứu (3.1), thiết kế công cụ (3.2), phương pháp đánh giá (3.3), kết quả (3.4),
+chín phần: bối cảnh và câu hỏi nghiên cứu (3.1), cài đặt công cụ (3.2), phương pháp đánh giá (3.3), kết quả (3.4),
 đối chứng với công cụ sẵn có (3.5), recall trên lỗ hổng đã công bố (3.6), quét động có dẫn đường (3.7), thảo luận và hạn chế (3.8), kết luận chương (3.9).
 
 ## 3.1. Bối cảnh và câu hỏi nghiên cứu
@@ -24,11 +25,12 @@ tương ứng là:
 - **RQ2.** Precision đo trên tập ứng dụng dùng để phát triển luật phản ánh precision trên ứng dụng mới đến mức nào?
 - **RQ3.** Điểm tin cậy theo từng cảnh báo có giúp lọc báo nhầm mà không làm mất lỗ hổng thật không?
 
-## 3.2. Thiết kế công cụ apiscan
+## 3.2. Cài đặt công cụ apiscan
 
 ### 3.2.1. Kiến trúc tổng thể
 
-Hình 3.1 mô tả luồng xử lý của công cụ. Người dùng chỉ chạy một lệnh:
+Mục này trình bày cách cài đặt các đặc tả ở mục 2.3 và 2.4, cùng số liệu cho thấy tác dụng của từng kỹ thuật trên ứng
+dụng thật. Hình 3.1 mô tả luồng xử lý của công cụ. Người dùng chỉ chạy một lệnh:
 
 ```
 python3 apiscan.py scan app.apk --min-confidence medium
@@ -36,7 +38,7 @@ python3 apiscan.py scan app.apk --min-confidence medium
 
 Công cụ tính SHA-256 của tệp APK, giải nén bằng apktool [16] (lấy AndroidManifest.xml và thư mục tài nguyên) và dịch ngược
 bằng JADX [15] (lấy mã Java) vào một thư mục làm việc đặt theo SHA-256, để lần quét sau dùng lại. Sau đó công cụ suy ra phạm
-vi mã của ứng dụng (mục 3.2.4), chạy bốn nhóm phân tích — Manifest, network security config, bộ luật trên mã nguồn,
+vi mã của ứng dụng (mục 2.3.3, 3.2.4), chạy bốn nhóm phân tích — Manifest, network security config, bộ luật trên mã nguồn,
 bản đồ endpoint và bề mặt tiếp nhận intent — rồi chấm điểm tin cậy cho từng cảnh báo và xuất báo cáo HTML cùng tệp JSON.
 
 ![Hình 3.1. Kiến trúc của công cụ apiscan](hinh/hinh3_1_kien_truc.png)
@@ -46,7 +48,7 @@ bản đồ endpoint và bề mặt tiếp nhận intent — rồi chấm điể
 Nguyên tắc thiết kế xuyên suốt là **chỉ đọc**: công cụ không cài đặt, không chạy ứng dụng và không gửi bất kỳ yêu cầu
 nào tới máy chủ của ứng dụng. Điều này cho phép áp dụng hợp pháp lên ứng dụng của bên thứ ba ở dạng phân tích tĩnh,
 phù hợp với ràng buộc đạo đức đã nêu ở Chương 1. Mã nguồn gồm `apiscan.py` (giao diện dòng lệnh) và `static_scan.py`
-(bộ luật và phân tích), kèm bộ kiểm thử hồi quy 37 ca trong `04_code/tests/`.
+(bộ luật và phân tích), kèm bộ kiểm thử hồi quy 68 ca trong `04_code/tests/`.
 
 ### 3.2.2. Bộ luật và ánh xạ OWASP
 
@@ -71,7 +73,8 @@ lỗ hổng.
 
 ### 3.2.3. Các kỹ thuật giảm báo nhầm theo ngữ cảnh
 
-Phần lớn công sức của đồ án nằm ở việc biến các luật so khớp mẫu thô thành luật xét ngữ cảnh. Mỗi kỹ thuật dưới đây
+Phần lớn công sức của đồ án nằm ở việc biến các luật so khớp mẫu thô thành luật xét ngữ cảnh — tức cài đặt điều kiện
+`ctx_r` ở mục 2.3.4. Mỗi kỹ thuật dưới đây
 xuất phát từ một lớp báo nhầm cụ thể quan sát được trên ứng dụng thật, và đều được kiểm tra lại với ràng buộc không làm
 mất lỗ hổng nào của InsecureBankv2.
 
@@ -121,9 +124,8 @@ khai (bỏ qua `.onion`, `localhost`, IP nội bộ); tin CA người dùng tron
 Một tệp APK chứa cả mã của ứng dụng lẫn hàng trăm thư viện. Quét toàn bộ sẽ sinh nhiễu từ thư viện, nhưng chỉ quét theo
 package khai báo trong Manifest lại dễ bỏ sót: package đó là applicationId, có thể khác namespace mã (KeePassDX có
 applicationId `com.kunzisoft.keepass.libre` nhưng mã ở `com.kunzisoft.keepass`) hoặc chỉ là một trong nhiều namespace
-(K-9 Mail có mã ở `com.fsck.k9`, `app.k9mail` và `net.thunderbird`). Công cụ suy phạm vi từ Manifest: package Manifest
-(nếu có mã), namespace của lớp Application, và namespace của các thành phần không thuộc danh sách thư viện đã biết khi
-namespace đó có activity LAUNCHER hoặc từ hai thành phần trở lên.
+(K-9 Mail có mã ở `com.fsck.k9`, `app.k9mail` và `net.thunderbird`). Hàm `infer_app_packages` cài đặt định nghĩa
+`Scope(a)` ở mục 2.3.3.
 
 Tác động thực tế: với KeePassDX, cách quét theo package Manifest chỉ cho 1 cảnh báo (bỏ sót toàn bộ mã), còn phạm vi
 tự suy cho 50 cảnh báo; với Nextcloud, phạm vi mở rộng thêm `com.owncloud` và số cảnh báo tăng từ 9 lên 46.
@@ -131,7 +133,8 @@ tự suy cho 50 cảnh báo; với Nextcloud, phạm vi mở rộng thêm `com.o
 ### 3.2.5. Điểm tin cậy theo từng cảnh báo
 
 Công cụ tách hai khái niệm: **mức nghiêm trọng** (hậu quả nếu cảnh báo đúng) và **độ tin cậy** (khả năng cảnh báo đúng).
-Độ tin cậy được chấm theo tín hiệu của chính cảnh báo đó, theo các quy tắc đặt ra trước khi đo (Bảng 3.2). Tầng high
+Hàm `conf` (mục 2.3.5) được cài đặt bằng `code_alert_confidence` và `refine_export_confidence` cho tầng tín hiệu riêng,
+`RULE_CONFIDENCE` cho tầng mặc định; các quy tắc được đặt ra trước khi đo (Bảng 3.2). Tầng high
 dành cho bằng chứng trực tiếp; tầng medium cho dấu hiệu mạnh nhưng mã có thể có kiểm tra mà phân tích tĩnh không thấy;
 tầng low cho bề mặt rủi ro tự nó chưa phải lỗ hổng.
 
@@ -163,15 +166,12 @@ Ngoài lệnh `scan`, công cụ có ba lệnh phục vụ sử dụng thực t�
   `index.html` và tệp `summary.csv`/`summary.json`: số cảnh báo theo tầng tin cậy, số endpoint, thời gian, và tỉ lệ ứng
   dụng có cảnh báo theo từng luật. Một APK lỗi không làm dừng cả lượt quét mà được ghi vào bảng tổng hợp.
 - **Tệp cấu hình YAML** (`--config`) cho phép tắt luật, đặt ngưỡng tin cậy và khai báo danh sách bỏ qua (suppression).
-  Mỗi cảnh báo có một dấu vân tay 12 ký tự tính từ luật, vị trí (bỏ số dòng) và bằng chứng, nên không đổi khi mã xung
-  quanh dịch chuyển. Một mục bỏ qua khớp theo dấu vân tay, mã luật hoặc mẫu glob trên vị trí và bằng chứng, và bắt buộc
-  có lý do. Cảnh báo bị bỏ qua vẫn được đếm và liệt kê kèm lý do trong báo cáo; mục bỏ qua không khớp cảnh báo nào được
-  báo ra để phát hiện mục lỗi thời. Lệnh **`baseline`** sinh tệp cấu hình bỏ qua mọi cảnh báo hiện có, để các lần quét sau
+  Dấu vân tay và quy tắc khớp mục bỏ qua cài đặt đúng đặc tả ở mục 2.3.6: cảnh báo bị bỏ qua vẫn được đếm và liệt kê
+  kèm lý do; mục bỏ qua không khớp cảnh báo nào được báo ra để phát hiện mục lỗi thời. Lệnh **`baseline`** sinh tệp cấu hình bỏ qua mọi cảnh báo hiện có, để các lần quét sau
   chỉ hiện cảnh báo mới.
 - **`dynamic`** dùng bản đồ endpoint tĩnh làm điểm khởi đầu cho OWASP ZAP (truy cập, spider rồi active scan), gắn nhãn
   OWASP API Security Top 10 – 2023 cho cảnh báo theo CWE, và gộp với báo cáo tĩnh (cùng kết quả MobSF nếu có) thành một
-  báo cáo hợp nhất. Lệnh có cổng an toàn: mục tiêu phải là địa chỉ cục bộ hoặc mạng riêng, nếu không phải có tệp văn
-  bản cho phép (SHA-256 của tệp được ghi vào báo cáo); endpoint thuộc host khác trong bản đồ bị loại khỏi danh sách gửi
+  báo cáo hợp nhất. Lệnh có cổng an toàn theo điều kiện `Allowed` ở mục 2.3.8 (SHA-256 của tệp cho phép được ghi vào báo cáo); endpoint thuộc host khác trong bản đồ bị loại khỏi danh sách gửi
   cho ZAP. Ngoài đường dẫn, bước phân tích tĩnh còn trích phương thức và tên tham số của từng yêu cầu HTTP từ mã dịch
   ngược: lời tạo `HttpPost`/`HttpGet` kèm các `BasicNameValuePair` ngay sau đó (Apache HttpClient), và các annotation
   `@POST`, `@Field`, `@Query`, `@Path`, `@Body` của Retrofit, và lời gọi `.url(...)` trên `Request.Builder` của OkHttp
@@ -180,7 +180,7 @@ Ngoài lệnh `scan`, công cụ có ba lệnh phục vụ sử dụng thực t�
   với giá trị giả cho ZAP; người dùng vẫn có thể cung cấp yêu cầu viết tay (ví dụ kèm thông tin đăng nhập hợp lệ) để
   thay thế yêu cầu tự sinh cùng phương thức và đường dẫn.
 
-![Hình 3.2. Báo cáo HTML của apiscan trên InsecureBankv2](hinh/hinh3_2_bao_cao_ib.png)
+![Hình 3.2. Một phần báo cáo HTML của apiscan trên InsecureBankv2](hinh/hinh3_2_bao_cao_ib.png)
 
 *Hình 3.2. Một phần báo cáo HTML của apiscan trên InsecureBankv2*
 
@@ -188,14 +188,14 @@ Ngoài lệnh `scan`, công cụ có ba lệnh phục vụ sử dụng thực t�
 
 ### 3.3.1. Bộ đáp án InsecureBankv2 và hiệu chỉnh đáp án
 
-Recall được đo trên sáu lỗ hổng thuộc phạm vi phân tích tĩnh của đáp án V01–V12 (Bảng 2.10): V01 (khoá viết cứng), V02
+Recall được đo trên sáu lỗ hổng thuộc phạm vi phân tích tĩnh của đáp án V01–V12 (Bảng E.10): V01 (khoá viết cứng), V02
 (HTTP không mã hoá), V05 (mật mã yếu), V06 (thành phần exported), V07 (cửa hậu `/devlogin`) và V11 (allowBackup). Điều
 kiện chấm được đặt chặt: V06 chỉ đạt khi phát hiện đủ cả sáu thành phần exported; V02 đạt khi phát hiện cả cấu hình
 targetSdk lẫn chuỗi `http://` ở ba tệp gọi mạng. Tệp APK có SHA-256 `b18af2a0…94a4`.
 
 Trước khi dùng đáp án để chấm công cụ, đáp án được đối chiếu lại với hai nguồn sự thật: mã dịch ngược của ứng dụng và mã
 nguồn công khai của máy chủ đi kèm (`AndroLabServer/app.py`). Việc đối chiếu cho thấy mô tả của bốn mục và một phần Bảng
-2.7 không khớp với mã thật (Bảng 3.3); các mục này đã được hiệu chỉnh trong Chương 2. Nhóm OWASP của cả bốn mục giữ
+E.7 không khớp với mã thật (Bảng 3.3); các mục này đã được hiệu chỉnh trong Phụ lục E. Nhóm OWASP của cả bốn mục giữ
 nguyên. Trong sáu mục tĩnh dùng để đo recall, chỉ V05 thay đổi mô tả và vẫn thuộc M10, vẫn phát hiện được bằng phân tích
 tĩnh; V04, V08, V09 thuộc nhánh động, không tham gia phép đo. Vì vậy kết quả recall không bị ảnh hưởng. Sai sót trong
 chính tài liệu đáp án cho thấy đáp án cũng cần được kiểm chứng bằng mã nguồn trước khi dùng để chấm công cụ.
@@ -208,7 +208,7 @@ chính tài liệu đáp án cho thấy đáp án cũng cần được kiểm ch
 | V05 (M10) | Dùng DES khoá 56 bit | AES/CBC với khoá viết cứng và IV tĩnh toàn số 0 | `CryptoClass.java:22-23` |
 | V08 (API1) | Đổi tham số định danh để xem giao dịch của người khác | `/dotransfer` nhận tài khoản nguồn tuỳ ý → chuyển tiền từ tài khoản của người khác | `app.py`, hàm `dotransfer` |
 | V09 (M3, API2) | Mã thông báo không được kiểm tra, phiên không hết hạn | Không có cơ chế phiên; `/changepassword` không xác thực; phản hồi `/login` cho phép dò tên người dùng | `app.py`, hàm `login`, `changepassword` |
-| Bảng 2.7 | Có điểm cuối `/getusers`; `/getaccounts` lộ dữ liệu thừa | Máy chủ chỉ có 5 điểm cuối; `/getaccounts` chỉ trả số tài khoản — rủi ro thật là gửi lại thông tin đăng nhập ở mọi yêu cầu | `app.py` |
+| Bảng E.7 | Có điểm cuối `/getusers`; `/getaccounts` lộ dữ liệu thừa | Máy chủ chỉ có 5 điểm cuối; `/getaccounts` chỉ trả số tài khoản — rủi ro thật là gửi lại thông tin đăng nhập ở mọi yêu cầu | `app.py` |
 
 ### 3.3.2. Tập ứng dụng thật
 
@@ -319,7 +319,7 @@ Bảng 3.6 trình bày precision của mười một đợt holdout, mỗi đợ
 | 10 | Organic Maps, Etar, FlorisBoard, OpenTracks | 17 | 2 | 11,8% | 5,9% |
 | 11 | KDE Connect, OpenKeychain, VLC, Tasks.org, Binary Eye, MuPDF viewer | 84 | 12 | 14,3% | 7,1% |
 
-![Hình 3.3. Precision trên tập phát triển và trên holdout qua các đợt](hinh/hinh3_3_holdout.png)
+![Hình 3.3. Precision trên tập phát triển (tại thời điểm đóng băng) và trên holdout qua các đợt](hinh/hinh3_3_holdout.png)
 
 *Hình 3.3. Precision trên tập phát triển (tại thời điểm đóng băng) và trên holdout qua các đợt*
 
@@ -344,7 +344,7 @@ Bảng 3.7 và Hình 3.4 trình bày precision theo tầng tin cậy của phiê
 | medium | 27,1% (29/107) | 39,1% (54/138) | 31,2% | 21,0% |
 | low | 1,6% (3/193) | 17,2% (57/331) | 13,6% | 9,7% |
 
-![Hình 3.4. TP và FP theo tầng tin cậy](hinh/hinh3_4_tang_tin_cay.png)
+![Hình 3.4. TP và FP theo tầng tin cậy: (a) 19 ứng dụng thật; (b) gộp holdout đợt 7–9](hinh/hinh3_4_tang_tin_cay.png)
 
 *Hình 3.4. TP và FP theo tầng tin cậy: (a) 19 ứng dụng thật; (b) gộp holdout đợt 7–9*
 
@@ -623,7 +623,7 @@ từng mục bằng các yêu cầu có chủ đích, và xác nhận được c
 
 Như vậy, quét tự động theo chữ ký chỉ phát hiện lỗi chèn mã và lỗi cấu hình. Lỗi phân quyền và lỗi luồng xác thực, vốn là
 trọng tâm của OWASP API Top 10, cần yêu cầu có chủ đích mà phân tích tĩnh giúp xác định. Thực nghiệm này chỉ dùng một ứng
-dụng có chủ đích với ZAP ở cấu hình mặc định. Burp Suite và Frida trong ma trận Chương 2 vẫn chưa được chạy. Dữ liệu nằm ở
+dụng có chủ đích với ZAP ở cấu hình mặc định. Burp Suite và Frida trong ma trận ở Phụ lục E vẫn chưa được chạy. Dữ liệu nằm ở
 `03_benchmark/ket-qua-test/dynamic_ib/`.
 
 ## 3.8. Thảo luận và hạn chế
@@ -663,7 +663,7 @@ cụ chỉ có ý nghĩa khi dùng cùng một quy ước gán nhãn được c�
 yêu cầu tới máy chủ của bên thứ ba. Hai phát hiện mức nghiêm trọng cao được ẩn danh trong báo cáo cho tới khi nhà phát
 triển được thông báo theo quy trình công bố có trách nhiệm.
 
-## 3.9. Kết luận chương
+## 3.9. Kết luận chương 3
 
 Chương 3 đã xây dựng và đánh giá công cụ `apiscan`. Về mặt công cụ, `apiscan` cho đầu ra dùng được bằng một lệnh: tự giải
 nén, tự suy phạm vi mã, áp dụng 20 luật với bảy kỹ thuật giảm báo nhầm theo ngữ cảnh, chấm độ tin cậy cho từng cảnh báo

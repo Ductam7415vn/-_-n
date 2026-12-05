@@ -3,8 +3,11 @@
 """
 Ghép luận văn hoàn chỉnh từ các phần đã viết:
   bìa + phần đầu + Chương 1   ← Báo cáo đợt 1.docx
-  Chương 2 + Phụ lục A–D      ← Báo cáo đợt 2.docx (trích dẫn được đánh số lại theo danh mục hợp nhất)
+  Chương 2                    ← Chuong2_dac_ta.md (qua xuat_docx.py)
   Chương 3                    ← Chuong3.md (qua xuat_docx.py)
+  Phụ lục A–D                 ← Báo cáo đợt 2.docx
+  Phụ lục E                   ← Chương 2 của Báo cáo đợt 2.docx, rút gọn và đánh số lại E.x
+                                (trích dẫn được đánh số lại theo danh mục hợp nhất)
   Kết luận và hướng phát triển ← KetLuan.md (qua xuat_docx.py)
   Tài liệu tham khảo hợp nhất ← danh mục của Báo cáo đợt 1 + REFS_MOI
 
@@ -110,24 +113,72 @@ LOI_NOI_DAU = [
     "Chương 1 trình bày tổng quan về bảo mật API của ứng dụng Android: kiến trúc giao tiếp, cơ chế bảo vệ tầng vận "
     "chuyển, bề mặt tấn công, hai bộ tiêu chuẩn OWASP, ba phương pháp kiểm tra bảo mật và tổng quan các công cụ tự "
     "động, qua đó xác định khoảng trống nghiên cứu.",
-    "Chương 2 phân tích chi tiết ranh giới năng lực của từng công cụ, ứng dụng đích InsecureBankv2 cùng danh sách lỗ "
-    "hổng đã biết, môi trường thực nghiệm trên máy Apple Silicon và khung đánh giá gồm ma trận kiểm thử, quy ước gán "
-    "nhãn và tiêu chí đo.",
-    "Chương 3 trình bày thiết kế và cài đặt công cụ apiscan, các kỹ thuật giảm báo nhầm theo ngữ cảnh, điểm tin cậy "
+    "Chương 2 phân tích yêu cầu, mô hình hoá use case, đặc tả hình thức phần lõi phân tích (cảnh báo, phạm vi mã, luật "
+    "phát hiện, hàm độ tin cậy, cơ chế bỏ qua cảnh báo) và thiết kế hệ thống của công cụ apiscan bằng UML.",
+    "Chương 3 trình bày cài đặt công cụ apiscan, các kỹ thuật giảm báo nhầm theo ngữ cảnh, điểm tin cậy "
     "theo từng cảnh báo; đánh giá công cụ trên InsecureBankv2 và 19 ứng dụng mã nguồn mở theo giao thức holdout nhiều "
-    "đợt, đối chứng với MobSF và thảo luận các hạn chế.",
+    "đợt, đối chứng với MobSF và thảo luận các hạn chế. Phụ lục E mô tả chi tiết các công cụ được khảo sát, ứng dụng "
+    "đích InsecureBankv2, môi trường thực nghiệm và khung đánh giá.",
     "Mọi thực nghiệm trong đồ án chỉ dùng ứng dụng có lỗ hổng có chủ đích và ứng dụng mã nguồn mở, chỉ phân tích tĩnh "
     "tệp APK, không gửi yêu cầu tới máy chủ của bên thứ ba. Mọi con số đều từ lần chạy thật và có tệp minh chứng đi kèm "
     "mã nguồn của công cụ. Do thời gian thực hiện có hạn và lĩnh vực an toàn ứng dụng di động thay đổi rất nhanh, đồ án "
     "chắc chắn còn nhiều thiếu sót. Em rất mong nhận được sự góp ý của các thầy cô để đồ án được hoàn thiện hơn.",
 ]
 
-PIPELINE_CU = ("Đối với ba công cụ có giao diện lập trình là MobSF và OWASP ZAP, cùng với công cụ điều phối chung, toàn "
-               "bộ quá trình tải tệp, kích hoạt quét, thu kết quả và chuẩn hoá được tự động hoá bằng một kịch bản Python.")
-PIPELINE_MOI = ("Đối với ba công cụ có giao diện lập trình là MobSF và OWASP ZAP, cùng với công cụ điều phối chung, toàn "
-                "bộ quá trình tải tệp, kích hoạt quét, thu kết quả và chuẩn hoá được thiết kế để tự động hoá bằng một kịch "
-                "bản Python; trong thực nghiệm ở Chương 3, phần đã được cài đặt và sử dụng là bộ chạy phân tích tĩnh của "
-                "MobSF (mobsf_batch.py).")
+HINH_CH2_MAP = {6: None, 7: 6, 8: None, 9: None, 10: None}
+BANG_CH2_MAP = {14: None, 15: 14, 16: None, 17: None, 18: 15}
+
+CH2_MO_DAU_CU = "Nội dung chương gồm năm phần"
+CH2_MO_DAU_MOI = (
+    "Nội dung chương gồm năm phần. Mục 2.1 phân tích cơ chế hoạt động, cách vận hành và ranh giới năng lực của bảy công "
+    "cụ đã lựa chọn ở Chương 1, kết thúc bằng một sơ đồ quyết định ánh xạ từ đặc trưng của lỗ hổng sang công cụ phù hợp. "
+    "Mục 2.2 phân tích ứng dụng đích InsecureBankv2: luồng nghiệp vụ, mô hình mối đe doạ và tập lỗ hổng đã biết đóng vai "
+    "trò đáp án chuẩn. Mục 2.3 mô tả môi trường thực nghiệm và cách triển khai từng công cụ. Mục 2.4 tóm tắt mười hai "
+    "kịch bản kiểm thử, mỗi kịch bản tương ứng với một lỗ hổng trong đáp án. Mục 2.5 trình bày ma trận kiểm thử, quy ước "
+    "gán nhãn kết quả và các mối đe doạ tới tính hợp lệ của phép đo.")
+
+CH2_KICH_BAN = [
+    "Ma trận kiểm thử ở mục 2.5 xác định công cụ nào được dùng cho lỗ hổng nào; để thực nghiệm tái lập được, mỗi lỗ hổng "
+    "còn được gắn với một kịch bản kiểm thử, đánh mã từ TC-01 đến TC-12 theo đúng thứ tự các lỗ hổng V01 đến V12. Mỗi kịch "
+    "bản được mô tả theo một khuôn cố định gồm sáu phần: công cụ sử dụng, mục tiêu, tiền điều kiện, các bước thực hiện, "
+    "kết quả kỳ vọng và quy tắc gán nhãn. Quy tắc gán nhãn được viết ngay từ khâu thiết kế, xác định trước kết quả nào "
+    "được tính là phát hiện đúng, báo động giả hay bỏ sót, nhờ đó việc chấm điểm không còn chỗ cho suy diễn chủ quan.",
+    "Theo công cụ làm chính, mười hai kịch bản chia thành ba nhóm. Nhóm phân tích tĩnh gồm TC-01, TC-05, TC-06 và TC-11, "
+    "dùng phần phân tích tĩnh của MobSF rồi kiểm chứng trên mã dịch ngược bằng JADX hoặc tệp Manifest giải mã bằng "
+    "apktool để tìm khoá và thông tin xác thực nhúng, thuật toán mật mã yếu, thành phần exported không bảo vệ và cờ cho "
+    "phép sao lưu. Nhóm uỷ nhiệm gồm TC-02, TC-03, TC-07, TC-08, TC-09 và TC-12, dùng Burp Suite hoặc OWASP ZAP để "
+    "quan sát và sửa đổi yêu cầu gửi tới máy chủ, với Frida và objection hỗ trợ vô hiệu hoá ghim chứng chỉ khi cần. Nhóm "
+    "can thiệp thời gian chạy gồm TC-04 và TC-10, dùng objection và Frida để kiểm tra dữ liệu lưu trên thiết bị và nhật "
+    "ký hệ thống, với phần phân tích động của MobSF làm đối chứng.",
+    "Mọi kịch bản động đều bắt đầu bằng một đường cơ sở: thực hiện một thao tác hợp lệ và ghi lại yêu cầu cùng phản hồi "
+    "tương ứng; lỗ hổng chỉ được xác nhận khi máy chủ phản hồi yêu cầu đã sửa đổi khác với đường cơ sở. Chẳng hạn, ở "
+    "TC-08 (phân quyền mức đối tượng), người kiểm thử đăng nhập bằng tài khoản A và thực hiện một giao dịch hợp lệ, sau "
+    "đó giữ nguyên phiên của A nhưng sửa tham số tài khoản nguồn thành tài khoản B. Nếu máy chủ vẫn trả về thành công, "
+    "lỗ hổng được xác nhận; nếu máy chủ từ chối, kết quả được gán nhãn âm tính thật — ứng dụng an toàn ở điểm này — chứ "
+    "không phải bỏ sót của công cụ. Sự phân biệt giữa âm tính thật và bỏ sót chỉ được bảo đảm khi kịch bản có đường cơ "
+    "sở rõ ràng.",
+]
+
+CH2_25_MO_DAU_CU = "Mục này trình bày bốn thành phần của khung đánh giá"
+CH2_25_MO_DAU_MOI = (
+    "Mục này trình bày ba thành phần của khung đánh giá: ma trận kiểm thử xác định công cụ nào được dùng để kiểm tra lỗ "
+    "hổng nào, quy ước gán nhãn kết quả, và các mối đe doạ tới tính hợp lệ của phép đo. Nguyên tắc xuyên suốt là toàn bộ "
+    "khung được cố định trước khi chạy công cụ đầu tiên, nhằm tránh việc điều chỉnh tiêu chí cho phù hợp với kết quả đã "
+    "quan sát được.")
+
+CH2_KL_MOI_TRUONG_CU = "Về môi trường, chương đã mô tả"
+CH2_KL_MOI_TRUONG = "Về môi trường, chương đã mô tả cấu hình thực nghiệm và trình tự triển khai mười bước kèm cách xác nhận."
+CH2_KL_THIET_KE_CU = "Về thiết kế đánh giá, chương đã trình bày"
+CH2_KL_THIET_KE_MOI = (
+    "Về thiết kế đánh giá, chương đã tóm tắt mười hai kịch bản kiểm thử tương ứng mười hai lỗ hổng, xây dựng ma trận kiểm "
+    "thử gồm ba mươi tư trường hợp, quy ước gán nhãn kết quả cùng ba điều kiện bổ sung, và phân tích các mối đe doạ tới "
+    "tính hợp lệ của phép đo. Điểm cần nhấn mạnh là khung đo được cố định trước khi chạy công cụ đầu tiên, và quyết định "
+    "lấy mẫu số của tỷ lệ phát hiện theo kỳ vọng trong ma trận thay vì theo tổng số lỗ hổng là một khác biệt về phương "
+    "pháp so với các nghiên cứu đã khảo sát ở Chương 1.")
+
+DE_DOA_SACH_CU = "(mục 2.3.5)"
+DE_DOA_SACH_MOI = ("Trước mỗi lượt: cài lại ứng dụng từ tệp APK gốc, nạp lại cơ sở dữ liệu mẫu của máy chủ, xoá phiên "
+                   "uỷ nhiệm và nhật ký máy ảo")
 
 KET_LUAN_CH2_CU = "Với thiết kế đã hoàn tất và được mô tả đủ chi tiết để tái lập, Chương 3 sẽ tiến hành thực nghiệm"
 KET_LUAN_CH2_MOI = (
@@ -209,6 +260,24 @@ def is_ref_entry(t, _):
     return re.match(r"\[\d+\]\.", t) is not None
 
 
+def doi_so_hinh_1_2_va_1_3(doc):
+    """Trong báo cáo đợt 1, hình tấn công xen giữa (mục 1.1.2) đứng trước hình bề mặt tấn công (mục 1.1.3) nhưng mang
+    số 1.3; đổi số hai hình theo thứ tự xuất hiện và đổi chỗ hai dòng tương ứng trong danh mục hình."""
+    swap = {"Hình 1.2": "Hình 1.3", "Hình 1.3": "Hình 1.2"}
+    for t in doc.element.body.iter(qn("w:t")):
+        if t.text and "Hình 1." in t.text:
+            t.text = re.sub(r"Hình 1\.[23]\b", lambda m: swap[m.group(0)], t.text)
+    els = body_elements(doc)
+    rows = [el for el in els[:80] if re.match(r"Hình 1\.[23]\. ", text_of(el).strip())]
+    if len(rows) != 2:
+        raise LookupError("không thấy đủ hai dòng Hình 1.2 và 1.3 trong danh mục hình")
+    if text_of(rows[0]).strip().startswith("Hình 1.3."):
+        rows[1].addnext(rows[0])
+    caps = [text_of(el).strip()[:9] for el in els[80:] if re.match(r"Hình 1\.[23]\. ", text_of(el).strip())]
+    if caps != ["Hình 1.2.", "Hình 1.3."]:
+        raise LookupError(f"thứ tự chú thích Hình 1.2/1.3 trong thân bài chưa đúng: {caps}")
+
+
 def build_front_and_ch1(path):
     doc = Document(path)
     els = body_elements(doc)
@@ -236,16 +305,23 @@ def build_front_and_ch1(path):
         set_text(tcs[1].find(qn("w:p")), rows[k])
         table._tbl.append(tr)
 
+    doi_so_hinh_1_2_va_1_3(doc)
+
     front = []
     for para in d2.paragraphs:
         if para.text.strip() == "LỜI CẢM ƠN":
             break
         front.append(para.text.strip())
-    hinh_ch2 = [t for t in front if re.match(r"Hình 2\.\d+\.", t)]
-    bang_ch2 = [t for t in front if re.match(r"Bảng 2\.\d+\.", t)]
+    hinh_e = [renumber_ch2(t) for t in front if re.match(r"Hình 2\.\d+\.", t)]
+    bang_e = [renumber_ch2(t) for t in front if re.match(r"Bảng 2\.\d+\.", t)]
+    hinh_e = [doi_so_phu_luc_e(t) for t in hinh_e if t]
+    bang_e = [doi_so_phu_luc_e(t) for t in bang_e if t]
+    ch2_md = open(os.path.join(HERE, "Chuong2_dac_ta.md"), encoding="utf-8").read()
+    hinh_ch2 = re.findall(r"^\*(Hình 2\.\d+\..*)\*$", ch2_md, re.M)
+    bang_ch2 = re.findall(r"^\*(Bảng 2\.\d+\..*)\*$", ch2_md, re.M)
     ch3_md = open(os.path.join(HERE, "Chuong3.md"), encoding="utf-8").read()
     bang_ch3 = re.findall(r"^\*(Bảng 3\.\d+\..*)\*$", ch3_md, re.M)
-    for prefix, extra in (("Hình 1.", hinh_ch2 + HINH_CH3), ("Bảng 1.", bang_ch2 + bang_ch3)):
+    for prefix, extra in (("Hình 1.", hinh_ch2 + HINH_CH3 + hinh_e), ("Bảng 1.", bang_ch2 + bang_ch3 + bang_e)):
         els = body_elements(doc)
         last = max(i for i, el in enumerate(els[:80]) if text_of(el).strip().startswith(prefix))
         anchor = els[last]
@@ -301,16 +377,115 @@ def build_ch2(path):
     remove_range(doc, i, len(body_elements(doc)))
     page_break_before(body_elements(doc)[0])
     remap_citations(doc)
-    n = 0
-    for el in body_elements(doc):
-        full = text_of(el)
-        if PIPELINE_CU in full:
-            set_text(el, full.replace(PIPELINE_CU, PIPELINE_MOI))
-            n += 1
-    if n != 1:
-        raise LookupError("không tìm thấy câu mô tả pipeline ở mục 2.5.4")
+    rut_gon_ch2(doc)
     i = find(doc, lambda t, el: t.startswith(KET_LUAN_CH2_CU))
     set_text(body_elements(doc)[i], KET_LUAN_CH2_MOI)
+    return doc
+
+
+def renumber_ch2(text):
+    """Đổi số Hình/Bảng 2.x sau khi rút gọn chương 2; trả về None nếu hình/bảng đó đã bị bỏ."""
+    removed = []
+
+    def sub(m):
+        mapping = HINH_CH2_MAP if m.group(1) == "Hình" else BANG_CH2_MAP
+        n = int(m.group(2))
+        if n not in mapping:
+            return m.group(0)
+        if mapping[n] is None:
+            removed.append(m.group(0))
+            return m.group(0)
+        return f"{m.group(1)} 2.{mapping[n]}"
+
+    out = re.sub(r"(Hình|Bảng) 2\.(\d+)", sub, text)
+    return None if removed and re.match(r"(Hình|Bảng) 2\.\d+\.", text) else out
+
+
+def replace_starting(doc, prefix, text):
+    i = find(doc, lambda t, el: t.startswith(prefix))
+    set_text(body_elements(doc)[i], text)
+
+
+def rut_gon_ch2(doc):
+    """Chương 2 viết cho hướng benchmark bảy công cụ ban đầu; giữ phần Chương 3 còn dùng (công cụ, ứng dụng đích, môi
+    trường, ma trận, gán nhãn, mối đe doạ) và bỏ chi tiết của phần benchmark chưa thực hiện để luận văn về 75–85 trang."""
+    i = find(doc, heading_pred("2.3.5."))
+    remove_range(doc, i, find(doc, heading_pred("2.4."), i))
+    i = find(doc, heading_pred("2.4."))
+    j = find(doc, heading_pred("2.5."), i)
+    replace_paragraphs(doc, i + 1, j, CH2_KICH_BAN)
+    i = find(doc, heading_pred("2.5.3."))
+    remove_range(doc, i, find(doc, heading_pred("2.5.6."), i))
+    i = find(doc, heading_pred("2.5.6."))
+    set_text(body_elements(doc)[i], text_of(body_elements(doc)[i]).replace("2.5.6.", "2.5.3."))
+
+    replace_starting(doc, CH2_MO_DAU_CU, CH2_MO_DAU_MOI)
+    replace_starting(doc, CH2_25_MO_DAU_CU, CH2_25_MO_DAU_MOI)
+    i = find(doc, lambda t, el: CH2_KL_MOI_TRUONG_CU in t)
+    full = text_of(body_elements(doc)[i])
+    set_text(body_elements(doc)[i], full[:full.index(CH2_KL_MOI_TRUONG_CU)] + CH2_KL_MOI_TRUONG)
+    replace_starting(doc, CH2_KL_THIET_KE_CU, CH2_KL_THIET_KE_MOI)
+    for el in body_elements(doc):
+        full = text_of(el)
+        if ", trình bày ở mục 2.5." in full:
+            set_text(el, full.replace(", trình bày ở mục 2.5.", "."))
+
+    i = find(doc, lambda t, el: t.startswith("Bảng 2.18."))
+    tbl = body_elements(doc)[i + 1]
+    for tr in list(tbl.iter(qn("w:tr"))):
+        if "Likert" in text_of(tr):
+            tr.getparent().remove(tr)
+            continue
+        for p in tr.iter(qn("w:p")):
+            if DE_DOA_SACH_CU in text_of(p):
+                set_text(p, DE_DOA_SACH_MOI)
+
+    for t in doc.element.body.iter(qn("w:t")):
+        if t.text and re.search(r"(Hình|Bảng) 2\.\d", t.text):
+            t.text = renumber_ch2(t.text) or t.text
+    stale = [text_of(el) for el in body_elements(doc)
+             if re.search(r"(Hình 2\.(8|9|10)\b|Bảng 2\.1[678]\b|2\.3\.[56]\b|2\.5\.[456]\b|TC-01\.)", text_of(el))]
+    if stale:
+        raise LookupError("còn tham chiếu tới phần đã bỏ ở chương 2: " + " | ".join(s[:80] for s in stale))
+
+
+PHU_LUC_E_TIEU_DE = "Phụ lục E. Công cụ, ứng dụng đích và môi trường thực nghiệm"
+PHU_LUC_E_MO_DAU = (
+    "Phụ lục này trình bày phần khảo sát và chuẩn bị thực nghiệm làm cơ sở cho Chương 3. Mục E.1 phân tích cơ chế hoạt "
+    "động và ranh giới năng lực của bảy công cụ đã giới thiệu ở Chương 1, kết thúc bằng sơ đồ quyết định ánh xạ từ đặc "
+    "trưng của lỗ hổng sang công cụ phù hợp. Mục E.2 phân tích ứng dụng đích InsecureBankv2: luồng nghiệp vụ, mô hình mối "
+    "đe doạ và tập lỗ hổng đã biết đóng vai trò đáp án chuẩn. Mục E.3 mô tả môi trường thực nghiệm và cách triển khai "
+    "từng công cụ. Mục E.4 tóm tắt mười hai kịch bản kiểm thử. Mục E.5 trình bày ma trận kiểm thử, quy ước gán nhãn kết "
+    "quả và các mối đe doạ tới tính hợp lệ của phép đo.")
+HEADING_HA_CAP = {"Heading1": "Heading2", "Heading2": "Heading3", "Heading3": "Heading4"}
+
+
+def doi_so_phu_luc_e(text):
+    text = re.sub(r"\b(Hình|Bảng|[Mm]ục) 2\.(\d)", r"\1 E.\2", text)
+    text = re.sub(r"^2\.(\d)", r"E.\1", text)
+    return text.replace("Chương này", "Phụ lục này").replace("chương này", "phụ lục này")
+
+
+def build_phu_luc_e(path):
+    """Chương 2 của Báo cáo đợt 2 (hướng benchmark) trở thành Phụ lục E: hạ một cấp tiêu đề, đánh số 2.x → E.x, bỏ mục
+    kết luận chương để luận văn giữ đúng ba chương, chương 2 dành cho đặc tả công cụ."""
+    doc = build_ch2(path)
+    els = body_elements(doc)
+    set_text(els[0], PHU_LUC_E_TIEU_DE)
+    i = find(doc, heading_pred("2.6."))
+    remove_range(doc, i, len(body_elements(doc)))
+    replace_starting(doc, CH2_MO_DAU_MOI[:40], PHU_LUC_E_MO_DAU)
+    for p in doc.element.body.iter(qn("w:p")):
+        st = p.find(qn("w:pPr") + "/" + qn("w:pStyle"))
+        if st is not None and st.get(qn("w:val")) in HEADING_HA_CAP:
+            st.set(qn("w:val"), HEADING_HA_CAP[st.get(qn("w:val"))])
+    for t in doc.element.body.iter(qn("w:t")):
+        if t.text:
+            t.text = doi_so_phu_luc_e(t.text)
+    stale = [text_of(el) for el in body_elements(doc)
+             if re.search(r"(Hình|Bảng|[Mm]ục) 2\.\d|^2\.\d", text_of(el))]
+    if stale:
+        raise LookupError("Phụ lục E còn số cũ: " + " | ".join(s[:80] for s in stale))
     return doc
 
 
@@ -321,6 +496,9 @@ def build_appendix(path):
     i = find(doc, lambda t, el: t == "Tài liệu tham khảo")
     remove_range(doc, i, len(body_elements(doc)))
     page_break_before(body_elements(doc)[0])
+    for t in doc.element.body.iter(qn("w:t")):
+        if t.text and re.search(r"(Hình|Bảng|[Mm]ục) 2\.\d", t.text):
+            t.text = doi_so_phu_luc_e(renumber_ch2(t.text) or t.text)
     return doc
 
 
@@ -383,6 +561,92 @@ def to_a4(doc):
                 tcw.set(qn("w:w"), str(int(int(tcw.get(qn("w:w"))) * ratio)))
 
 
+TIEU_DE_PHAN_DAU = ("MỤC LỤC", "DANH MỤC KÍ HIỆU VÀ VIẾT TẮT", "DANH MỤC HÌNH VẼ", "DANH MỤC BẢNG", "LỜI CẢM ƠN",
+                    "LỜI NÓI ĐẦU")
+
+
+def is_page_break_only(el):
+    return (el.tag == qn("w:p") and not text_of(el).strip()
+            and any(br.get(qn("w:type")) == "page" for br in el.iter(qn("w:br"))))
+
+
+def phan_trang_theo_mau(doc):
+    """Bìa không đánh số, phần đầu đánh i, ii, …, từ Chương 1 đánh lại 1, 2, … như mẫu đồ án của Học viện; tiêu đề phần
+    đầu có outline level để vào mục lục. Đoạn chỉ chứa ngắt trang được thay bằng pageBreakBefore để mục lục dài đúng bội
+    số trang không đẩy ra một trang trắng."""
+    els = body_elements(doc)
+    muc_luc = next(i for i, el in enumerate(els) if text_of(el).strip() == "MỤC LỤC")
+    ch1 = next(i for i, el in enumerate(els) if text_of(el).strip().startswith("Chương 1. "))
+    for i in range(muc_luc, ch1):
+        if text_of(els[i]).strip() in TIEU_DE_PHAN_DAU:
+            ppr = els[i].find(qn("w:pPr"))
+            lvl = OxmlElement("w:outlineLvl")
+            lvl.set(qn("w:val"), "0")
+            ppr.append(lvl)
+
+    body_sect = doc.element.body.find(qn("w:sectPr"))
+
+    def section_break(el, roman):
+        prev = el.getprevious()
+        el.getparent().remove(el)
+        ppr = prev.find(qn("w:pPr"))
+        if ppr is None:
+            ppr = OxmlElement("w:pPr")
+            prev.insert(0, ppr)
+        sect = copy.deepcopy(body_sect)
+        for ref in sect.findall(qn("w:footerReference")):
+            if not roman:
+                sect.remove(ref)
+        if roman:
+            pg = OxmlElement("w:pgNumType")
+            pg.set(qn("w:fmt"), "lowerRoman")
+            pg.set(qn("w:start"), "1")
+            sect.find(qn("w:pgMar")).addnext(pg)
+        ppr.append(sect)
+
+    if not (is_page_break_only(els[muc_luc - 1]) and is_page_break_only(els[ch1 - 1])):
+        raise LookupError("không thấy ngắt trang trước MỤC LỤC hoặc trước Chương 1")
+    section_break(els[muc_luc - 1], roman=False)
+    section_break(els[ch1 - 1], roman=True)
+    pg = OxmlElement("w:pgNumType")
+    pg.set(qn("w:start"), "1")
+    body_sect.find(qn("w:pgMar")).addnext(pg)
+
+    for i in range(muc_luc, ch1 - 1):
+        el = els[i]
+        if is_page_break_only(el) and els[i + 1].tag == qn("w:p"):
+            page_break_before(els[i + 1])
+            el.getparent().remove(el)
+
+
+def tieu_de_chuong_theo_mau(doc):
+    """Mẫu ghi tiêu đề chương là "Chương N. TÊN IN HOA" (mục lục giữ nguyên dạng này, thân bài hiển thị in hoa toàn bộ);
+    chương 1–2 lấy từ báo cáo đợt viết thường, chương 3 từ Markdown viết hoa toàn bộ."""
+    for el in body_elements(doc):
+        m = re.match(r"(?i)chương (\d)\. (.+)", text_of(el).strip())
+        if not m or el.find(qn("w:pPr")) is None or el.find(qn("w:pPr")).find(qn("w:pStyle")) is None:
+            continue
+        set_text(el, f"Chương {m.group(1)}. {m.group(2).upper()}")
+        r = el.find(qn("w:r"))
+        rpr = r.find(qn("w:rPr"))
+        if rpr is None:
+            rpr = OxmlElement("w:rPr")
+            r.insert(0, rpr)
+        if rpr.find(qn("w:caps")) is None:
+            caps = OxmlElement("w:caps")
+            anchor = next((c for c in rpr if c.tag in (qn("w:smallCaps"), qn("w:strike"), qn("w:dstrike"),
+                                                       qn("w:outline"), qn("w:shadow"), qn("w:emboss"),
+                                                       qn("w:imprint"), qn("w:noProof"), qn("w:snapToGrid"),
+                                                       qn("w:vanish"), qn("w:webHidden"), qn("w:color"),
+                                                       qn("w:spacing"), qn("w:w"), qn("w:kern"), qn("w:position"),
+                                                       qn("w:sz"), qn("w:szCs"), qn("w:highlight"), qn("w:u"),
+                                                       qn("w:effect"), qn("w:vertAlign"), qn("w:lang"))), None)
+            if anchor is None:
+                rpr.append(caps)
+            else:
+                anchor.addprevious(caps)
+
+
 def ask_update_fields(doc):
     settings = doc.settings.element
     el = settings.find(qn("w:updateFields"))
@@ -399,12 +663,15 @@ def main():
         master = build_front_and_ch1(d1)
         fix_styles(master)
         composer = Composer(master)
-        composer.append(build_ch2(d2))
+        composer.append(from_markdown(os.path.join(HERE, "Chuong2_dac_ta.md"), tmp))
         composer.append(from_markdown(os.path.join(HERE, "Chuong3.md"), tmp))
         composer.append(from_markdown(os.path.join(HERE, "KetLuan.md"), tmp))
         composer.append(build_refs(d1))
         composer.append(build_appendix(d2))
+        composer.append(build_phu_luc_e(d2))
         to_a4(composer.doc)
+        phan_trang_theo_mau(composer.doc)
+        tieu_de_chuong_theo_mau(composer.doc)
         ask_update_fields(composer.doc)
         composer.save(OUT)
     sua_ooxml.normalize(OUT)

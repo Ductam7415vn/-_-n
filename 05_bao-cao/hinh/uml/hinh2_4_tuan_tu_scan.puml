@@ -1,0 +1,24 @@
+@startuml
+actor "Người dùng" as U
+participant "apiscan.py" as CLI
+participant "apktool / JADX" as X
+participant "apiscan_config" as CFG
+participant "static_scan" as SS
+U -> CLI : scan app.apk --config apiscan.yml
+CLI -> CLI : sha256(app.apk)
+alt chưa có thư mục làm việc
+  CLI -> X : giải nén, dịch ngược
+  X --> CLI : apktool_dir, jadx_dir
+end
+CLI -> CFG : load_config(apiscan.yml)
+CFG --> CLI : D, Σ, θ
+CLI -> SS : analyze(apktool_dir, jadx_dir, D, Σ, θ)
+SS -> SS : infer_app_packages()
+SS -> SS : scan_manifest(), scan_nsc(), scan_code()
+SS -> SS : assign_confidence()
+SS -> CFG : fingerprint(i), apply_suppressions(I, Σ)
+CFG --> SS : Kept, Supp, Unmatched
+SS --> CLI : kết quả phân tích
+CLI -> SS : write_reports()
+CLI --> U : tóm tắt + đường dẫn báo cáo
+@enduml

@@ -1,0 +1,22 @@
+@startuml
+component "apiscan.py\n(CLI)" as CLI
+component "APIScan.app\n(macOS, WebKit)" as MAC
+component "apiscan_ui.py\n(web cục bộ)" as UI
+component "static_scan.py" as SS
+component "apiscan_config.py" as CFG
+component "request_extract.py" as RX
+component "dynamic_scan.py" as DS
+node "apktool" as AT
+node "JADX" as JX
+node "OWASP ZAP" as ZAP
+MAC --> UI
+UI --> CLI
+CLI --> AT
+CLI --> JX
+CLI --> SS
+CLI --> CFG
+CLI --> DS
+SS --> CFG
+SS --> RX
+DS --> ZAP
+@enduml

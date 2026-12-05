@@ -12,10 +12,14 @@ các mục tiêu đặt ra trong đề cương, đồ án đạt được các k
 - ba phương pháp kiểm tra bảo mật;
 - bảy công cụ tự động tiêu biểu.
 
-Chương 2 phân tích chi tiết ranh giới năng lực của từng công cụ, xây dựng môi trường thực nghiệm trên máy Apple Silicon và
+Phụ lục E phân tích chi tiết ranh giới năng lực của từng công cụ, môi trường thực nghiệm trên máy Apple Silicon và
 bộ đáp án 12 lỗ hổng của InsecureBankv2. Khi đối chiếu đáp án với mã nguồn thật, đồ án phát hiện bốn mục mô tả sai,
 trong đó mục V05 vốn được mô tả là DES nhưng thực tế là AES/CBC với khoá cứng và IV tĩnh. Các mục này đã được hiệu chỉnh
 trước khi dùng đáp án để chấm công cụ.
+
+Chương 2 đặc tả công cụ trước khi cài đặt: mười bốn yêu cầu chức năng, tám yêu cầu phi chức năng, sáu use case, và đặc tả
+hình thức phần lõi phân tích — cảnh báo, phạm vi mã, luật dạng mẫu cú pháp kèm điều kiện ngữ cảnh, hàm độ tin cậy, cơ
+chế bỏ qua cảnh báo — cùng bốn tính chất mà thiết kế bảo đảm, mỗi tính chất được kiểm bằng ca kiểm thử hồi quy.
 
 **Thứ hai, về công cụ.** Công cụ `apiscan` đi từ một tệp APK tới báo cáo HTML/JSON chỉ bằng một lệnh. Công cụ có các đặc
 điểm sau:
@@ -89,7 +93,7 @@ Từ đó, đồ án đề xuất quy trình sử dụng công cụ trong kiểm
   cũng không phát hiện được lỗ hổng phía máy chủ (V08, V09, V12) hay lỗi "vắng mặt cơ chế" như thiếu certificate pinning
   (V03).
 - **Phần benchmark động chưa thực hiện.** Khi đồ án chuyển trọng tâm sang xây dựng công cụ, phần benchmark bảy công cụ
-  theo ma trận kiểm thử ở Chương 2 chỉ được thực hiện với nhóm công cụ tĩnh: JADX, apktool và phân tích tĩnh của MobSF.
+  theo ma trận kiểm thử ở Phụ lục E chỉ được thực hiện với nhóm công cụ tĩnh: JADX, apktool và phân tích tĩnh của MobSF.
   Các ca kiểm thử động với Burp Suite và Frida chưa được chạy. Phần ZAP đã chạy qua lệnh `dynamic` của `apiscan` trên
   backend InsecureBankv2 (mục 3.7), nhưng chỉ trên một ứng dụng có chủ đích với cấu hình mặc định.
 
@@ -104,7 +108,7 @@ Từ đó, đồ án đề xuất quy trình sử dụng công cụ trong kiểm
   vào package mặc định.
 - Mở rộng bộ trích yêu cầu HTTP sang mã đã bị R8 làm rối và URL ghép từ nhiều đoạn, và trích cả giá trị tham số khi có
   thể. Thực hiện
-  phần Burp Suite, Frida của ma trận Chương 2. Sau đó đưa kiểm thử động vào quy trình, chỉ áp dụng cho ứng dụng có sự cho
+  phần Burp Suite, Frida của ma trận ở Phụ lục E. Sau đó đưa kiểm thử động vào quy trình, chỉ áp dụng cho ứng dụng có sự cho
   phép của chủ sở hữu.
 - Mời thêm người gán nhãn độc lập để đo độ đồng thuận, và mở rộng tập holdout sang các miền ứng dụng chưa có (ngân hàng,
   thương mại điện tử) với ứng dụng được phép phân tích.

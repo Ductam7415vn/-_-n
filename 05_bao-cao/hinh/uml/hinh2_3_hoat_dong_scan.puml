@@ -1,0 +1,32 @@
+@startuml
+start
+:Nhận app.apk và tuỳ chọn;
+:Tính SHA-256;
+if (Đã có thư mục làm việc\nvà không --force-decompile?) then (có)
+else (không)
+  :Gọi apktool (Manifest, tài nguyên);
+  :Gọi JADX (mã Java);
+endif
+if (--config?) then (có)
+  :Đọc và kiểm tra YAML;
+endif
+if (--app-pkg?) then (có)
+  :Scope = app-pkg;
+else (không)
+  :Scope = suy từ Manifest (2.3.3);
+endif
+fork
+  :Luật Manifest + phân loại exported;
+fork again
+  :Luật NSC;
+fork again
+  :Luật mã nguồn trên J_S(a);
+  :Trích endpoint và yêu cầu mẫu;
+end fork
+:Chấm độ tin cậy conf(i);
+:Tính định danh k(i);
+:Tắt luật D, áp bỏ qua Σ;
+:Lọc theo ngưỡng θ;
+:Xuất report.html + report.json;
+stop
+@enduml

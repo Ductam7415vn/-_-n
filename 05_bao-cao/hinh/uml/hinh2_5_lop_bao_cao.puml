@@ -1,0 +1,52 @@
+@startuml
+class Report {
+  hidden : int
+  endpoints : string[]
+  disabled : int
+  unmatched_suppressions : int[]
+}
+class Meta {
+  app : string
+  apk_sha256 : string
+  scope : string[]
+  time : string
+  min_confidence : Conf [0..1]
+  disabled_rules : string[] [0..1]
+}
+class Issue {
+  rule_id : string
+  owasp : string
+  title : string
+  severity : Sev
+  location : string
+  evidence : string
+  note : string
+  confidence : Conf
+  fingerprint : string
+}
+class Suppressed {
+  reason : string
+}
+class SurfaceEntry {
+  component : string
+  type : string
+  exported : string
+  actions : string[]
+  reason : string
+  location : string
+}
+class Request {
+  method : string
+  path : string
+  params : string[]
+  body : string [0..1]
+  source : string
+  locations : string[]
+}
+Report *-- "1" Meta
+Report *-- "0..*" Issue : issues
+Report *-- "0..*" Suppressed : suppressed
+Suppressed --> "1" Issue
+Report *-- "0..*" SurfaceEntry : attack_surface
+Report *-- "0..*" Request : requests
+@enduml

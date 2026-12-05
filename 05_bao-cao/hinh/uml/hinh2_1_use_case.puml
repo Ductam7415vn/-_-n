@@ -1,0 +1,33 @@
+@startuml
+left to right direction
+actor "Người kiểm thử" as T
+actor "Lập trình viên" as D
+actor "CI" as C
+actor "apktool / JADX" as X <<system>>
+actor "OWASP ZAP" as Z <<system>>
+rectangle apiscan {
+  usecase "UC01 Quét một APK" as U1
+  usecase "UC02 Quét hàng loạt APK" as U2
+  usecase "UC03 Cấu hình luật và bỏ qua cảnh báo" as U3
+  usecase "UC04 Sinh baseline" as U4
+  usecase "UC05 Quét động có dẫn đường" as U5
+  usecase "UC06 Xem và phân loại báo cáo" as U6
+  usecase "Giải nén và dịch ngược" as I1
+  usecase "Kiểm tra quyền quét mục tiêu" as I2
+}
+T --> U1
+T --> U5
+T --> U6
+D --> U1
+D --> U3
+D --> U4
+C --> U1
+C --> U2
+U1 ..> I1 : <<include>>
+U2 ..> U1 : <<include>>
+U3 ..> U1 : <<extend>>
+U5 ..> I2 : <<include>>
+U5 ..> U1 : <<include>>
+I1 -- X
+U5 -- Z
+@enduml
