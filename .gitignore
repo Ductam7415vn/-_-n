@@ -12,3 +12,4 @@ firebase-debug.log
 04_code/dynamic/backend/AndroLabServer/
 04_code/build/
 *.egg-info/
+04_code/macos-app/build/

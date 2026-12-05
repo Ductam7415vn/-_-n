@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key><string>APIScan</string>
+	<key>CFBundleDisplayName</key><string>APIScan</string>
+	<key>CFBundleIdentifier</key><string>vn.datn.apiscan</string>
+	<key>CFBundleExecutable</key><string>APIScan</string>
+	<key>CFBundleIconFile</key><string>AppIcon</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>1.0.0</string>
+	<key>CFBundleVersion</key><string>1</string>
+	<key>CFBundleDevelopmentRegion</key><string>vi</string>
+	<key>LSMinimumSystemVersion</key><string>13.0</string>
+	<key>LSApplicationCategoryType</key><string>public.app-category.developer-tools</string>
+	<key>NSHighResolutionCapable</key><true/>
+	<key>NSHumanReadableCopyright</key><string>Đồ án tốt nghiệp · Nguyễn Đức Tâm</string>
+	<key>NSAppTransportSecurity</key>
+	<dict><key>NSAllowsLocalNetworking</key><true/></dict>
+	<key>NSRemovableVolumesUsageDescription</key><string>APIScan đọc tệp APK và lưu lịch sử quét trên ổ ngoài khi bạn chọn.</string>
+</dict>
+</plist>

@@ -115,6 +115,24 @@ Máy chủ chỉ lắng nghe ở 127.0.0.1 và từ chối Host khác (chặn DN
 ghi vào lịch sử. Cổng an toàn của quét động vẫn do `apiscan dynamic` kiểm tra như khi chạy dòng lệnh. Dữ liệu (lịch sử,
 tệp tải lên, cache giải nén) nằm ở `~/apiscan-ui/`; chỉ dùng thư viện chuẩn của Python.
 
+### Ứng dụng macOS
+
+```bash
+04_code/macos-app/build.sh                      # tạo ~/Applications/APIScan.app (cần Xcode Command Line Tools)
+04_code/macos-app/build.sh /đường/dẫn/APIScan.app
+```
+
+`APIScan.app` mở giao diện web trong cửa sổ riêng và tự khởi động máy chủ cục bộ ở cổng 8766. Khi build, các script
+trong `04_code/scripts/` được chép vào app, nên app chạy được trên máy khác chỉ với `python3`, apktool và JADX. Muốn app
+dùng thẳng mã trong repo (có thêm thư mục nhãn và APK mẫu của đồ án) hoặc lưu lịch sử ở chỗ khác:
+
+```bash
+defaults write vn.datn.apiscan projectDir "/đường/dẫn/tới/repo"
+defaults write vn.datn.apiscan dataDir "/đường/dẫn/lưu/lịch/sử"   # mặc định ~/apiscan-ui
+```
+
+Biến môi trường `APISCAN_HOME` và `APISCAN_DATA_DIR` có cùng tác dụng và được ưu tiên hơn.
+
 ### Dùng trong CI
 
 ```bash
