@@ -30,7 +30,7 @@ còn lại (giao diện dòng lệnh, giao diện web, quét động) được �
 
 | Mã | Yêu cầu | Lệnh tương ứng |
 |---|---|---|
-| FR-01 | Nhận một tệp APK, tự giải nén và dịch ngược, xuất báo cáo HTML và JSON | `apiscan scan` |
+| FR-01 | Nhận một tệp APK, tự giải nén và dịch ngược, xuất báo cáo HTML, JSON và SARIF 2.1.0 | `apiscan scan` |
 | FR-02 | Tự suy phạm vi mã của ứng dụng, loại mã thư viện bên thứ ba | `scan` (mặc định), `--app-pkg` để ghi đè |
 | FR-03 | Phát hiện dấu hiệu lỗ hổng trong Manifest, network security config và mã nguồn; gắn nhãn OWASP Mobile 2024 | `scan` |
 | FR-04 | Gán mức nghiêm trọng và độ tin cậy cho từng cảnh báo; lọc theo ngưỡng tin cậy | `--min-confidence` |
@@ -43,7 +43,8 @@ còn lại (giao diện dòng lệnh, giao diện web, quét động) được �
 | FR-11 | Phân loại từng cảnh báo (đúng / báo nhầm / chưa chắc / đã sửa) kèm ghi chú, xem mã nguồn tại vị trí cảnh báo | `apiscan ui` |
 | FR-12 | Từ kết quả phân loại, xuất tệp cấu hình bỏ qua các cảnh báo báo nhầm và tệp nhãn JSON; nhập tệp nhãn có sẵn | `apiscan ui` |
 | FR-13 | Thư viện báo cáo: liệt kê mọi báo cáo đã quét hoặc nhập, so sánh với lần quét trước của cùng ứng dụng, in báo cáo | `apiscan ui` |
-| FR-14 | Ứng dụng macOS mở giao diện web trong cửa sổ riêng, tự khởi động máy chủ cục bộ | `APIScan.app` |
+| FR-14 | Ứng dụng macOS mở giao diện web trong cửa sổ riêng, tự khởi động máy chủ cục bộ; mang theo bản script của công cụ nên không phụ thuộc vị trí repo | `APIScan.app` |
+| FR-15 | Trả mã thoát riêng khi còn cảnh báo hiển thị có độ tin cậy từ một ngưỡng trở lên, để CI chặn bản build | `--fail-on` của `scan`, `batch` |
 
 ### 2.1.3. Yêu cầu phi chức năng
 
@@ -56,7 +57,7 @@ còn lại (giao diện dòng lệnh, giao diện web, quét động) được �
 | NFR-03 | Ổn định định danh | Định danh cảnh báo không đổi khi mã xung quanh dịch dòng, để cấu hình bỏ qua vẫn khớp ở bản build sau (2.3.6) |
 | NFR-04 | Truy vết | Mỗi cảnh báo có vị trí `tệp:dòng` hoặc thành phần Manifest, kèm trích đoạn bằng chứng |
 | NFR-05 | Hiệu năng | Thời gian quét một APK phải đủ nhanh để chạy trong CI; số đo thực tế trình bày ở mục 3.4.7 |
-| NFR-06 | Khả chuyển | Chạy trên macOS/Linux với Python 3 và JDK; cài đặt bằng `pip install` |
+| NFR-06 | Khả chuyển | Chạy trên macOS/Linux với Python 3 và JDK; cài đặt bằng `pip install`; báo cáo SARIF đọc được bởi GitHub Code Scanning và các IDE |
 | NFR-07 | Khả dụng | Một lệnh duy nhất từ APK tới báo cáo; báo cáo HTML đọc được không cần công cụ khác |
 | NFR-08 | Nhất quán | Giao diện web chạy đúng lệnh `apiscan.py` dưới dạng tiến trình con, nên kết quả giống hệt dòng lệnh; cổng an toàn của quét động vẫn do `apiscan.py` kiểm tra |
 
@@ -83,8 +84,8 @@ còn lại (giao diện dòng lệnh, giao diện web, quét động) được �
 |---|---|
 | Tác nhân | Người kiểm thử, lập trình viên, CI |
 | Tiền điều kiện | Có tệp APK hợp lệ; apktool, JADX và Java đã cài |
-| Hậu điều kiện | Thư mục báo cáo chứa `report.html` và `report.json`; mỗi cảnh báo trong báo cáo thoả các ràng buộc ở 2.3.2 |
-| Luồng chính | 1. Người dùng chạy `apiscan scan app.apk`. 2. Hệ thống tính SHA-256 của APK. 3. Nếu chưa có thư mục làm việc tương ứng, gọi apktool và JADX. 4. Hệ thống suy phạm vi mã (2.3.3). 5. Chạy luật Manifest, NSC và mã nguồn (2.3.4). 6. Chấm độ tin cậy (2.3.5). 7. Áp cấu hình tắt luật và bỏ qua (2.3.6). 8. Lọc theo ngưỡng tin cậy. 9. Xuất báo cáo, in tóm tắt ra màn hình |
+| Hậu điều kiện | Thư mục báo cáo chứa `report.html`, `report.json` và `report.sarif`; mã thoát theo 2.3.7; mỗi cảnh báo trong báo cáo thoả các ràng buộc ở 2.3.2 |
+| Luồng chính | 1. Người dùng chạy `apiscan scan app.apk`. 2. Hệ thống tính SHA-256 của APK. 3. Nếu chưa có thư mục làm việc tương ứng, gọi apktool và JADX. 4. Hệ thống suy phạm vi mã (2.3.3). 5. Chạy luật Manifest, NSC và mã nguồn (2.3.4). 6. Chấm độ tin cậy (2.3.5). 7. Áp cấu hình tắt luật và bỏ qua (2.3.6). 8. Lọc theo ngưỡng tin cậy. 9. Xuất báo cáo, in tóm tắt ra màn hình. 10. Nếu có `--fail-on φ`, trả mã thoát theo hàm `exit` ở 2.3.7 |
 | Luồng rẽ nhánh | 3a. Đã có thư mục làm việc và không có `--force-decompile`: dùng lại. 4a. Người dùng truyền `--app-pkg`: dùng phạm vi đó, bỏ qua bước suy. 7a. Không có `--config`: không tắt luật, không bỏ qua |
 | Ngoại lệ | E1. Thiếu apktool/JADX: báo lỗi và dừng. E2. Tệp cấu hình sai cú pháp: báo lỗi vị trí và dừng, không quét. E3. Dịch ngược lỗi một phần: quét trên phần dịch được |
 
@@ -336,7 +337,20 @@ Các tính chất mà thiết kế bảo đảm:
   đổi `ctx_r` (mục 3.4.1), không thể suy ra từ precision.
 - **(P4) Tất định.** `analyze` là hàm của `(a, D, Σ, θ)` và phiên bản luật; không phụ thuộc thời điểm chạy hay mạng (NFR-02).
 
-Mỗi tính chất, cùng hai tính chất (P-ID) ở mục 2.3.6 và điều kiện `Allowed` ở mục 2.3.8, được kiểm bằng ca kiểm thử hồi
+**Mã thoát cho CI.** Với ngưỡng chặn `φ ∈ Conf ∪ {⊥}` (tham số `--fail-on`), lệnh `scan` kết thúc bình thường với
+
+```
+exit(a, D, Σ, θ, φ) = 3   nếu φ ≠ ⊥ ∧ ∃ i ∈ Shown : c(i) ≥ φ
+                    = 0   nếu ngược lại
+```
+
+Lệnh `batch` trên tập APK `B` trả 1 nếu có APK lỗi, ngược lại trả 3 nếu `∃ a ∈ B` có `exit(a, …) = 3`, còn lại trả 0;
+lỗi đầu vào luôn trả 2. Vì `exit` xét trên `Shown`, theo (P1) một cảnh báo đã bị bỏ qua (`Supp`) hay bị tắt (`Dis`)
+không bao giờ làm hỏng bản build, và theo (P2) nâng `φ` chỉ có thể làm `exit` từ 3 về 0. Báo cáo SARIF chứa mọi phần
+tử của `Shown ∪ π₁(Supp)`; phần tử của `Supp` mang thêm `suppressions` ghi lý do, dấu vân tay `k(i)` nằm ở
+`partialFingerprints`.
+
+Mỗi tính chất, cùng tính chất (P-ID) ở mục 2.3.6, điều kiện `Allowed` ở mục 2.3.8 và hàm `exit`, được kiểm bằng ca kiểm thử hồi
 quy trong `04_code/tests/` (Bảng 2.10). Ứng dụng mẫu của các ca P1, P2, P4 được dựng sao cho có đủ ba mức tin cậy, và
 một ca riêng khẳng định điều đó để phép kiểm không đúng một cách tầm thường.
 
@@ -350,6 +364,8 @@ một ca riêng khẳng định điều đó để phép kiểm không đúng m�
 | (P4) Tất định | `test_spec_properties.py::test_p4_deterministic` |
 | (P-ID) Định danh ổn định | `test_config_batch.py::test_stable_across_line_shift` |
 | `Allowed` của quét động | `test_dynamic.py` (`test_private_targets_allowed`, `test_public_target_needs_authorization`) |
+| Hàm `exit` | `test_ci_sarif.py::TestFailOn` (5 ca, gồm bỏ qua cảnh báo thì không chặn và mã 1 ưu tiên hơn mã 3) |
+| Báo cáo SARIF | `test_ci_sarif.py::TestSarif` (một kết quả cho mỗi phần tử của `Shown ∪ π₁(Supp)`, luật, mức, vị trí) |
 
 ### 2.3.8. Điều kiện được phép quét động
 
@@ -389,13 +405,13 @@ Recall(S, V) = |{ v ∈ V : ∃ i ∈ S, detects(i, v) }| / |V|
 
 | Mô-đun | Trách nhiệm | Phần đặc tả |
 |---|---|---|
-| `apiscan.py` | Điểm vào dòng lệnh (`scan`, `batch`, `baseline`, `dynamic`, `ui`); giải nén, cache theo SHA-256 | FR-01, FR-07, FR-08 |
-| `static_scan.py` | Suy phạm vi, luật Manifest/NSC/mã nguồn, độ tin cậy, xuất HTML/JSON | 2.3.2–2.3.5, 2.3.7 |
+| `apiscan.py` | Điểm vào dòng lệnh (`scan`, `batch`, `baseline`, `dynamic`, `ui`); giải nén, cache theo SHA-256; mã thoát `--fail-on` | FR-01, FR-07, FR-08, FR-15 |
+| `static_scan.py` | Suy phạm vi, luật Manifest/NSC/mã nguồn, độ tin cậy, xuất HTML/JSON/SARIF | 2.3.2–2.3.5, 2.3.7 |
 | `apiscan_config.py` | Đọc và kiểm tra YAML, định danh ổn định, bỏ qua cảnh báo, sinh baseline | 2.3.6 |
 | `request_extract.py` | Trích yêu cầu HTTP mẫu từ mã (HttpClient, Retrofit, OkHttp) | FR-05, FR-09 |
 | `dynamic_scan.py` | Kiểm tra điều kiện được phép, điều khiển ZAP, gộp kết quả | 2.3.8 |
 | `apiscan_ui.py`, `apiscan_app.html` | Máy chủ và giao diện web cục bộ (127.0.0.1): lần chạy, thư viện, phân loại, xem mã nguồn, xuất cấu hình/nhãn | FR-10 – FR-13, 2.3.6 |
-| `APIScan.app` (Swift, WebKit) | Ứng dụng macOS: khởi động `apiscan ui` và hiển thị trong cửa sổ riêng | FR-14 |
+| `APIScan.app` (Swift, WebKit) | Ứng dụng macOS: khởi động `apiscan ui` và hiển thị trong cửa sổ riêng; tìm script theo thứ tự biến môi trường, cấu hình `defaults`, bản đóng gói trong app | FR-14 |
 
 ![Hình 2.2. Sơ đồ thành phần của apiscan](hinh/hinh2_2_thanh_phan.png)
 
@@ -432,7 +448,7 @@ tử của `Supp(I, Σ)` ở 2.3.6.
 
 ## 2.5. Kết luận chương 2
 
-Chương 2 đã xác định mười bốn yêu cầu chức năng và tám yêu cầu phi chức năng của `apiscan`, mô hình hoá sáu use case và
+Chương 2 đã xác định mười lăm yêu cầu chức năng và tám yêu cầu phi chức năng của `apiscan`, mô hình hoá sáu use case và
 đặc tả chi tiết bốn use case chính. Phần lõi phân tích được đặc tả hình thức: cảnh báo là bộ bảy có ràng buộc, phạm vi
 mã là hàm của Manifest, mỗi luật mã nguồn là tích của mẫu cú pháp và điều kiện ngữ cảnh, độ tin cậy là hàm hai tầng,
 và cơ chế bỏ qua là phép phân hoạch theo mục khớp đầu tiên. Từ đặc tả rút ra bốn tính chất thiết kế bảo đảm, trong đó

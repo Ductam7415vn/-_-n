@@ -17,7 +17,7 @@ bộ đáp án 12 lỗ hổng của InsecureBankv2. Khi đối chiếu đáp án
 trong đó mục V05 vốn được mô tả là DES nhưng thực tế là AES/CBC với khoá cứng và IV tĩnh. Các mục này đã được hiệu chỉnh
 trước khi dùng đáp án để chấm công cụ.
 
-Chương 2 đặc tả công cụ trước khi cài đặt: mười bốn yêu cầu chức năng, tám yêu cầu phi chức năng, sáu use case, và đặc tả
+Chương 2 đặc tả công cụ trước khi cài đặt: mười lăm yêu cầu chức năng, tám yêu cầu phi chức năng, sáu use case, và đặc tả
 hình thức phần lõi phân tích — cảnh báo, phạm vi mã, luật dạng mẫu cú pháp kèm điều kiện ngữ cảnh, hàm độ tin cậy, cơ
 chế bỏ qua cảnh báo — cùng bốn tính chất mà thiết kế bảo đảm, mỗi tính chất được kiểm bằng ca kiểm thử hồi quy.
 

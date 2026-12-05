@@ -48,7 +48,7 @@ bản đồ endpoint và bề mặt tiếp nhận intent — rồi chấm điể
 Nguyên tắc thiết kế xuyên suốt là **chỉ đọc**: công cụ không cài đặt, không chạy ứng dụng và không gửi bất kỳ yêu cầu
 nào tới máy chủ của ứng dụng. Điều này cho phép áp dụng hợp pháp lên ứng dụng của bên thứ ba ở dạng phân tích tĩnh,
 phù hợp với ràng buộc đạo đức đã nêu ở Chương 1. Mã nguồn gồm `apiscan.py` (giao diện dòng lệnh) và `static_scan.py`
-(bộ luật và phân tích), kèm bộ kiểm thử hồi quy 68 ca trong `04_code/tests/`.
+(bộ luật và phân tích), kèm bộ kiểm thử hồi quy 76 ca trong `04_code/tests/`.
 
 ### 3.2.2. Bộ luật và ánh xạ OWASP
 
@@ -158,7 +158,10 @@ ví dụ cho vai trò của bộ đáp án như một ràng buộc khi thiết k
 
 Báo cáo HTML nhóm cảnh báo theo mục OWASP, mỗi dòng có mức nghiêm trọng, độ tin cậy, vị trí tệp:dòng, trích đoạn bằng
 chứng và ghi chú, kèm bảng bề mặt tiếp nhận intent và bản đồ endpoint (Hình 3.2). Tệp JSON chứa cùng nội dung ở dạng máy
-đọc được, kèm SHA-256 của APK và phạm vi mã đã quét. Tham số `--min-confidence` lọc báo cáo theo tầng tin cậy.
+đọc được, kèm SHA-256 của APK và phạm vi mã đã quét. Tham số `--min-confidence` lọc báo cáo theo tầng tin cậy. Tệp SARIF 2.1.0
+đưa cùng kết quả vào GitHub Code Scanning hay IDE, và tham số `--fail-on` trả mã thoát 3 khi còn cảnh báo vượt ngưỡng,
+để dùng công cụ làm một bước kiểm tra trong CI (hàm `exit`, mục 2.3.7). Trên InsecureBankv2, 24 cảnh báo cho 24 kết quả
+SARIF thuộc 13 luật, và `--fail-on high` chặn bản build vì còn 8 cảnh báo tin cậy high.
 
 Ngoài lệnh `scan`, công cụ có ba lệnh phục vụ sử dụng thực tế:
 
