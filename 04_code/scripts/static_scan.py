@@ -1057,7 +1057,61 @@ def analyze(apktool_dir: str, jadx_dir: str, app_pkgs: list[str] | None = None,
             "requests": request_extract.merge_requests(raw_requests)}
 
 
-def write_reports(result: dict, out_json: str, out_html: str) -> None:
+SARIF_LEVEL = {"high": "error", "medium": "warning", "low": "note", "info": "note"}
+SARIF_SECURITY_SEVERITY = {"high": "8.0", "medium": "5.0", "low": "3.0", "info": "1.0"}
+LOCATION_LINE = re.compile(r"^(.*?):(\d+)$")
+
+
+def _sarif_location(location: str) -> dict:
+    m = LOCATION_LINE.match(location)
+    path, line = (m.group(1), int(m.group(2))) if m else (location, 0)
+    phys = {"artifactLocation": {"uri": path.replace(os.sep, "/"), "uriBaseId": "SRCROOT"}}
+    if line > 0:
+        phys["region"] = {"startLine": line}
+    return {"physicalLocation": phys}
+
+
+def _sarif_result(issue: Issue, rule_index: dict, suppress_reason: str | None = None) -> dict:
+    res = {"ruleId": issue.rule_id, "ruleIndex": rule_index[issue.rule_id],
+           "level": SARIF_LEVEL.get(issue.severity, "warning"),
+           "message": {"text": f"{issue.title}: {issue.evidence}" if issue.evidence else issue.title},
+           "locations": [_sarif_location(issue.location)],
+           "partialFingerprints": {"apiscanFingerprint/v1": issue.fingerprint},
+           "properties": {"confidence": issue.confidence, "owasp": issue.owasp, "note": issue.note}}
+    if suppress_reason is not None:
+        res["suppressions"] = [{"kind": "external", "justification": suppress_reason}]
+    return res
+
+
+def to_sarif(result: dict) -> dict:
+    """Báo cáo SARIF 2.1.0 (đọc được bởi GitHub Code Scanning, IDE). Đường dẫn tương đối với mã dịch ngược của JADX
+    hoặc thư mục apktool (SRCROOT); cảnh báo bị bỏ qua theo cấu hình được giữ kèm "suppressions" thay vì bị xoá."""
+    suppressed = [(s["issue"], s["reason"]) for s in result.get("suppressed", [])]
+    issues = list(result["issues"]) + [i for i, _ in suppressed]
+    rules, rule_index = [], {}
+    for it in sorted(issues, key=lambda x: x.rule_id):
+        if it.rule_id in rule_index:
+            continue
+        rule_index[it.rule_id] = len(rules)
+        rules.append({"id": it.rule_id, "name": it.rule_id.replace("-", ""),
+                      "shortDescription": {"text": it.title},
+                      "help": {"text": f"OWASP Mobile Top 10 2024 {it.owasp} – {OWASP_TITLE.get(it.owasp, '')}"},
+                      "properties": {"tags": ["security", f"owasp-mobile-2024-{it.owasp.lower()}"],
+                                     "security-severity": SARIF_SECURITY_SEVERITY.get(it.severity, "5.0")}})
+    results = [_sarif_result(i, rule_index) for i in result["issues"]]
+    results += [_sarif_result(i, rule_index, reason) for i, reason in suppressed]
+    meta = result["meta"]
+    return {"$schema": "https://json.schemastore.org/sarif-2.1.0.json", "version": "2.1.0",
+            "runs": [{"tool": {"driver": {"name": "apiscan", "version": meta.get("tool_version", ""),
+                                          "rules": rules}},
+                      "originalUriBaseIds": {"SRCROOT": {"description": {
+                          "text": "Mã Java dịch ngược bằng JADX (sources/) hoặc thư mục giải nén apktool"}}},
+                      "properties": {"app": meta.get("app"), "apk_sha256": meta.get("apk_sha256"),
+                                     "scope": meta.get("scope"), "hidden": result.get("hidden", 0)},
+                      "results": results}]}
+
+
+def write_reports(result: dict, out_json: str, out_html: str, out_sarif: str | None = None) -> None:
     with open(out_json, "w", encoding="utf-8") as f:
         json.dump({"meta": result["meta"], "issues": [asdict(i) for i in result["issues"]],
                    "suppressed": [dict(asdict(s["issue"]), suppress_reason=s["reason"])
@@ -1068,6 +1122,9 @@ def write_reports(result: dict, out_json: str, out_html: str) -> None:
     with open(out_html, "w", encoding="utf-8") as f:
         f.write(to_html(result["issues"], result["endpoints"], result["meta"], result["attack_surface"],
                         result.get("suppressed"), result.get("requests")))
+    if out_sarif:
+        with open(out_sarif, "w", encoding="utf-8") as f:
+            json.dump(to_sarif(result), f, ensure_ascii=False, indent=2)
 
 
 def print_summary(result: dict) -> None:

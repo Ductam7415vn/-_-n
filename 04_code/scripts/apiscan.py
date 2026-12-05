@@ -8,6 +8,7 @@ Một lệnh từ APK tới báo cáo:
     python3 apiscan.py scan app.apk -o out/ --min-confidence medium
     python3 apiscan.py scan app.apk --app-pkg com.example.app --app-pkg com.example.lib
     python3 apiscan.py scan app.apk --config apiscan.yml  # tắt luật, bỏ qua cảnh báo đã xác nhận
+    python3 apiscan.py scan app.apk --fail-on high        # CI: mã thoát 3 nếu còn cảnh báo tin cậy high
     python3 apiscan.py batch apks/ -o out/                # nhiều APK → out/index.html tổng hợp
     python3 apiscan.py baseline out/app/report.json -o apiscan.yml
     python3 apiscan.py dynamic out/app/report.json --target http://127.0.0.1:8888 --zap-key <khoá>
@@ -15,7 +16,7 @@ Một lệnh từ APK tới báo cáo:
 
 Các bước: tính SHA-256 → giải nén bằng apktool + dịch ngược bằng JADX vào thư mục làm việc (dùng lại nếu
 đã có cho cùng SHA-256) → tự suy phạm vi mã của app từ Manifest → chạy bộ luật của static_scan → ghi
-report.json + report.html.
+report.json + report.html + report.sarif.
 
 Công cụ chỉ đọc tệp: không cài, không chạy ứng dụng, không gửi yêu cầu tới máy chủ của ứng dụng.
 Cần có `apktool` và `jadx` trong PATH.
@@ -40,6 +41,7 @@ import static_scan  # noqa: E402
 
 __version__ = "1.0.0"
 DONE_MARKER = ".apiscan-done"
+EXIT_FINDINGS = 3
 
 
 class ScanError(Exception):
@@ -100,7 +102,7 @@ def scan_apk(apk: str, a, cfg: dict, out: str | None) -> dict:
     started = time.perf_counter()
     result = static_scan.analyze(apktool_dir, jadx_dir, pkgs, a.min_confidence or cfg["min_confidence"] or "low",
                                  cfg["disable"], cfg["suppress"], a.export_rules)
-    result["meta"].update({"apk": os.path.basename(apk), "apk_sha256": digest,
+    result["meta"].update({"apk": os.path.basename(apk), "apk_sha256": digest, "tool_version": __version__,
                            "analysis_seconds": round(time.perf_counter() - started, 2)})
     if a.config:
         result["meta"]["config"] = os.path.abspath(a.config)
@@ -108,7 +110,8 @@ def scan_apk(apk: str, a, cfg: dict, out: str | None) -> dict:
     out = out or os.path.join("apiscan-report", result["meta"]["app"])
     os.makedirs(out, exist_ok=True)
     result["out_json"], result["out_html"] = os.path.join(out, "report.json"), os.path.join(out, "report.html")
-    static_scan.write_reports(result, result["out_json"], result["out_html"])
+    result["out_sarif"] = os.path.join(out, "report.sarif")
+    static_scan.write_reports(result, result["out_json"], result["out_html"], result["out_sarif"])
     return result
 
 
@@ -119,11 +122,22 @@ def load_cfg(a) -> dict:
         raise ScanError(f"cấu hình: {exc}") from exc
 
 
+def gated(issues, fail_on: str | None) -> list:
+    """Cảnh báo hiển thị có độ tin cậy từ fail_on trở lên — làm lệnh trả EXIT_FINDINGS (đặc tả mục 2.3.7)."""
+    if not fail_on:
+        return []
+    return [i for i in issues if static_scan.CONF_RANK[i.confidence] >= static_scan.CONF_RANK[fail_on]]
+
+
 def cmd_scan(a) -> int:
     result = scan_apk(a.apk, a, load_cfg(a), a.output)
     print()
     static_scan.print_summary(result)
-    print(f"\nBáo cáo: {result['out_html']}\nJSON:    {result['out_json']}")
+    print(f"\nBáo cáo: {result['out_html']}\nJSON:    {result['out_json']}\nSARIF:   {result['out_sarif']}")
+    hits = gated(result["issues"], getattr(a, "fail_on", None))
+    if hits:
+        print(f"\n--fail-on {a.fail_on}: còn {len(hits)} cảnh báo có độ tin cậy ≥ {a.fail_on} → mã thoát {EXIT_FINDINGS}")
+        return EXIT_FINDINGS
     return 0
 
 
@@ -167,7 +181,7 @@ def cmd_batch(a) -> int:
         raise ScanError("app_pkg trong cấu hình chỉ dùng được khi quét một APK — bỏ đi để mỗi app tự suy phạm vi")
     out = os.path.abspath(a.output)
     os.makedirs(out, exist_ok=True)
-    rows, used = [], set()
+    rows, used, gated_apps = [], set(), []
     for n, apk in enumerate(apks, 1):
         print(f"\n[{n}/{len(apks)}] {os.path.basename(apk)}")
         name = os.path.splitext(os.path.basename(apk))[0]
@@ -181,6 +195,8 @@ def cmd_batch(a) -> int:
             rows.append({"apk": os.path.basename(apk), "app": "?", "status": "error", "error": str(exc)})
             continue
         rows.append(summary_row(result, out))
+        if gated(result["issues"], getattr(a, "fail_on", None)):
+            gated_apps.append(rows[-1]["app"])
         print(f"  {rows[-1]['issues']} cảnh báo · {rows[-1]['endpoints']} endpoint · {rows[-1]['seconds']} s")
 
     meta = {"time": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"),
@@ -196,7 +212,13 @@ def cmd_batch(a) -> int:
         f.write(batch_html(rows, meta))
     failed = sum(r["status"] != "ok" for r in rows)
     print(f"\nĐã quét {len(rows) - failed}/{len(rows)} APK. Tổng hợp: {os.path.join(out, 'index.html')}")
-    return 1 if failed else 0
+    if failed:
+        return 1
+    if gated_apps:
+        print(f"--fail-on {a.fail_on}: {len(gated_apps)} ứng dụng còn cảnh báo có độ tin cậy ≥ {a.fail_on} "
+              f"({', '.join(gated_apps)}) → mã thoát {EXIT_FINDINGS}")
+        return EXIT_FINDINGS
+    return 0
 
 
 def batch_html(rows: list[dict], meta: dict) -> str:
@@ -316,6 +338,9 @@ def add_scan_options(s, app_pkg: bool = True) -> None:
         s.set_defaults(app_pkg=[])
     s.add_argument("--min-confidence", choices=("low", "medium", "high"), default=None,
                    help="Chỉ xuất cảnh báo từ mức tin cậy này trở lên (khuyến nghị: medium)")
+    s.add_argument("--fail-on", choices=("low", "medium", "high"), default=None,
+                   help=f"Trả mã thoát {EXIT_FINDINGS} nếu còn cảnh báo hiển thị có độ tin cậy từ mức này trở lên "
+                        "(dùng trong CI; tính sau khi tắt luật, bỏ qua và lọc ngưỡng)")
     s.add_argument("--force-decompile", action="store_true", help="Giải nén lại kể cả khi đã có")
     s.add_argument("--export-rules", choices=static_scan.EXPORT_RULES, default="v1",
                    help="Bộ luật CFG-EXPORT: v1 (mặc định, dùng trong đánh giá Chương 3) v2 (thử nghiệm holdout 10) hoặc v3 (thử nghiệm holdout 11)")

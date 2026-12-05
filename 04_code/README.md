@@ -35,7 +35,7 @@ apiscan scan app.apk --app-pkg com.example.app --app-pkg com.example.core
 
 Các bước: tính SHA-256 → giải nén bằng apktool và dịch ngược bằng JADX vào thư mục làm việc (mặc định
 `~/.cache/apiscan/<sha256>`, đổi bằng `--work-dir`) → tự suy phạm vi mã của ứng dụng từ Manifest → chạy bộ luật → ghi
-`report.html` và `report.json`. Lần quét sau của cùng một APK dùng lại kết quả giải nén (`--force-decompile` để làm lại).
+`report.html`, `report.json` và `report.sarif`. Lần quét sau của cùng một APK dùng lại kết quả giải nén (`--force-decompile` để làm lại).
 
 Thời gian đo trên MacBook Apple Silicon (2026-11-10): InsecureBankv2 18,6 giây lần đầu, gần hết là thời gian của JADX;
 0,2 giây khi đã có kết quả giải nén. NewPipe 0.29.1 khoảng 45 giây lần đầu.
@@ -115,13 +115,39 @@ Máy chủ chỉ lắng nghe ở 127.0.0.1 và từ chối Host khác (chặn DN
 ghi vào lịch sử. Cổng an toàn của quét động vẫn do `apiscan dynamic` kiểm tra như khi chạy dòng lệnh. Dữ liệu (lịch sử,
 tệp tải lên, cache giải nén) nằm ở `~/apiscan-ui/`; chỉ dùng thư viện chuẩn của Python.
 
+### Dùng trong CI
+
+```bash
+apiscan scan app-release.apk -o out/ --config apiscan.yml --fail-on high
+```
+
+`--fail-on <mức>` (có ở `scan` và `batch`) trả mã thoát 3 khi còn cảnh báo hiển thị có độ tin cậy từ mức đó trở lên.
+Phép kiểm tính sau khi tắt luật, bỏ qua theo cấu hình và lọc `--min-confidence`, nên cảnh báo đã xác nhận là báo nhầm
+(ghi trong `apiscan.yml`, ví dụ sinh bằng `baseline`) không làm hỏng bản build.
+
+`report.sarif` theo chuẩn SARIF 2.1.0, đọc được bởi GitHub Code Scanning và các IDE. Mỗi kết quả có mức `error` /
+`warning` / `note` theo mức nghiêm trọng, độ tin cậy trong `properties.confidence`, dấu vân tay ổn định trong
+`partialFingerprints`. Cảnh báo bị bỏ qua theo cấu hình vẫn có mặt, kèm `suppressions` ghi lý do. Đường dẫn tương đối với
+mã dịch ngược của JADX hoặc thư mục apktool (`SRCROOT`), nên chỉ trùng với mã nguồn gốc khi cấu trúc package giống nhau.
+
+Ví dụ GitHub Actions (đã cài apktool, JADX và apiscan trên runner):
+
+```yaml
+- run: apiscan scan app/build/outputs/apk/release/app-release.apk -o apiscan-out --config apiscan.yml --fail-on high
+- uses: github/codeql-action/upload-sarif@v3
+  if: always()
+  with:
+    sarif_file: apiscan-out/report.sarif
+```
+
 ### Mã thoát
 
 | Mã | Ý nghĩa |
 |---|---|
-| 0 | Chạy xong, có hay không có cảnh báo |
-| 1 | `batch`: có ít nhất một APK lỗi |
+| 0 | Chạy xong; không dùng `--fail-on`, hoặc không còn cảnh báo vượt ngưỡng |
+| 1 | `batch`: có ít nhất một APK lỗi (ưu tiên hơn mã 3) |
 | 2 | Lỗi đầu vào: không thấy tệp, thiếu apktool/JADX, tệp cấu hình sai |
+| 3 | `--fail-on`: còn cảnh báo hiển thị có độ tin cậy từ ngưỡng trở lên |
 
 ## Đọc báo cáo
 
