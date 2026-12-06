@@ -28,8 +28,18 @@ INDENT = 284
 FONT = '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="Times New Roman"/>'
 
 
-def outline_entries(pdf_path):
-    reader = PdfReader(pdf_path)
+def page_labels(reader):
+    """Số trang in ở chân trang (i, ii, … ở phần đầu; 1, 2, … từ Chương 1), đọc từ dòng chữ thấp nhất của mỗi trang."""
+    labels = []
+    for page in reader.pages:
+        parts = []
+        page.extract_text(visitor_text=lambda text, cm, tm, *_: parts.append((tm[5], text.strip())))
+        nums = [(y, t) for y, t in parts if re.fullmatch(r"\d+|[ivxlc]+", t)]
+        labels.append(min(nums)[1] if nums else "")
+    return labels
+
+
+def outline_entries(reader, labels):
     entries = []
 
     def walk(items, level):
@@ -37,10 +47,52 @@ def outline_entries(pdf_path):
             if isinstance(item, list):
                 walk(item, level + 1)
             elif level <= 2:
-                entries.append((level, item["/Title"].strip(), reader.get_destination_page_number(item) + 1))
+                entries.append((level, item["/Title"].strip(), labels[reader.get_destination_page_number(item)]))
 
     walk(reader.outline, 0)
     return entries
+
+
+def caption_pages(reader, labels):
+    """Trang của từng chú thích hình/bảng trong thân bài: dòng bắt đầu bằng "Hình x.y. " hoặc "Bảng x.y. "."""
+    pages = {}
+    for page, label in zip(reader.pages, labels):
+        if not label.isdigit():
+            continue
+        for line in page.extract_text().splitlines():
+            m = re.match(r"\s*((?:Hình|Bảng) \d+\.\d+)\. ", line)
+            if m:
+                pages.setdefault(m.group(1), label)
+    return pages
+
+
+def fill_lists(xml, pages):
+    """Thêm số trang (tab chấm dẫn) vào các dòng của DANH MỤC HÌNH VẼ và DANH MỤC BẢNG ở phần đầu."""
+    end_front = re.search(r'<w:pStyle w:val="Heading1"/>(?:(?!</w:p>).)*?>Chương 1\. ', xml, re.S).start()
+    missing = []
+
+    def sub(m):
+        para = m.group(0)
+        text = "".join(re.findall(r"<w:t(?: [^>]*)?>([^<]*)</w:t>", para))
+        key = re.match(r"((?:Hình|Bảng) \d+\.\d+)\. ", text)
+        if not key or "<w:tab/>" in para or m.start() > end_front:
+            return para
+        if key.group(1) not in pages:
+            missing.append(key.group(1))
+            return para
+        rpr = re.search(r"<w:rPr>.*?</w:rPr>", para, re.S)
+        rpr = rpr.group(0) if rpr else ""
+        tabs = f'<w:tabs><w:tab w:val="right" w:leader="dot" w:pos="{TEXT_WIDTH}"/></w:tabs>'
+        if "<w:pPr>" in para:
+            para = re.sub(r"(<w:pPr>(?:<w:pStyle [^>]*/>)?)", r"\1" + tabs, para, count=1)
+        else:
+            para = re.sub(r"(<w:p(?: [^>]*)?>)", r"\1<w:pPr>" + tabs + "</w:pPr>", para, count=1)
+        return para[:-len("</w:p>")] + f"<w:r>{rpr}<w:tab/></w:r><w:r>{rpr}<w:t>{pages[key.group(1)]}</w:t></w:r></w:p>"
+
+    xml = re.sub(r"<w:p(?: [^>]*)?>(?:(?!</w:p>).)*?</w:p>", sub, xml, flags=re.S)
+    if missing:
+        print("Không tìm thấy trang của:", ", ".join(missing))
+    return xml
 
 
 def entry_runs(level, title, page):
@@ -52,7 +104,7 @@ def entry_runs(level, title, page):
 
 def entry_ppr(level):
     return (f"<w:pPr><w:tabs><w:tab w:val=\"right\" w:leader=\"dot\" w:pos=\"{TEXT_WIDTH}\"/></w:tabs>"
-            f"<w:spacing w:before=\"0\" w:after=\"60\" w:line=\"312\" w:lineRule=\"auto\"/>"
+            f"<w:spacing w:before=\"0\" w:after=\"0\" w:line=\"288\" w:lineRule=\"auto\"/>"
             f"<w:ind w:left=\"{level * INDENT}\" w:right=\"567\"/></w:pPr>")
 
 
@@ -67,7 +119,9 @@ def build_toc(entries, instr_runs):
 
 
 def main():
-    entries = outline_entries(PDF)
+    reader = PdfReader(PDF)
+    labels = page_labels(reader)
+    entries = outline_entries(reader, labels)
     if not entries:
         sys.exit("PDF không có bookmark — xuất lại PDF bằng Gotenberg trước.")
     with zipfile.ZipFile(DOCX) as z:
@@ -78,6 +132,7 @@ def main():
     instr = re.search(r'(<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText[^>]*>TOC [^<]*</w:instrText></w:r>)',
                       m.group(0))
     xml = xml[:m.start()] + build_toc(entries, instr.group(1)) + xml[m.end():]
+    xml = fill_lists(xml, caption_pages(reader, labels))
 
     fd, tmp = tempfile.mkstemp(suffix=".docx")
     os.close(fd)
