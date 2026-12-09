@@ -98,13 +98,14 @@ KET_LUAN_CH1_MOI = (
     "hổng có chủ đích InsecureBankv2 [17] và các ứng dụng mã nguồn mở. Phân tích chi tiết bảy công cụ, môi trường thực "
     "nghiệm và ma trận kiểm thử dùng làm cơ sở lựa chọn kỹ thuật được trình bày ở Phụ lục E.")
 
+NGUOI_HUONG_DAN_CU = "TS. Phạm Duy Trung"
+NGUOI_HUONG_DAN_MOI = "ThS. Trần Quang Kỳ"
+
 LOI_CAM_ON = [
     "Em xin bày tỏ lòng biết ơn sâu sắc tới Ban Giám đốc Học viện Kỹ thuật mật mã và các thầy cô trong Khoa An toàn "
     "thông tin đã tận tình giảng dạy, trang bị cho em nền tảng kiến thức chuyên ngành trong suốt những năm học vừa qua.",
-    "Em xin gửi lời cảm ơn chân thành và sâu sắc nhất tới thầy TS. Phạm Duy Trung — giảng viên Khoa An toàn thông tin, "
-    "Học viện Kỹ thuật mật mã. Thầy đã góp ý để em định lượng hoá khung đánh giá thay vì dừng ở nhận xét định tính, và "
-    "đã đồng ý để em chuyển trọng tâm của đồ án sang xây dựng một công cụ có đầu ra dùng được khi kết quả thực nghiệm "
-    "ban đầu cho thấy khoảng cách lớn giữa ứng dụng mẫu và ứng dụng thực tế.",
+    "Em xin gửi lời cảm ơn chân thành và sâu sắc nhất tới thầy ThS. Trần Quang Kỳ — người hướng dẫn đồ án — đã tận tình "
+    "chỉ bảo và góp ý cho em trong suốt quá trình thực hiện và hoàn thiện đồ án.",
     "Em cũng xin cảm ơn cộng đồng mã nguồn mở OWASP, các nhóm phát triển MobSF, OWASP ZAP, Frida, objection, JADX, "
     "apktool, tác giả Dinesh Shetty và những người đóng góp cho dự án InsecureBankv2, cùng các nhà phát triển của 19 "
     "ứng dụng mã nguồn mở được dùng để đánh giá — mã nguồn công khai của họ là điều kiện để đồ án có thể đánh giá công "
@@ -305,6 +306,12 @@ def build_front_and_ch1(path):
             set_text(el, "ĐỒ ÁN TỐT NGHIỆP")
             if text_of(els[i + 1]).strip() == "ĐỒ ÁN TỐT NGHIỆP":
                 els[i + 1].getparent().remove(els[i + 1])
+    doi_ten = [t for el in els if text_of(el).strip().startswith("Người hướng dẫn:")
+               for t in el.iter(qn("w:t")) if t.text and t.text.strip() == NGUOI_HUONG_DAN_CU]
+    if not doi_ten:
+        raise LookupError("không thấy tên người hướng dẫn trên bìa")
+    for t in doi_ten:
+        t.text = NGUOI_HUONG_DAN_MOI
 
     d2 = Document(os.path.join(HERE, "Báo cáo đợt 2.docx"))
     table = doc.tables[0]

@@ -81,6 +81,8 @@ Dùng **OWASP Mobile Top 10 – 2024** và **API Security Top 10 – 2023**. KH�
 - [2026-10-04] Phát hiện thứ hai cần công bố có trách nhiệm: Money Manager Ex `MmxContentProvider` exported không
   permission, đọc/sửa được DB tài chính (holdout 8, phân tích tĩnh).
 - [x] [2026-10-04] GVHD: thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).
+- [2026-12-09] Người hướng dẫn ghi trên luận văn đổi thành ThS. Trần Quang Kỳ (theo bảng phân công đề tài), thay hẳn
+  TS. Phạm Duy Trung ở bìa và Lời cảm ơn. Đề cương và các phiếu tiến độ đã nộp giữ nguyên.
 - [x] Cập nhật đề cương (`05_bao-cao/de_cuong_DA.docx`) cho khớp hướng mới (commit cf8da06).
 
 ## TODO (xem roadmap chi tiết ở `docs/ROADMAP_TOOL.md`)
