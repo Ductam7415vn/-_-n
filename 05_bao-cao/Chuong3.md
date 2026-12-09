@@ -27,10 +27,11 @@ tương ứng là:
 
 ## 3.2. Cài đặt công cụ apiscan
 
-### 3.2.1. Kiến trúc tổng thể
+### 3.2.1. Luồng xử lý tổng thể
 
 Mục này trình bày cách cài đặt các đặc tả ở mục 2.3 và 2.4, cùng số liệu cho thấy tác dụng của từng kỹ thuật trên ứng
-dụng thật. Hình 3.1 mô tả luồng xử lý của công cụ. Người dùng chỉ chạy một lệnh:
+dụng thật. Các mô-đun và trách nhiệm của chúng đã được thiết kế ở mục 2.4.1; Hình 3.1 mô tả luồng xử lý của công cụ khi
+chạy thật. Người dùng chỉ chạy một lệnh:
 
 ```
 python3 apiscan.py scan app.apk --min-confidence medium
@@ -134,9 +135,7 @@ tự suy cho 50 cảnh báo; với Nextcloud, phạm vi mở rộng thêm `com.o
 
 Công cụ tách hai khái niệm: **mức nghiêm trọng** (hậu quả nếu cảnh báo đúng) và **độ tin cậy** (khả năng cảnh báo đúng).
 Hàm `conf` (mục 2.3.5) được cài đặt bằng `code_alert_confidence` và `refine_export_confidence` cho tầng tín hiệu riêng,
-`RULE_CONFIDENCE` cho tầng mặc định; các quy tắc được đặt ra trước khi đo (Bảng 3.2). Tầng high
-dành cho bằng chứng trực tiếp; tầng medium cho dấu hiệu mạnh nhưng mã có thể có kiểm tra mà phân tích tĩnh không thấy;
-tầng low cho bề mặt rủi ro tự nó chưa phải lỗ hổng.
+`RULE_CONFIDENCE` cho tầng mặc định (ý nghĩa ba tầng ở Bảng 2.9); các quy tắc được đặt ra trước khi đo (Bảng 3.2).
 
 *Bảng 3.2. Một số quy tắc chấm độ tin cậy theo tín hiệu của cảnh báo*
 
@@ -174,7 +173,7 @@ Ngoài lệnh `scan`, công cụ có ba lệnh phục vụ sử dụng thực t�
   chỉ hiện cảnh báo mới.
 - **`dynamic`** dùng bản đồ endpoint tĩnh làm điểm khởi đầu cho OWASP ZAP (truy cập, spider rồi active scan), gắn nhãn
   OWASP API Security Top 10 – 2023 cho cảnh báo theo CWE, và gộp với báo cáo tĩnh (cùng kết quả MobSF nếu có) thành một
-  báo cáo hợp nhất. Lệnh có cổng an toàn theo điều kiện `Allowed` ở mục 2.3.8 (SHA-256 của tệp cho phép được ghi vào báo cáo); endpoint thuộc host khác trong bản đồ bị loại khỏi danh sách gửi
+  báo cáo hợp nhất. Lệnh có cổng an toàn theo điều kiện `Allowed` ở mục 2.3.9 (SHA-256 của tệp cho phép được ghi vào báo cáo); endpoint thuộc host khác trong bản đồ bị loại khỏi danh sách gửi
   cho ZAP. Ngoài đường dẫn, bước phân tích tĩnh còn trích phương thức và tên tham số của từng yêu cầu HTTP từ mã dịch
   ngược: lời tạo `HttpPost`/`HttpGet` kèm các `BasicNameValuePair` ngay sau đó (Apache HttpClient), và các annotation
   `@POST`, `@Field`, `@Query`, `@Path`, `@Body` của Retrofit, và lời gọi `.url(...)` trên `Request.Builder` của OkHttp
@@ -261,6 +260,24 @@ thành phần exported hơn; tiêu chí chọn ứng dụng và tiêu chí kết
 dụng với cùng mục đích, vì đợt 10 chưa đủ cảnh báo để kết luận.
 
 ### 3.3.5. Chỉ số đánh giá
+
+Gọi `λ : I → {TP, FP_pattern, FP_intended, borderline}` là hàm nhãn gán tay theo quy trình ở mục 3.3.3, với `I` là tập
+cảnh báo định nghĩa ở mục 2.3.2. Với tập cảnh báo hiển thị `S`:
+
+```
+Precision(S)       = |{ i ∈ S : λ(i) = TP }| / |S|
+Precision_chặt(S)  = Precision(S) với borderline tính là FP
+Precision_≥θ(S)    = Precision({ i ∈ S : c(i) ≥ θ })
+```
+
+Với bộ đáp án `V` gồm các lỗ hổng tĩnh của InsecureBankv2 và quan hệ `detects(i, v)` (cảnh báo `i` chỉ đúng vị trí và
+cơ chế của `v`):
+
+```
+Recall(S, V) = |{ v ∈ V : ∃ i ∈ S, detects(i, v) }| / |V|
+```
+
+Cụ thể, các chỉ số được báo cáo là:
 
 - Recall tĩnh trên InsecureBankv2 = số mục tĩnh phát hiện được / 6.
 - Precision = TP / (TP + FP) theo nhãn gán tay; báo cáo dạng gộp (micro, trên tổng số cảnh báo) và trung bình theo ứng

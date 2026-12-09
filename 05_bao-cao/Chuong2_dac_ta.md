@@ -1,9 +1,10 @@
-# CHƯƠNG 2. PHÂN TÍCH, ĐẶC TẢ VÀ THIẾT KẾ CÔNG CỤ APISCAN
+# CHƯƠNG 2. PHÂN TÍCH VÀ THIẾT KẾ CÔNG CỤ APISCAN
 
 Chương 1 đã trình bày các lỗ hổng API của ứng dụng Android theo OWASP Mobile Top 10 (2024) [1] và OWASP API Security
 Top 10 (2023) [2], cùng ba phương pháp kiểm tra và các công cụ sẵn có. Chương 2 xác định chính xác công cụ `apiscan`
 phải làm gì trước khi Chương 3 trình bày cách cài đặt và đánh giá nó. Chương gồm bốn phần: phân tích yêu cầu (2.1), mô
-hình use case (2.2), đặc tả hình thức phần lõi phân tích (2.3) và thiết kế hệ thống (2.4).
+hình ca sử dụng (2.2), đặc tả hình thức phần lõi phân tích (2.3) và thiết kế hệ thống (2.4). Trong chương, tên công cụ
+viết là `apiscan` (tên lệnh); `APIScan.app` chỉ riêng ứng dụng macOS bọc giao diện web của công cụ.
 
 Phần lõi — cách sinh cảnh báo, lọc báo nhầm, chấm độ tin cậy và bỏ qua cảnh báo đã duyệt — được đặc tả bằng ký hiệu
 tập hợp và logic vị từ, vì đây là nơi đóng góp chính của đồ án nằm và là nơi cần lập luận chặt về recall. Các phần
@@ -11,7 +12,14 @@ còn lại (giao diện dòng lệnh, giao diện web, quét động) được �
 
 ## 2.1. Phân tích yêu cầu
 
+Yêu cầu của `apiscan` được rút ra từ khoảng trống nghiên cứu nêu ở mục 1.4.5: các công cụ sẵn có báo nhiều cảnh báo
+nhầm trên ứng dụng thật và không cho người dùng ghi nhận cảnh báo đã duyệt. Mục này xác định ai dùng công cụ, công cụ
+phải làm gì, phải đạt chất lượng nào và những gì nằm ngoài phạm vi.
+
 ### 2.1.1. Tác nhân
+
+Bảng 2.1 liệt kê các tác nhân. Ba tác nhân chính dùng trực tiếp công cụ; ba tác nhân phụ là hệ thống ngoài mà công cụ
+gọi tới hoặc lấy dữ liệu từ đó.
 
 *Bảng 2.1. Các tác nhân của apiscan*
 
@@ -25,6 +33,10 @@ còn lại (giao diện dòng lệnh, giao diện web, quét động) được �
 | MobSF | Phụ (hệ thống ngoài) | Cung cấp báo cáo đối chứng để gộp |
 
 ### 2.1.2. Yêu cầu chức năng
+
+Bảng 2.2 trình bày mười lăm yêu cầu chức năng, mỗi yêu cầu gắn với lệnh hoặc tham số cài đặt nó. FR-01 đến FR-05 là
+phần quét tĩnh, FR-06 và FR-07 là cơ chế bỏ qua cảnh báo, FR-08 và FR-09 mở rộng sang quét hàng loạt và quét động,
+FR-10 đến FR-14 là giao diện web và ứng dụng macOS, FR-15 phục vụ tích hợp liên tục.
 
 *Bảng 2.2. Yêu cầu chức năng của apiscan*
 
@@ -48,11 +60,14 @@ còn lại (giao diện dòng lệnh, giao diện web, quét động) được �
 
 ### 2.1.3. Yêu cầu phi chức năng
 
+Bảng 2.3 trình bày tám yêu cầu phi chức năng. NFR-01 về an toàn và đạo đức được đặt đầu tiên vì nó giới hạn mọi chức
+năng còn lại; NFR-02 và NFR-03 là điều kiện để các tính chất hình thức ở mục 2.3 có ý nghĩa.
+
 *Bảng 2.3. Yêu cầu phi chức năng của apiscan*
 
 | Mã | Nhóm | Yêu cầu |
 |---|---|---|
-| NFR-01 | An toàn, đạo đức | Công cụ chỉ đọc và phân tích APK, không sinh mã khai thác. Quét động chỉ chạy khi mục tiêu thuộc mạng riêng hoặc có tệp văn bản cho phép (đặc tả ở 2.3.8). Giao diện web chỉ lắng nghe trên 127.0.0.1 và từ chối yêu cầu có Host khác 127.0.0.1/localhost để chặn DNS rebinding |
+| NFR-01 | An toàn, đạo đức | Công cụ chỉ đọc và phân tích APK, không sinh mã khai thác. Quét động chỉ chạy khi mục tiêu thuộc mạng riêng hoặc có tệp văn bản cho phép (đặc tả ở 2.3.9). Giao diện web chỉ lắng nghe trên 127.0.0.1 và từ chối yêu cầu có Host khác 127.0.0.1/localhost để chặn DNS rebinding |
 | NFR-02 | Tái lập | Cùng APK, cùng phiên bản luật, cùng cấu hình cho cùng kết quả. Thư mục làm việc đặt theo SHA-256 của APK |
 | NFR-03 | Ổn định định danh | Định danh cảnh báo không đổi khi mã xung quanh dịch dòng, để cấu hình bỏ qua vẫn khớp ở bản build sau (2.3.6) |
 | NFR-04 | Truy vết | Mỗi cảnh báo có vị trí `tệp:dòng` hoặc thành phần Manifest, kèm trích đoạn bằng chứng |
@@ -63,20 +78,34 @@ còn lại (giao diện dòng lệnh, giao diện web, quét động) được �
 
 ### 2.1.4. Ràng buộc và ngoài phạm vi
 
+Bên cạnh các yêu cầu trên, công cụ chịu bốn ràng buộc sau; chúng cũng là giới hạn của các kết quả đánh giá ở Chương 3:
+
 - Phân tích tĩnh làm việc trên mã Java do JADX dịch ngược; mã native (`.so`), mã nạp động và mã bị làm rối mạnh nằm ngoài phạm vi.
 - Luật mã nguồn xét từng dòng và luồng dữ liệu trong phạm vi một tệp; luồng dữ liệu liên tệp không được phân tích.
 - Với ứng dụng của bên thứ ba, chỉ phân tích tĩnh. Quét động chỉ thực hiện trên InsecureBankv2 trong lab.
 - Công cụ báo *dấu hiệu* lỗ hổng; kết luận lỗ hổng có thật cần người kiểm thử xác nhận.
 
-## 2.2. Mô hình use case
+## 2.2. Mô hình ca sử dụng
 
-### 2.2.1. Sơ đồ use case
+Mô hình ca sử dụng (*use case*, UML 2.5.1 [31]) mô tả chức năng của công cụ từ phía người dùng, làm cầu nối giữa các
+yêu cầu ở mục 2.1 và đặc tả hình thức ở mục 2.3.
+
+### 2.2.1. Sơ đồ ca sử dụng
+
+Hình 2.1 cho thấy sáu ca sử dụng của `apiscan`. UC01 (quét một APK) là ca trung tâm: UC02 (quét hàng loạt) và UC05
+(quét động) đều bao hàm (*include*) UC01, còn UC03 (cấu hình luật và bỏ qua cảnh báo) mở rộng (*extend*) UC01 khi người
+dùng truyền tệp cấu hình. Hai ca nội bộ "Giải nén và dịch ngược" và "Kiểm tra quyền quét mục tiêu" là nơi công cụ giao
+tiếp với apktool/JADX và với điều kiện an toàn của quét động.
 
 ![Hình 2.1. Sơ đồ use case của apiscan](hinh/hinh2_1_use_case.png)
 
 *Hình 2.1. Sơ đồ use case của apiscan*
 
-### 2.2.2. Đặc tả use case UC01 — Quét một APK
+### 2.2.2. Đặc tả các ca sử dụng chính
+
+Bốn ca sử dụng được đặc tả chi tiết ở Bảng 2.4 đến Bảng 2.7. Hai ca còn lại không cần bảng riêng: UC02 chỉ lặp UC01
+trên từng tệp APK rồi ghép bảng tổng hợp, còn UC04 (sinh baseline) là trường hợp riêng của việc xuất cấu hình bỏ qua ở
+UC06, được đặc tả hình thức ở mục 2.3.6.
 
 *Bảng 2.4. Đặc tả use case UC01 — Quét một APK*
 
@@ -89,8 +118,6 @@ còn lại (giao diện dòng lệnh, giao diện web, quét động) được �
 | Luồng rẽ nhánh | 3a. Đã có thư mục làm việc và không có `--force-decompile`: dùng lại. 4a. Người dùng truyền `--app-pkg`: dùng phạm vi đó, bỏ qua bước suy. 7a. Không có `--config`: không tắt luật, không bỏ qua |
 | Ngoại lệ | E1. Thiếu apktool/JADX: báo lỗi và dừng. E2. Tệp cấu hình sai cú pháp: báo lỗi vị trí và dừng, không quét. E3. Dịch ngược lỗi một phần: quét trên phần dịch được |
 
-### 2.2.3. Đặc tả use case UC03 — Cấu hình luật và bỏ qua cảnh báo
-
 *Bảng 2.5. Đặc tả use case UC03 — Cấu hình luật và bỏ qua cảnh báo*
 
 | Mục | Nội dung |
@@ -101,8 +128,6 @@ còn lại (giao diện dòng lệnh, giao diện web, quét động) được �
 | Luồng chính | 1. Lập trình viên tạo `apiscan.yml` (hoặc sinh bằng UC04). 2. Khai báo `disable` (mã luật), `min_confidence`, và các mục `suppress` gồm một hoặc nhiều điều kiện `id`/`rule`/`location`/`evidence` cùng `reason`. 3. Chạy `apiscan scan --config apiscan.yml`. 4. Báo cáo liệt kê riêng cảnh báo bị bỏ qua và các mục bỏ qua không khớp cảnh báo nào |
 | Ngoại lệ | E1. Mục bỏ qua thiếu `reason` hoặc không có điều kiện nào: từ chối cấu hình |
 
-### 2.2.4. Đặc tả use case UC05 — Quét động có dẫn đường
-
 *Bảng 2.6. Đặc tả use case UC05 — Quét động có dẫn đường*
 
 | Mục | Nội dung |
@@ -110,10 +135,8 @@ còn lại (giao diện dòng lệnh, giao diện web, quét động) được �
 | Tác nhân | Người kiểm thử |
 | Tiền điều kiện | Đã có `report.json` của UC01; ZAP đang chạy; có quyền kiểm thử máy chủ đích |
 | Hậu điều kiện | Báo cáo động gộp cảnh báo ZAP với kết quả tĩnh; báo cáo ghi rõ căn cứ được phép quét |
-| Luồng chính | 1. Chạy `apiscan dynamic report.json --target URL`. 2. Hệ thống kiểm tra điều kiện được phép (2.3.8). 3. Lấy bản đồ endpoint và yêu cầu mẫu trích từ mã làm điểm khởi đầu cho ZAP. 4. Chạy active scan trong giới hạn thời gian. 5. Gộp cảnh báo, xuất báo cáo |
+| Luồng chính | 1. Chạy `apiscan dynamic report.json --target URL`. 2. Hệ thống kiểm tra điều kiện được phép (2.3.9). 3. Lấy bản đồ endpoint và yêu cầu mẫu trích từ mã làm điểm khởi đầu cho ZAP. 4. Chạy active scan trong giới hạn thời gian. 5. Gộp cảnh báo, xuất báo cáo |
 | Ngoại lệ | E1. Mục tiêu không thuộc mạng riêng và không có `--authorization`: từ chối, không gửi yêu cầu nào. E2. Tệp ủy quyền không tồn tại: từ chối |
-
-### 2.2.5. Đặc tả use case UC06 — Xem và phân loại báo cáo
 
 *Bảng 2.7. Đặc tả use case UC06 — Xem và phân loại báo cáo*
 
@@ -128,7 +151,14 @@ còn lại (giao diện dòng lệnh, giao diện web, quét động) được �
 
 ## 2.3. Đặc tả hình thức phần lõi phân tích
 
+Mục này đặc tả phần lõi theo thứ tự xử lý của lệnh `scan`: định nghĩa cảnh báo (2.3.2), xác định phạm vi mã cần quét
+(2.3.3), sinh cảnh báo bằng luật (2.3.4), chấm độ tin cậy (2.3.5), bỏ qua cảnh báo đã duyệt (2.3.6), rồi ghép thành hàm
+phân tích tổng thể (2.3.7). Hai mục cuối đặc tả điểm an toàn hiển thị trên giao diện (2.3.8) và điều kiện an toàn của
+quét động (2.3.9). Sau mỗi định nghĩa có một câu diễn giải bằng lời.
+
 ### 2.3.1. Ký hiệu và miền giá trị
+
+Các ký hiệu dưới đây được dùng xuyên suốt mục 2.3.
 
 - `A` là tập các tệp APK. Với `a ∈ A`: `M(a)` là cây XML của AndroidManifest; `N(a)` là tệp network security config được
   Manifest tham chiếu (có thể rỗng); `J(a)` là tập tệp Java do JADX sinh ra.
@@ -311,23 +341,6 @@ Unmatched(Σ) = { q : ∀ i ∈ I, ¬match(σ_q, i) }
 và lệnh `baseline` là trường hợp riêng với `τ(i) = fp` cho mọi cảnh báo của báo cáo. Theo (P-ID), áp `Σ_τ` lên bản
 build sau sẽ ẩn đúng các cảnh báo đã xác nhận là báo nhầm, chỉ để lại cảnh báo mới hoặc cảnh báo đúng.
 
-**Điểm an toàn.** Màn hình kết quả của giao diện (UC06) hiển thị một điểm từ 0 đến 100 để sắp xếp ưu tiên. Điểm tính
-trên các cảnh báo của báo cáo (`Shown`) chưa bị đánh dấu báo nhầm hay đã sửa:
-
-```
-w_s(high) = 10, w_s(medium) = 4, w_s(low) = 1, w_s(info) = 0
-w_c(high) = 1,  w_c(medium) = 0,6, w_c(low) = 0
-p(i)   = w_s(s(i)) · w_c(c(i))
-A      = { i ∈ Shown : τ(i) ∉ {fp, fixed} ∧ p(i) > 0 },   A_r = { i ∈ A : r(i) = r }
-pen(r) = min( Σ_{i ∈ A_r} p(i),  2 · max_{i ∈ A_r} p(i) )
-score  = max( 0, round(100 − Σ_r pen(r)) )
-```
-
-Mức hiển thị: `score ≥ 80` là "Khá an toàn", `50 ≤ score < 80` là "Cần chú ý", còn lại là "Rủi ro cao". Trần `2 · max`
-cho mỗi luật ngăn một luật lặp lại nhiều lần (ví dụ hàng chục chuỗi `http://`) kéo điểm về 0, và `w_c(low) = 0` giữ điểm
-nhất quán với ngưỡng tin cậy khuyến nghị `medium`. Đây là chỉ số sắp xếp do đồ án đặt ra, chưa được đối chiếu với xếp
-hạng rủi ro của chuyên gia, nên không được dùng trong phần đánh giá ở Chương 3.
-
 ### 2.3.7. Hàm phân tích tổng thể
 
 Với APK `a`, tập luật bị tắt `D ⊆ R`, danh sách bỏ qua `Σ` và ngưỡng `θ ∈ Conf`:
@@ -342,6 +355,9 @@ Hidden  = Kept \ Shown
 
 analyze(a, D, Σ, θ) = (Shown, |Hidden|, Supp, |Dis|, Unmatched(Σ), Surface(a), Endpoints(a))
 ```
+
+Tức là công cụ sinh mọi cảnh báo, bỏ những cảnh báo của luật bị tắt, tách các cảnh báo khớp mục bỏ qua, rồi chỉ hiển thị
+những cảnh báo còn lại có độ tin cậy từ ngưỡng `θ` trở lên; số cảnh báo bị ẩn và bị tắt vẫn được ghi vào báo cáo.
 
 Các tính chất mà thiết kế bảo đảm:
 
@@ -367,7 +383,7 @@ không bao giờ làm hỏng bản build, và theo (P2) nâng `φ` chỉ có th�
 tử của `Shown ∪ π₁(Supp)`; phần tử của `Supp` mang thêm `suppressions` ghi lý do, dấu vân tay `k(i)` nằm ở
 `partialFingerprints`.
 
-Mỗi tính chất, cùng tính chất (P-ID) ở mục 2.3.6, điều kiện `Allowed` ở mục 2.3.8 và hàm `exit`, được kiểm bằng ca kiểm thử hồi
+Mỗi tính chất, cùng tính chất (P-ID) ở mục 2.3.6, điều kiện `Allowed` ở mục 2.3.9 và hàm `exit`, được kiểm bằng ca kiểm thử hồi
 quy trong `04_code/tests/` (Bảng 2.10). Ứng dụng mẫu của các ca P1, P2, P4 được dựng sao cho có đủ ba mức tin cậy, và
 một ca riêng khẳng định điều đó để phép kiểm không đúng một cách tầm thường.
 
@@ -384,7 +400,27 @@ một ca riêng khẳng định điều đó để phép kiểm không đúng m�
 | Hàm `exit` | `test_ci_sarif.py::TestFailOn` (5 ca, gồm bỏ qua cảnh báo thì không chặn và mã 1 ưu tiên hơn mã 3) |
 | Báo cáo SARIF | `test_ci_sarif.py::TestSarif` (một kết quả cho mỗi phần tử của `Shown ∪ π₁(Supp)`, luật, mức, vị trí) |
 
-### 2.3.8. Điều kiện được phép quét động
+### 2.3.8. Điểm an toàn của báo cáo
+
+Màn hình kết quả của giao diện (UC06) hiển thị một điểm từ 0 đến 100 để sắp xếp ưu tiên. Điểm tính trên các cảnh báo
+hiển thị (`Shown`, mục 2.3.7) chưa bị đánh dấu báo nhầm hay đã sửa theo hàm phân loại `τ` (mục 2.3.6):
+
+```
+w_s(high) = 10, w_s(medium) = 4, w_s(low) = 1, w_s(info) = 0
+w_c(high) = 1,  w_c(medium) = 0,6, w_c(low) = 0
+p(i)   = w_s(s(i)) · w_c(c(i))
+A      = { i ∈ Shown : τ(i) ∉ {fp, fixed} ∧ p(i) > 0 },   A_r = { i ∈ A : r(i) = r }
+pen(r) = min( Σ_{i ∈ A_r} p(i),  2 · max_{i ∈ A_r} p(i) )
+score  = max( 0, round(100 − Σ_r pen(r)) )
+```
+
+Tức là mỗi cảnh báo trừ một số điểm bằng tích trọng số mức nghiêm trọng và trọng số độ tin cậy, và mỗi luật trừ không
+quá hai lần cảnh báo nặng nhất của nó. Mức hiển thị: `score ≥ 80` là "Khá an toàn", `50 ≤ score < 80` là "Cần chú ý",
+còn lại là "Rủi ro cao". Trần `2 · max` ngăn một luật lặp lại nhiều lần (ví dụ hàng chục chuỗi `http://`) kéo điểm về 0,
+và `w_c(low) = 0` giữ điểm nhất quán với ngưỡng tin cậy khuyến nghị `medium`. Đây là chỉ số sắp xếp do đồ án đặt ra, chưa
+được đối chiếu với xếp hạng rủi ro của chuyên gia, nên không được dùng trong phần đánh giá ở Chương 3.
+
+### 2.3.9. Điều kiện được phép quét động
 
 Gọi `t` là URL mục tiêu, `addr(t)` là tập địa chỉ IP mà tên máy của `t` phân giải ra, `auth` là đường dẫn tệp ủy quyền:
 
@@ -396,27 +432,18 @@ Allowed(t, auth) ⇔ (auth ≠ ⊥ ∧ tệp auth tồn tại) ∨ Private(t)
 Quét động chỉ được gửi yêu cầu khi `Allowed(t, auth)`. Báo cáo ghi lại căn cứ: chế độ `authorization` kèm SHA-256 của
 tệp ủy quyền, hoặc chế độ `private-network` (NFR-01).
 
-### 2.3.9. Chỉ số đánh giá
-
-Gọi `λ : I → {TP, FP_pattern, FP_intended, borderline}` là hàm nhãn gán tay (quy trình ở mục 3.3.3). Với tập cảnh báo
-hiển thị `S`:
-
-```
-Precision(S)       = |{ i ∈ S : λ(i) = TP }| / |S|
-Precision_chặt(S)  = Precision(S) với borderline tính là FP
-Precision_≥θ(S)    = Precision({ i ∈ S : c(i) ≥ θ })
-```
-
-Với bộ đáp án `V` gồm các lỗ hổng tĩnh của InsecureBankv2 và quan hệ `detects(i, v)` (cảnh báo `i` chỉ đúng vị trí và
-cơ chế của `v`):
-
-```
-Recall(S, V) = |{ v ∈ V : ∃ i ∈ S, detects(i, v) }| / |V|
-```
+Tức là công cụ chỉ gửi yêu cầu khi người dùng đưa ra tệp ủy quyền, hoặc khi mọi địa chỉ của mục tiêu đều nằm trong mạng
+riêng (máy cục bộ, lab); một tên máy phân giải ra cả địa chỉ công khai sẽ bị từ chối.
 
 ## 2.4. Thiết kế hệ thống
 
+Mục này chuyển đặc tả ở mục 2.3 thành thiết kế: các mô-đun và quan hệ giữa chúng, luồng xử lý của hai lệnh chính và cấu
+trúc dữ liệu của báo cáo. Các sơ đồ dùng ký pháp UML 2.5.1 [31].
+
 ### 2.4.1. Kiến trúc thành phần
+
+Bảng 2.11 gán mỗi mô-đun với phần đặc tả mà nó cài đặt, để mỗi yêu cầu ở mục 2.1 và mỗi định nghĩa ở mục 2.3 đều có nơi
+chịu trách nhiệm.
 
 *Bảng 2.11. Các mô-đun của apiscan và phần đặc tả tương ứng*
 
@@ -426,47 +453,62 @@ Recall(S, V) = |{ v ∈ V : ∃ i ∈ S, detects(i, v) }| / |V|
 | `static_scan.py` | Suy phạm vi, luật Manifest/NSC/mã nguồn, độ tin cậy, xuất HTML/JSON/SARIF | 2.3.2–2.3.5, 2.3.7 |
 | `apiscan_config.py` | Đọc và kiểm tra YAML, định danh ổn định, bỏ qua cảnh báo, sinh baseline | 2.3.6 |
 | `request_extract.py` | Trích yêu cầu HTTP mẫu từ mã (HttpClient, Retrofit, OkHttp) | FR-05, FR-09 |
-| `dynamic_scan.py` | Kiểm tra điều kiện được phép, điều khiển ZAP, gộp kết quả | 2.3.8 |
-| `apiscan_ui.py`, `apiscan_app.html` | Máy chủ và giao diện web cục bộ (127.0.0.1): lần chạy, thư viện, phân loại, xem mã nguồn, xuất cấu hình/nhãn | FR-10 – FR-13, 2.3.6 |
+| `dynamic_scan.py` | Kiểm tra điều kiện được phép, điều khiển ZAP, gộp kết quả | 2.3.9 |
+| `apiscan_ui.py`, `apiscan_app.html` | Máy chủ và giao diện web cục bộ (127.0.0.1): lần chạy, thư viện, phân loại, xem mã nguồn, xuất cấu hình/nhãn, điểm an toàn | FR-10 – FR-13, 2.3.6, 2.3.8 |
 | `APIScan.app` (Swift, WebKit) | Ứng dụng macOS: khởi động `apiscan ui` và hiển thị trong cửa sổ riêng; tìm script theo thứ tự biến môi trường, cấu hình `defaults`, bản đóng gói trong app | FR-14 |
 
 ![Hình 2.2. Sơ đồ thành phần của apiscan](hinh/hinh2_2_thanh_phan.png)
 
 *Hình 2.2. Sơ đồ thành phần của apiscan*
 
-### 2.4.2. Sơ đồ hoạt động của lệnh scan
+Hình 2.2 cho thấy `apiscan.py` là điểm vào duy nhất: giao diện web và ứng dụng macOS không tự phân tích mà gọi lại dòng
+lệnh (NFR-08). Chỉ `apiscan.py` gọi apktool và JADX, và chỉ `dynamic_scan.py` giao tiếp với ZAP, nên mọi yêu cầu gửi ra
+mạng đều đi qua cổng kiểm tra `Allowed` ở mục 2.3.9.
+
+### 2.4.2. Mô hình hoạt động và tuần tự
+
+Hình 2.3 mô tả luồng hoạt động của lệnh `scan`, bám theo hàm `analyze` ở mục 2.3.7: tính SHA-256 để dùng lại thư mục làm
+việc, đọc cấu hình, xác định phạm vi mã, chạy ba nhánh luật, rồi chấm độ tin cậy, tính định danh, áp bỏ qua và lọc theo
+ngưỡng. Ba nhánh luật (Manifest, NSC, mã nguồn) độc lập về dữ liệu nên được vẽ song song; bản cài đặt hiện tại chạy tuần
+tự.
 
 ![Hình 2.3. Sơ đồ hoạt động của lệnh apiscan scan](hinh/hinh2_3_hoat_dong_scan.png)
 
 *Hình 2.3. Sơ đồ hoạt động của lệnh apiscan scan*
 
-Ba nhánh luật độc lập về dữ liệu nên được vẽ song song; bản cài đặt hiện tại chạy tuần tự.
-
-### 2.4.3. Sơ đồ tuần tự của lệnh scan
+Hình 2.4 trình bày cùng luồng đó dưới dạng trao đổi thông điệp giữa các mô-đun. Mô-đun cấu hình được gọi hai lần: lần đầu
+để đọc tập luật tắt `D`, danh sách bỏ qua `Σ` và ngưỡng `θ`, lần sau để tính định danh `k(i)` và tách `Kept`, `Supp`,
+`Unmatched` theo mục 2.3.6.
 
 ![Hình 2.4. Sơ đồ tuần tự của lệnh apiscan scan](hinh/hinh2_4_tuan_tu_scan.png)
 
 *Hình 2.4. Sơ đồ tuần tự của lệnh apiscan scan*
 
-### 2.4.4. Mô hình dữ liệu báo cáo
+Hình 2.5 là sơ đồ tuần tự của lệnh `dynamic`. Điểm thiết kế chính là nhánh từ chối nằm trước mọi tương tác với ZAP: khi
+`Allowed(t, auth)` sai, công cụ dừng và không gửi yêu cầu nào tới máy chủ API. Khi được phép, bản đồ endpoint và yêu cầu
+mẫu trích từ `report.json` được nạp làm điểm khởi đầu cho ZAP, và cảnh báo động được gộp với kết quả tĩnh.
 
-![Hình 2.5. Sơ đồ lớp của báo cáo report.json](hinh/hinh2_5_lop_bao_cao.png)
+![Hình 2.5. Sơ đồ tuần tự của lệnh apiscan dynamic](hinh/hinh2_6_tuan_tu_dynamic.png)
 
-*Hình 2.5. Sơ đồ lớp của báo cáo report.json*
+*Hình 2.5. Sơ đồ tuần tự của lệnh apiscan dynamic*
 
-Lớp `Issue` là cài đặt trực tiếp của bộ bảy cảnh báo ở 2.3.2 (thêm `title` và `note` cho người đọc); `Suppressed` là phần
-tử của `Supp(I, Σ)` ở 2.3.6.
+### 2.4.3. Mô hình dữ liệu báo cáo
 
-### 2.4.5. Sơ đồ tuần tự của lệnh dynamic
+Hình 2.6 là sơ đồ lớp của tệp `report.json`, đầu ra mà lệnh `dynamic` và thư viện báo cáo của giao diện web đọc lại. Lớp `Issue` là cài đặt trực tiếp của bộ bảy cảnh báo ở mục 2.3.2 (thêm `title` và `note` cho người
+đọc); `Suppressed` là phần tử của `Supp(I, Σ)` ở mục 2.3.6; `SurfaceEntry` là phần tử của `Surface(a)` ở mục 2.3.4;
+`Request` là yêu cầu mẫu trích từ mã, dùng cho quét động.
 
-![Hình 2.6. Sơ đồ tuần tự của lệnh apiscan dynamic](hinh/hinh2_6_tuan_tu_dynamic.png)
+![Hình 2.6. Sơ đồ lớp của báo cáo report.json](hinh/hinh2_5_lop_bao_cao.png)
 
-*Hình 2.6. Sơ đồ tuần tự của lệnh apiscan dynamic*
+*Hình 2.6. Sơ đồ lớp của báo cáo report.json*
+
+Các trường `hidden` và `disabled` của `Report` ghi số cảnh báo bị ẩn và bị tắt, nên báo cáo luôn thoả tính chất phân
+hoạch (P1) ở mục 2.3.7.
 
 ## 2.5. Kết luận chương 2
 
-Chương 2 đã xác định mười lăm yêu cầu chức năng và tám yêu cầu phi chức năng của `apiscan`, mô hình hoá sáu use case và
-đặc tả chi tiết bốn use case chính. Phần lõi phân tích được đặc tả hình thức: cảnh báo là bộ bảy có ràng buộc, phạm vi
+Chương 2 đã xác định mười lăm yêu cầu chức năng và tám yêu cầu phi chức năng của `apiscan`, mô hình hoá sáu ca sử dụng
+và đặc tả chi tiết bốn ca sử dụng chính. Phần lõi phân tích được đặc tả hình thức: cảnh báo là bộ bảy có ràng buộc, phạm vi
 mã là hàm của Manifest, mỗi luật mã nguồn là tích của mẫu cú pháp và điều kiện ngữ cảnh, độ tin cậy là hàm hai tầng,
 và cơ chế bỏ qua là phép phân hoạch theo mục khớp đầu tiên. Từ đặc tả rút ra bốn tính chất thiết kế bảo đảm, trong đó
 (P3) chỉ ra rằng lọc ngữ cảnh luôn thu hẹp tập cảnh báo nên recall phải được kiểm lại sau mỗi thay đổi luật. Chương 3
