@@ -12,8 +12,9 @@ còn lại (giao diện dòng lệnh, giao diện web, quét động) được �
 
 ## 2.1. Phân tích yêu cầu
 
-Yêu cầu của `apiscan` được rút ra từ khoảng trống nghiên cứu nêu ở mục 1.4.5: các công cụ sẵn có báo nhiều cảnh báo
-nhầm trên ứng dụng thật và không cho người dùng ghi nhận cảnh báo đã duyệt. Mục này xác định ai dùng công cụ, công cụ
+Yêu cầu của `apiscan` được rút ra từ ba khoảng trống nghiên cứu nêu ở mục 1.5: độ chính xác của công cụ trên ứng dụng
+thật (FR-02 đến FR-04, FR-06), liên kết giữa phân tích tĩnh và kiểm thử tầng API (FR-05, FR-09), và mức chắc chắn của
+từng cảnh báo (FR-04). Mục này xác định ai dùng công cụ, công cụ
 phải làm gì, phải đạt chất lượng nào và những gì nằm ngoài phạm vi.
 
 ### 2.1.1. Tác nhân
@@ -136,7 +137,7 @@ UC06, được đặc tả hình thức ở mục 2.3.6.
 | Tiền điều kiện | Đã có `report.json` của UC01; ZAP đang chạy; có quyền kiểm thử máy chủ đích |
 | Hậu điều kiện | Báo cáo động gộp cảnh báo ZAP với kết quả tĩnh; báo cáo ghi rõ căn cứ được phép quét |
 | Luồng chính | 1. Chạy `apiscan dynamic report.json --target URL`. 2. Hệ thống kiểm tra điều kiện được phép (2.3.9). 3. Lấy bản đồ endpoint và yêu cầu mẫu trích từ mã làm điểm khởi đầu cho ZAP. 4. Chạy active scan trong giới hạn thời gian. 5. Gộp cảnh báo, xuất báo cáo |
-| Ngoại lệ | E1. Mục tiêu không thuộc mạng riêng và không có `--authorization`: từ chối, không gửi yêu cầu nào. E2. Tệp ủy quyền không tồn tại: từ chối |
+| Ngoại lệ | E1. Mục tiêu không thuộc mạng riêng và không có `--authorization`: từ chối, không gửi yêu cầu nào. E2. Tệp uỷ quyền không tồn tại: từ chối |
 
 *Bảng 2.7. Đặc tả use case UC06 — Xem và phân loại báo cáo*
 
@@ -422,7 +423,7 @@ và `w_c(low) = 0` giữ điểm nhất quán với ngưỡng tin cậy khuyến
 
 ### 2.3.9. Điều kiện được phép quét động
 
-Gọi `t` là URL mục tiêu, `addr(t)` là tập địa chỉ IP mà tên máy của `t` phân giải ra, `auth` là đường dẫn tệp ủy quyền:
+Gọi `t` là URL mục tiêu, `addr(t)` là tập địa chỉ IP mà tên máy của `t` phân giải ra, `auth` là đường dẫn tệp uỷ quyền:
 
 ```
 Private(t) ⇔ addr(t) ≠ ∅ ∧ ∀ ip ∈ addr(t), ip là loopback ∨ ip thuộc dải riêng
@@ -430,9 +431,9 @@ Allowed(t, auth) ⇔ (auth ≠ ⊥ ∧ tệp auth tồn tại) ∨ Private(t)
 ```
 
 Quét động chỉ được gửi yêu cầu khi `Allowed(t, auth)`. Báo cáo ghi lại căn cứ: chế độ `authorization` kèm SHA-256 của
-tệp ủy quyền, hoặc chế độ `private-network` (NFR-01).
+tệp uỷ quyền, hoặc chế độ `private-network` (NFR-01).
 
-Tức là công cụ chỉ gửi yêu cầu khi người dùng đưa ra tệp ủy quyền, hoặc khi mọi địa chỉ của mục tiêu đều nằm trong mạng
+Tức là công cụ chỉ gửi yêu cầu khi người dùng đưa ra tệp uỷ quyền, hoặc khi mọi địa chỉ của mục tiêu đều nằm trong mạng
 riêng (máy cục bộ, lab); một tên máy phân giải ra cả địa chỉ công khai sẽ bị từ chối.
 
 ## 2.4. Thiết kế hệ thống

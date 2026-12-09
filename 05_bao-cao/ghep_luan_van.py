@@ -84,20 +84,6 @@ KY_HIEU_MOI = [
     ("YAML", "YAML Ain't Markup Language"),
 ]
 
-HINH_CH3 = [
-    "Hình 3.1. Kiến trúc của công cụ apiscan",
-    "Hình 3.2. Một phần báo cáo HTML của apiscan trên InsecureBankv2",
-    "Hình 3.3. Precision trên tập phát triển (tại thời điểm đóng băng) và trên holdout qua các đợt",
-    "Hình 3.4. TP và FP theo tầng tin cậy: (a) 19 ứng dụng thật; (b) gộp holdout đợt 7–9",
-]
-
-KET_LUAN_CH1_CU = "Những nội dung này là cơ sở cần thiết để Chương 2"
-KET_LUAN_CH1_MOI = (
-    "Những nội dung này là cơ sở để Chương 2 đặc tả công cụ apiscan: phân tích yêu cầu, mô hình use case, đặc tả hình "
-    "thức phần lõi phân tích và thiết kế hệ thống; Chương 3 trình bày cài đặt và đánh giá công cụ trên ứng dụng có lỗ "
-    "hổng có chủ đích InsecureBankv2 [17] và các ứng dụng mã nguồn mở. Phân tích chi tiết bảy công cụ, môi trường thực "
-    "nghiệm và ma trận kiểm thử dùng làm cơ sở lựa chọn kỹ thuật được trình bày ở Phụ lục E.")
-
 NGUOI_HUONG_DAN_CU = "TS. Phạm Duy Trung"
 NGUOI_HUONG_DAN_MOI = "ThS. Trần Quang Kỳ"
 
@@ -298,6 +284,115 @@ def doi_so_hinh_1_2_va_1_3(doc):
         raise LookupError(f"thứ tự chú thích Hình 1.2/1.3 trong thân bài chưa đúng: {caps}")
 
 
+CH1_THAY = [
+    ("Chương này trình bày cơ sở lý thuyết nền tảng",
+     "Chương này trình bày cơ sở lý thuyết nền tảng của đề tài. Trước hết, chương làm rõ cách một ứng dụng Android giao "
+     "tiếp với máy chủ phía sau thông qua API và những cơ chế bảo vệ được áp dụng trên kênh truyền đó. Trên nền hiểu biết "
+     "này, chương phân tích bề mặt tấn công API của ứng dụng Android, hệ thống hoá các lỗ hổng bảo mật theo hai bộ tiêu "
+     "chuẩn OWASP Mobile Top 10 – 2024 và OWASP API Security Top 10 – 2023, trình bày ba phương pháp kiểm tra bảo mật hiện "
+     "đang được sử dụng, khảo sát tổng quan các công cụ tự động và cuối cùng tổng hợp tình hình nghiên cứu liên quan để "
+     "chỉ ra khoảng trống nghiên cứu. Toàn bộ nội dung chương là cơ sở để xác định yêu cầu và phạm vi của công cụ apiscan "
+     "ở Chương 2 và chọn phương pháp đánh giá công cụ ở Chương 3."),
+    ("Sự phân đôi này có hệ quả trực tiếp",
+     "Sự phân đôi này có hệ quả trực tiếp tới việc lựa chọn công cụ. Các rủi ro thuần tuý nằm ở phía ứng dụng — M1, M7, "
+     "M8, M9, M10 — để lại dấu vết trong mã nguồn và tệp cấu hình, do đó có thể được phát hiện bằng phân tích tĩnh trên "
+     "tệp APK. Ngược lại, các rủi ro nằm ở phía máy chủ — API1, API3, API4, API5 — không để lại bất kỳ dấu vết nào trong "
+     "tệp APK và chỉ có thể được phát hiện bằng cách tương tác thật với máy chủ. Nhóm rủi ro ở kênh truyền — M5, API8 — "
+     "nằm ở giữa: phân tích tĩnh có thể phát hiện dấu hiệu cấu hình sai, nhưng chỉ kiểm thử động mới khẳng định được lỗ "
+     "hổng thực sự tồn tại và khai thác được. Đây là lý do công cụ apiscan của đồ án lấy phân tích tĩnh làm phần lõi cho "
+     "nhóm rủi ro phía ứng dụng, và dùng danh sách điểm cuối API trích từ mã để dẫn đường cho công cụ quét động khi kiểm "
+     "thử nhóm rủi ro phía máy chủ."),
+    ("Trong phạm vi thực nghiệm, đồ án không đặt mục tiêu",
+     "Đồ án không đặt mục tiêu bao phủ toàn bộ hai mươi rủi ro của hai danh sách. Bộ luật tĩnh của công cụ apiscan hướng "
+     "tới các rủi ro để lại dấu vết trong tệp APK, gồm M1, M4, M5, M8, M9 và M10 (Bảng 3.1). Phép đo trên ứng dụng đích "
+     "InsecureBankv2 dùng bộ đáp án mười hai lỗ hổng (Phụ lục E): các mục thuộc phạm vi phân tích tĩnh dùng để đo recall, "
+     "còn các mục phía máy chủ được kiểm chứng bằng quét động có dẫn đường trong môi trường lab. Các rủi ro còn lại — đặc "
+     "biệt là M2, M6 và API6 — mang tính quy trình hoặc tính nghiệp vụ, khó đánh giá khách quan trong môi trường phòng thí "
+     "nghiệm và do đó chỉ được đề cập ở mức lý thuyết."),
+    ("Bảng 1.3 cho thấy một quy luật rõ ràng",
+     "Bảng 1.3 là đánh giá tổng hợp của đồ án dựa trên phân tích ở các mục 1.3.1–1.3.3 và quy trình kiểm thử của MASTG "
+     "[3], không phải số đo. Bảng cho thấy một quy luật rõ ràng: cột phân tích tĩnh mạnh ở nửa trên của bảng — các lỗ "
+     "hổng phía ứng dụng, trong khi cột phân tích động dựa trên máy chủ uỷ nhiệm mạnh ở nửa dưới — các lỗ hổng phía máy "
+     "chủ; còn cột can thiệp thời gian chạy đảm nhiệm những trường hợp mà hai cột kia không với tới. Không có cột nào phủ "
+     "được toàn bộ các hàng. Vì vậy công cụ của đồ án có phần lõi phân tích tĩnh kèm một lệnh quét động tuỳ chọn, và phần "
+     "Kết luận đề xuất một quy trình kết hợp: sàng lọc tĩnh, chuyên gia rà soát, rồi kiểm thử động khi được phép."),
+    ("Trên cơ sở ba phương pháp kiểm tra vừa trình bày",
+     "Trên cơ sở ba phương pháp kiểm tra vừa trình bày, mục này khảo sát tổng quan bảy công cụ tự động tiêu biểu. Khảo sát "
+     "là cơ sở để công cụ apiscan chọn kỹ thuật — dùng apktool và JADX để giải nén, dịch ngược tệp APK, dùng OWASP ZAP cho "
+     "quét động — và chọn công cụ đối chứng (MobSF, mục 3.5). Tiêu chí lựa chọn gồm bốn điểm: công cụ phải được sử dụng "
+     "rộng rãi trong thực tế kiểm thử ứng dụng di động; có tài liệu chính thức đầy đủ và được duy trì cập nhật; miễn phí "
+     "hoặc có phiên bản cộng đồng đủ dùng cho mục đích nghiên cứu; và tập hợp bảy công cụ phải bao phủ được cả ba phương "
+     "pháp phân tích. Hình 1.4 thể hiện cách phân loại các công cụ này."),
+    ("Đặc điểm khiến MobSF đặc biệt phù hợp",
+     "Đặc điểm khiến MobSF đặc biệt phù hợp với đề tài là việc công cụ cung cấp REST API cho phép tải tệp lên, kích hoạt "
+     "quét và tải kết quả về dưới dạng JSON hoặc PDF một cách hoàn toàn tự động. Khả năng này cho phép tích hợp MobSF vào "
+     "quy trình tích hợp liên tục; cùng với mức độ phổ biến, đây là lý do MobSF được chọn làm công cụ đối chứng cho apiscan "
+     "ở mục 3.5. Ảnh Docker chính thức của MobSF hỗ trợ nhiều kiến trúc bộ xử lý, trong đó có ARM64 — điều kiện cần thiết "
+     "để công cụ chạy được trên môi trường lab của đồ án."),
+    ("Nhóm công trình thứ hai tập trung riêng vào MobSF",
+     "Nhóm công trình thứ hai tập trung riêng vào MobSF. Nghiên cứu công bố trên IEEE năm 2024 phân tích lỗ hổng ứng dụng "
+     "Android bằng MobSF và ghi nhận khả năng phát hiện của công cụ đối với các lỗ hổng như Janus, tiêm nhiễm câu lệnh "
+     "truy vấn và các sai sót trong cài đặt mật mã, đồng thời chỉ ra hạn chế của phần phân tích động khi ứng dụng có cơ "
+     "chế phát hiện thiết bị đã root [20]. Bảng 1.5 tổng hợp các công trình tiêu biểu đã khảo sát."),
+    ("Từ tổng quan trên, có thể xác định ba khoảng trống",
+     "Từ tổng quan trên, có thể xác định ba khoảng trống nghiên cứu mà đồ án hướng tới. Khoảng trống thứ nhất là độ chính "
+     "xác của công cụ trên ứng dụng thực tế. Các đánh giá đã khảo sát đo khả năng phát hiện trên tập chuẩn có lỗ hổng biết "
+     "trước [19] hoặc mô tả những gì công cụ phát hiện được [20]; số cảnh báo nhầm mà người kiểm thử phải đọc khi chạy công "
+     "cụ trên ứng dụng thật, chưa từng dùng để chỉnh luật, ít được báo cáo. Một công cụ phát hiện tốt trên tập chuẩn nhưng "
+     "báo nhiều cảnh báo nhầm trên ứng dụng thật sẽ khó được dùng trong thực tế. Khoảng trống thứ hai là góc nhìn tầng API: "
+     "phần lớn đánh giá dừng ở OWASP Mobile Top 10, trong khi nhóm lỗ hổng nguy hiểm nhất với dữ liệu người dùng nằm ở tầng "
+     "API, và kết quả phân tích tĩnh — như danh sách điểm cuối API có trong mã — chưa được dùng để dẫn đường cho kiểm thử "
+     "động. Khoảng trống thứ ba là mức chắc chắn của từng cảnh báo: trong các công cụ đã khảo sát, cảnh báo chỉ được xếp "
+     "theo mức nghiêm trọng, chưa kèm độ chắc chắn của bằng chứng, nên người kiểm thử không có căn cứ để đọc cảnh báo nào "
+     "trước. Ba khoảng trống này định hướng các yêu cầu của công cụ apiscan ở Chương 2."),
+    ("Chương 1 đã trình bày toàn bộ",
+     "Chương 1 đã trình bày nền tảng lý thuyết của đề tài: kiến trúc giao tiếp API của ứng dụng Android và sự bất đối xứng "
+     "trong khả năng kiểm soát giữa phía ứng dụng và phía máy chủ; vai trò của TLS và Certificate Pinning; bề mặt tấn công "
+     "API theo ba tầng; hai bộ tiêu chuẩn OWASP Mobile Top 10 – 2024 và OWASP API Security Top 10 – 2023; và ba phương pháp "
+     "kiểm tra bảo mật cùng ranh giới năng lực của từng phương pháp (Bảng 1.3). Kết luận chính là không một phương pháp "
+     "đơn lẻ nào bao phủ được mọi loại lỗ hổng: phân tích tĩnh mạnh với rủi ro phía ứng dụng, còn rủi ro phía máy chủ cần "
+     "kiểm thử động."),
+    ("Trên nền đó, chương đã hệ thống hoá",
+     "Khảo sát bảy công cụ tự động và các công trình liên quan chỉ ra ba khoảng trống: độ chính xác của công cụ trên ứng "
+     "dụng thật, liên kết giữa phân tích tĩnh và kiểm thử tầng API, và mức chắc chắn của từng cảnh báo. Trên cơ sở đó, "
+     "Chương 2 phân tích và thiết kế công cụ apiscan, Chương 3 trình bày cài đặt và đánh giá công cụ trên ứng dụng có lỗ "
+     "hổng có chủ đích InsecureBankv2 [17] và các ứng dụng mã nguồn mở. Phân tích chi tiết bảy công cụ, môi trường thực "
+     "nghiệm và ma trận kiểm thử được trình bày ở Phụ lục E."),
+]
+
+CH1_BO = [
+    "Nhóm công trình thứ ba đề xuất các khung kiểm thử kết hợp",
+    "Cuối cùng, chương đã khảo sát tổng quan bảy công cụ",
+    "Những nội dung này là cơ sở cần thiết để Chương 2",
+]
+
+
+def la_tieu_de(el):
+    ps = el.find(qn("w:pPr") + "/" + qn("w:pStyle"))
+    return ps is not None and ps.get(qn("w:val")).startswith("Heading")
+
+
+def sua_chuong_1(doc):
+    """Chương 1 lấy từ báo cáo đợt 1, viết cho hướng benchmark bảy công cụ: tách tình hình nghiên cứu thành mục 1.5,
+    viết lại khoảng trống nghiên cứu và các câu nối theo hướng công cụ apiscan, bỏ các công trình không có nguồn."""
+    for prefix, text in CH1_THAY:
+        replace_starting(doc, prefix, text)
+    for prefix in CH1_BO:
+        el = body_elements(doc)[find(doc, lambda t, el: t.startswith(prefix))]
+        el.getparent().remove(el)
+    for cu, moi, cap in (("1.4.5. ", "1.5. ", "Heading2"), ("1.5. Kết luận chương 1", "1.6. Kết luận chương 1", None)):
+        el = body_elements(doc)[find(doc, lambda t, el: t.startswith(cu) and la_tieu_de(el))]
+        t = next(el.iter(qn("w:t")))
+        t.text = t.text.replace(cu, moi, 1)
+        if cap:
+            el.find(qn("w:pPr") + "/" + qn("w:pStyle")).set(qn("w:val"), cap)
+    bang = next(t for t in doc.tables if "Hạn chế so với đồ án" in t.rows[0].cells[-1].text)
+    hang = [r for r in bang.rows if r.cells[0].text.strip().startswith("Các khung kiểm thử kết hợp")]
+    if len(hang) != 1:
+        raise LookupError("không thấy dòng các khung kiểm thử kết hợp trong Bảng 1.5")
+    bang._tbl.remove(hang[0]._tr)
+
+
 def build_front_and_ch1(path):
     doc = Document(path)
     els = body_elements(doc)
@@ -332,7 +427,7 @@ def build_front_and_ch1(path):
         table._tbl.append(tr)
 
     doi_so_hinh_1_2_va_1_3(doc)
-    replace_starting(doc, KET_LUAN_CH1_CU, KET_LUAN_CH1_MOI)
+    sua_chuong_1(doc)
 
     front = []
     for para in d2.paragraphs:
@@ -348,7 +443,8 @@ def build_front_and_ch1(path):
     bang_ch2 = re.findall(r"^\*(Bảng 2\.\d+\..*)\*$", ch2_md, re.M)
     ch3_md = open(os.path.join(HERE, "Chuong3.md"), encoding="utf-8").read()
     bang_ch3 = re.findall(r"^\*(Bảng 3\.\d+\..*)\*$", ch3_md, re.M)
-    for prefix, extra in (("Hình 1.", hinh_ch2 + HINH_CH3 + hinh_e), ("Bảng 1.", bang_ch2 + bang_ch3 + bang_e)):
+    hinh_ch3 = re.findall(r"^\*(Hình 3\.\d+\..*)\*$", ch3_md, re.M)
+    for prefix, extra in (("Hình 1.", hinh_ch2 + hinh_ch3 + hinh_e), ("Bảng 1.", bang_ch2 + bang_ch3 + bang_e)):
         els = body_elements(doc)
         last = max(i for i, el in enumerate(els[:80]) if text_of(el).strip().startswith(prefix))
         anchor = els[last]
