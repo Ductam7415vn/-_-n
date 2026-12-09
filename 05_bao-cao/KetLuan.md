@@ -34,7 +34,7 @@ chế bỏ qua cảnh báo — cùng bốn tính chất mà thiết kế bảo �
 - Quét hàng loạt nhiều APK kèm trang tổng hợp; cấu hình YAML để tắt luật, đặt ngưỡng và bỏ qua các báo nhầm đã xác
   nhận (kèm lý do, dựa trên dấu vân tay ổn định của cảnh báo).
 - Lệnh quét động dẫn đường cho OWASP ZAP bằng bản đồ endpoint tĩnh cùng phương thức và tên tham số tự trích từ mã
-  (Apache HttpClient, Retrofit), và gộp kết quả thành báo cáo hợp nhất, có cổng an toàn chỉ cho phép quét máy chủ cục bộ
+  (Apache HttpClient, Retrofit, OkHttp), và gộp kết quả thành báo cáo hợp nhất, có cổng an toàn chỉ cho phép quét máy chủ cục bộ
   hoặc có văn bản cho phép.
 
 **Thứ ba, về kết quả đánh giá định lượng.**
@@ -79,6 +79,8 @@ Từ đó, đồ án đề xuất quy trình sử dụng công cụ trong kiểm
 3. Kiểm thử động để xác nhận, chỉ khi có văn bản cho phép của chủ ứng dụng.
 
 ## Hạn chế
+
+Các hạn chế dưới đây được phân tích kèm số liệu ở mục 3.8; phần này chỉ tóm tắt.
 
 - **Mục tiêu precision ≥ 50% trên ứng dụng mới không đạt.** Precision trên holdout phụ thuộc mạnh vào miền ứng dụng, vì
   mỗi miền mới sinh ra một lớp báo nhầm mà luật dựa trên mẫu chưa gặp.

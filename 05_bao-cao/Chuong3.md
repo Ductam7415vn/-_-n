@@ -1,12 +1,13 @@
-# CHƯƠNG 3. CÀI ĐẶT VÀ ĐÁNH GIÁ CÔNG CỤ PHÁT HIỆN LỖ HỔNG APISCAN
+# CHƯƠNG 3. CÀI ĐẶT VÀ ĐÁNH GIÁ CÔNG CỤ APISCAN
 
 Chương 2 đã đặc tả yêu cầu, phần lõi phân tích và thiết kế của công cụ `apiscan`. Chương 3 trình bày cách cài đặt các
 đặc tả đó và đánh giá công cụ trên ứng dụng có chủ đích InsecureBankv2 cùng các ứng dụng mã nguồn mở; môi trường thực
-nghiệm, ứng dụng đích và ma trận kiểm thử được mô tả chi tiết ở Phụ lục E. `apiscan` là
-một công cụ phân tích tĩnh tệp APK nhằm phát hiện dấu hiệu lỗ hổng theo OWASP Mobile Top 10 (2024) [1] và OWASP API
-Security Top 10 (2023) [2], có khả năng giảm báo nhầm theo ngữ cảnh và chấm điểm tin cậy cho từng cảnh báo. Chương gồm
-chín phần: bối cảnh và câu hỏi nghiên cứu (3.1), cài đặt công cụ (3.2), phương pháp đánh giá (3.3), kết quả (3.4),
-đối chứng với công cụ sẵn có (3.5), recall trên lỗ hổng đã công bố (3.6), quét động có dẫn đường (3.7), thảo luận và hạn chế (3.8), kết luận chương (3.9).
+nghiệm, ứng dụng đích và ma trận kiểm thử được mô tả chi tiết ở Phụ lục E. `apiscan` là một công cụ phân tích tĩnh tệp
+APK nhằm phát hiện dấu hiệu lỗ hổng, gắn nhãn OWASP Mobile Top 10 (2024) [1] cho cảnh báo tĩnh, giảm báo nhầm theo ngữ
+cảnh và chấm điểm tin cậy cho từng cảnh báo; nhãn OWASP API Security Top 10 (2023) [2] chỉ được gắn cho cảnh báo của
+lệnh quét động. Chương gồm chín phần: bối cảnh và câu hỏi nghiên cứu (3.1), cài đặt công cụ (3.2), phương pháp đánh giá
+(3.3), kết quả theo ba câu hỏi nghiên cứu (3.4), ba đánh giá bổ sung — đối chứng với công cụ sẵn có (3.5), recall trên
+lỗ hổng đã công bố (3.6), quét động có dẫn đường (3.7) — rồi thảo luận và hạn chế (3.8), kết luận chương (3.9).
 
 ## 3.1. Bối cảnh và câu hỏi nghiên cứu
 
@@ -25,12 +26,19 @@ tương ứng là:
 - **RQ2.** Precision đo trên tập ứng dụng dùng để phát triển luật phản ánh precision trên ứng dụng mới đến mức nào?
 - **RQ3.** Điểm tin cậy theo từng cảnh báo có giúp lọc báo nhầm mà không làm mất lỗ hổng thật không?
 
+Ba câu hỏi này được trả lời ở mục 3.4. Ba đánh giá bổ sung ở mục 3.5–3.7 không gắn với một mục tiêu đo được nhưng giúp đặt
+kết quả vào bối cảnh: `apiscan` đứng ở đâu so với công cụ phổ biến nhất (MobSF), công cụ bỏ sót bao nhiêu lỗ hổng thật
+trên ứng dụng thật, và bản đồ endpoint tĩnh giúp được gì cho quét động.
+
 ## 3.2. Cài đặt công cụ apiscan
+
+Mục này trình bày cách cài đặt các đặc tả ở mục 2.3 và 2.4, cùng số liệu cho thấy tác dụng của từng kỹ thuật trên ứng
+dụng thật: luồng xử lý (3.2.1), bộ luật (3.2.2), các kỹ thuật giảm báo nhầm (3.2.3), phạm vi mã (3.2.4), điểm tin cậy
+(3.2.5) và đầu ra (3.2.6).
 
 ### 3.2.1. Luồng xử lý tổng thể
 
-Mục này trình bày cách cài đặt các đặc tả ở mục 2.3 và 2.4, cùng số liệu cho thấy tác dụng của từng kỹ thuật trên ứng
-dụng thật. Các mô-đun và trách nhiệm của chúng đã được thiết kế ở mục 2.4.1; Hình 3.1 mô tả luồng xử lý của công cụ khi
+Các mô-đun và trách nhiệm của chúng đã được thiết kế ở mục 2.4.1 (Bảng 2.11); Hình 3.1 mô tả luồng xử lý của công cụ khi
 chạy thật. Người dùng chỉ chạy một lệnh:
 
 ```
@@ -39,17 +47,19 @@ python3 apiscan.py scan app.apk --min-confidence medium
 
 Công cụ tính SHA-256 của tệp APK, giải nén bằng apktool [16] (lấy AndroidManifest.xml và thư mục tài nguyên) và dịch ngược
 bằng JADX [15] (lấy mã Java) vào một thư mục làm việc đặt theo SHA-256, để lần quét sau dùng lại. Sau đó công cụ suy ra phạm
-vi mã của ứng dụng (mục 2.3.3, 3.2.4), chạy bốn nhóm phân tích — Manifest, network security config, bộ luật trên mã nguồn,
-bản đồ endpoint và bề mặt tiếp nhận intent — rồi chấm điểm tin cậy cho từng cảnh báo và xuất báo cáo HTML cùng tệp JSON.
+vi mã của ứng dụng (mục 2.3.3, 3.2.4), chạy ba nhóm luật — Manifest, network security config và mã nguồn — đồng thời
+trích bản đồ endpoint và bề mặt tiếp nhận intent, rồi chấm điểm tin cậy cho từng cảnh báo và xuất báo cáo HTML, JSON và
+SARIF.
 
-![Hình 3.1. Kiến trúc của công cụ apiscan](hinh/hinh3_1_kien_truc.png)
+![Hình 3.1. Luồng xử lý của công cụ apiscan](hinh/hinh3_1_kien_truc.png)
 
-*Hình 3.1. Kiến trúc của công cụ apiscan*
+*Hình 3.1. Luồng xử lý của công cụ apiscan*
 
 Nguyên tắc thiết kế xuyên suốt là **chỉ đọc**: công cụ không cài đặt, không chạy ứng dụng và không gửi bất kỳ yêu cầu
 nào tới máy chủ của ứng dụng. Điều này cho phép áp dụng hợp pháp lên ứng dụng của bên thứ ba ở dạng phân tích tĩnh,
-phù hợp với ràng buộc đạo đức đã nêu ở Chương 1. Mã nguồn gồm `apiscan.py` (giao diện dòng lệnh) và `static_scan.py`
-(bộ luật và phân tích), kèm bộ kiểm thử hồi quy 76 ca trong `04_code/tests/`.
+phù hợp với ràng buộc NFR-01 (Bảng 2.3). Phần quét tĩnh nằm ở hai mô-đun `apiscan.py` (giao diện dòng lệnh) và
+`static_scan.py` (bộ luật và phân tích); các mô-đun còn lại của Bảng 2.11 phục vụ cấu hình, quét động và giao diện. Mã
+nguồn có bộ kiểm thử hồi quy 76 ca trong `04_code/tests/`.
 
 ### 3.2.2. Bộ luật và ánh xạ OWASP
 
@@ -74,8 +84,8 @@ lỗ hổng.
 
 ### 3.2.3. Các kỹ thuật giảm báo nhầm theo ngữ cảnh
 
-Phần lớn công sức của đồ án nằm ở việc biến các luật so khớp mẫu thô thành luật xét ngữ cảnh — tức cài đặt điều kiện
-`ctx_r` ở mục 2.3.4. Mỗi kỹ thuật dưới đây
+Các kỹ thuật dưới đây biến luật so khớp mẫu thô thành luật xét ngữ cảnh, tức cài đặt điều kiện `ctx_r` ở mục 2.3.4.
+Mỗi kỹ thuật
 xuất phát từ một lớp báo nhầm cụ thể quan sát được trên ứng dụng thật, và đều được kiểm tra lại với ràng buộc không làm
 mất lỗ hổng nào của InsecureBankv2.
 
@@ -188,6 +198,10 @@ Ngoài lệnh `scan`, công cụ có ba lệnh phục vụ sử dụng thực t�
 
 ## 3.3. Phương pháp đánh giá
 
+Công cụ được đánh giá trên hai loại dữ liệu bổ sung cho nhau: bộ đáp án InsecureBankv2 để đo recall (3.3.1) và tập ứng
+dụng mã nguồn mở thật để đo precision (3.3.2). Precision dựa trên nhãn gán tay theo quy trình ở mục 3.3.3, đo theo giao
+thức holdout ở mục 3.3.4 với các chỉ số ở mục 3.3.5.
+
 ### 3.3.1. Bộ đáp án InsecureBankv2 và hiệu chỉnh đáp án
 
 Recall được đo trên sáu lỗ hổng thuộc phạm vi phân tích tĩnh của đáp án V01–V12 (Bảng E.10): V01 (khoá viết cứng), V02
@@ -214,8 +228,13 @@ chính tài liệu đáp án cho thấy đáp án cũng cần được kiểm ch
 
 ### 3.3.2. Tập ứng dụng thật
 
-Precision được đo trên 19 ứng dụng mã nguồn mở tải từ kho F-Droid [26], chọn trải rộng nhiều miền chức năng để tránh kết
-luận chỉ đúng cho một loại ứng dụng (Bảng 3.4). Mọi tệp APK đều được ghi SHA-256 trong `04_code/target-app/APK_SOURCES.md`
+Tập ứng dụng thật gồm 29 ứng dụng mã nguồn mở tải từ kho F-Droid [26], chọn trải rộng nhiều miền chức năng để tránh kết
+luận chỉ đúng cho một loại ứng dụng (Bảng 3.4). Chúng được dùng theo hai nhóm:
+
+- **19 ứng dụng** (NewPipe và holdout đợt 1–9) là tập đánh giá chính: mọi số liệu precision của phiên bản công cụ cuối
+  (Bảng 3.7, 3.8) và đối chứng MobSF (mục 3.5) đều tính trên nhóm này.
+- **10 ứng dụng** của holdout đợt 10 và 11 được thêm sau, chủ yếu để thử bộ luật CFG-EXPORT v2/v3 (mục 3.6.3). Một ứng
+  dụng (MuPDF viewer) không sinh cảnh báo nào, nên tập nhãn có 28 ứng dụng. Mọi tệp APK đều được ghi SHA-256 trong `04_code/target-app/APK_SOURCES.md`
 để tái lập. Việc chỉ dùng ứng dụng mã nguồn mở và chỉ phân tích tĩnh bảo đảm thực nghiệm hợp pháp và không tác động tới
 máy chủ của bên thứ ba.
 
@@ -244,8 +263,11 @@ namespace bị coi là kết nối) và *intended* (hành vi cố ý hoặc bắ
 JavaScript). Nhãn *borderline* đánh dấu các nhận định có thể tranh luận; với các mục này, chương báo cáo thêm số liệu
 "chặt" khi coi chúng là FP. Một số quy ước được giữ nhất quán xuyên ứng dụng: mật mã do giao thức quy định (CRAM-MD5,
 APOP, giao thức thiết bị đeo) là FP *intended*; cho phép cleartext hoặc tin CA người dùng ở cấp toàn ứng dụng là TP
-(điểm yếu có thật dù có chủ đích). Tổng cộng có 695 dòng nhãn trên 28 ứng dụng (589 dòng trên 19 ứng dụng của Bảng 3.7, 19 dòng của holdout đợt 10 và 87 dòng của holdout đợt 11; ứng dụng thứ sáu của đợt 11, MuPDF viewer, không sinh cảnh báo nào), lưu ở `03_benchmark/ground-truth/`. Các lỗ hổng mà công
-cụ bỏ sót nhưng phát hiện được khi rà soát được ghi riêng ở trường `known_false_negatives`.
+(điểm yếu có thật dù có chủ đích).
+
+Tổng cộng có 695 dòng nhãn trên 28 ứng dụng, lưu ở `03_benchmark/ground-truth/`: 589 dòng trên 19 ứng dụng của tập đánh
+giá chính, 19 dòng của holdout đợt 10 và 87 dòng của holdout đợt 11. Các lỗ hổng mà công cụ bỏ sót nhưng phát hiện được
+khi rà soát được ghi riêng ở trường `known_false_negatives`.
 
 ### 3.3.4. Giao thức đánh giá holdout
 
@@ -255,7 +277,7 @@ nhiều đợt**: trước mỗi đợt, toàn bộ luật được đóng băng
 ứng dụng mới; các cảnh báo được gán nhãn và đo precision; chỉ sau đó mới được sửa luật dựa trên ứng dụng này, và ứng dụng
 chuyển thành tập phát triển. Đợt kế tiếp lại dùng hai ứng dụng mới. Từ đợt 8, holdout được đo bằng chính lệnh
 `apiscan scan` với phạm vi mã tự suy, tức là đúng hành vi mặc định mà người dùng nhận được. Đợt 10 dùng bốn ứng dụng
-thay vì hai, vì mục đích chính của đợt này là đo hai thay đổi chỉ tác động tới luật CFG-EXPORT (mục 3.6), nên cần nhiều
+thay vì hai, vì mục đích chính của đợt này là đo hai thay đổi chỉ tác động tới luật CFG-EXPORT (mục 3.6.3), nên cần nhiều
 thành phần exported hơn; tiêu chí chọn ứng dụng và tiêu chí kết luận được commit trước khi tải APK. Đợt 11 dùng sáu ứng
 dụng với cùng mục đích, vì đợt 10 chưa đủ cảnh báo để kết luận.
 
@@ -288,6 +310,10 @@ Cụ thể, các chỉ số được báo cáo là:
 
 ## 3.4. Kết quả
 
+Mục này trả lời ba câu hỏi nghiên cứu: recall trên bộ đáp án (RQ1, mục 3.4.1), precision trên tập phát triển so với
+holdout (RQ2, mục 3.4.2 và 3.4.3) và hiệu quả của điểm tin cậy (RQ3, mục 3.4.4). Ba mục cuối phân tích báo nhầm theo luật
+(3.4.5), các phát hiện bảo mật trên ứng dụng thật (3.4.6) và tốc độ (3.4.7).
+
 ### 3.4.1. Recall trên InsecureBankv2 (RQ1)
 
 Công cụ phát hiện đủ **6/6 mục tĩnh** ở mọi phiên bản luật trong quá trình phát triển, với 24 cảnh báo đều là TP (precision
@@ -301,7 +327,7 @@ Như vậy, với RQ1: các kỹ thuật giảm báo nhầm ở mục 3.2.3 gi�
 tra tự động bằng bộ kiểm thử hồi quy, gồm cả ca tích hợp kiểm tra recall và đối chiếu mọi cảnh báo của InsecureBankv2 với
 nhãn TP.
 
-### 3.4.2. Precision trên tập phát triển
+### 3.4.2. Precision trên tập phát triển (RQ2)
 
 Bảng 3.5 cho thấy precision trên NewPipe tăng dần qua từng kỹ thuật, trên cùng một tệp APK.
 
@@ -316,7 +342,8 @@ Bảng 3.5 cho thấy precision trên NewPipe tăng dần qua từng kỹ thuậ
 | + STO-EXT theo đường dẫn tệp | 3 | 1 | 33,3% |
 
 Trên toàn tập phát triển tại thời điểm đóng băng mỗi đợt, precision gộp dao động 14–42% với mọi cảnh báo và 40–63% ở
-ngưỡng ≥ medium (Hình 3.3). Nếu chỉ nhìn các con số này, có thể kết luận rằng công cụ gần đạt mục tiêu 50%.
+ngưỡng ≥ medium (đường màu xanh ở Hình 3.3, mục 3.4.3). Nếu chỉ nhìn các con số này, có thể kết luận rằng công cụ gần đạt
+mục tiêu 50%.
 
 ### 3.4.3. Precision trên holdout (RQ2)
 
@@ -339,9 +366,13 @@ Bảng 3.6 trình bày precision của mười một đợt holdout, mỗi đợ
 | 10 | Organic Maps, Etar, FlorisBoard, OpenTracks | 17 | 2 | 11,8% | 5,9% |
 | 11 | KDE Connect, OpenKeychain, VLC, Tasks.org, Binary Eye, MuPDF viewer | 84 | 12 | 14,3% | 7,1% |
 
-![Hình 3.3. Precision trên tập phát triển (tại thời điểm đóng băng) và trên holdout qua các đợt](hinh/hinh3_3_holdout.png)
+Hình 3.3 đặt precision holdout (đường màu cam) cạnh precision của tập phát triển tại thời điểm đóng băng mỗi đợt (đường
+màu xanh). Hình (a) tính trên mọi cảnh báo, cho cả mười một đợt; hình (b) chỉ tính cảnh báo có độ tin cậy ≥ medium, và chỉ có
+số liệu cho các đợt 6–11.
 
-*Hình 3.3. Precision trên tập phát triển (tại thời điểm đóng băng) và trên holdout qua các đợt*
+![Hình 3.3. Precision trên tập phát triển (tại thời điểm đóng băng) và trên holdout qua các đợt: (a) mọi cảnh báo; (b) cảnh báo có độ tin cậy ≥ medium](hinh/hinh3_3_holdout.png)
+
+*Hình 3.3. Precision trên tập phát triển (tại thời điểm đóng băng) và trên holdout qua các đợt: (a) mọi cảnh báo; (b) cảnh báo có độ tin cậy ≥ medium*
 
 Kết quả trả lời RQ2 một cách rõ ràng: **precision trên tập phát triển không phản ánh precision trên ứng dụng mới.** Precision
 holdout dao động từ 2,8% đến 40% và không hội tụ theo thời gian, dù luật được cải tiến sau mỗi đợt. Ở ngưỡng ≥ medium,
@@ -383,8 +414,8 @@ Ba nhận xét rút ra:
   7–9: phần lớn cảnh báo medium là thành phần exported chỉ mở giao diện, cầu nối JavaScript tới trang tin cậy, hay chuỗi
   `http://` mà phân tích tĩnh không phân biệt được với kết nối thật.
 
-Như vậy, với RQ3: điểm tin cậy theo từng cảnh báo giúp lọc khoảng 60% báo nhầm gần như không mất lỗ hổng thật, nhưng
-không nâng precision ở ngưỡng ≥ medium lên 50% trên ứng dụng mới.
+Như vậy, với RQ3: lọc ở ngưỡng ≥ medium bỏ 58,3% số cảnh báo, tương ứng 69,3% số báo nhầm (190/274), và chỉ mất 3/57
+lỗ hổng thật; nhưng điểm tin cậy không nâng precision ở ngưỡng ≥ medium lên 50% trên ứng dụng mới.
 
 ### 3.4.5. Phân tích báo nhầm theo luật và theo miền ứng dụng
 
@@ -502,6 +533,11 @@ Chi tiết số liệu và nhãn có lý do nằm ở `03_benchmark/ket-qua-test
 
 ## 3.6. Recall trên lỗ hổng đã công bố
 
+Mục này đo phần mà nhãn ở mục 3.4 không đo được — số lỗ hổng thật bị bỏ sót — trên một tập lỗ hổng đã công bố (3.6.1,
+3.6.2), rồi dùng các trường hợp bỏ sót để thử một bộ luật cải tiến theo giao thức holdout (3.6.3).
+
+### 3.6.1. Tập lỗ hổng và tiêu chí chấm
+
 Nhãn ở mục 3.4 chỉ gán cho cảnh báo mà công cụ đưa ra, nên chưa trả lời được câu hỏi bổ sung: *trên ứng dụng thật,
 `apiscan` bỏ sót bao nhiêu lỗ hổng?* Để có đáp án độc lập với quá trình chỉnh luật, đồ án lấy các lỗ hổng do GitHub
 Security Lab công bố [29] trên ứng dụng Android mã nguồn mở có trên F-Droid. Hai phát hiện của chính `apiscan` không được
@@ -518,7 +554,11 @@ và tiêu chí chấm được ghi lại trước khi quét. Mỗi lỗ hổng �
 - **bỏ sót**.
 
 Có một sai lệch so với tiêu chí ghi trước. Manifest của Nextcloud 3.18.0 cho thấy CVE-2021-41166 đã được sửa ở bản này,
-nên lỗ hổng được chấm trên bản 3.17.0 mà advisory nêu. Kết quả ở Bảng 3.11.
+nên lỗ hổng được chấm trên bản 3.17.0 mà advisory nêu.
+
+### 3.6.2. Kết quả
+
+Bảng 3.11 trình bày kết quả theo ba mức.
 
 *Bảng 3.11. Recall của apiscan trên 10 lỗ hổng đã công bố*
 
@@ -539,7 +579,14 @@ Mọi thành phần này đều có trong mục bề mặt tiếp nhận intent,
 trên dấu hiệu không kết luận được đó là lỗ hổng. Kết quả này khớp với thiết kế của công cụ: tách cảnh báo khỏi bề mặt tiếp
 nhận giúp giảm báo nhầm (mục 3.2.3), và cái giá là các lỗi logic ở bề mặt đó chỉ được chỉ ra, không được cảnh báo.
 
-Phân tích sau khi xem kết quả (không dùng để sửa các số liệu trên) chỉ ra hai điểm cần cải tiến:
+Trên các bản đã sửa, công cụ phân biệt được bản sửa dạng cấu hình: khi Nextcloud thêm `android:permission`, cảnh báo biến
+mất. Các bản sửa logic (Nextcloud News, OsmAnd, Wikipedia) thì công cụ không phân biệt được. Tập lỗ hổng còn nhỏ và thiên
+về nhóm thành phần exported, vì nguồn công bố chính tập trung vào nhóm này; recall của các luật mật mã, lưu trữ và ghi log
+vì vậy chưa được đo. Dữ liệu và báo cáo nằm ở `03_benchmark/recall_cve/`.
+
+### 3.6.3. Thử nghiệm bộ luật CFG-EXPORT v2 và v3
+
+Phân tích sau khi xem kết quả (không dùng để sửa các số liệu ở mục 3.6.2) chỉ ra hai điểm cần cải tiến:
 - **CVE-2021-43863 bị xếp tầng low** vì mã provider có gọi API kiểm tra ứng dụng gọi. Có lời gọi kiểm tra không có nghĩa
   là kiểm tra đúng, nên quy tắc hạ tin cậy này làm mất một lỗ hổng thật ở ngưỡng khuyến nghị.
 - **CVE-2026-65995 là dịch vụ exported không có permission.** Công cụ xếp nó vào bề mặt tiếp nhận chỉ vì dịch vụ nhận một
@@ -593,11 +640,6 @@ hai thay đổi trông như cải tiến (recall 3/10 → 4/10).
 
 Vì vậy bộ luật mặc định vẫn là v1, và mọi số liệu khác của chương dùng v1. Chi tiết ở `03_benchmark/ket-qua-test/m3_holdout10/`
 và `m3_holdout11/`.
-
-Trên các bản đã sửa, công cụ phân biệt được bản sửa dạng cấu hình: khi Nextcloud thêm `android:permission`, cảnh báo biến
-mất. Các bản sửa logic (Nextcloud News, OsmAnd, Wikipedia) thì công cụ không phân biệt được. Tập lỗ hổng còn nhỏ và thiên
-về nhóm thành phần exported, vì nguồn công bố chính tập trung vào nhóm này; recall của các luật mật mã, lưu trữ và ghi log
-vì vậy chưa được đo. Dữ liệu và báo cáo nằm ở `03_benchmark/recall_cve/`.
 
 ## 3.7. Quét động có dẫn đường trên InsecureBankv2
 
@@ -685,30 +727,18 @@ triển được thông báo theo quy trình công bố có trách nhiệm.
 
 ## 3.9. Kết luận chương 3
 
-Chương 3 đã xây dựng và đánh giá công cụ `apiscan`. Về mặt công cụ, `apiscan` cho đầu ra dùng được bằng một lệnh: tự giải
-nén, tự suy phạm vi mã, áp dụng 20 luật với bảy kỹ thuật giảm báo nhầm theo ngữ cảnh, chấm độ tin cậy cho từng cảnh báo
-và xuất báo cáo HTML/JSON gắn nhãn OWASP trong khoảng một giây phân tích cho mỗi ứng dụng. Về ba câu hỏi nghiên cứu:
+Chương 3 đã cài đặt và đánh giá công cụ `apiscan`. Công cụ cho đầu ra dùng được bằng một lệnh: tự giải nén, tự suy phạm
+vi mã, áp dụng 20 luật với bảy kỹ thuật giảm báo nhầm theo ngữ cảnh, chấm độ tin cậy cho từng cảnh báo và xuất báo cáo
+gắn nhãn OWASP trong khoảng một giây phân tích cho mỗi ứng dụng. Về ba câu hỏi nghiên cứu:
 
-- **RQ1:** các kỹ thuật giảm báo nhầm giữ được recall 6/6 trên các lỗ hổng tĩnh của InsecureBankv2, kể cả khi lọc ở ngưỡng
-  tin cậy ≥ medium.
-- **RQ2:** precision trên tập phát triển (14–42% với mọi cảnh báo, 40–63% ở ngưỡng ≥ medium) không phản ánh precision
-  trên ứng dụng mới; qua mười một đợt holdout, precision dao động 2,8–40% và không hội tụ. Mục tiêu precision ≥ 50% trên ứng dụng mới không đạt.
-- **RQ3:** điểm tin cậy theo từng cảnh báo lọc được khoảng 60% cảnh báo mà gần như không mất lỗ hổng thật (tầng low không
-  chứa TP nào trên holdout đợt 7–9), nhưng không nâng precision ở ngưỡng ≥ medium lên mức mục tiêu.
-- **Recall trên lỗ hổng đã công bố:** trên 10 lỗ hổng do GitHub Security Lab công bố, công cụ phát hiện đúng cơ chế 3/10
-  và trỏ đúng thành phần cho 7/10 còn lại, không bỏ sót hoàn toàn lỗ hổng nào; phần thiếu là các lỗi logic ở thành phần có
-  lý do để exported.
-- **Quét động có dẫn đường:** không có bản đồ endpoint, ZAP không quét được endpoint API nào của InsecureBankv2; có bản đồ
-  và tham số do công cụ tự trích từ mã, ZAP tìm ra XSS phản xạ ở hai endpoint, và các lỗi V07, V08, V09, V12 được kiểm chứng
-  thủ công.
+- **RQ1:** các kỹ thuật giảm báo nhầm giữ được recall 6/6 trên các lỗ hổng tĩnh của InsecureBankv2, kể cả ở ngưỡng tin
+  cậy ≥ medium.
+- **RQ2:** precision trên tập phát triển (40–63% ở ngưỡng ≥ medium) không phản ánh precision trên ứng dụng mới; qua mười
+  một đợt holdout, precision dao động 2,8–40% và không hội tụ. Mục tiêu ≥ 50% trên ứng dụng mới không đạt.
+- **RQ3:** lọc ở ngưỡng ≥ medium bỏ 58,3% số cảnh báo và 69,3% số báo nhầm mà chỉ mất 3/57 lỗ hổng thật, nhưng không
+  nâng precision lên mức mục tiêu.
 
-So với MobSF trên cùng tập ứng dụng và cùng định nghĩa nhãn:
-
-- Trên InsecureBankv2, `apiscan` đạt 6/6 mục tĩnh, MobSF ở cấu hình mặc định đạt 2/6.
-- Trên ứng dụng thật, precision của `apiscan` là 17,2%, của MobSF ước lượng 5,0%. Số lỗ hổng thật tìm được tương đương
-  nhau, nhưng `apiscan` đưa ra ít cảnh báo hơn khoảng 3,6 lần.
-
-Bên cạnh công cụ, đồ án đóng góp một bộ dữ liệu đánh giá gồm 28 ứng dụng thật với 695 nhãn có lý do (thêm 100 nhãn cho mẫu cảnh báo MobSF), một giao thức đánh
-giá holdout nhiều đợt, và một số phát hiện bảo mật trên ứng dụng thật. Phần Kết luận chung sẽ tổng kết các kết quả này và
-nêu hướng phát triển: phân tích luồng dữ liệu xuyên lớp, tự suy phạm vi cho namespace không có thành
-phần khai báo và cho mã bị R8 dời vào package mặc định, và kết hợp kiểm thử động trên ứng dụng được phép.
+Ba đánh giá bổ sung cho thấy: so với MobSF, `apiscan` tìm được số lỗ hổng thật tương đương với ít cảnh báo hơn khoảng
+3,6 lần (mục 3.5); trên 10 lỗ hổng đã công bố, công cụ không bỏ sót hoàn toàn lỗ hổng nào nhưng chỉ đúng cơ chế 3/10
+(mục 3.6); và bản đồ endpoint tĩnh là điều kiện để ZAP quét được API của InsecureBankv2 (mục 3.7). Các kết quả này cùng
+hạn chế ở mục 3.8 được tổng kết trong phần Kết luận và hướng phát triển.
