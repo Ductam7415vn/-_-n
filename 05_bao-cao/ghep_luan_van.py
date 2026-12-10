@@ -61,6 +61,8 @@ REFS_MOI = [
     "https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html [Truy cập: 5/12/2026].",
     "[33]. Efron, B. Bootstrap Methods: Another Look at the Jackknife. The Annals of Statistics, Vol. 7, No. 1, 1979, "
     "pp. 1–26.",
+    "[34]. Spearman, C. The Proof and Measurement of Association between Two Things. The American Journal of "
+    "Psychology, Vol. 15, No. 1, 1904, pp. 72–101.",
 ]
 
 KY_HIEU_MOI = [

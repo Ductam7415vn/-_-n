@@ -28,3 +28,19 @@ logic (News, OsmAnd, Wikipedia) — đúng với giới hạn của phân tích 
 
 Hạn chế: tập nhỏ (10 CVE, 5 app), thiên về lỗi thành phần exported vì nguồn chính (GitHub Security Lab) tập trung vào
 nhóm này; không có CVE về mật mã, lưu trữ, log để đo recall các luật đó.
+
+## Nguồn advisory của 5 lỗ hổng năm 2026 (kiểm lại 2026-12-10)
+
+| CVE | Advisory | Trang |
+|---|---|---|
+| CVE-2026-65993 | GHSL-2026-101 (Wikipedia, deep link `endsWith`) | https://securitylab.github.com/advisories/GHSL-2026-101_apps-android-wikipedia/ |
+| CVE-2026-65994 | GHSL-2026-103 (Wikipedia, PageActivity → WebView) | https://securitylab.github.com/advisories/GHSL-2026-103_apps-android-wikipedia/ |
+| CVE-2026-65995 | GHSL-2026-109 (OsmAnd, AIDL không xác thực) | https://securitylab.github.com/advisories/GHSL-2026-109_osmand/ |
+| CVE-2026-65996 | GHSL-2026-106 (OsmAnd, path traversal deep link open-gpx) | https://securitylab.github.com/advisories/GHSL-2026-106_OsmAnd/ |
+| CVE-2026-65997 | GHSL-2026-108 (OsmAnd, extra đặc quyền gửi tới MapActivity) | danh mục https://securitylab.github.com/advisories/ |
+
+Mỗi advisory chỉ ghi một CVE. GHSL-2026-109 ghi bản bị ảnh hưởng là 5.3.3 và ngày nhà phát triển xác nhận đã sửa là
+2026-06-28; bản OsmAnd dùng để đo là 5.3.10 (versionCode 531003), chọn theo tiêu chí "phát hành trước ngày bản sửa được
+xác nhận" — cần đối chiếu ngày phát hành 5.3.10 trên F-Droid.
+
+Cỡ danh sách bề mặt tiếp nhận intent trên các bản bị ảnh hưởng: ownCloud 6, Nextcloud News 10, Wikipedia 6, OsmAnd 7.

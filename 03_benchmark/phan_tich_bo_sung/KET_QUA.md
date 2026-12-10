@@ -50,3 +50,18 @@ KeePassDX 50), nên bootstrap theo app (rút có hoàn lại 19 app, B = 10.000,
   19 app này.
 - Mẫu ngẫu nhiên 100 cảnh báo của MobSF không rút trúng Briar và Catima; trong mỗi mẫu bootstrap, hai app này chỉ góp
   vào phía apiscan.
+
+## 3. Precision holdout có xu hướng tăng theo thời gian không? (RQ2)
+
+Script: `phan_tich_rq2.py`; output: `ket_qua_rq2.txt`. Đợt 1–9 lấy số của từng app từ output chấm điểm lúc đo (bộ luật
+đóng băng của đợt đó); đợt 10–11 chấm lại `v1/*/report.json`. Tổng theo đợt khớp Bảng 3.6.
+
+| Phép kiểm | Kết quả |
+|---|---|
+| Spearman(thứ tự đợt, precision từng app), 27 app | rho = −0,14, p hoán vị = 0,48 |
+| Precision gộp đợt 1–5 / đợt 6–11 | 13,3% (43/323) / 8,4% (24/285) |
+| Hiệu (sau − đầu), KTC 95% bootstrap theo app | −4,9 điểm % (−23,7 … +5,5) |
+| Precision từng app | 0% – 70%, trung vị 10% |
+
+Đọc kết quả: không có xu hướng tăng; dữ liệu loại trừ được mức cải thiện lớn hơn khoảng 5,5 điểm % giữa hai nửa, nhưng
+không đủ để phát hiện xu hướng nhỏ hơn. Câu "không hội tụ" trong luận văn được thay bằng phát biểu đo được này.

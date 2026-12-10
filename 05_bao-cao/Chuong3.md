@@ -309,6 +309,8 @@ Cụ thể, các chỉ số được báo cáo là:
   luật có precision dưới 10% trên tập phát triển.
 - Khoảng tin cậy 95% của precision tính bằng bootstrap theo ứng dụng [33]: mỗi mẫu rút có hoàn lại các ứng dụng và giữ
   nguyên mọi cảnh báo của ứng dụng (B = 10.000), vì cảnh báo của cùng một ứng dụng không độc lập với nhau.
+- Xu hướng của precision holdout theo thời gian: hệ số tương quan hạng Spearman [34] giữa thứ tự đợt và precision của từng
+  ứng dụng, với p-value tính bằng kiểm định hoán vị (đổi chỗ nhãn đợt giữa các ứng dụng, 10.000 lần).
 - Thời gian phân tích trên máy MacBook Apple Silicon.
 
 ## 3.4. Kết quả
@@ -378,7 +380,12 @@ số liệu cho các đợt 6–11.
 *Hình 3.3. Precision trên tập phát triển (tại thời điểm đóng băng) và trên holdout qua các đợt: (a) mọi cảnh báo; (b) cảnh báo có độ tin cậy ≥ medium*
 
 Kết quả trả lời RQ2 một cách rõ ràng: **precision trên tập phát triển không phản ánh precision trên ứng dụng mới.** Precision
-holdout dao động từ 2,8% đến 40% và không hội tụ theo thời gian, dù luật được cải tiến sau mỗi đợt. Ở ngưỡng ≥ medium,
+holdout dao động từ 2,8% đến 40% và không có xu hướng tăng theo thời gian, dù luật được cải tiến sau mỗi đợt. Tương quan
+Spearman giữa thứ tự đợt và precision của 27 ứng dụng holdout có cảnh báo là −0,14 (p = 0,48). Precision gộp của các đợt
+6–11 là 8,4% (24/285), không cao hơn 13,3% (43/323) của các đợt 1–5: hiệu −4,9 điểm %, khoảng tin cậy 95% theo ứng dụng
+từ −23,7 đến +5,5 điểm %. Như vậy dữ liệu loại trừ một mức cải thiện lớn hơn khoảng 5,5 điểm % giữa hai nửa, nhưng 27 ứng
+dụng chưa đủ để phát hiện một xu hướng nhỏ hơn mức đó. Phần lớn dao động đến từ khác biệt giữa các ứng dụng: precision từng
+ứng dụng từ 0% đến 70%, trung vị 10%. Ở ngưỡng ≥ medium,
 khoảng cách giữa tập phát triển và holdout ở các đợt 6–11 là từ 9 đến 56 điểm phần trăm (Hình 3.3b). **Mục tiêu precision
 ≥ 50% trên ứng dụng mới không đạt** ở bất kỳ đợt nào.
 
@@ -561,8 +568,9 @@ Nhãn ở mục 3.4 chỉ gán cho cảnh báo mà công cụ đưa ra, nên ch�
 `apiscan` bỏ sót bao nhiêu lỗ hổng?* Để có đáp án độc lập với quá trình chỉnh luật, đồ án lấy các lỗ hổng do GitHub
 Security Lab công bố [29] trên ứng dụng Android mã nguồn mở có trên F-Droid. Hai phát hiện của chính `apiscan` không được
 dùng, để tránh thiên lệch. Tập gồm 10 lỗ hổng trên 5 ứng dụng: Nextcloud (CVE-2021-43863, CVE-2021-41166), ownCloud
-(GHSL-2022-059, GHSL-2022-060), Nextcloud News (CVE-2021-41256), Wikipedia (CVE-2026-65993, CVE-2026-65994) và OsmAnd
-(CVE-2026-65995, CVE-2026-65996, CVE-2026-65997).
+(GHSL-2022-059, GHSL-2022-060), Nextcloud News (CVE-2021-41256), Wikipedia (CVE-2026-65993 theo advisory GHSL-2026-101,
+CVE-2026-65994 theo GHSL-2026-103) và OsmAnd (CVE-2026-65995 theo GHSL-2026-109, CVE-2026-65996 theo GHSL-2026-106,
+CVE-2026-65997 theo GHSL-2026-108). Mỗi advisory có trang riêng trong danh mục [29].
 
 Với mỗi lỗ hổng, đồ án tải bản APK bị ảnh hưởng từ kho lưu của F-Droid (đối chiếu SHA-256 với chỉ mục F-Droid; với hai lỗ
 hổng năm 2026, chọn bản phát hành trước ngày bản sửa được xác nhận). Luật được giữ nguyên như phiên bản cuối của mục 3.4,
@@ -588,14 +596,20 @@ Bảng 3.11 trình bày kết quả theo ba mức.
 | Bỏ sót | 0/10 | — |
 
 Ba lỗ hổng phát hiện đúng cơ chế đều là content provider exported thiếu permission, tức là lỗi cấu hình đọc được trực tiếp
-từ Manifest. Bảy lỗ hổng còn lại là lỗi logic khi xử lý dữ liệu đầu vào của các thành phần có lý do chính đáng để exported:
+từ Manifest. Với CVE-2021-43863 và GHSL-2022-059, advisory mô tả lỗi là tiêm SQL qua provider; luật CFG-EXPORT chỉ nêu điều
+kiện cho phép khai thác (provider exported không có permission), không nêu chính lỗi tiêm SQL. Tiêu chí chấm được ghi trước
+khi quét nên giữ nguyên, nhưng với hai mục này, "đúng cơ chế" cần hiểu là đúng nguyên nhân khiến kẻ tấn công tiếp cận được
+thành phần. Bảy lỗ hổng còn lại là lỗi logic khi xử lý dữ liệu đầu vào của các thành phần có lý do chính đáng để exported:
 - kiểm tra host của deep link bằng `endsWith`;
 - path traversal qua tham số tên tệp;
 - trả nguyên intent nhận được qua `setResult`, khiến cờ cấp quyền URI có hiệu lực;
 - dịch vụ AIDL không xác thực bên gọi.
 
-Mọi thành phần này đều có trong mục bề mặt tiếp nhận intent, nên báo cáo dẫn người rà soát tới đúng chỗ. Nhưng luật dựa
-trên dấu hiệu không kết luận được đó là lỗ hổng. Kết quả này khớp với thiết kế của công cụ: tách cảnh báo khỏi bề mặt tiếp
+Mọi thành phần này đều có trong mục bề mặt tiếp nhận intent, nên báo cáo dẫn người rà soát tới đúng chỗ. Danh sách này
+ngắn: 6 mục ở ownCloud và Wikipedia, 7 ở OsmAnd, 10 ở Nextcloud News, nên "chỉ đúng thành phần" nghĩa là người rà soát
+phải đọc khoảng 6–10 thành phần cho mỗi ứng dụng. Cũng vì danh sách liệt kê mọi thành phần exported có lý do chính đáng,
+"bỏ sót 0/10" chỉ có nghĩa là không thành phần bị ảnh hưởng nào nằm ngoài báo cáo, không có nghĩa là công cụ phát hiện
+được lỗ hổng. Luật dựa trên dấu hiệu không kết luận được đó là lỗ hổng. Kết quả này khớp với thiết kế của công cụ: tách cảnh báo khỏi bề mặt tiếp
 nhận giúp giảm báo nhầm (mục 3.2.3), và cái giá là các lỗi logic ở bề mặt đó chỉ được chỉ ra, không được cảnh báo.
 
 Trên các bản đã sửa, công cụ phân biệt được bản sửa dạng cấu hình: khi Nextcloud thêm `android:permission`, cảnh báo biến
@@ -753,7 +767,8 @@ gắn nhãn OWASP trong khoảng một giây phân tích cho mỗi ứng dụng.
 - **RQ1:** các kỹ thuật giảm báo nhầm giữ được recall 6/6 trên các lỗ hổng tĩnh của InsecureBankv2, kể cả ở ngưỡng tin
   cậy ≥ medium.
 - **RQ2:** precision trên tập phát triển (40–63% ở ngưỡng ≥ medium) không phản ánh precision trên ứng dụng mới; qua mười
-  một đợt holdout, precision dao động 2,8–40% và không hội tụ. Mục tiêu ≥ 50% trên ứng dụng mới không đạt.
+  một đợt holdout, precision dao động 2,8–40% và không có xu hướng tăng (Spearman −0,14, p = 0,48). Mục tiêu ≥ 50% trên
+  ứng dụng mới không đạt.
 - **RQ3:** lọc ở ngưỡng ≥ medium bỏ 58,3% số cảnh báo và 69,3% số báo nhầm mà chỉ mất 3/57 lỗ hổng thật. Precision
   tương đương việc tắt hẳn các luật precision thấp nhưng mất ít lỗ hổng thật hơn (0 so với 1 TP trên holdout đợt 10–11),
   và không đạt mức mục tiêu.

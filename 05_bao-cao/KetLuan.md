@@ -40,15 +40,17 @@ chế bỏ qua cảnh báo — cùng bốn tính chất mà thiết kế bảo �
 **Thứ ba, về kết quả đánh giá định lượng.**
 - Công cụ phát hiện đủ 6/6 lỗ hổng tĩnh của InsecureBankv2 ở mọi phiên bản luật, kể cả khi lọc ở ngưỡng tin cậy
   ≥ medium.
-- Trên 19 ứng dụng mã nguồn mở thực tế, phiên bản cuối đạt precision 17,2% với mọi cảnh báo, 39,1% ở ngưỡng ≥ medium và
-  80,6% ở tầng high.
+- Trên ứng dụng chưa dùng để chỉnh luật (mười một đợt holdout, 28 ứng dụng), precision dao động 2,8–40% theo đợt; ở
+  ngưỡng khuyến nghị ≥ medium, precision trên 10 ứng dụng của holdout đợt 10–11 là 22,2% (14/63).
+- Trên 19 ứng dụng đã dùng để phát triển luật, phiên bản cuối đạt precision 17,2% với mọi cảnh báo, 39,1% ở ngưỡng
+  ≥ medium (khoảng tin cậy 95% theo ứng dụng 23,0–61,3%) và 80,6% ở tầng high.
 - Quét động có dẫn đường trên backend InsecureBankv2: không có bản đồ endpoint, ZAP không quét được endpoint API nào; có
   bản đồ và tham số từ phân tích tĩnh, ZAP đưa ra 27 cảnh báo, trong đó có XSS phản xạ ở hai endpoint (ngoài đáp án).
   Khi yêu cầu mẫu do công cụ tự trích từ mã thay cho yêu cầu viết tay, ZAP vẫn tìm ra đúng hai lỗi XSS này (26 cảnh báo).
   Các lỗi nghiệp vụ V07, V08, V09, V12 mà ZAP không tự phát hiện được đều được kiểm chứng thủ công.
 - Trên 10 lỗ hổng do GitHub Security Lab công bố ở 5 ứng dụng mã nguồn mở, công cụ phát hiện đúng cơ chế 3/10 (đều là
-  provider exported thiếu permission) và trỏ đúng thành phần cho 7/10 còn lại (lỗi logic ở deep link, intent, AIDL); không
-  lỗ hổng nào bị bỏ sót hoàn toàn.
+  provider exported thiếu permission) và trỏ đúng thành phần cho 7/10 còn lại (lỗi logic ở deep link, intent, AIDL) qua
+  danh sách bề mặt tiếp nhận intent dài 6–10 mục mỗi ứng dụng.
 - Tầng tin cậy low hoạt động như một bộ lọc nhiễu: bỏ tầng này giảm 58,3% số cảnh báo, trong khi chỉ mất 3/57 lỗ hổng
   thật. So với việc tắt hẳn các luật precision thấp, precision tương đương nhưng mất ít lỗ hổng thật hơn.
 - Đối chứng với MobSF trên cùng tập ứng dụng và cùng định nghĩa nhãn:
@@ -64,7 +66,7 @@ chế bỏ qua cảnh báo — cùng bốn tính chất mà thiết kế bảo �
 
 Kết quả quan trọng nhất về phương pháp là precision đo trên tập ứng dụng dùng để chỉnh luật không phản ánh precision trên
 ứng dụng mới. Trên tập phát triển, precision ở ngưỡng ≥ medium là 40–63%, trong khi trên mười một đợt holdout precision chỉ
-dao động 2,8–40% và không hội tụ.
+dao động 2,8–40% và không có xu hướng tăng qua các đợt.
 
 **Thứ năm, về giá trị thực tế.** Khi rà soát cảnh báo của công cụ trên ứng dụng thật, đồ án ghi nhận một số phát hiện bảo
 mật:

@@ -1,0 +1,39 @@
+=== Precision từng app theo đợt holdout (27 app có cảnh báo; khớp Bảng 3.6) ===
+  đợt  1  Tusky 32.2                   1/6     16.7%
+  đợt  1  K-9 Mail 23.1                3/16    18.8%
+  đợt  2  AntennaPod 3.12.2            5/129    3.9%
+  đợt  2  Nextcloud 35.0.0             4/40    10.0%
+  đợt  3  Conversations 2.20.4         6/75     8.0%
+  đợt  3  Jellyfin 2.7.3               7/10    70.0%
+  đợt  4  DAVx5 4.5.20-ose             3/6     50.0%
+  đợt  4  Feeder 2.23.2                7/19    36.8%
+  đợt  5  Aegis 3.4.3                  0/3      0.0%
+  đợt  5  RedReader 1.26               7/19    36.8%
+  đợt  6  KeePassDX 4.5.5              1/50     2.0%
+  đợt  6  Breezy Weather 6.2.2         1/4     25.0%
+  đợt  7  Gadgetbridge 0.94.0          3/100    3.0%
+  đợt  7  Wikipedia r/50606            0/7      0.0%
+  đợt  8  Briar 1.5.21                 0/5      0.0%
+  đợt  8  Money Manager Ex 5.5.13      4/11    36.4%
+  đợt  9  Termux 0.118.3               0/3      0.0%
+  đợt  9  Catima 2.45.1                1/4     25.0%
+  đợt 10  organicmaps                  2/8     25.0%
+  đợt 10  opentracks                   0/5      0.0%
+  đợt 10  florisboard                  0/2      0.0%
+  đợt 10  etar                         0/2      0.0%
+  đợt 11  binaryeye                    2/8     25.0%
+  đợt 11  kdeconnect                   2/4     50.0%
+  đợt 11  tasks                        2/24     8.3%
+  đợt 11  openkeychain                 2/25     8.0%
+  đợt 11  vlc                          4/23    17.4%
+
+=== 1. Xu hướng theo thời gian: Spearman(thứ tự đợt, precision từng app) ===
+  rho = -0.143, p hai phía (hoán vị nhãn đợt giữa các app, B = 10000) = 0.477
+
+=== 2. Nửa đầu (đợt 1–5) so với nửa sau (đợt 6–11), precision gộp ===
+  đợt 1–5 : 43/323 = 13.3% (10 app)
+  đợt 6–11: 24/285 = 8.4% (17 app)
+  hiệu (sau − đầu) = -4.9 điểm %, KTC 95% bootstrap theo app -23.7 … +5.5 điểm %
+
+=== 3. Mức chênh giữa các app ===
+  precision từng app: thấp nhất 0.0%, trung vị 10.0%, cao nhất 70.0%
