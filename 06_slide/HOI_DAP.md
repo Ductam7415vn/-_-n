@@ -75,8 +75,10 @@ có hướng dẫn gán và script tính Cohen's kappa kèm bootstrap — chỉ 
 ### 6. So sánh với MobSF có công bằng không?
 
 **Ngắn:** Cùng 20 APK, cùng định nghĩa nhãn, MobSF cấu hình mặc định. Em tự nêu ba hạn chế: precision MobSF ước lượng từ
-mẫu 100/1.182 cảnh báo; người gán đã biết nhãn của apiscan; apiscan đã được chỉnh luật trên chính các app này. Dù vậy, hai
-khoảng tin cậy 95% không chồng nhau (MobSF 2,2–11,2%, apiscan 13,5–21,7%).
+mẫu 100/1.182 cảnh báo; người gán đã biết nhãn của apiscan; apiscan đã được chỉnh luật trên chính các app này. Dù vậy,
+tính bằng bootstrap theo ứng dụng (cảnh báo cùng app không độc lập), hiệu precision apiscan − MobSF là +12,2 điểm %, khoảng
+tin cậy 95% từ +5,0 đến +28,3 điểm %, dương ở cả 10.000 mẫu. Không nói "hai khoảng không chồng nhau": theo ứng dụng, hai
+khoảng chạm nhau ở biên (apiscan 9,1–34,7%, MobSF 1,0–9,2%).
 
 **Bổ sung:** Số TP tương đương (MobSF ước lượng ~59, KTC 26–132; apiscan 57) — khác biệt là chi phí kiểm tra. Trên
 InsecureBankv2 MobSF mặc định chỉ 2/6 vì `SKIP_CLASS_PATH` chứa `com/android/` trùng package của app; chỉnh lại thì 3/6 +

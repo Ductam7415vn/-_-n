@@ -513,4 +513,4 @@ và đặc tả chi tiết bốn ca sử dụng chính. Phần lõi phân tích 
 mã là hàm của Manifest, mỗi luật mã nguồn là tích của mẫu cú pháp và điều kiện ngữ cảnh, độ tin cậy là hàm hai tầng,
 và cơ chế bỏ qua là phép phân hoạch theo mục khớp đầu tiên. Từ đặc tả rút ra bốn tính chất thiết kế bảo đảm, trong đó
 (P3) chỉ ra rằng lọc ngữ cảnh luôn thu hẹp tập cảnh báo nên recall phải được kiểm lại sau mỗi thay đổi luật. Chương 3
-trình bày cài đặt các đặc tả này và đánh giá công cụ trên InsecureBankv2 cùng 28 ứng dụng mã nguồn mở.
+trình bày cài đặt các đặc tả này và đánh giá công cụ trên InsecureBankv2 cùng 29 ứng dụng mã nguồn mở.

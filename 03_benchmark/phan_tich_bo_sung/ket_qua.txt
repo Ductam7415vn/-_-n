@@ -1,0 +1,44 @@
+=== 1. ĐIỂM TIN CẬY SO VỚI BASELINE LỌC THEO LUẬT ===
+    Luật precision < 10% trên 19 app: CRY-HASH, CRY-IV0, CRY-KEYHARD, CRY-KEYLIT, CRY-WEAK, LOG-SENS, STO-EXT, WEB-JS
+    'chặt' = borderline tính là FP. Baseline được chọn trên 19 app, nên bảng 19 app thiên vị baseline;
+    bảng holdout 10–11 là phép so công bằng (cả điểm tin cậy lẫn danh sách luật đều đóng băng trước).
+
+19 app (tập phát triển): 331 cảnh báo, 57 TP
+  Chiến lược                                                       giữ   TP  mất TP   bỏ FP  precision    chặt
+  Mọi cảnh báo                                                     331   57       0    0.0%      17.2%   13.6%
+  Điểm tin cậy ≥ medium                                            138   54       3   69.3%      39.1%   31.2%
+  Tắt 3 luật (STO-EXT, LOG-SENS, CRY-KEYLIT)                       180   51       6   52.9%      28.3%   22.2%
+  Tắt mọi luật precision < 10% trên tập phát triển (8 luật)        134   51       6   69.7%      38.1%   29.9%
+  Tắt 3 luật VÀ ≥ medium                                           127   50       7   71.9%      39.4%   30.7%
+
+Holdout đợt 10–11 (10 app mới, bộ luật v1): 101 cảnh báo, 14 TP
+  Chiến lược                                                       giữ   TP  mất TP   bỏ FP  precision    chặt
+  Mọi cảnh báo                                                     101   14       0    0.0%      13.9%    6.9%
+  Điểm tin cậy ≥ medium                                             63   14       0   43.7%      22.2%   11.1%
+  Tắt 3 luật (STO-EXT, LOG-SENS, CRY-KEYLIT)                        66   13       1   39.1%      19.7%    9.1%
+  Tắt mọi luật precision < 10% trên tập phát triển (8 luật)         56   13       1   50.6%      23.2%   10.7%
+  Tắt 3 luật VÀ ≥ medium                                            53   13       1   54.0%      24.5%   11.3%
+
+  Precision theo luật trên holdout 10–11 (để xem baseline có còn đúng trên app mới):
+    CFG-EXPORT    2/35    5.7%
+    CRY-KEYLIT    1/32    3.1%
+    CRY-HASH      0/7     0.0%
+    CFG-BACKUP    2/6    33.3%
+    NET-HTTP      3/6    50.0%
+    NET-NSC       3/3   100.0%
+    WEB-JS        0/3     0.0%
+    API-HIDDEN    0/3     0.0%
+    LOG-SENS      0/2     0.0%
+    NET-CLEAR     2/2   100.0%
+    STO-EXT       0/1     0.0%
+    STO-PREF-WORLD  1/1   100.0%
+
+=== 2. KHOẢNG TIN CẬY 95%: WILSON (cảnh báo độc lập) so với BOOTSTRAP THEO ỨNG DỤNG ===
+    B = 10000, seed = 1; mỗi mẫu bootstrap rút có hoàn lại 19 ứng dụng, giữ nguyên mọi cảnh báo của app.
+  apiscan, mọi cảnh báo               57/331  =  17.2%   Wilson  13.5– 21.7%   bootstrap theo app   9.1– 34.7%
+  apiscan, ≥ medium                   54/138  =  39.1%   Wilson  31.4– 47.5%   bootstrap theo app  23.0– 61.3%
+  MobSF, mẫu 100 cảnh báo              5/100  =   5.0%   Wilson   2.2– 11.2%   bootstrap theo app   1.0–  9.2%
+
+  Hiệu precision apiscan − MobSF (bootstrap ghép cặp theo app, 10000 mẫu hợp lệ):
+    ước lượng +12.2 điểm %, KTC 95% +5.0 … +28.3 điểm %; tỉ lệ mẫu có hiệu ≤ 0: 0.0%
+    Mẫu ngẫu nhiên 100 cảnh báo của MobSF không rút trúng briar, catima; các app này chỉ góp vào phía apiscan trong mỗi mẫu bootstrap.

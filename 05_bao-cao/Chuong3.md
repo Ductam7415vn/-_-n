@@ -265,8 +265,8 @@ JavaScript). Nhãn *borderline* đánh dấu các nhận định có thể tranh
 APOP, giao thức thiết bị đeo) là FP *intended*; cho phép cleartext hoặc tin CA người dùng ở cấp toàn ứng dụng là TP
 (điểm yếu có thật dù có chủ đích).
 
-Tổng cộng có 695 dòng nhãn trên 28 ứng dụng, lưu ở `03_benchmark/ground-truth/`: 589 dòng trên 19 ứng dụng của tập đánh
-giá chính, 19 dòng của holdout đợt 10 và 87 dòng của holdout đợt 11. Các lỗ hổng mà công cụ bỏ sót nhưng phát hiện được
+Tổng cộng có 695 dòng nhãn trên InsecureBankv2 và 28 ứng dụng thật, lưu ở `03_benchmark/ground-truth/`: 24 dòng của
+InsecureBankv2, 565 dòng trên 19 ứng dụng của tập đánh giá chính, 19 dòng của holdout đợt 10 và 87 dòng của holdout đợt 11. Các lỗ hổng mà công cụ bỏ sót nhưng phát hiện được
 khi rà soát được ghi riêng ở trường `known_false_negatives`.
 
 ### 3.3.4. Giao thức đánh giá holdout
@@ -305,7 +305,10 @@ Cụ thể, các chỉ số được báo cáo là:
 - Precision = TP / (TP + FP) theo nhãn gán tay; báo cáo dạng gộp (micro, trên tổng số cảnh báo) và trung bình theo ứng
   dụng (macro).
 - Precision theo tầng tin cậy: riêng từng tầng và cộng dồn (từ tầng đó trở lên).
-- Tỉ lệ giảm số cảnh báo và số TP bị mất khi lọc theo ngưỡng tin cậy.
+- Tỉ lệ giảm số cảnh báo và số TP bị mất khi lọc theo ngưỡng tin cậy, so với một baseline lọc theo luật: tắt hẳn các
+  luật có precision dưới 10% trên tập phát triển.
+- Khoảng tin cậy 95% của precision tính bằng bootstrap theo ứng dụng [33]: mỗi mẫu rút có hoàn lại các ứng dụng và giữ
+  nguyên mọi cảnh báo của ứng dụng (B = 10.000), vì cảnh báo của cùng một ứng dụng không độc lập với nhau.
 - Thời gian phân tích trên máy MacBook Apple Silicon.
 
 ## 3.4. Kết quả
@@ -399,7 +402,7 @@ Bảng 3.7 và Hình 3.4 trình bày precision theo tầng tin cậy của phiê
 
 *Hình 3.4. TP và FP theo tầng tin cậy: (a) 19 ứng dụng thật; (b) gộp holdout đợt 7–9*
 
-Ba nhận xét rút ra:
+Bốn nhận xét rút ra:
 
 - **Tầng low là bộ lọc nhiễu đáng tin cậy.** Chỉ 3/193 cảnh báo tầng low là TP. Lọc ở ngưỡng ≥ medium giảm số cảnh báo
   từ 331 xuống 138 (−58,3%) và chỉ mất 3/57 TP. Trên holdout đợt 7–9 (đo khi điểm tin cậy đã đóng băng), tầng low không
@@ -413,9 +416,19 @@ Ba nhận xét rút ra:
 - **Tầng medium không vượt được giới hạn của phân tích tĩnh.** Precision 27,1% trên 19 ứng dụng và 10% trên holdout đợt
   7–9: phần lớn cảnh báo medium là thành phần exported chỉ mở giao diện, cầu nối JavaScript tới trang tin cậy, hay chuỗi
   `http://` mà phân tích tĩnh không phân biệt được với kết nối thật.
+- **Về precision, điểm tin cậy không hơn việc tắt các luật kém; ưu thế của nó là giữ lỗ hổng thật.** Baseline tắt hẳn 8
+  luật có precision dưới 10% trên 19 ứng dụng (STO-EXT, LOG-SENS, CRY-KEYLIT, WEB-JS, CRY-HASH, CRY-WEAK, CRY-IV0,
+  CRY-KEYHARD) cho precision 38,1% (51/134) và mất 6 TP, so với 39,1% và mất 3 TP của ngưỡng ≥ medium. Vì danh sách luật
+  được chọn trên chính 19 ứng dụng này, phép so công bằng là trên holdout đợt 10–11 (101 cảnh báo, 14 TP): baseline đạt
+  23,2% (13/56) và mất 1 TP, ngưỡng ≥ medium đạt 22,2% (14/63) và không mất TP nào. Tầng low trùng phần lớn với các luật
+  kém, nên tác dụng lọc nhiễu của nó phần lớn đến từ danh tính luật; phần điểm tin cậy thêm vào là giữ lại các TP hiếm của
+  những luật này, như khoá API thật mà CRY-KEYLIT bắt được. Chênh lệch chỉ là 3 và 1 TP, nên đây là chỉ dấu, chưa phải
+  kết luận chắc chắn. Số liệu ở `03_benchmark/phan_tich_bo_sung/`.
 
 Như vậy, với RQ3: lọc ở ngưỡng ≥ medium bỏ 58,3% số cảnh báo, tương ứng 69,3% số báo nhầm (190/274), và chỉ mất 3/57
-lỗ hổng thật; nhưng điểm tin cậy không nâng precision ở ngưỡng ≥ medium lên 50% trên ứng dụng mới.
+lỗ hổng thật. Precision đạt được tương đương việc tắt hẳn các luật precision thấp, nhưng mất ít lỗ hổng thật hơn; điểm
+tin cậy không nâng precision ở ngưỡng ≥ medium lên 50% trên ứng dụng mới. Khoảng tin cậy 95% theo ứng dụng của precision
+39,1% ở ngưỡng ≥ medium là 23,0–61,3%, tức là dữ liệu trên 19 ứng dụng không đủ để khẳng định hay loại trừ mức 50%.
 
 ### 3.4.5. Phân tích báo nhầm theo luật và theo miền ứng dụng
 
@@ -481,7 +494,8 @@ không cần đọc mã thủ công.
 phân tích tĩnh) trên đúng 20 tệp APK đã dùng và chấm bằng cùng định nghĩa nhãn. Với MobSF, một cảnh báo là một cặp
 (luật, tệp) ở phần mã, hoặc một mục manifest, network security config hay chứng chỉ ở mức high/warning. Mức info và danh
 sách "secrets" không được tính. Vì MobSF đưa ra quá nhiều cảnh báo để gán nhãn hết, precision của MobSF được ước lượng
-từ 100 cảnh báo lấy ngẫu nhiên (seed cố định), kèm khoảng tin cậy 95% theo phương pháp Wilson [27]. Khi một cảnh báo trùng
+từ 100 cảnh báo lấy ngẫu nhiên (seed cố định), kèm khoảng tin cậy 95% theo phương pháp Wilson [27] và theo bootstrap
+theo ứng dụng [33]. Khi một cảnh báo trùng
 thành phần hoặc tệp đã gán nhãn cho `apiscan`, nhãn cũ được dùng lại để giữ nhất quán. Kết quả ở Bảng 3.10.
 
 *Bảng 3.10. Đối chứng apiscan với MobSF trên cùng tập ứng dụng và cùng định nghĩa nhãn*
@@ -491,7 +505,9 @@ thành phần hoặc tệp đã gán nhãn cho `apiscan`, nhãn cũ được dù
 | Recall tĩnh InsecureBankv2 (cấu hình mặc định) | 6/6 | 2/6 (V06, V11) |
 | Recall tĩnh InsecureBankv2 (MobSF chỉnh `SKIP_CLASS_PATH`) | — | 3/6 + V05 một phần |
 | Số cảnh báo trên 19 ứng dụng thật | 331 | 1.182 (+2.177 mức info) |
-| Precision, mọi cảnh báo (KTC 95%) | 17,2% (13,5–21,7%) | 5,0% (2,2–11,2%), mẫu 100 |
+| Precision, mọi cảnh báo (KTC 95% Wilson) | 17,2% (13,5–21,7%) | 5,0% (2,2–11,2%), mẫu 100 |
+| Precision, mọi cảnh báo (KTC 95% bootstrap theo ứng dụng) | 9,1–34,7% | 1,0–9,2% |
+| Hiệu precision apiscan − MobSF (KTC 95% bootstrap ghép cặp theo ứng dụng) | +12,2 điểm % (+5,0 … +28,3) | — |
 | Precision phần phân tích mã (KTC 95%) | 7,8% (20/258; 5,1–11,7%) | 1,3% (1/75; 0,2–7,2%) |
 | Precision theo quy ước nhạy (cấu hình mạng → FP) | 9,7% | 3,0% |
 | TP của apiscan mà MobSF cũng báo ở mức high/warning | — | 41/57 |
@@ -512,8 +528,11 @@ cleartext, tin CA người dùng). MobSF bỏ sót 16/57 TP:
 Ngược lại, mẫu của MobSF chứa một lỗ hổng mà `apiscan` bỏ sót. Một ứng dụng trong tập tạo cơ sở dữ liệu người dùng mặc
 định ở bộ nhớ ngoài, nhưng đoạn mã này bị R8 dời sang package `defpackage`, nằm ngoài phạm vi `apiscan` tự suy.
 
-Precision của MobSF thấp hơn ở mọi quy ước gán nhãn. Ở quy ước chính, hai khoảng tin cậy không chồng nhau; ở quy ước
-nhạy, chúng chồng nhau một phần (1,0–8,5% so với 6,9–13,3%). Phần phân tích mã của MobSF gần như toàn báo nhầm. Trong mẫu
+Precision của MobSF thấp hơn ở mọi quy ước gán nhãn. Ở quy ước chính, hai khoảng Wilson không chồng nhau; ở quy ước
+nhạy, chúng chồng nhau một phần (1,0–8,5% so với 6,9–13,3%). Khoảng Wilson coi mỗi cảnh báo là độc lập, trong khi cảnh
+báo dồn theo ứng dụng (Gadgetbridge 100, KeePassDX 50, Nextcloud 46 cảnh báo). Tính bằng bootstrap theo ứng dụng, hai
+khoảng rộng hơn và chạm nhau ở biên (9,1–34,7% so với 1,0–9,2%), nên so sánh đúng là qua hiệu số ghép cặp theo ứng dụng:
++12,2 điểm %, khoảng tin cậy 95% từ +5,0 đến +28,3 điểm %, dương ở cả 10.000 mẫu. Phần phân tích mã của MobSF gần như toàn báo nhầm. Trong mẫu
 có 36 cảnh báo `android_hardcoded`: 35 là tên khoá preference, hằng số `*_KEY` hoặc chuỗi `toString()`, cái còn lại là
 mật khẩu cố định của định dạng backup của một ứng dụng khác mà ứng dụng đang xét chỉ dùng để nhập dữ liệu. Đây đúng là
 lớp báo nhầm mà kỹ thuật nhận diện hằng số tên khoá ở mục 3.2.3 loại bỏ. Các cảnh báo về Random không an toàn, lộ địa chỉ
@@ -704,7 +723,7 @@ tệp) mà phân tích tĩnh không phân biệt được với lỗ hổng nế
 cleartext và tin CA người dùng ở cấp toàn ứng dụng là lỗ hổng hay hành vi có chủ đích. Mọi so sánh precision giữa các công
 cụ chỉ có ý nghĩa khi dùng cùng một quy ước gán nhãn được công bố rõ.
 
-**Hạn chế của nghiên cứu:**
+**Hạn chế của nghiên cứu** (các mối đe doạ tới tính hợp lệ của kết quả thực nghiệm [25]):
 
 - *Phạm vi mã*: namespace không có thành phần nào khai báo trong Manifest (mã lõi của Briar và Conversations) không được
   tự suy và cần chỉ định bằng `--app-pkg`. Trước khi có bộ suy phạm vi, precision của Nextcloud bị thổi phồng (44,4% với
@@ -735,10 +754,11 @@ gắn nhãn OWASP trong khoảng một giây phân tích cho mỗi ứng dụng.
   cậy ≥ medium.
 - **RQ2:** precision trên tập phát triển (40–63% ở ngưỡng ≥ medium) không phản ánh precision trên ứng dụng mới; qua mười
   một đợt holdout, precision dao động 2,8–40% và không hội tụ. Mục tiêu ≥ 50% trên ứng dụng mới không đạt.
-- **RQ3:** lọc ở ngưỡng ≥ medium bỏ 58,3% số cảnh báo và 69,3% số báo nhầm mà chỉ mất 3/57 lỗ hổng thật, nhưng không
-  nâng precision lên mức mục tiêu.
+- **RQ3:** lọc ở ngưỡng ≥ medium bỏ 58,3% số cảnh báo và 69,3% số báo nhầm mà chỉ mất 3/57 lỗ hổng thật. Precision
+  tương đương việc tắt hẳn các luật precision thấp nhưng mất ít lỗ hổng thật hơn (0 so với 1 TP trên holdout đợt 10–11),
+  và không đạt mức mục tiêu.
 
 Ba đánh giá bổ sung cho thấy: so với MobSF, `apiscan` tìm được số lỗ hổng thật tương đương với ít cảnh báo hơn khoảng
-3,6 lần (mục 3.5); trên 10 lỗ hổng đã công bố, công cụ không bỏ sót hoàn toàn lỗ hổng nào nhưng chỉ đúng cơ chế 3/10
+3,6 lần, và precision cao hơn 5,0–28,3 điểm % (khoảng tin cậy 95% theo ứng dụng) (mục 3.5); trên 10 lỗ hổng đã công bố, công cụ không bỏ sót hoàn toàn lỗ hổng nào nhưng chỉ đúng cơ chế 3/10
 (mục 3.6); và bản đồ endpoint tĩnh là điều kiện để ZAP quét được API của InsecureBankv2 (mục 3.7). Các kết quả này cùng
 hạn chế ở mục 3.8 được tổng kết trong phần Kết luận và hướng phát triển.

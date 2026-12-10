@@ -50,15 +50,16 @@ chế bỏ qua cảnh báo — cùng bốn tính chất mà thiết kế bảo �
   provider exported thiếu permission) và trỏ đúng thành phần cho 7/10 còn lại (lỗi logic ở deep link, intent, AIDL); không
   lỗ hổng nào bị bỏ sót hoàn toàn.
 - Tầng tin cậy low hoạt động như một bộ lọc nhiễu: bỏ tầng này giảm 58,3% số cảnh báo, trong khi chỉ mất 3/57 lỗ hổng
-  thật.
+  thật. So với việc tắt hẳn các luật precision thấp, precision tương đương nhưng mất ít lỗ hổng thật hơn.
 - Đối chứng với MobSF trên cùng tập ứng dụng và cùng định nghĩa nhãn:
   - Trên InsecureBankv2, MobSF ở cấu hình mặc định chỉ đạt 2/6.
-  - Precision của MobSF ước lượng 5,0% (khoảng tin cậy 95%: 2,2–11,2%), so với 17,2% của `apiscan` (13,5–21,7%).
+  - Precision của MobSF ước lượng 5,0%, so với 17,2% của `apiscan`; hiệu số là 12,2 điểm %, khoảng tin cậy 95% tính
+    bằng bootstrap theo ứng dụng từ 5,0 đến 28,3 điểm %.
   - Số lỗ hổng thật hai công cụ tìm được tương đương, nhưng `apiscan` đưa ra ít cảnh báo hơn khoảng 3,6 lần.
 
 **Thứ tư, về phương pháp và dữ liệu.** Đồ án đóng góp:
 - Giao thức đánh giá holdout mười một đợt: luật được đóng băng trước khi gặp ứng dụng mới.
-- Bộ dữ liệu 695 nhãn đúng/sai có ghi lý do trên 28 ứng dụng, cùng 100 nhãn cho mẫu cảnh báo của MobSF. Bộ dữ liệu tái
+- Bộ dữ liệu 695 nhãn đúng/sai có ghi lý do trên InsecureBankv2 và 28 ứng dụng thật, cùng 100 nhãn cho mẫu cảnh báo của MobSF. Bộ dữ liệu tái
   lập được để đánh giá các công cụ khác.
 
 Kết quả quan trọng nhất về phương pháp là precision đo trên tập ứng dụng dùng để chỉnh luật không phản ánh precision trên

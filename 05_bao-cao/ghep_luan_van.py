@@ -59,6 +59,8 @@ REFS_MOI = [
     "Online: https://www.omg.org/spec/UML/2.5.1 [Truy cập: 5/12/2026].",
     "[32]. OASIS. Static Analysis Results Interchange Format (SARIF) Version 2.1.0. OASIS Standard, 2020. Online: "
     "https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html [Truy cập: 5/12/2026].",
+    "[33]. Efron, B. Bootstrap Methods: Another Look at the Jackknife. The Annals of Statistics, Vol. 7, No. 1, 1979, "
+    "pp. 1–26.",
 ]
 
 KY_HIEU_MOI = [
@@ -122,7 +124,7 @@ LOI_NOI_DAU = [
     "Chương 2 phân tích yêu cầu, mô hình hoá use case, đặc tả hình thức phần lõi phân tích (cảnh báo, phạm vi mã, luật "
     "phát hiện, hàm độ tin cậy, cơ chế bỏ qua cảnh báo) và thiết kế hệ thống của công cụ apiscan bằng UML.",
     "Chương 3 trình bày cài đặt công cụ apiscan, các kỹ thuật giảm báo nhầm theo ngữ cảnh, điểm tin cậy "
-    "theo từng cảnh báo; đánh giá công cụ trên InsecureBankv2 và 19 ứng dụng mã nguồn mở theo giao thức holdout nhiều "
+    "theo từng cảnh báo; đánh giá công cụ trên InsecureBankv2 và 29 ứng dụng mã nguồn mở theo giao thức holdout nhiều "
     "đợt, đối chứng với MobSF và thảo luận các hạn chế. Phụ lục E mô tả chi tiết các công cụ được khảo sát, ứng dụng "
     "đích InsecureBankv2, môi trường thực nghiệm và khung đánh giá.",
     "Mọi thực nghiệm trong đồ án chỉ dùng ứng dụng có lỗ hổng có chủ đích và ứng dụng mã nguồn mở, chỉ phân tích tĩnh "
@@ -474,7 +476,12 @@ def build_refs(path):
     remove_range(doc, 0, i)
     els = body_elements(doc)
     page_break_before(els[0])
-    last = [el for el in els if is_ref_entry(text_of(el).strip(), el)][-1]
+    entries = [el for el in els if is_ref_entry(text_of(el).strip(), el)]
+    owasp = [el for el in entries if "/www-project-mobile-top-10/2023-risks/" in text_of(el)]
+    if len(owasp) != 1:
+        raise LookupError("không thấy mục [1] OWASP Mobile Top 10 trong danh mục tham khảo")
+    set_text(owasp[0], text_of(owasp[0]).replace("/www-project-mobile-top-10/2023-risks/", "/www-project-mobile-top-10/"))
+    last = entries[-1]
     anchor = last
     for text in REFS_MOI:
         p = copy.deepcopy(last)
@@ -580,6 +587,12 @@ PHU_LUC_E_MO_DAU = (
     "đe doạ và tập lỗ hổng đã biết đóng vai trò đáp án chuẩn. Mục E.3 mô tả môi trường thực nghiệm và cách triển khai "
     "từng công cụ. Mục E.4 tóm tắt mười hai kịch bản kiểm thử. Mục E.5 trình bày ma trận kiểm thử, quy ước gán nhãn kết "
     "quả và các mối đe doạ tới tính hợp lệ của phép đo.")
+PHU_LUC_E_DOAN_CU = "Chương 1 đã kết luận rằng không một phương pháp kiểm tra đơn lẻ nào"
+PHU_LUC_E_DOAN_MOI = (
+    "Phần khảo sát và chuẩn bị trong phụ lục này được thực hiện ở giai đoạn đầu của đồ án, khi mục tiêu còn là đo và so "
+    "sánh bảy công cụ theo một ma trận kiểm thử cố định. Sau khi đồ án chuyển trọng tâm sang xây dựng công cụ apiscan, "
+    "các kết quả của giai đoạn này vẫn được dùng ở Chương 3: bộ đáp án InsecureBankv2 để đo recall, quy ước gán nhãn để "
+    "gán nhãn cảnh báo trên ứng dụng thật, và phân tích ranh giới năng lực để chọn kỹ thuật cho công cụ.")
 HEADING_HA_CAP = {"Heading1": "Heading2", "Heading2": "Heading3", "Heading3": "Heading4"}
 
 
@@ -598,6 +611,7 @@ def build_phu_luc_e(path):
     i = find(doc, heading_pred("2.6."))
     remove_range(doc, i, len(body_elements(doc)))
     replace_starting(doc, CH2_MO_DAU_MOI[:40], PHU_LUC_E_MO_DAU)
+    replace_starting(doc, PHU_LUC_E_DOAN_CU, PHU_LUC_E_DOAN_MOI)
     for p in doc.element.body.iter(qn("w:p")):
         st = p.find(qn("w:pPr") + "/" + qn("w:pStyle"))
         if st is not None and st.get(qn("w:val")) in HEADING_HA_CAP:
