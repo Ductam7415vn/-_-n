@@ -37,7 +37,7 @@ OUTPUT dùng được**:
 | Hạng mục | Trạng thái | File |
 |---|---|---|
 | `apiscan.py scan app.apk` — một lệnh: tự giải nén, tự suy phạm vi mã, gọi bộ luật `static_scan.py`, xuất HTML/JSON + điểm tin cậy | ✅ chạy thật | `04_code/scripts/apiscan.py`, `static_scan.py` |
-| Bộ test hồi quy (`python3 -m unittest discover -s 04_code/tests -v`) | ✅ 48 ca (2026-11-08) | `04_code/tests/` |
+| Bộ test hồi quy (`python3 -m unittest discover -s 04_code/tests -v`) | ✅ 76 ca (2026-12-11) | `04_code/tests/` |
 | `apiscan.py batch` — nhiều APK → báo cáo từng app + `index.html`/`summary.csv` | ✅ chạy thật 20 APK (2026-11-08) | `apiscan.py`, `03_benchmark/ket-qua-test/batch_20apk/` |
 | Cấu hình YAML + suppression (`--config`, `baseline`) | ✅ (2026-11-08) | `apiscan_config.py`, `apiscan.example.yml` |
 | `apiscan.py dynamic` — ZAP dẫn đường bằng bản đồ endpoint, gộp tĩnh + động (+ MobSF) | ✅ chạy thật trên backend IB (2026-11-08): XSS ×2; V07/V08/V09/V12 kiểm chứng tay; yêu cầu mẫu tự trích từ mã (HttpClient/Retrofit) cho cùng 2 XSS | `dynamic_scan.py`, `03_benchmark/ket-qua-test/dynamic_ib/` |
@@ -51,7 +51,7 @@ OUTPUT dùng được**:
 | Bộ đo đồng thuận gán nhãn (phiếu 80 mục + kappa) | 🔶 sẵn sàng, chưa có người gán 2 | `03_benchmark/ground-truth/dong_thuan/`, `dong_thuan.py` |
 | Quét động (Burp/ZAP/Frida) | ❌ cần máy Mac + emulator | — |
 | Luận văn hoàn chỉnh (bìa → Chương 1–3 → Kết luận → TLTK → Phụ lục) | ✅ bản ghép 2026-10-04 — mở Word cập nhật mục lục | `05_bao-cao/ghep_luan_van.py` → `DoAnTotNghiep_NguyenDucTam.docx`, `KetLuan.md` |
-| Slide bảo vệ | ✅ 16 slide (2026-11-08), Artifact Slides | `06_slide/README.md` (link) |
+| Slide bảo vệ | 🔶 22 slide, Artifact Slides — cần sửa theo `06_slide/CAP_NHAT_2026-12-10.md` | `06_slide/README.md` (link) |
 
 ## Môi trường lab (máy Mac — Apple Silicon)
 

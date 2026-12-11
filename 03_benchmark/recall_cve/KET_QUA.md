@@ -60,3 +60,20 @@ Wikipedia r/50575 vẫn còn lỗi: `MainActivity` kiểm host bằng `endsWith(
 giới (CVE-2026-65993); nhánh `thankyou` của trang quyên góp vẫn có trong `PageActivity` (CVE-2026-65994, chưa kiểm chi tiết).
 
 Cỡ danh sách bề mặt tiếp nhận intent trên các bản bị ảnh hưởng: ownCloud 6, Nextcloud News 10, Wikipedia 6, OsmAnd 7.
+
+## Kiểm 7 CVE còn lại có còn lỗi trong bản được đo (2026-12-11)
+
+Đọc Manifest (androguard) và dịch ngược từng lớp (jadx) của đúng APK đã quét:
+
+| CVE | Bản được đo | Bằng chứng còn lỗi |
+|---|---|---|
+| CVE-2021-43863 | Nextcloud 3.18.0 | `FileContentProvider` exported, không permission |
+| CVE-2021-41166 | Nextcloud 3.17.0 | `DiskLruImageCacheFileProvider` chỉ có `readPermission` (3.18.0 đổi sang `permission`) |
+| GHSL-2022-059 | ownCloud 2.21.1 | `FileContentProvider` exported, không permission |
+| GHSL-2022-060 | ownCloud 2.21.1 | `ReceiveExternalFilesActivity`: kiểm `"/data"` + package bỏ qua được (dòng 439), `new File(getCacheDir(), tên)` không lọc (dòng 768) |
+| CVE-2021-41256 | Nextcloud News 0.9.9.62 | `SettingsActivity.onStart`: `setResult(-1, getIntent())`; 0.9.9.63 dùng `resultIntent` mới |
+| CVE-2026-65993 | Wikipedia r/50575 | `MainActivity`: `endsWith(authority, "wikipedia.org")` |
+| CVE-2026-65994 | Wikipedia r/50575 | `PageActivity`: nhánh `thankyou` chuyển nguyên `data.toString()` sang màn hình khác, không kiểm domain |
+
+GHSL-2022-059/060 được advisory gộp với CVE-2023-24804 và CVE-2023-23948 nhưng không ghi CVE nào ứng với mã nào, nên luận
+văn giữ mã GHSL.

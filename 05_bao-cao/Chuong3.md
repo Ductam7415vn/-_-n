@@ -589,9 +589,12 @@ ký ứng dụng gọi lạ với `enabled = false` thay vì `true` (CVE-2026-65
 bằng `Algorithms.getFileWithoutDirs` (CVE-2026-65996); các extra nhập cấu hình chỉ được dùng khi có mã xác thực
 `OsmandAidlApi.hasAuthToken` (CVE-2026-65997). Ngày nhà phát triển xác nhận bản sửa (2026-06-28) không phải ngày phát hành
 bản sửa, nên tiêu chí "chọn bản phát hành trước ngày bản sửa được xác nhận" đã không bảo đảm bản được chọn còn lỗi. Ba lỗ
-hổng này vì vậy bị loại khỏi phép đo, và tập hợp lệ còn 7 lỗ hổng trên 4 ứng dụng. Hai lỗ hổng của Wikipedia được kiểm theo
-cùng cách và vẫn còn trong bản r/50575: `MainActivity` kiểm tra host bằng `endsWith("wikipedia.org")` không có dấu chấm
-ranh giới.
+hổng này vì vậy bị loại khỏi phép đo, và tập hợp lệ còn 7 lỗ hổng trên 4 ứng dụng. Bảy lỗ hổng còn lại được kiểm theo cùng
+cách và đều còn trong bản được đo: provider của Nextcloud 3.18.0 và ownCloud 2.21.1 exported không permission; provider
+ảnh của Nextcloud 3.17.0 chỉ có `readPermission`; ownCloud 2.21.1 ghép tên tệp do người dùng nhập vào thư mục cache không
+lọc; `SettingsActivity` của Nextcloud News 0.9.9.62 trả nguyên intent nhận được qua `setResult` (bản 0.9.9.63 đã sửa);
+Wikipedia r/50575 kiểm tra host bằng `endsWith("wikipedia.org")` không có dấu chấm ranh giới và chuyển nguyên URI của
+trang cảm ơn quyên góp sang màn hình khác mà không kiểm domain.
 
 ### 3.6.2. Kết quả
 

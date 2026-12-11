@@ -428,6 +428,24 @@
   - Hồi quy 35 APK (19 app tập phát triển, InsecureBankv2, holdout 10–11, 5 bản CVE): phạm vi, cảnh báo, tầng tin cậy giống hệt
     lần chạy trước → số liệu Chương 3 không đổi. Hai app thương mại: 109 → 45 và 110 → 34 cảnh báo.
 
+- **2026-12-10 / 11 — phản biện luận văn, phân tích bổ sung, đính chính recall CVE**
+  - Phản biện kiểu "giám khảo khó tính" → `docs/PHAN_BIEN_2026-12-10.md`. Sửa số dòng nhãn (589/695 đã gộp IB), số app
+    (19/28/29), mở đầu Phụ lục E, URL [1], trích [25].
+  - Baseline cho điểm tin cậy: tắt 8 luật precision < 10% cho precision ngang ≥ medium (holdout 10–11: 23,2% vs 22,2%)
+    nhưng mất 1 TP (≥ medium mất 0). Bootstrap theo app: apiscan 9,1–34,7%, ≥ medium 23,0–61,3%; hiệu với MobSF
+    +12,2 điểm % (+5,0 … +28,3). → `03_benchmark/phan_tich_bo_sung/` (`phan_tich.py`, `KET_QUA.md`). Thêm [33] Efron.
+  - RQ2: Spearman(đợt, precision app) = −0,14, p = 0,48; đợt 6–11 vs 1–5: −4,9 điểm % (−23,7 … +5,5). "Không hội tụ" →
+    "không có xu hướng tăng". → `phan_tich_rq2.py`, `ket_qua_rq2.txt`. Thêm [34] Spearman.
+  - Recall CVE: OsmAnd 5.3.10 đã chứa bản sửa cả 3 CVE OsmAnd (so jadx với mã lỗi trong advisory) → loại; còn 7 CVE / 4 app:
+    đúng cơ chế 3/7, đúng thành phần 4/7. Kiểm 7 CVE còn lại đều còn lỗi trong bản đo. Mã advisory GHSL cho 5 CVE-2026.
+    → `03_benchmark/recall_cve/KET_QUA.md` (đính chính).
+  - Tài liệu: [20] sai tác giả → Khan et al., ICECT 2024 (Crossref); nội dung gán cho [20] chưa kiểm được (trang bị chặn).
+    [21] thêm tác giả Antonishyn (Crossref); [11] URL Burp chết → `/burp/documentation`. [19] khớp bài gốc (30/42).
+  - Kết luận đưa số holdout lên trước; 3.6 sửa "đúng cơ chế" (2 CVE SQLi = điều kiện tiếp cận), "bỏ sót 0/7" kèm cỡ danh
+    sách bề mặt 6–10 mục. HOI_DAP câu 4, 6. Danh sách sửa slide `06_slide/CAP_NHAT_2026-12-10.md` (artifact slide thuộc
+    tài khoản claude.ai khác, chưa sửa được).
+  - Repo đẩy lên GitHub `Ductam7415vn/-_-n` (public). PDF + số trang mục lục chưa xuất lại: Docker Desktop lỗi I/O.
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [x] Trao đổi GVHD — thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).
@@ -437,6 +455,9 @@
 - [x] M4: chạy `apiscan dynamic` với ZAP thật trên backend InsecureBankv2 (2026-11-08).
 - [x] Tự trích phương thức + tham số endpoint từ mã (HttpClient, Retrofit) → yêu cầu mẫu cho ZAP (2026-11-08). OkHttp ✅ 2026-11-11. Còn: Burp/Frida.
 - [ ] Tìm người gán nhãn thứ hai → `dong_thuan.py score`.
+- [ ] Sửa slide theo `06_slide/CAP_NHAT_2026-12-10.md`.
+- [ ] Sửa Docker → xuất PDF (Gotenberg) + `dien_muc_luc.py`; chạy MobSF trên 10 app holdout 10–11 (đối chứng công bằng).
+- [ ] Kiểm nội dung [20] (Janus, SQLi, phát hiện root) qua thư viện trường.
 - [x] Holdout đợt 10 đo 2 quy tắc CFG-EXPORT rút ra từ phép đo recall (2026-11-10): chưa kết luận được (< 3 cảnh báo bị tác động), giữ v1 mặc định.
 - [x] Holdout đợt 11 (2026-11-11): bỏ cả hai quy tắc CFG-EXPORT của v2 (0/8 TP trên 10 app mới); v3 chưa kết luận; giữ v1.
 - [x] Mục lục `.docx` điền sẵn số trang từ bookmark PDF (`05_bao-cao/dien_muc_luc.py`, 2026-11-10); Word vẫn tự cập nhật khi mở.

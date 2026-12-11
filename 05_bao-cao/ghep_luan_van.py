@@ -37,10 +37,16 @@ OUT = os.path.join(HERE, "DoAnTotNghiep_NguyenDucTam.docx")
 CH2_CITE_MAP = {1: 10, 2: 11, 3: 12, 4: 13, 5: 21, 6: 14, 7: 15, 8: 16, 9: 17, 10: 3, 11: 19, 12: 18, 13: 1, 14: 2,
                 15: 22, 16: 6, 17: 23, 18: 24, 19: 4, 20: 25}
 
+REF_11 = ("[11]. PortSwigger Ltd. Burp Suite Documentation. Online: https://portswigger.net/burp/documentation "
+          "[Truy cập: 11/12/2026].")
+REF_21 = ("[21]. Antonishyn, M. Four Ways to Bypass Android SSL Verification and Certificate Pinning. Transfer of "
+          "Innovative Technologies, Vol. 3, No. 1, 2020, pp. 96–99. DOI: 10.32347/tit2020.31.0302.")
 REF_20 = ("[20]. Khan, S. A., Adnan, M., Ali, A., Raza, A., Ali, A., Naqvi, S. Z. H., Hussain, T. An Android Applications "
           "Vulnerability Analysis Using MobSF. 2024 International Conference on Engineering & Computing Technologies "
           "(ICECT), IEEE, 2024, pp. 1–7. DOI: 10.1109/ICECT61618.2024.10581312. Online: "
           "https://ieeexplore.ieee.org/document/10581312/ [Truy cập: 20/8/2026].")
+
+REFS_SUA = [(11, "burp/documentation/community", REF_11), (20, "Armas Cabrera", REF_20), (21, "ResearchGate", REF_21)]
 
 REFS_MOI = [
     "[22]. Google. Run apps on the Android Emulator — Android Developers. Online: "
@@ -487,10 +493,11 @@ def build_refs(path):
     page_break_before(els[0])
     entries = [el for el in els if is_ref_entry(text_of(el).strip(), el)]
     owasp = [el for el in entries if "/www-project-mobile-top-10/2023-risks/" in text_of(el)]
-    ref20 = [el for el in entries if text_of(el).startswith("[20].")]
-    if len(ref20) != 1 or "Armas Cabrera" not in text_of(ref20[0]):
-        raise LookupError("không thấy mục [20] cần sửa tác giả trong danh mục tham khảo")
-    set_text(ref20[0], REF_20)
+    for so, can_co, moi in REFS_SUA:
+        el = [e for e in entries if text_of(e).startswith(f"[{so}].")]
+        if len(el) != 1 or can_co not in text_of(el[0]):
+            raise LookupError(f"không thấy mục [{so}] cần sửa trong danh mục tham khảo")
+        set_text(el[0], moi)
     if len(owasp) != 1:
         raise LookupError("không thấy mục [1] OWASP Mobile Top 10 trong danh mục tham khảo")
     set_text(owasp[0], text_of(owasp[0]).replace("/www-project-mobile-top-10/2023-risks/", "/www-project-mobile-top-10/"))
