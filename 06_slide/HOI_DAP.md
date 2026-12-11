@@ -38,15 +38,16 @@ hoặc sao lưu ở cấp toàn ứng dụng. Nếu coi nhóm này là hành vi 
 
 ### 4. Công cụ bỏ sót bao nhiêu lỗ hổng trên app thật?
 
-**Ngắn:** Em đo trên 10 lỗ hổng do GitHub Security Lab công bố trên 5 app F-Droid, dùng đúng bản APK bị ảnh hưởng, tiêu
-chí chấm ghi trước khi quét. Kết quả: phát hiện đúng cơ chế 3/10 (2/10 ở ≥ medium), chỉ đúng thành phần 7/10, bỏ sót
-hoàn toàn 0/10.
+**Ngắn:** Em đo trên các lỗ hổng do GitHub Security Lab công bố trên app F-Droid, tiêu chí chấm ghi trước khi quét. Tập
+ghi trước có 10 lỗ hổng, nhưng khi đối chiếu lại em phát hiện bản OsmAnd 5.3.10 đã chứa bản sửa của cả 3 lỗ hổng OsmAnd,
+nên loại 3 mục đó. Trên 7 lỗ hổng còn lại (4 app): đúng cơ chế 3/7 (2/7 ở ≥ medium), chỉ đúng thành phần 4/7, bỏ sót 0/7.
 
-**Bổ sung:** 3 lỗ hổng bắt đúng đều là content provider exported thiếu permission (lỗi cấu hình). 7 lỗ hổng còn lại là lỗi
-logic (kiểm tra host deep link bằng `endsWith`, path traversal, trả lại intent qua `setResult`, AIDL không xác thực) —
+**Bổ sung:** 3 lỗ hổng bắt đúng đều là content provider exported thiếu permission (lỗi cấu hình). 4 lỗ hổng còn lại là lỗi
+logic (kiểm tra host deep link bằng `endsWith`, URI lạ vào WebView, path traversal, trả lại intent qua `setResult`) —
 công cụ chỉ dẫn người rà soát tới đúng thành phần trong mục "bề mặt tiếp nhận intent". Em không dùng 2 phát hiện của chính
 apiscan để tránh thiên lệch. Có một sai lệch so với tiêu chí ghi trước (CVE-2021-41166 chấm trên Nextcloud 3.17.0 vì bản
-3.18.0 đã sửa), đã ghi rõ. *Minh chứng:* Bảng 3.11, `03_benchmark/recall_cve/TIEU_CHI.md`.
+3.18.0 đã sửa), và việc loại 3 lỗ hổng OsmAnd (so mã dịch ngược 5.3.10 với mã lỗi trích trong advisory), đều đã ghi rõ.
+*Minh chứng:* Bảng 3.11, `03_benchmark/recall_cve/TIEU_CHI.md`, `KET_QUA.md` (mục đính chính).
 
 **Nếu hỏi "đã sửa luật để bắt 2 CVE bị lọt chưa?":** Em cài 2 quy tắc rút ra từ phép đo này thành bộ luật v2 (tuỳ chọn,
 không đổi mặc định) và đo bằng holdout đợt 10 trên 4 app mới, tiêu chí kết luận ghi trước. Trên 4 app đó, quy tắc 1 không
@@ -55,7 +56,8 @@ chạm cảnh báo nào, quy tắc 2 thêm 2 cảnh báo đều là FP — dư�
 là TP (0/8)**, thấp hơn precision ≥ medium 22,2% của v1 nên theo tiêu chí ghi trước em **bỏ cả hai quy tắc**. Cả 8 đều là
 provider/service có xác thực bên gọi đúng (Tasks.org, VLC, OpenKeychain, Android Auto, Health Connect). Bài học: dấu hiệu
 "có gọi API kiểm tra" hay "service nhận action tuỳ biến" không phân biệt được API có xác thực đúng với API thiếu xác thực;
-trên dữ liệu cũ hai quy tắc trông như cải tiến (recall 3/10 → 4/10), chỉ holdout mới cho thấy không phải. Em giữ v1 làm
+trên dữ liệu cũ hai quy tắc trông như cải tiến (recall 3/10 → 4/10), chỉ holdout mới cho thấy không phải — và CVE tạo nên
+"cải tiến" đó (OsmAnd AIDL) hoá ra đã được sửa trong bản em đo. Em giữ v1 làm
 mặc định. *Minh chứng:* Bảng 3.12, `03_benchmark/ket-qua-test/m3_holdout11/KET_QUA.md`.
 
 ---

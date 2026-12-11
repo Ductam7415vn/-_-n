@@ -39,8 +39,24 @@ nhóm này; không có CVE về mật mã, lưu trữ, log để đo recall các
 | CVE-2026-65996 | GHSL-2026-106 (OsmAnd, path traversal deep link open-gpx) | https://securitylab.github.com/advisories/GHSL-2026-106_OsmAnd/ |
 | CVE-2026-65997 | GHSL-2026-108 (OsmAnd, extra đặc quyền gửi tới MapActivity) | danh mục https://securitylab.github.com/advisories/ |
 
-Mỗi advisory chỉ ghi một CVE. GHSL-2026-109 ghi bản bị ảnh hưởng là 5.3.3 và ngày nhà phát triển xác nhận đã sửa là
-2026-06-28; bản OsmAnd dùng để đo là 5.3.10 (versionCode 531003), chọn theo tiêu chí "phát hành trước ngày bản sửa được
-xác nhận" — cần đối chiếu ngày phát hành 5.3.10 trên F-Droid.
+Mỗi advisory chỉ ghi một CVE.
+
+## Đính chính 2026-12-11: bản OsmAnd 5.3.10 đã chứa bản sửa của cả ba CVE OsmAnd
+
+Advisory kiểm OsmAnd ở commit 3043c92 (5.3.2/5.3.3); ngày 2026-06-28 là ngày nhà phát triển *xác nhận* đã sửa, không phải
+ngày phát hành. Dịch ngược `net.osmand.plus_531003.apk` (jadx, từng lớp) cho thấy bản 5.3.10 đã sửa cả ba lỗi:
+
+| CVE | Mã lỗi theo advisory (5.3.3) | Mã trong 5.3.10 |
+|---|---|---|
+| CVE-2026-65995 | `isAppEnabled`: `new ConnectedApp(app, pack, true)` | `new ConnectedApp(this.app, str, false)` |
+| CVE-2026-65996 | `name` từ query ghép thẳng vào đường dẫn (chỉ lọc khi rỗng) | `Algorithms.getFileWithoutDirs(name)` trước khi ghép |
+| CVE-2026-65997 | `handleOsmAndSettingsImport` đọc extra `replace`/`silent_import` không kiểm bên gọi | chỉ đọc khi `OsmandAidlApi.hasAuthToken(app, bundle)` |
+
+→ Ba CVE này bị loại; tập hợp lệ còn 7 CVE trên 4 app: đúng cơ chế 3/7 (≥ medium 2/7), chỉ đúng thành phần 4/7, bỏ sót 0/7.
+Câu "không phân biệt được các bản sửa logic (News, OsmAnd, Wikipedia)" ở trên chỉ còn đúng với News: cả hai bản OsmAnd đã
+quét đều là bản đã sửa, và bản Wikipedia đã sửa không được quét.
+
+Wikipedia r/50575 vẫn còn lỗi: `MainActivity` kiểm host bằng `endsWith(authority, "wikipedia.org")` không có dấu chấm ranh
+giới (CVE-2026-65993); nhánh `thankyou` của trang quyên góp vẫn có trong `PageActivity` (CVE-2026-65994, chưa kiểm chi tiết).
 
 Cỡ danh sách bề mặt tiếp nhận intent trên các bản bị ảnh hưởng: ownCloud 6, Nextcloud News 10, Wikipedia 6, OsmAnd 7.

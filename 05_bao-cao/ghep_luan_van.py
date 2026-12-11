@@ -37,6 +37,11 @@ OUT = os.path.join(HERE, "DoAnTotNghiep_NguyenDucTam.docx")
 CH2_CITE_MAP = {1: 10, 2: 11, 3: 12, 4: 13, 5: 21, 6: 14, 7: 15, 8: 16, 9: 17, 10: 3, 11: 19, 12: 18, 13: 1, 14: 2,
                 15: 22, 16: 6, 17: 23, 18: 24, 19: 4, 20: 25}
 
+REF_20 = ("[20]. Khan, S. A., Adnan, M., Ali, A., Raza, A., Ali, A., Naqvi, S. Z. H., Hussain, T. An Android Applications "
+          "Vulnerability Analysis Using MobSF. 2024 International Conference on Engineering & Computing Technologies "
+          "(ICECT), IEEE, 2024, pp. 1–7. DOI: 10.1109/ICECT61618.2024.10581312. Online: "
+          "https://ieeexplore.ieee.org/document/10581312/ [Truy cập: 20/8/2026].")
+
 REFS_MOI = [
     "[22]. Google. Run apps on the Android Emulator — Android Developers. Online: "
     "https://developer.android.com/studio/run/emulator [Truy cập: 15/9/2026].",
@@ -333,6 +338,8 @@ CH1_THAY = [
      "quy trình tích hợp liên tục; cùng với mức độ phổ biến, đây là lý do MobSF được chọn làm công cụ đối chứng cho apiscan "
      "ở mục 3.5. Ảnh Docker chính thức của MobSF hỗ trợ nhiều kiến trúc bộ xử lý, trong đó có ARM64 — điều kiện cần thiết "
      "để công cụ chạy được trên môi trường lab của đồ án."),
+    ("Hướng nghiên cứu đánh giá hiệu quả",
+     "Hướng nghiên cứu đánh giá hiệu quả của công cụ phân tích bảo mật Android đã được đặt ra từ khá sớm. Công trình có tính nền tảng là nghiên cứu của Ranganath và Mitra công bố năm 2018 và sau đó đăng trên tạp chí Empirical Software Engineering, trong đó nhóm tác giả đánh giá một loạt công cụ phân tích tĩnh miễn phí trên tập chuẩn Ghera gồm các lỗ hổng đã biết [19]. Kết luận đáng chú ý nhất của nghiên cứu là ngay cả khi gộp kết quả của cả mười bốn công cụ phát hiện lỗ hổng được khảo sát, các công cụ cũng chỉ phát hiện được 30 trong 42 lỗ hổng đã biết của tập chuẩn, cho thấy khoảng cách lớn giữa năng lực được quảng bá và năng lực thực tế của công cụ. Tập chuẩn Ghera do Mitra và Ranganath xây dựng [18] — ban đầu gồm 25 lỗ hổng, đến thời điểm đánh giá ở [19] đã mở rộng lên 42 — cũng chính là mô hình phương pháp luận mà đồ án tham khảo khi thiết kế ma trận kiểm thử: mỗi lỗ hổng phải được tái hiện một cách xác định, có thể lặp lại và có kết quả kỳ vọng rõ ràng thì phép đo mới có ý nghĩa."),
     ("Nhóm công trình thứ hai tập trung riêng vào MobSF",
      "Nhóm công trình thứ hai tập trung riêng vào MobSF. Nghiên cứu công bố trên IEEE năm 2024 phân tích lỗ hổng ứng dụng "
      "Android bằng MobSF và ghi nhận khả năng phát hiện của công cụ đối với các lỗ hổng như Janus, tiêm nhiễm câu lệnh "
@@ -480,6 +487,10 @@ def build_refs(path):
     page_break_before(els[0])
     entries = [el for el in els if is_ref_entry(text_of(el).strip(), el)]
     owasp = [el for el in entries if "/www-project-mobile-top-10/2023-risks/" in text_of(el)]
+    ref20 = [el for el in entries if text_of(el).startswith("[20].")]
+    if len(ref20) != 1 or "Armas Cabrera" not in text_of(ref20[0]):
+        raise LookupError("không thấy mục [20] cần sửa tác giả trong danh mục tham khảo")
+    set_text(ref20[0], REF_20)
     if len(owasp) != 1:
         raise LookupError("không thấy mục [1] OWASP Mobile Top 10 trong danh mục tham khảo")
     set_text(owasp[0], text_of(owasp[0]).replace("/www-project-mobile-top-10/2023-risks/", "/www-project-mobile-top-10/"))

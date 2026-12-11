@@ -583,37 +583,48 @@ và tiêu chí chấm được ghi lại trước khi quét. Mỗi lỗ hổng �
 Có một sai lệch so với tiêu chí ghi trước. Manifest của Nextcloud 3.18.0 cho thấy CVE-2021-41166 đã được sửa ở bản này,
 nên lỗ hổng được chấm trên bản 3.17.0 mà advisory nêu.
 
+Sai lệch thứ hai được phát hiện khi đối chiếu lại sau đó: bản OsmAnd 5.3.10 dùng để đo đã chứa bản sửa của cả ba lỗ hổng
+OsmAnd. So với mã ở commit mà advisory kiểm (bản 5.3.3), mã dịch ngược của 5.3.10 cho thấy ba thay đổi: `isAppEnabled` đăng
+ký ứng dụng gọi lạ với `enabled = false` thay vì `true` (CVE-2026-65995); tham số `name` của deep link `open-gpx` được lọc
+bằng `Algorithms.getFileWithoutDirs` (CVE-2026-65996); các extra nhập cấu hình chỉ được dùng khi có mã xác thực
+`OsmandAidlApi.hasAuthToken` (CVE-2026-65997). Ngày nhà phát triển xác nhận bản sửa (2026-06-28) không phải ngày phát hành
+bản sửa, nên tiêu chí "chọn bản phát hành trước ngày bản sửa được xác nhận" đã không bảo đảm bản được chọn còn lỗi. Ba lỗ
+hổng này vì vậy bị loại khỏi phép đo, và tập hợp lệ còn 7 lỗ hổng trên 4 ứng dụng. Hai lỗ hổng của Wikipedia được kiểm theo
+cùng cách và vẫn còn trong bản r/50575: `MainActivity` kiểm tra host bằng `endsWith("wikipedia.org")` không có dấu chấm
+ranh giới.
+
 ### 3.6.2. Kết quả
 
 Bảng 3.11 trình bày kết quả theo ba mức.
 
-*Bảng 3.11. Recall của apiscan trên 10 lỗ hổng đã công bố*
+*Bảng 3.11. Recall của apiscan trên 7 lỗ hổng đã công bố còn tồn tại trong bản được đo*
 
 | Mức | Số lỗ hổng | Lỗ hổng |
 |---|---|---|
-| Phát hiện đúng cơ chế | 3/10 (2/10 ở ngưỡng ≥ medium) | CVE-2021-43863 (low), CVE-2021-41166 (medium), GHSL-2022-059 (medium) |
-| Chỉ đúng thành phần | 7/10 | GHSL-2022-060, CVE-2021-41256, CVE-2026-65993, CVE-2026-65994, CVE-2026-65995, CVE-2026-65996, CVE-2026-65997 |
-| Bỏ sót | 0/10 | — |
+| Phát hiện đúng cơ chế | 3/7 (2/7 ở ngưỡng ≥ medium) | CVE-2021-43863 (low), CVE-2021-41166 (medium), GHSL-2022-059 (medium) |
+| Chỉ đúng thành phần | 4/7 | GHSL-2022-060, CVE-2021-41256, CVE-2026-65993, CVE-2026-65994 |
+| Bỏ sót | 0/7 | — |
+| Loại khỏi phép đo (bản được đo đã sửa) | 3 | CVE-2026-65995, CVE-2026-65996, CVE-2026-65997 |
 
 Ba lỗ hổng phát hiện đúng cơ chế đều là content provider exported thiếu permission, tức là lỗi cấu hình đọc được trực tiếp
 từ Manifest. Với CVE-2021-43863 và GHSL-2022-059, advisory mô tả lỗi là tiêm SQL qua provider; luật CFG-EXPORT chỉ nêu điều
 kiện cho phép khai thác (provider exported không có permission), không nêu chính lỗi tiêm SQL. Tiêu chí chấm được ghi trước
 khi quét nên giữ nguyên, nhưng với hai mục này, "đúng cơ chế" cần hiểu là đúng nguyên nhân khiến kẻ tấn công tiếp cận được
-thành phần. Bảy lỗ hổng còn lại là lỗi logic khi xử lý dữ liệu đầu vào của các thành phần có lý do chính đáng để exported:
+thành phần. Bốn lỗ hổng còn lại là lỗi logic khi xử lý dữ liệu đầu vào của các thành phần có lý do chính đáng để exported:
 - kiểm tra host của deep link bằng `endsWith`;
-- path traversal qua tham số tên tệp;
-- trả nguyên intent nhận được qua `setResult`, khiến cờ cấp quyền URI có hiệu lực;
-- dịch vụ AIDL không xác thực bên gọi.
+- đưa URI do ứng dụng khác cung cấp vào WebView không kiểm tra domain;
+- path traversal qua tên tệp khi nhận tệp chia sẻ;
+- trả nguyên intent nhận được qua `setResult`, khiến cờ cấp quyền URI có hiệu lực.
 
 Mọi thành phần này đều có trong mục bề mặt tiếp nhận intent, nên báo cáo dẫn người rà soát tới đúng chỗ. Danh sách này
-ngắn: 6 mục ở ownCloud và Wikipedia, 7 ở OsmAnd, 10 ở Nextcloud News, nên "chỉ đúng thành phần" nghĩa là người rà soát
-phải đọc khoảng 6–10 thành phần cho mỗi ứng dụng. Cũng vì danh sách liệt kê mọi thành phần exported có lý do chính đáng,
-"bỏ sót 0/10" chỉ có nghĩa là không thành phần bị ảnh hưởng nào nằm ngoài báo cáo, không có nghĩa là công cụ phát hiện
+ngắn: 6 mục ở ownCloud và Wikipedia, 10 ở Nextcloud News, nên "chỉ đúng thành phần" nghĩa là người rà soát phải đọc
+khoảng 6–10 thành phần cho mỗi ứng dụng. Cũng vì danh sách liệt kê mọi thành phần exported có lý do chính đáng,
+"bỏ sót 0/7" chỉ có nghĩa là không thành phần bị ảnh hưởng nào nằm ngoài báo cáo, không có nghĩa là công cụ phát hiện
 được lỗ hổng. Luật dựa trên dấu hiệu không kết luận được đó là lỗ hổng. Kết quả này khớp với thiết kế của công cụ: tách cảnh báo khỏi bề mặt tiếp
 nhận giúp giảm báo nhầm (mục 3.2.3), và cái giá là các lỗi logic ở bề mặt đó chỉ được chỉ ra, không được cảnh báo.
 
 Trên các bản đã sửa, công cụ phân biệt được bản sửa dạng cấu hình: khi Nextcloud thêm `android:permission`, cảnh báo biến
-mất. Các bản sửa logic (Nextcloud News, OsmAnd, Wikipedia) thì công cụ không phân biệt được. Tập lỗ hổng còn nhỏ và thiên
+mất. Bản sửa logic của Nextcloud News thì công cụ không phân biệt được: báo cáo của bản lỗi và bản đã sửa như nhau. Tập lỗ hổng còn nhỏ và thiên
 về nhóm thành phần exported, vì nguồn công bố chính tập trung vào nhóm này; recall của các luật mật mã, lưu trữ và ghi log
 vì vậy chưa được đo. Dữ liệu và báo cáo nằm ở `03_benchmark/recall_cve/`.
 
@@ -641,7 +652,9 @@ triển và tập lỗ hổng đã công bố (chỉ để tham khảo, vì đâ
 đi theo hai chiều khác nhau:
 - Thay đổi thứ nhất nâng 2 cảnh báo từ low lên medium trên 19 ứng dụng (1 TP, 1 FP), và đưa CVE-2021-43863 lên ngưỡng
   khuyến nghị.
-- Thay đổi thứ hai biến CVE-2026-65995 thành cảnh báo, nên recall đúng cơ chế tăng từ 3/10 lên 4/10. Nhưng cả 6 cảnh báo
+- Thay đổi thứ hai biến dịch vụ AIDL của OsmAnd (CVE-2026-65995) thành cảnh báo; tại thời điểm đo, việc này được tính là
+  tăng recall đúng cơ chế từ 3/10 lên 4/10. Đối chiếu sau đó (mục 3.6.1) cho thấy bản được đo đã sửa lỗi này, nên cảnh báo
+  đó thực chất cũng là một báo nhầm. Ngoài ra, cả 6 cảnh báo
   mới trên 19 ứng dụng đều là dịch vụ của thư viện (Media3, UnifiedPush, Health Connect) nhận action giao thức của thư
   viện, cùng dạng với 2 FP của holdout: luật coi action của thư viện là action tuỳ biến của ứng dụng.
 
@@ -669,7 +682,8 @@ Theo tiêu chí ghi trước, **cả hai thay đổi bị bỏ**: chúng bắt �
 dụng mới không thêm được TP nào (0/8). Sự có mặt của lời gọi kiểm tra bên gọi, hay việc dịch vụ nhận action tuỳ biến, không
 đủ để phân biệt một API liên ứng dụng có xác thực đúng với một API thiếu xác thực; muốn bắt lớp lỗi này cần phân tích nội
 dung của bước kiểm tra. Đây là một kết quả âm, nhưng có được nhờ tiêu chí ghi trước: nếu chỉ nhìn tập lỗ hổng đã công bố,
-hai thay đổi trông như cải tiến (recall 3/10 → 4/10).
+hai thay đổi trông như cải tiến (recall 3/10 → 4/10), và chính trường hợp tạo nên "cải tiến" đó hoá ra đã được sửa trong
+bản được đo.
 
 Vì vậy bộ luật mặc định vẫn là v1, và mọi số liệu khác của chương dùng v1. Chi tiết ở `03_benchmark/ket-qua-test/m3_holdout10/`
 và `m3_holdout11/`.
@@ -747,7 +761,8 @@ cụ chỉ có ý nghĩa khi dùng cùng một quy ước gán nhãn được c�
 - *Phân tích luồng dữ liệu* chỉ trong một tệp; khoá khai báo ở lớp này và dùng ở lớp khác không được theo dõi.
 - *Phân tích tĩnh không thấy lỗi phía máy chủ* (V08, V09, V12) và lỗi "vắng mặt cơ chế" (V03). Phần động (mục 3.7) mới
   thực hiện trên một ứng dụng có chủ đích; ZAP không tự phát hiện lỗi nghiệp vụ, mà các lỗi này phải kiểm chứng thủ công.
-- *Recall trên ứng dụng thật mới đo trên 10 lỗ hổng đã công bố* (mục 3.6), thiên về thành phần exported; recall trên 19
+- *Recall trên ứng dụng thật mới đo trên 7 lỗ hổng đã công bố* (mục 3.6; 3 lỗ hổng khác bị loại vì bản được đo đã sửa),
+  thiên về thành phần exported; recall trên 19
   ứng dụng của tập đánh giá vẫn chưa biết vì nhãn chỉ gán cho cảnh báo công cụ đưa ra.
 - *Một người gán nhãn*, chưa đo độ đồng thuận giữa người gán; mỗi đợt holdout có ít cảnh báo (7–169). Bộ phiếu gán nhãn
   ẩn nhãn gốc (80 cảnh báo lấy mẫu phân tầng) và script tính Cohen's kappa [30] đã được chuẩn bị ở
@@ -774,6 +789,6 @@ gắn nhãn OWASP trong khoảng một giây phân tích cho mỗi ứng dụng.
   và không đạt mức mục tiêu.
 
 Ba đánh giá bổ sung cho thấy: so với MobSF, `apiscan` tìm được số lỗ hổng thật tương đương với ít cảnh báo hơn khoảng
-3,6 lần, và precision cao hơn 5,0–28,3 điểm % (khoảng tin cậy 95% theo ứng dụng) (mục 3.5); trên 10 lỗ hổng đã công bố, công cụ không bỏ sót hoàn toàn lỗ hổng nào nhưng chỉ đúng cơ chế 3/10
-(mục 3.6); và bản đồ endpoint tĩnh là điều kiện để ZAP quét được API của InsecureBankv2 (mục 3.7). Các kết quả này cùng
+3,6 lần, và precision cao hơn 5,0–28,3 điểm % (khoảng tin cậy 95% theo ứng dụng) (mục 3.5); trên 7 lỗ hổng đã công bố còn tồn tại trong bản được đo, công cụ đúng cơ chế 3/7 và chỉ trỏ tới thành phần
+cho 4/7 còn lại (mục 3.6); và bản đồ endpoint tĩnh là điều kiện để ZAP quét được API của InsecureBankv2 (mục 3.7). Các kết quả này cùng
 hạn chế ở mục 3.8 được tổng kết trong phần Kết luận và hướng phát triển.

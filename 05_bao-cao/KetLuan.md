@@ -48,9 +48,10 @@ chế bỏ qua cảnh báo — cùng bốn tính chất mà thiết kế bảo �
   bản đồ và tham số từ phân tích tĩnh, ZAP đưa ra 27 cảnh báo, trong đó có XSS phản xạ ở hai endpoint (ngoài đáp án).
   Khi yêu cầu mẫu do công cụ tự trích từ mã thay cho yêu cầu viết tay, ZAP vẫn tìm ra đúng hai lỗi XSS này (26 cảnh báo).
   Các lỗi nghiệp vụ V07, V08, V09, V12 mà ZAP không tự phát hiện được đều được kiểm chứng thủ công.
-- Trên 10 lỗ hổng do GitHub Security Lab công bố ở 5 ứng dụng mã nguồn mở, công cụ phát hiện đúng cơ chế 3/10 (đều là
-  provider exported thiếu permission) và trỏ đúng thành phần cho 7/10 còn lại (lỗi logic ở deep link, intent, AIDL) qua
-  danh sách bề mặt tiếp nhận intent dài 6–10 mục mỗi ứng dụng.
+- Trên 7 lỗ hổng do GitHub Security Lab công bố ở 4 ứng dụng mã nguồn mở, công cụ phát hiện đúng cơ chế 3/7 (đều là
+  provider exported thiếu permission) và trỏ đúng thành phần cho 4/7 còn lại (lỗi logic ở deep link, WebView, intent) qua
+  danh sách bề mặt tiếp nhận intent dài 6–10 mục mỗi ứng dụng. Ba lỗ hổng khác của OsmAnd bị loại vì bản được đo đã chứa
+  bản sửa.
 - Tầng tin cậy low hoạt động như một bộ lọc nhiễu: bỏ tầng này giảm 58,3% số cảnh báo, trong khi chỉ mất 3/57 lỗ hổng
   thật. So với việc tắt hẳn các luật precision thấp, precision tương đương nhưng mất ít lỗ hổng thật hơn.
 - Đối chứng với MobSF trên cùng tập ứng dụng và cùng định nghĩa nhãn:
@@ -90,9 +91,9 @@ Các hạn chế dưới đây được phân tích kèm số liệu ở mục 3
 - **Kết quả precision phụ thuộc quy ước gán nhãn.** Nếu cấu hình cleartext và tin chứng chỉ do người dùng cài ở cấp toàn
   ứng dụng được coi là hành vi có chủ đích, precision tầng high giảm từ 80,6% xuống 9,7%.
 - **Chỉ một người gán nhãn**, chưa đo độ đồng thuận giữa các người gán (bộ phiếu và script tính kappa đã chuẩn bị sẵn).
-  Recall trên ứng dụng thật mới đo được trên 10 lỗ hổng đã công bố, thiên về thành phần exported; recall của các luật mật
+  Recall trên ứng dụng thật mới đo được trên 7 lỗ hổng đã công bố, thiên về thành phần exported; recall của các luật mật
   mã, lưu trữ, ghi log chưa đo.
-- **Lỗi logic ở bề mặt tiếp nhận intent chỉ được chỉ ra, không được cảnh báo**: 7/10 lỗ hổng đã công bố thuộc nhóm này.
+- **Lỗi logic ở bề mặt tiếp nhận intent chỉ được chỉ ra, không được cảnh báo**: 4/7 lỗ hổng đã công bố thuộc nhóm này.
 - **Phân tích còn hạn chế ở ba điểm.** Luồng dữ liệu chỉ được phân tích trong phạm vi một tệp. Phạm vi mã chưa nhận ra mã
   ứng dụng bị R8 dời vào package mặc định; đối chứng với MobSF đã chỉ ra một lỗ hổng thật bị bỏ sót vì lý do này. Công cụ
   cũng không phát hiện được lỗ hổng phía máy chủ (V08, V09, V12) hay lỗi "vắng mặt cơ chế" như thiếu certificate pinning

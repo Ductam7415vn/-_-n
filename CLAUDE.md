@@ -47,7 +47,7 @@ OUTPUT dùng được**:
 | Benchmark 7 tool | 🔶 mới có JADX + apktool + MobSF (số thật) | `03_benchmark/so-sanh-tool/test_case_matrix_da_dien.xlsx` |
 | Luận văn Chương 1, 2 | ✅ xong | `05_bao-cao/Báo cáo đợt 1/2.docx` |
 | Luận văn Chương 3 | ✅ bản thảo đầy đủ (2026-10-04) — chờ chốt ❓ nhãn cấu hình mạng, borderline | `05_bao-cao/Chuong3.md` → `Chuong3_apiscan.docx` (`xuat_docx.py`), hình ở `05_bao-cao/hinh/` |
-| Recall trên lỗ hổng đã công bố (10 CVE/GHSL, 5 app) | ✅ đúng cơ chế 3/10, đúng thành phần 7/10, bỏ sót 0 (2026-11-08) | `03_benchmark/recall_cve/` |
+| Recall trên lỗ hổng đã công bố (10 CVE/GHSL ghi trước; 3 CVE OsmAnd loại vì bản đo đã sửa → 7 CVE, 4 app) | ✅ đúng cơ chế 3/7, đúng thành phần 4/7, bỏ sót 0 (2026-11-08, đính chính 2026-12-11) | `03_benchmark/recall_cve/` |
 | Bộ đo đồng thuận gán nhãn (phiếu 80 mục + kappa) | 🔶 sẵn sàng, chưa có người gán 2 | `03_benchmark/ground-truth/dong_thuan/`, `dong_thuan.py` |
 | Quét động (Burp/ZAP/Frida) | ❌ cần máy Mac + emulator | — |
 | Luận văn hoàn chỉnh (bìa → Chương 1–3 → Kết luận → TLTK → Phụ lục) | ✅ bản ghép 2026-10-04 — mở Word cập nhật mục lục | `05_bao-cao/ghep_luan_van.py` → `DoAnTotNghiep_NguyenDucTam.docx`, `KetLuan.md` |
