@@ -1,0 +1,63 @@
+{
+  "meta": {
+    "app": "edu.ksu.cs.benign",
+    "scope": [
+      "edu.ksu.cs.benign"
+    ],
+    "time": "2026-12-11 13:17",
+    "apk": "ExposedCredentials-InformationExposure-Lean-benign.apk",
+    "apk_sha256": "2a64c764fecab95f57d1567f2d86760c41eaa58672be3af4e8db5b5549e73865",
+    "tool_version": "1.0.0",
+    "analysis_seconds": 0.0
+  },
+  "issues": [
+    {
+      "rule_id": "CFG-DEBUG",
+      "owasp": "M8",
+      "title": "Ứng dụng bật cờ debuggable",
+      "severity": "high",
+      "location": "AndroidManifest.xml:4",
+      "evidence": "android:debuggable=\"true\"",
+      "note": "Bản phát hành không được để true.",
+      "confidence": "high",
+      "fingerprint": "1dcd3297e240"
+    },
+    {
+      "rule_id": "NET-SDK",
+      "owasp": "M5",
+      "title": "targetSdk=27 (<28): cleartext HTTP được phép mặc định",
+      "severity": "medium",
+      "location": "apktool.yml",
+      "evidence": "targetSdkVersion=27",
+      "note": "Từ Android 9 (SDK 28) cleartext mới bị chặn mặc định.",
+      "confidence": "high",
+      "fingerprint": "602aaf7fc3ab"
+    },
+    {
+      "rule_id": "STO-EXT",
+      "owasp": "M9",
+      "title": "Ghi dữ liệu ra bộ nhớ ngoài",
+      "severity": "medium",
+      "location": "edu/ksu/cs/benign/MainActivity.java:37",
+      "evidence": "File file = new File(getExternalFilesDir(null), \"secretKeyStore\");",
+      "note": "App tự tạo đường dẫn tệp trong bộ nhớ ngoài — app khác có thể đọc/ghi trên thiết bị cũ.",
+      "confidence": "low",
+      "fingerprint": "c25437658da8"
+    }
+  ],
+  "suppressed": [],
+  "attack_surface": [
+    {
+      "component": "edu.ksu.cs.benign.MainActivity",
+      "type": "activity",
+      "exported": "ngầm định",
+      "actions": [
+        "android.intent.action.MAIN"
+      ],
+      "reason": "Điểm vào ứng dụng (MAIN/LAUNCHER) — bắt buộc exported",
+      "location": "AndroidManifest.xml:5"
+    }
+  ],
+  "endpoints": [],
+  "requests": []
+}

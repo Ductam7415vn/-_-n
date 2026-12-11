@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "apiscan",
+          "version": "1.0.0",
+          "rules": [
+            {
+              "id": "CFG-DEBUG",
+              "name": "CFGDEBUG",
+              "shortDescription": {
+                "text": "Ứng dụng bật cờ debuggable"
+              },
+              "help": {
+                "text": "OWASP Mobile Top 10 2024 M8 – Security Misconfiguration"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "owasp-mobile-2024-m8"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "NET-SDK",
+              "name": "NETSDK",
+              "shortDescription": {
+                "text": "targetSdk=27 (<28): cleartext HTTP được phép mặc định"
+              },
+              "help": {
+                "text": "OWASP Mobile Top 10 2024 M5 – Insecure Communication"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "owasp-mobile-2024-m5"
+                ],
+                "security-severity": "5.0"
+              }
+            },
+            {
+              "id": "WEB-JS",
+              "name": "WEBJS",
+              "shortDescription": {
+                "text": "WebView bật JavaScript"
+              },
+              "help": {
+                "text": "OWASP Mobile Top 10 2024 M4 – Insufficient Input/Output Validation"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "owasp-mobile-2024-m4"
+                ],
+                "security-severity": "3.0"
+              }
+            }
+          ]
+        }
+      },
+      "originalUriBaseIds": {
+        "SRCROOT": {
+          "description": {
+            "text": "Mã Java dịch ngược bằng JADX (sources/) hoặc thư mục giải nén apktool"
+          }
+        }
+      },
+      "properties": {
+        "app": "edu.ksu.cs.benign",
+        "apk_sha256": "d2846c6dc04157de425db812f90f086706f9e734d9faeb2c41f4da0bd4fd7bb2",
+        "scope": [
+          "edu.ksu.cs.benign"
+        ],
+        "hidden": 0
+      },
+      "results": [
+        {
+          "ruleId": "CFG-DEBUG",
+          "ruleIndex": 0,
+          "level": "error",
+          "message": {
+            "text": "Ứng dụng bật cờ debuggable: android:debuggable=\"true\""
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "1dcd3297e240"
+          },
+          "properties": {
+            "confidence": "high",
+            "owasp": "M8",
+            "note": "Bản phát hành không được để true."
+          }
+        },
+        {
+          "ruleId": "NET-SDK",
+          "ruleIndex": 1,
+          "level": "warning",
+          "message": {
+            "text": "targetSdk=27 (<28): cleartext HTTP được phép mặc định: targetSdkVersion=27"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "apktool.yml",
+                  "uriBaseId": "SRCROOT"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "602aaf7fc3ab"
+          },
+          "properties": {
+            "confidence": "high",
+            "owasp": "M5",
+            "note": "Từ Android 9 (SDK 28) cleartext mới bị chặn mặc định."
+          }
+        },
+        {
+          "ruleId": "WEB-JS",
+          "ruleIndex": 2,
+          "level": "note",
+          "message": {
+            "text": "WebView bật JavaScript: webSettings.setJavaScriptEnabled(true);"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "edu/ksu/cs/benign/WebViewActivity.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 25
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "2d0126f01122"
+          },
+          "properties": {
+            "confidence": "low",
+            "owasp": "M4",
+            "note": "Rủi ro khi kết hợp tải nội dung không tin cậy / file://."
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -446,6 +446,16 @@
     tài khoản claude.ai khác, chưa sửa được).
   - Repo đẩy lên GitHub `Ductam7415vn/-_-n` (public). PDF + số trang mục lục chưa xuất lại: Docker Desktop lỗi I/O.
 
+- **2026-12-11 — recall trên app có lỗ hổng cố ý + Ghera (thực nghiệm mới)**
+  - Tải AndroGoat 2.0.1, OVAA 1.0.0 (release), InjuredAndroid 1.0.12 (loại: CTF, không có danh sách lỗ hổng) từ GitHub
+    Releases; Ghera commit `ea1dbe2` (Bitbucket chính thức), 119 APK qua LFS, SHA-256 khớp. DIVA không có APK chính thức.
+  - Đáp án + tiêu chí khoá bằng SHA-256 trước khi quét (`KHOA_TRUOC_QUET.txt`); luật v1 đóng băng (`6ab9c4b`).
+  - Kết quả: AndroGoat 10/16, OVAA 1/3, Ghera 7/10 → gộp 18/29 (62,1%), ≥ medium 13/29; chỉ 29/111 lỗ hổng có luật;
+    Ghera Secure 1/10 vẫn cảnh báo. Nguyên nhân bỏ sót: không đọc `strings.xml`, ECB ngầm định, phân tích theo dòng/tên
+    biến, mẫu STO-EXT hẹp; 3 mục đáp án ghi trước xếp sai luật (giữ cách chấm). → `03_benchmark/recall_vuln/KET_QUA.md`.
+  - Luận văn: mục 3.6.4 + Bảng 3.13 mới (bảng ZAP thành 3.14), 3.4.1, 3.8, 3.9, Kết luận (kết quả, hạn chế, hướng phát
+    triển), TLTK [36] AndroGoat, [37] OVAA.
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [x] Trao đổi GVHD — thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).

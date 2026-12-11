@@ -48,6 +48,7 @@ OUTPUT dùng được**:
 | Luận văn Chương 1, 2 | ✅ xong | `05_bao-cao/Báo cáo đợt 1/2.docx` |
 | Luận văn Chương 3 | ✅ bản thảo đầy đủ (2026-10-04) — chờ chốt ❓ nhãn cấu hình mạng, borderline | `05_bao-cao/Chuong3.md` → `Chuong3_apiscan.docx` (`xuat_docx.py`), hình ở `05_bao-cao/hinh/` |
 | Recall trên lỗ hổng đã công bố (10 CVE/GHSL ghi trước; 3 CVE OsmAnd loại vì bản đo đã sửa → 7 CVE, 4 app) | ✅ đúng cơ chế 3/7, đúng thành phần 4/7, bỏ sót 0 (2026-11-08, đính chính 2026-12-11) | `03_benchmark/recall_cve/` |
+| Recall trên app có lỗ hổng cố ý (AndroGoat 2.0.1, OVAA 1.0.0) + Ghera (60 benchmark), tiêu chí khoá trước khi quét | ✅ 18/29 mục trong phạm vi (62,1%; ≥ medium 44,8%); chỉ 29/111 lỗ hổng có luật (2026-12-11) | `03_benchmark/recall_vuln/` |
 | Bộ đo đồng thuận gán nhãn (phiếu 80 mục + kappa) | 🔶 sẵn sàng, chưa có người gán 2 | `03_benchmark/ground-truth/dong_thuan/`, `dong_thuan.py` |
 | Quét động (Burp/ZAP/Frida) | ❌ cần máy Mac + emulator | — |
 | Luận văn hoàn chỉnh (bìa → Chương 1–3 → Kết luận → TLTK → Phụ lục) | ✅ bản ghép 2026-10-04 — mở Word cập nhật mục lục | `05_bao-cao/ghep_luan_van.py` → `DoAnTotNghiep_NguyenDucTam.docx`, `KetLuan.md` |

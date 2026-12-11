@@ -330,7 +330,8 @@ pinning) không phát hiện được vì là lỗi "vắng mặt một cơ ch�
 
 Như vậy, với RQ1: các kỹ thuật giảm báo nhầm ở mục 3.2.3 giữ được recall trên bộ đáp án. Mọi thay đổi luật đều được kiểm
 tra tự động bằng bộ kiểm thử hồi quy, gồm cả ca tích hợp kiểm tra recall và đối chiếu mọi cảnh báo của InsecureBankv2 với
-nhãn TP.
+nhãn TP. Tuy nhiên InsecureBankv2 cũng là ràng buộc khi thiết kế luật, nên 6/6 là recall trên dữ liệu phát triển. Recall
+trên ứng dụng chưa dùng để chỉnh luật thấp hơn: 18/29 mục trong phạm vi (62,1%), trình bày ở mục 3.6.4.
 
 ### 3.4.2. Precision trên tập phát triển (RQ2)
 
@@ -560,7 +561,8 @@ Chi tiết số liệu và nhãn có lý do nằm ở `03_benchmark/ket-qua-test
 ## 3.6. Recall trên lỗ hổng đã công bố
 
 Mục này đo phần mà nhãn ở mục 3.4 không đo được — số lỗ hổng thật bị bỏ sót — trên một tập lỗ hổng đã công bố (3.6.1,
-3.6.2), rồi dùng các trường hợp bỏ sót để thử một bộ luật cải tiến theo giao thức holdout (3.6.3).
+3.6.2), rồi dùng các trường hợp bỏ sót để thử một bộ luật cải tiến theo giao thức holdout (3.6.3). Cuối cùng, mục 3.6.4
+đo lại recall của RQ1 trên các ứng dụng có lỗ hổng cố ý và bộ chuẩn Ghera, những ứng dụng chưa từng dùng để chỉnh luật.
 
 ### 3.6.1. Tập lỗ hổng và tiêu chí chấm
 
@@ -629,7 +631,7 @@ nhận giúp giảm báo nhầm (mục 3.2.3), và cái giá là các lỗi logi
 Trên các bản đã sửa, công cụ phân biệt được bản sửa dạng cấu hình: khi Nextcloud thêm `android:permission`, cảnh báo biến
 mất. Bản sửa logic của Nextcloud News thì công cụ không phân biệt được: báo cáo của bản lỗi và bản đã sửa như nhau. Tập lỗ hổng còn nhỏ và thiên
 về nhóm thành phần exported, vì nguồn công bố chính tập trung vào nhóm này; recall của các luật mật mã, lưu trữ và ghi log
-vì vậy chưa được đo. Dữ liệu và báo cáo nằm ở `03_benchmark/recall_cve/`.
+được đo ở mục 3.6.4. Dữ liệu và báo cáo nằm ở `03_benchmark/recall_cve/`.
 
 ### 3.6.3. Thử nghiệm bộ luật CFG-EXPORT v2 và v3
 
@@ -691,14 +693,60 @@ bản được đo.
 Vì vậy bộ luật mặc định vẫn là v1, và mọi số liệu khác của chương dùng v1. Chi tiết ở `03_benchmark/ket-qua-test/m3_holdout10/`
 và `m3_holdout11/`.
 
+### 3.6.4. Recall trên ứng dụng có lỗ hổng cố ý và bộ chuẩn Ghera
+
+Kết quả 6/6 ở mục 3.4.1 đo trên InsecureBankv2, ứng dụng đã được dùng làm ràng buộc khi thiết kế luật. Để đo recall trên
+ứng dụng chưa từng dùng để chỉnh luật, đồ án chạy bộ luật v1 đóng băng trên hai ứng dụng có lỗ hổng cố ý có danh sách lỗ
+hổng do chính tác giả công bố — AndroGoat 2.0.1 [36] (33 mục) và OVAA 1.0.0 [37] (18 mục) — và trên bộ chuẩn Ghera [18]
+mà Ranganath và Mitra đã dùng [19], bản ở kho chính thức gồm 60 benchmark có APK bản lỗi và 59 bản đã sửa. InjuredAndroid
+được tải nhưng không dùng vì chỉ có thử thách dạng CTF, không có danh sách lỗ hổng; DIVA không có APK phát hành chính thức.
+
+Trước khi quét, mỗi lỗ hổng được xếp vào luật của apiscan chỉ dựa trên mô tả công khai và định nghĩa luật (Bảng 3.1): luật
+mô tả đúng cơ chế, luật chỉ nêu điều kiện tiếp cận, hoặc ngoài phạm vi nếu không có luật nào. Tệp đáp án và tiêu chí được
+khoá bằng mã băm trước khi quét. Cách chấm ba mức giống mục 3.6.1; ở Ghera, bản đã sửa còn cho biết công cụ có phân biệt được
+bản an toàn hay không.
+
+*Bảng 3.13. Recall trên ứng dụng có lỗ hổng cố ý và Ghera (bộ luật v1 đóng băng)*
+
+| Tập | Mục trong phạm vi / tổng | Đúng cơ chế | Ở ngưỡng ≥ medium | Bỏ sót |
+|---|---|---|---|---|
+| AndroGoat 2.0.1 | 16 / 33 | 10/16 | 8/16 | 5/16 |
+| OVAA 1.0.0 | 3 / 18 | 1/3 | 1/3 | 1/3 |
+| Ghera (bản lỗi) | 10 / 60 | 7/10 | 4/10 | 3/10 |
+| Gộp | 29 / 111 | 18/29 (62,1%) | 13/29 (44,8%) | 9/29 |
+
+Theo tiêu chí ghi trước, recall 62,1% thuộc khoảng 50–80%, nghĩa là luật dựa trên dấu hiệu chỉ khái quát một phần sang ứng
+dụng mới: kết quả 6/6 trên InsecureBankv2 không lặp lại. Ở ngưỡng khuyến nghị ≥ medium, recall còn 44,8%, vì nhiều phát
+hiện đúng nằm ở tầng low (khoá API ở AndroGoat, MD5 băm mã PIN). Trên 10 benchmark Ghera trong phạm vi, bản đã sửa hết
+cảnh báo ở 9 benchmark; benchmark còn lại vẫn ghi tệp ra bộ nhớ ngoài ở bản an toàn nên công cụ không phân biệt được.
+
+Kết quả quan trọng hơn là phạm vi: chỉ 29/111 lỗ hổng được công bố (26%) có luật tương ứng trong apiscan. Các lỗ hổng còn
+lại là SQL injection, TrustManager và kiểm tra hostname tự viết, cài đặt WebView ngoài JavaScript, lỗi logic giữa các thành
+phần, giải tuần tự hoá và nạp mã động. Trên Ghera, apiscan phát hiện đúng cơ chế 7/60 benchmark, trong khi Ranganath và
+Mitra ghi nhận 14 công cụ gộp lại phát hiện 30/42 benchmark của bản Ghera cũ hơn [19]. Hai con số không so trực tiếp được
+(tập benchmark khác, một công cụ so với hợp của 14 công cụ), nhưng cho thấy apiscan là công cụ có phạm vi hẹp.
+
+Phân tích chín ca bỏ sót (sau khi chấm, không dùng để sửa luật) cho thấy bốn nguyên nhân:
+- Công cụ không đọc tài nguyên `strings.xml`: thông tin đăng nhập viết cứng trong URL của OVAA, khoá và IV của hai benchmark
+  mật mã Ghera đều nằm ở đây.
+- Chế độ ECB ngầm định: `Cipher.getInstance("AES")` dùng ECB theo mặc định của Android, nhưng CRY-WEAK chỉ bắt chuỗi ghi
+  rõ ECB.
+- Phân tích theo từng dòng và theo tên biến: mật khẩu được ghép vào biến `logMessage` ở dòng trước khi ghi log; hằng
+  `promoCode` không chứa từ khoá; tệp tạm ở bộ nhớ ngoài tạo bằng `File.createTempFile`.
+- Đáp án ghi trước xếp sai luật ở ba mục: hai bài SharedPreferences của AndroGoat dùng chế độ private (lỗi thật là lưu dạng
+  rõ, không có luật tương ứng), và ở benchmark ExposedCredentials của Ghera, STO-EXT thực ra chỉ đúng dòng ghi kho khoá ra bộ
+  nhớ ngoài. Cách chấm được giữ nguyên theo đáp án ghi trước.
+
+Dữ liệu, đáp án và báo cáo nằm ở `03_benchmark/recall_vuln/`.
+
 ## 3.7. Quét động có dẫn đường trên InsecureBankv2
 
 Phần này kiểm tra lệnh `dynamic` (mục 3.2.6) trên backend của InsecureBankv2. Backend chạy trong container chỉ lắng nghe ở
 127.0.0.1, và OWASP ZAP 2.17.0 dùng chung network namespace với nó. Để đo phân tích tĩnh giúp quét động được bao nhiêu,
 ZAP được chạy với bốn cấu hình. Mỗi cấu hình dùng một cặp container mới để cơ sở dữ liệu luôn ở trạng thái sạch. Kết quả ở
-Bảng 3.13.
+Bảng 3.14.
 
-*Bảng 3.13. Kết quả ZAP trên backend InsecureBankv2 theo đầu vào dẫn đường*
+*Bảng 3.14. Kết quả ZAP trên backend InsecureBankv2 theo đầu vào dẫn đường*
 
 | Cấu hình | Đầu vào cho ZAP | Cảnh báo | Mức high | Endpoint API được quét |
 |---|---|---|---|---|
@@ -785,7 +833,8 @@ viết tay. Nhãn API Top 10 vì vậy chỉ xuất hiện trong báo cáo của
   mẫu của MobSF, người gán đã biết nhãn của `apiscan`.
 - *Hiệu lực ngoại tại* (kết quả có khái quát được không). Mọi ứng dụng thật đều là ứng dụng mã nguồn mở trên F-Droid, ít bị
   làm rối mã và gần như không có SDK quảng cáo; chưa có ứng dụng thương mại, ngân hàng hay thương mại điện tử. Tập lỗ hổng
-  đã công bố chỉ có 7 mục và thiên về thành phần exported, nên recall của các luật mật mã, lưu trữ, ghi log chưa được đo.
+  đã công bố trên ứng dụng thật chỉ có 7 mục và thiên về thành phần exported; recall của các luật mật mã, lưu trữ, ghi log
+  mới đo trên ứng dụng có lỗ hổng cố ý và Ghera (mục 3.6.4), là các ứng dụng nhỏ viết để minh hoạ.
   Phần động mới chạy trên một ứng dụng có chủ đích với ZAP ở cấu hình mặc định.
 - *Hiệu lực kết luận* (kết luận thống kê có vững không). Mỗi đợt holdout chỉ có 2–6 ứng dụng và 7–169 cảnh báo, nên
   precision từng đợt dao động mạnh. Vì cảnh báo của cùng một ứng dụng không độc lập, khoảng tin cậy được tính bằng
@@ -803,7 +852,8 @@ vi mã, áp dụng 20 luật với bảy kỹ thuật giảm báo nhầm theo ng
 gắn nhãn OWASP trong khoảng một giây phân tích cho mỗi ứng dụng. Về ba câu hỏi nghiên cứu:
 
 - **RQ1:** các kỹ thuật giảm báo nhầm giữ được recall 6/6 trên các lỗ hổng tĩnh của InsecureBankv2, kể cả ở ngưỡng tin
-  cậy ≥ medium.
+  cậy ≥ medium; nhưng trên ứng dụng có lỗ hổng cố ý và Ghera chưa dùng để chỉnh luật, recall chỉ là 18/29 mục trong phạm vi
+  (62,1%; 44,8% ở ngưỡng ≥ medium), và chỉ 29/111 lỗ hổng được công bố có luật tương ứng (mục 3.6.4).
 - **RQ2:** precision trên tập phát triển (39–63% ở ngưỡng ≥ medium) không phản ánh precision trên ứng dụng mới; qua mười
   một đợt holdout, precision dao động 2,8–40% và không có xu hướng tăng (Spearman −0,14, p = 0,48). Mục tiêu ≥ 50% trên
   ứng dụng mới không đạt.

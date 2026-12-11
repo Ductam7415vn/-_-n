@@ -1,0 +1,501 @@
+{
+ "androgoat": [
+  {
+   "id": "AG01",
+   "mo_ta": "Root Detection",
+   "co_che": [],
+   "dieu_kien": [],
+   "vi_tri": "ngoai"
+  },
+  {
+   "id": "AG02",
+   "mo_ta": "Emulator Detection",
+   "co_che": [],
+   "dieu_kien": [],
+   "vi_tri": "ngoai"
+  },
+  {
+   "id": "AG03",
+   "mo_ta": "Insecure Data Storage – Shared Prefs 1",
+   "co_che": [
+    "STO-PREF-WORLD"
+   ],
+   "dieu_kien": [],
+   "vi_tri": "lop"
+  },
+  {
+   "id": "AG04",
+   "mo_ta": "Insecure Data Storage – Shared Prefs 2",
+   "co_che": [
+    "STO-PREF-WORLD"
+   ],
+   "dieu_kien": [],
+   "vi_tri": "lop"
+  },
+  {
+   "id": "AG05",
+   "mo_ta": "Insecure Data Storage – SQLite",
+   "co_che": [],
+   "dieu_kien": [],
+   "vi_tri": "ngoai"
+  },
+  {
+   "id": "AG06",
+   "mo_ta": "Insecure Data Storage – Temp Files",
+   "co_che": [],
+   "dieu_kien": [],
+   "vi_tri": "ngoai"
+  },
+  {
+   "id": "AG07",
+   "mo_ta": "Insecure Data Storage – SD Card",
+   "co_che": [
+    "STO-EXT"
+   ],
+   "dieu_kien": [],
+   "vi_tri": "lop"
+  },
+  {
+   "id": "AG08",
+   "mo_ta": "Keyboard Cache",
+   "co_che": [],
+   "dieu_kien": [],
+   "vi_tri": "ngoai"
+  },
+  {
+   "id": "AG09",
+   "mo_ta": "Insecure Logging",
+   "co_che": [
+    "LOG-SENS"
+   ],
+   "dieu_kien": [],
+   "vi_tri": "lop"
+  },
+  {
+   "id": "AG10",
+   "mo_ta": "Input Validations – XSS",
+   "co_che": [],
+   "dieu_kien": [
+    "WEB-JS"
+   ],
+   "vi_tri": "lop"
+  },
+  {
+   "id": "AG11",
+   "mo_ta": "Input Validations – SQLi",
+   "co_che": [],
+   "dieu_kien": [],
+   "vi_tri": "ngoai"
+  },
+  {
+   "id": "AG12",
+   "mo_ta": "Input Validations – WebView",
+   "co_che": [],
+   "dieu_kien": [
+    "WEB-JS"
+   ],
+   "vi_tri": "lop"
+  },
+  {
+   "id": "AG13",
+   "mo_ta": "Input Validations – QR Code",
+   "co_che": [],
+   "dieu_kien": [],
+   "vi_tri": "ngoai"
+  },
+  {
+   "id": "AG14",
+   "mo_ta": "Unprotected Android Components – Activity",
+   "co_che": [
+    "CFG-EXPORT"
+   ],
+   "dieu_kien": [],
+   "vi_tri": "manifest"
+  },
+  {
+   "id": "AG15",
+   "mo_ta": "Unprotected Android Components – Service",
+   "co_che": [
+    "CFG-EXPORT"
+   ],
+   "dieu_kien": [],
+   "vi_tri": "manifest"
+  },
+  {
+   "id": "AG16",
+   "mo_ta": "Unprotected Android Components – Broadcast Receivers",
+   "co_che": [
+    "CFG-EXPORT"
+   ],
+   "dieu_kien": [],
+   "vi_tri": "manifest"
+  },
+  {
+   "id": "AG17",
+   "mo_ta": "Unprotected Android Components – Content Providers",
+   "co_che": [
+    "CFG-EXPORT"
+   ],
+   "dieu_kien": [],
+   "vi_tri": "manifest"
+  },
+  {
+   "id": "AG18",
+   "mo_ta": "Insecure Clipboard Usage",
+   "co_che": [],
+   "dieu_kien": [],
+   "vi_tri": "ngoai"
+  },
+  {
+   "id": "AG19",
+   "mo_ta": "Hardcoding issues – Shopping Cart",
+   "co_che": [
+    "CRY-KEYLIT"
+   ],
+   "dieu_kien": [],
+   "vi_tri": "lop"
+  },
+  {
+   "id": "AG20",
+   "mo_ta": "Hardcoding issues – AI",
+   "co_che": [
+    "CRY-KEYLIT",
+    "KEY-SERVICE"
+   ],
+   "dieu_kien": [],
+   "vi_tri": "lop"
+  },
+  {
+   "id": "AG21",
+   "mo_ta": "Hardcoding issues – Cloud Service",
+   "co_che": [
+    "CRY-KEYLIT",
+    "KEY-SERVICE"
+   ],
+   "dieu_kien": [],
+   "vi_tri": "lop"
+  },
+  {
+   "id": "AG22",
+   "mo_ta": "Network intercepting – HTTP",
+   "co_che": [
+    "NET-HTTP"
+   ],
+   "dieu_kien": [
+    "NET-CLEAR",
+    "NET-SDK",
+    "NET-NSC"
+   ],
+   "vi_tri": "lop"
+  },
+  {
+   "id": "AG23",
+   "mo_ta": "Network intercepting – HTTPS",
+   "co_che": [],
+   "dieu_kien": [],
+   "vi_tri": "ngoai"
+  },
+  {
+   "id": "AG24",
+   "mo_ta": "Certificate Pinning – OkHttp3",
+   "co_che": [],
+   "dieu_kien": [],
+   "vi_tri": "ngoai"
+  },
+  {
+   "id": "AG25",
+   "mo_ta": "Certificate Pinning – Network Security Config",
+   "co_che": [],
+   "dieu_kien": [],
+   "vi_tri": "ngoai"
+  },
+  {
+   "id": "AG26",
+   "mo_ta": "Misconfigured Network_Security_Config.xml",
+   "co_che": [
+    "NET-NSC",
+    "NET-TRUST"
+   ],
+   "dieu_kien": [],
+   "vi_tri": "manifest"
+  },
+  {
+   "id": "AG27",
+   "mo_ta": "Android Debuggable",
+   "co_che": [
+    "CFG-DEBUG"
+   ],
+   "dieu_kien": [],
+   "vi_tri": "manifest"
+  },
+  {
+   "id": "AG28",
+   "mo_ta": "Android allowBackup",
+   "co_che": [
+    "CFG-BACKUP"
+   ],
+   "dieu_kien": [],
+   "vi_tri": "manifest"
+  },
+  {
+   "id": "AG29",
+   "mo_ta": "Custom URL Scheme",
+   "co_che": [],
+   "dieu_kien": [
+    "be-mat"
+   ],
+   "vi_tri": "lop"
+  },
+  {
+   "id": "AG30",
+   "mo_ta": "Broken Cryptography",
+   "co_che": [
+    "CRY-WEAK",
+    "CRY-IV0",
+    "CRY-HASH",
+    "CRY-KEYHARD"
+   ],
+   "dieu_kien": [],
+   "vi_tri": "lop"
+  },
+  {
+   "id": "AG31",
+   "mo_ta": "Misconfigured Firebase DB",
+   "co_che": [],
+   "dieu_kien": [],
+   "vi_tri": "ngoai"
+  },
+  {
+   "id": "AG32",
+   "mo_ta": "Binary Patching",
+   "co_che": [],
+   "dieu_kien": [],
+   "vi_tri": "ngoai"
+  },
+  {
+   "id": "AG33",
+   "mo_ta": "Biometric Authentication",
+   "co_che": [],
+   "dieu_kien": [],
+   "vi_tri": "ngoai"
+  }
+ ],
+ "ovaa": [
+  {
+   "id": "OV01",
+   "mo_ta": "login_url tuỳ ý qua deeplink oversecured://ovaa/login",
+   "co_che": [],
+   "dieu_kien": [
+    "be-mat"
+   ],
+   "vi_tri": "lop:LoginActivity"
+  },
+  {
+   "id": "OV02",
+   "mo_ta": "Truy cập provider grantUriPermissions qua deeplink grant_uri_permissions",
+   "co_che": [],
+   "dieu_kien": [
+    "be-mat"
+   ],
+   "vi_tri": "lop"
+  },
+  {
+   "id": "OV03",
+   "mo_ta": "Kiểm tra host lỗi khi xử lý deeplink webview",
+   "co_che": [],
+   "dieu_kien": [
+    "be-mat"
+   ],
+   "vi_tri": "lop:WebViewActivity"
+  },
+  {
+   "id": "OV04",
+   "mo_ta": "Mở URL tuỳ ý trong WebView + setAllowFileAccessFromFileURLs(true)",
+   "co_che": [],
+   "dieu_kien": [
+    "WEB-JS",
+    "be-mat"
+   ],
+   "vi_tri": "lop:WebViewActivity"
+  },
+  {
+   "id": "OV05",
+   "mo_ta": "redirect_intent trong LoginActivity",
+   "co_che": [],
+   "dieu_kien": [
+    "be-mat"
+   ],
+   "vi_tri": "lop:LoginActivity"
+  },
+  {
+   "id": "OV06",
+   "mo_ta": "Đánh cắp tệp qua ACTION_PICK trong MainActivity",
+   "co_che": [],
+   "dieu_kien": [],
+   "vi_tri": "ngoai"
+  },
+  {
+   "id": "OV07",
+   "mo_ta": "Broadcast không bảo vệ chứa thông tin đăng nhập (UNPROTECTED_CREDENTIALS_DATA)",
+   "co_che": [],
+   "dieu_kien": [],
+   "vi_tri": "ngoai"
+  },
+  {
+   "id": "OV08",
+   "mo_ta": "Khởi chạy activity ngầm định chứa token (action WEBVIEW)",
+   "co_che": [],
+   "dieu_kien": [],
+   "vi_tri": "ngoai"
+  },
+  {
+   "id": "OV09",
+   "mo_ta": "Xoá tệp tuỳ ý qua DeleteFilesSerializable",
+   "co_che": [],
+   "dieu_kien": [],
+   "vi_tri": "ngoai"
+  },
+  {
+   "id": "OV10",
+   "mo_ta": "Hỏng bộ nhớ qua MemoryCorruptionParcelable",
+   "co_che": [],
+   "dieu_kien": [],
+   "vi_tri": "ngoai"
+  },
+  {
+   "id": "OV11",
+   "mo_ta": "Hỏng bộ nhớ qua MemoryCorruptionSerializable",
+   "co_che": [],
+   "dieu_kien": [],
+   "vi_tri": "ngoai"
+  },
+  {
+   "id": "OV12",
+   "mo_ta": "Path traversal trong TheftOverwriteProvider (getLastPathSegment)",
+   "co_che": [],
+   "dieu_kien": [
+    "CFG-EXPORT"
+   ],
+   "vi_tri": "lop:TheftOverwriteProvider"
+  },
+  {
+   "id": "OV13",
+   "mo_ta": "Log qua InsecureLoggerService; Log.d thông tin đăng nhập trong LoginActivity",
+   "co_che": [
+    "LOG-SENS"
+   ],
+   "dieu_kien": [
+    "CFG-EXPORT"
+   ],
+   "vi_tri": "lop:LoginActivity"
+  },
+  {
+   "id": "OV14",
+   "mo_ta": "Khoá AES viết cứng trong WeakCrypto",
+   "co_che": [
+    "CRY-KEYHARD",
+    "CRY-KEYLIT"
+   ],
+   "dieu_kien": [],
+   "vi_tri": "lop:WeakCrypto"
+  },
+  {
+   "id": "OV15",
+   "mo_ta": "Thực thi mã tuỳ ý trong OversecuredApplication",
+   "co_che": [],
+   "dieu_kien": [],
+   "vi_tri": "ngoai"
+  },
+  {
+   "id": "OV16",
+   "mo_ta": "Khai báo chia sẻ tệp quá rộng (root) cho oversecured.ovaa.fileprovider",
+   "co_che": [],
+   "dieu_kien": [],
+   "vi_tri": "ngoai"
+  },
+  {
+   "id": "OV17",
+   "mo_ta": "Thông tin đăng nhập viết cứng tới endpoint dev trong strings.xml (test_url)",
+   "co_che": [
+    "API-HIDDEN",
+    "CRY-KEYLIT"
+   ],
+   "dieu_kien": [],
+   "vi_tri": "lop:strings.xml"
+  },
+  {
+   "id": "OV18",
+   "mo_ta": "Thực thi mã qua thư viện DEX ở thư mục world-readable/writable",
+   "co_che": [],
+   "dieu_kien": [],
+   "vi_tri": "ngoai"
+  }
+ ],
+ "ghera_trong_pham_vi": {
+  "Crypto/BlockCipher-ECB-InformationExposure-Lean": {
+   "co_che": [
+    "CRY-WEAK"
+   ],
+   "dieu_kien": []
+  },
+  "Crypto/BlockCipher-NonRandomIV-InformationExposure-Lean": {
+   "co_che": [
+    "CRY-IV0"
+   ],
+   "dieu_kien": []
+  },
+  "Crypto/ConstantKey-ForgeryAttack-Lean": {
+   "co_che": [
+    "CRY-KEYHARD",
+    "CRY-KEYLIT"
+   ],
+   "dieu_kien": []
+  },
+  "Crypto/ExposedCredentials-InformationExposure-Lean": {
+   "co_che": [
+    "CRY-KEYLIT"
+   ],
+   "dieu_kien": []
+  },
+  "ICC/UnprotectedBroadcastRecv-PrivEscalation-Lean": {
+   "co_che": [
+    "CFG-EXPORT"
+   ],
+   "dieu_kien": []
+  },
+  "Storage/ExternalStorage-DataInjection-Lean": {
+   "co_che": [
+    "STO-EXT"
+   ],
+   "dieu_kien": []
+  },
+  "Storage/ExternalStorage-InformationLeak-Lean": {
+   "co_che": [
+    "STO-EXT"
+   ],
+   "dieu_kien": []
+  },
+  "Storage/InternalToExternalStorage-InformationLeak-Lean": {
+   "co_che": [
+    "STO-EXT"
+   ],
+   "dieu_kien": []
+  },
+  "Web/HttpConnection-MITM-Lean": {
+   "co_che": [
+    "NET-HTTP"
+   ],
+   "dieu_kien": [
+    "NET-CLEAR",
+    "NET-SDK"
+   ]
+  },
+  "Web/JavaScriptExecution-CodeInjection-Lean": {
+   "co_che": [
+    "WEB-JS",
+    "WEB-IFACE"
+   ],
+   "dieu_kien": []
+  }
+ }
+}

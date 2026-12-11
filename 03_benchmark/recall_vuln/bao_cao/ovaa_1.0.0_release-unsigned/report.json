@@ -1,0 +1,160 @@
+{
+  "meta": {
+    "app": "oversecured.ovaa",
+    "scope": [
+      "oversecured.ovaa"
+    ],
+    "time": "2026-12-11 13:15",
+    "apk": "ovaa_1.0.0_release-unsigned.apk",
+    "apk_sha256": "f43e2a8181d557117dee82d10b19ccd4b9f8dbf29624a58add69d955dde63518",
+    "tool_version": "1.0.0",
+    "analysis_seconds": 0.01
+  },
+  "issues": [
+    {
+      "rule_id": "CFG-BACKUP",
+      "owasp": "M8",
+      "title": "Cho phép sao lưu dữ liệu ứng dụng",
+      "severity": "medium",
+      "location": "AndroidManifest.xml:8",
+      "evidence": "android:allowBackup=\"true\"",
+      "note": "Cho phép trích xuất dữ liệu qua adb backup trên máy đã cắm.",
+      "confidence": "high",
+      "fingerprint": "6e4d5926b73a"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: LoginActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:23",
+      "evidence": "oversecured.ovaa.activities.LoginActivity",
+      "note": "Nhận action oversecured.ovaa.action.LOGIN mà chính app tự gửi — kênh nội bộ, app khác cũng gửi được.",
+      "confidence": "medium",
+      "fingerprint": "e981f1ed5c0a"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: MainActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:35",
+      "evidence": "oversecured.ovaa.activities.MainActivity",
+      "note": "Nhận action oversecured.ovaa.action.ACTIVITY_MAIN mà chính app tự gửi — kênh nội bộ, app khác cũng gửi được.",
+      "confidence": "medium",
+      "fingerprint": "c5e3d975e334"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: TheftOverwriteProvider",
+      "severity": "high",
+      "location": "AndroidManifest.xml:52",
+      "evidence": "oversecured.ovaa.providers.TheftOverwriteProvider",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "f98f24c65f52"
+    },
+    {
+      "rule_id": "STO-EXT",
+      "owasp": "M9",
+      "title": "Ghi dữ liệu ra bộ nhớ ngoài",
+      "severity": "medium",
+      "location": "oversecured/ovaa/providers/TheftOverwriteProvider.java:46",
+      "evidence": "return ParcelFileDescriptor.open(new File(Environment.getExternalStorageDirectory(), uri.getLastPathSegment()), 805306368);",
+      "note": "App tự tạo đường dẫn tệp trong bộ nhớ ngoài — app khác có thể đọc/ghi trên thiết bị cũ.",
+      "confidence": "low",
+      "fingerprint": "1b72fc1d40fd"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "oversecured/ovaa/utils/LoginUtils.java:13",
+      "evidence": "private static final String PASSWORD_KEY = \"password\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "7d538f1872ed"
+    },
+    {
+      "rule_id": "STO-EXT",
+      "owasp": "M9",
+      "title": "Ghi dữ liệu ra bộ nhớ ngoài",
+      "severity": "medium",
+      "location": "oversecured/ovaa/utils/FileUtils.java:26",
+      "evidence": "File file = new File(context.getExternalCacheDir(), \"\" + System.currentTimeMillis());",
+      "note": "App tự tạo đường dẫn tệp trong bộ nhớ ngoài — app khác có thể đọc/ghi trên thiết bị cũ.",
+      "confidence": "low",
+      "fingerprint": "022fcd341ec2"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "oversecured/ovaa/utils/WeakCrypto.java:9",
+      "evidence": "private static final String KEY = \"49u5gh249gh24985ghf429gh4ch8f23f\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "medium",
+      "fingerprint": "ab854838eff1"
+    },
+    {
+      "rule_id": "CRY-KEYHARD",
+      "owasp": "M1",
+      "title": "SecretKeySpec dùng khoá bắt nguồn từ hằng viết cứng",
+      "severity": "high",
+      "location": "oversecured/ovaa/utils/WeakCrypto.java:16",
+      "evidence": "SecretKeySpec secretKeySpec = new SecretKeySpec(KEY.getBytes(), \"AES\");",
+      "note": "Byte khoá truy ngược (trong cùng tệp, qua biến/tham số) về literal chuỗi hoặc mảng byte.",
+      "confidence": "high",
+      "fingerprint": "feb820fbd1ad"
+    },
+    {
+      "rule_id": "WEB-JS",
+      "owasp": "M4",
+      "title": "WebView bật JavaScript",
+      "severity": "low",
+      "location": "oversecured/ovaa/activities/WebViewActivity.java:24",
+      "evidence": "webView.getSettings().setJavaScriptEnabled(true);",
+      "note": "Rủi ro khi kết hợp tải nội dung không tin cậy / file://.",
+      "confidence": "low",
+      "fingerprint": "aa69364f3a3a"
+    }
+  ],
+  "suppressed": [],
+  "attack_surface": [
+    {
+      "component": "oversecured.ovaa.activities.DeeplinkActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.VIEW"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:9"
+    },
+    {
+      "component": "oversecured.ovaa.activities.EntranceActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.MAIN"
+      ],
+      "reason": "Điểm vào ứng dụng (MAIN/LAUNCHER) — bắt buộc exported",
+      "location": "AndroidManifest.xml:29"
+    },
+    {
+      "component": "oversecured.ovaa.services.InsecureLoggerService",
+      "type": "service",
+      "exported": "khai báo",
+      "actions": [
+        "oversecured.ovaa.action.DUMP"
+      ],
+      "reason": "Nhận action của app bên thứ ba (app không tự gửi action này)",
+      "location": "AndroidManifest.xml:47"
+    }
+  ],
+  "endpoints": [],
+  "requests": []
+}

@@ -49,7 +49,8 @@ chế bỏ qua cảnh báo — cùng bốn tính chất suy ra từ đặc tả,
 
 **Thứ ba, về kết quả đánh giá định lượng.**
 - Công cụ phát hiện đủ 6/6 lỗ hổng tĩnh của InsecureBankv2 ở mọi phiên bản luật, kể cả khi lọc ở ngưỡng tin cậy
-  ≥ medium.
+  ≥ medium. Trên các ứng dụng có lỗ hổng cố ý chưa dùng để chỉnh luật (AndroGoat, OVAA) và bộ chuẩn Ghera, recall là 18/29
+  lỗ hổng trong phạm vi luật (62,1%; 44,8% ở ngưỡng ≥ medium), và chỉ 29/111 lỗ hổng được công bố nằm trong phạm vi luật.
 - Trên ứng dụng chưa dùng để chỉnh luật (mười một đợt holdout, 28 ứng dụng), precision dao động 2,8–40% theo đợt; ở
   ngưỡng khuyến nghị ≥ medium, precision trên 10 ứng dụng của holdout đợt 10–11 là 22,2% (14/63).
 - Trên 19 ứng dụng đã dùng để phát triển luật, phiên bản cuối đạt precision 17,2% với mọi cảnh báo, 39,1% ở ngưỡng
@@ -102,7 +103,9 @@ Các hạn chế dưới đây được phân tích kèm số liệu ở mục 3
   ứng dụng được coi là hành vi có chủ đích, precision tầng high giảm từ 80,6% xuống 9,7%.
 - **Chỉ một người gán nhãn**, chưa đo độ đồng thuận giữa các người gán (bộ phiếu và script tính kappa đã chuẩn bị sẵn).
   Recall trên ứng dụng thật mới đo được trên 7 lỗ hổng đã công bố, thiên về thành phần exported; recall của các luật mật
-  mã, lưu trữ, ghi log chưa đo.
+  mã, lưu trữ, ghi log mới đo trên ứng dụng có lỗ hổng cố ý và Ghera.
+- **Phạm vi luật hẹp.** Chỉ 26% lỗ hổng được công bố trên AndroGoat, OVAA và Ghera có luật tương ứng; SQL injection, kiểm
+  tra chứng chỉ tự viết, cài đặt WebView ngoài JavaScript, lỗi logic giữa các thành phần đều nằm ngoài khả năng của công cụ.
 - **Lỗi logic ở bề mặt tiếp nhận intent chỉ được chỉ ra, không được cảnh báo**: 4/7 lỗ hổng đã công bố thuộc nhóm này.
 - **Phân tích còn hạn chế ở ba điểm.** Luồng dữ liệu chỉ được phân tích trong phạm vi một tệp. Phạm vi mã chưa nhận ra mã
   ứng dụng bị R8 dời vào package mặc định; đối chứng với MobSF đã chỉ ra một lỗ hổng thật bị bỏ sót vì lý do này. Công cụ
@@ -115,6 +118,9 @@ Các hạn chế dưới đây được phân tích kèm số liệu ở mục 3
 
 ## Hướng phát triển
 
+- Mở rộng các luật theo bốn nguyên nhân bỏ sót đã đo ở mục 3.6.4: đọc tài nguyên `strings.xml`, nhận ra chế độ ECB ngầm
+  định của `Cipher.getInstance("AES")`, theo dõi giá trị qua nhiều dòng trong một hàm, và mở rộng mẫu ghi tệp ra bộ nhớ
+  ngoài. Mỗi thay đổi cần được đo lại bằng một đợt holdout và trên tập ứng dụng có lỗ hổng cố ý mới.
 - Mở rộng phân tích luồng dữ liệu xuyên lớp để theo dõi khoá, mật khẩu và URL được khai báo ở lớp này nhưng dùng ở lớp
   khác.
 - Phân tích nội dung bước kiểm tra bên gọi của thành phần exported. Hai quy tắc CFG-EXPORT mà phép đo recall chỉ ra đã bị

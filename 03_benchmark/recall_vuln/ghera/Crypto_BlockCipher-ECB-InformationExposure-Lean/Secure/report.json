@@ -1,0 +1,73 @@
+{
+  "meta": {
+    "app": "edu.ksu.cs.benign",
+    "scope": [
+      "edu.ksu.cs.benign"
+    ],
+    "time": "2026-12-11 13:17",
+    "apk": "BlockCipher-ECB-InformationExposure-Lean-secure.apk",
+    "apk_sha256": "34b15639475e304027b4e46d538b039b090217ba1386a0300e49593abeeecd51",
+    "tool_version": "1.0.0",
+    "analysis_seconds": 0.01
+  },
+  "issues": [
+    {
+      "rule_id": "CFG-DEBUG",
+      "owasp": "M8",
+      "title": "Ứng dụng bật cờ debuggable",
+      "severity": "high",
+      "location": "AndroidManifest.xml:3",
+      "evidence": "android:debuggable=\"true\"",
+      "note": "Bản phát hành không được để true.",
+      "confidence": "high",
+      "fingerprint": "1dcd3297e240"
+    },
+    {
+      "rule_id": "NET-SDK",
+      "owasp": "M5",
+      "title": "targetSdk=27 (<28): cleartext HTTP được phép mặc định",
+      "severity": "medium",
+      "location": "apktool.yml",
+      "evidence": "targetSdkVersion=27",
+      "note": "Từ Android 9 (SDK 28) cleartext mới bị chặn mặc định.",
+      "confidence": "high",
+      "fingerprint": "602aaf7fc3ab"
+    },
+    {
+      "rule_id": "LOG-SENS",
+      "owasp": "M9",
+      "title": "Ghi log có thể chứa dữ liệu nhạy cảm",
+      "severity": "medium",
+      "location": "edu/ksu/cs/benign/ResetPasswordActivity.java:54",
+      "evidence": "Log.d(\"Benign/ResetPassword\", \"Token = \" + token);",
+      "note": "Log in ra giá trị nhạy cảm (không tính thông điệp cố định chỉ chứa từ khoá); bản phát hành nên loại bỏ.",
+      "confidence": "high",
+      "fingerprint": "2f645c5b9550"
+    }
+  ],
+  "suppressed": [],
+  "attack_surface": [
+    {
+      "component": "edu.ksu.cs.benign.ResetPasswordActivity",
+      "type": "activity",
+      "exported": "ngầm định",
+      "actions": [
+        "android.intent.action.MAIN"
+      ],
+      "reason": "Điểm vào ứng dụng (MAIN/LAUNCHER) — bắt buộc exported",
+      "location": "AndroidManifest.xml:4"
+    },
+    {
+      "component": "edu.ksu.cs.benign.NewPasswordActivity",
+      "type": "activity",
+      "exported": "ngầm định",
+      "actions": [
+        "edu.ksu.cs.benign.NEWPASS"
+      ],
+      "reason": "Nhận action của app bên thứ ba (app không tự gửi action này)",
+      "location": "AndroidManifest.xml:10"
+    }
+  ],
+  "endpoints": [],
+  "requests": []
+}

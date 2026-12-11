@@ -13,3 +13,6 @@ firebase-debug.log
 04_code/build/
 *.egg-info/
 04_code/macos-app/build/
+
+# Bản sao Ghera (repo git riêng, APK qua LFS) — nguồn và SHA-256 ở 04_code/target-app/APK_SOURCES.md
+04_code/target-app/ghera/

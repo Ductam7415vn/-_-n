@@ -76,6 +76,10 @@ REFS_MOI = [
     "Psychology, Vol. 15, No. 1, 1904, pp. 72–101.",
     "[35]. GitHub. Metadata for CodeQL queries — CodeQL documentation. Online: "
     "https://codeql.github.com/docs/writing-codeql-queries/metadata-for-codeql-queries/ [Truy cập: 11/12/2026].",
+    "[36]. Patnayak, S. AndroGoat — Vulnerable Android Application built with Kotlin, phiên bản 2.0.1. GitHub, 2025. "
+    "Online: https://github.com/satishpatnayak/AndroGoat [Truy cập: 11/12/2026].",
+    "[37]. Oversecured. OVAA — Oversecured Vulnerable Android App, phiên bản 1.0.0. GitHub, 2026. Online: "
+    "https://github.com/oversecured/ovaa [Truy cập: 11/12/2026].",
 ]
 
 KY_HIEU_MOI = [

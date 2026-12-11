@@ -1,0 +1,124 @@
+=== A. Ứng dụng có lỗ hổng cố ý (chưa dùng để chỉnh luật) ===
+  AG01 ngoài bo_sot    Root Detection
+  AG02 ngoài bo_sot    Emulator Detection
+  AG03 trong bo_sot    Insecure Data Storage – Shared Prefs 1
+  AG04 trong bo_sot    Insecure Data Storage – Shared Prefs 2
+  AG05 ngoài bo_sot    Insecure Data Storage – SQLite
+  AG06 ngoài bo_sot    Insecure Data Storage – Temp Files
+  AG07 trong bo_sot    Insecure Data Storage – SD Card
+  AG08 ngoài bo_sot    Keyboard Cache
+  AG09 trong bo_sot    Insecure Logging
+  AG10 ngoài dieu_kien Input Validations – XSS
+  AG11 ngoài bo_sot    Input Validations – SQLi
+  AG12 ngoài dieu_kien Input Validations – WebView
+  AG13 ngoài bo_sot    Input Validations – QR Code
+  AG14 trong dieu_kien Unprotected Android Components – Activity
+  AG15 trong co_che    Unprotected Android Components – Service
+  AG16 trong co_che    Unprotected Android Components – Broadcast Receivers
+  AG17 trong co_che    Unprotected Android Components – Content Providers
+  AG18 ngoài bo_sot    Insecure Clipboard Usage
+  AG19 trong bo_sot    Hardcoding issues – Shopping Cart
+  AG20 trong co_che    Hardcoding issues – AI
+  AG21 trong co_che    Hardcoding issues – Cloud Service
+  AG22 trong co_che    Network intercepting – HTTP
+  AG23 ngoài bo_sot    Network intercepting – HTTPS
+  AG24 ngoài bo_sot    Certificate Pinning – OkHttp3
+  AG25 ngoài bo_sot    Certificate Pinning – Network Security Config
+  AG26 trong co_che    Misconfigured Network_Security_Config.xml
+  AG27 trong co_che    Android Debuggable
+  AG28 trong co_che    Android allowBackup
+  AG29 ngoài dieu_kien Custom URL Scheme
+  AG30 trong co_che    Broken Cryptography
+  AG31 ngoài bo_sot    Misconfigured Firebase DB
+  AG32 ngoài bo_sot    Binary Patching
+  AG33 ngoài bo_sot    Biometric Authentication
+  → AndroGoat_v2.0.1: trong phạm vi 16 mục; đúng cơ chế 10/16 (62.5%), ở ≥ medium 8/16; chỉ đúng điều kiện/thành phần 1/16; bỏ sót 5/16
+     toàn danh sách 33 mục: được chỉ ra (mức 1 hoặc 2) 14/33
+
+  OV01 ngoài dieu_kien login_url tuỳ ý qua deeplink oversecured://ovaa/login
+  OV02 ngoài dieu_kien Truy cập provider grantUriPermissions qua deeplink grant_uri_permissio
+  OV03 ngoài dieu_kien Kiểm tra host lỗi khi xử lý deeplink webview
+  OV04 ngoài dieu_kien Mở URL tuỳ ý trong WebView + setAllowFileAccessFromFileURLs(true)
+  OV05 ngoài dieu_kien redirect_intent trong LoginActivity
+  OV06 ngoài bo_sot    Đánh cắp tệp qua ACTION_PICK trong MainActivity
+  OV07 ngoài bo_sot    Broadcast không bảo vệ chứa thông tin đăng nhập (UNPROTECTED_CREDENTIA
+  OV08 ngoài bo_sot    Khởi chạy activity ngầm định chứa token (action WEBVIEW)
+  OV09 ngoài bo_sot    Xoá tệp tuỳ ý qua DeleteFilesSerializable
+  OV10 ngoài bo_sot    Hỏng bộ nhớ qua MemoryCorruptionParcelable
+  OV11 ngoài bo_sot    Hỏng bộ nhớ qua MemoryCorruptionSerializable
+  OV12 ngoài dieu_kien Path traversal trong TheftOverwriteProvider (getLastPathSegment)
+  OV13 trong dieu_kien Log qua InsecureLoggerService; Log.d thông tin đăng nhập trong LoginAc
+  OV14 trong co_che    Khoá AES viết cứng trong WeakCrypto
+  OV15 ngoài bo_sot    Thực thi mã tuỳ ý trong OversecuredApplication
+  OV16 ngoài bo_sot    Khai báo chia sẻ tệp quá rộng (root) cho oversecured.ovaa.fileprovider
+  OV17 trong bo_sot    Thông tin đăng nhập viết cứng tới endpoint dev trong strings.xml (test
+  OV18 ngoài bo_sot    Thực thi mã qua thư viện DEX ở thư mục world-readable/writable
+  → ovaa_1.0.0_release-unsigned: trong phạm vi 3 mục; đúng cơ chế 1/3 (33.3%), ở ≥ medium 1/3; chỉ đúng điều kiện/thành phần 1/3; bỏ sót 1/3
+     toàn danh sách 18 mục: được chỉ ra (mức 1 hoặc 2) 8/18
+
+=== B. Ghera (snapshot ea1dbe2) ===
+  Crypto/BlockCipher-ECB-InformationExposure-Lean                    TRONG  BỎ SÓT; Secure: hết cảnh báo
+  Crypto/BlockCipher-NonRandomIV-InformationExposure-Lean            TRONG  BỎ SÓT; Secure: hết cảnh báo
+  Crypto/ConstantKey-ForgeryAttack-Lean                              TRONG  phát hiện (≥medium); Secure: hết cảnh báo
+  Crypto/ExposedCredentials-InformationExposure-Lean                 TRONG  BỎ SÓT; Secure: hết cảnh báo
+  Crypto/PBE-ConstantSalt-InformationExposure-Lean                   ngoài  luật xuất hiện ở Benign: CFG-DEBUG, CFG-EXPORT, CRY-KEYLIT, NET-SDK
+  ICC/DynamicRegBroadcastReceiver-UnrestrictedAccess-Lean            ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  ICC/EmptyPendingIntent-PrivEscalation-Lean                         ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  ICC/FragmentInjection-PrivEscalation-Lean                          ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  ICC/HighPriority-ActivityHijack-Lean                               ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  ICC/ImplicitPendingIntent-IntentHijack-Lean                        ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  ICC/InadequatePathPermission-InformationExposure-Lean              ngoài  luật xuất hiện ở Benign: CFG-DEBUG, CFG-EXPORT, NET-SDK
+  ICC/IncorrectHandlingImplicitIntent-UnauthorizedAccess-Lean        ngoài  luật xuất hiện ở Benign: CFG-DEBUG, CFG-EXPORT, NET-SDK
+  ICC/NoValidityCheckOnBroadcastMsg-UnintendedInvocation-Lean        ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  ICC/OrderedBroadcast-DataInjection-Lean                            ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  ICC/StickyBroadcast-DataInjection-Lean                             ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  ICC/TaskAffinity-ActivityHijack-Lean                               ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  ICC/TaskAffinity-LauncherActivity-PhishingAttack-Lean              ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  ICC/TaskAffinity-PhishingAttack-Lean                               ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  ICC/TaskAffinityAndReparenting-PhishingAndDoSAttack-Lean           ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  ICC/UnhandledException-DOS-Lean                                    ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  ICC/UnprotectedBroadcastRecv-PrivEscalation-Lean                   TRONG  phát hiện (≥medium); Secure: hết cảnh báo
+  ICC/WeakChecksOnDynamicInvocation-DataInjection-Lean               ngoài  luật xuất hiện ở Benign: CFG-DEBUG, CFG-EXPORT, NET-SDK
+  Networking/CheckValidity-InformationExposure-Lean                  ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  Networking/IncorrectHostNameVerification-MITM-Lean                 ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  Networking/InsecureSSLSocket-MITM-Lean                             ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  Networking/InsecureSSLSocketFactory-MITM-Lean                      ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  Networking/InvalidCertificateAuthority-MITM-Lean                   ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  Networking/OpenSocket-InformationLeak-Lean                         ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  Networking/UnEncryptedSocketComm-MITM-Lean                         ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  Networking/UnpinnedCertificates-MITM-Lean                          ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  NonAPI/MergeManifest-UnintendedBehavior-Lean                       ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  NonAPI/OutdatedLibrary-DirectoryTraversal-Lean                     ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  Permission/UnnecesaryPerms-PrivEscalation-Lean                     ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  Permission/WeakPermission-UnauthorizedAccess-Lean                  ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  Storage/ExternalStorage-DataInjection-Lean                         TRONG  phát hiện (≥medium); Secure: hết cảnh báo
+  Storage/ExternalStorage-InformationLeak-Lean                       TRONG  phát hiện; Secure: hết cảnh báo
+  Storage/InternalStorage-DirectoryTraversal-Lean                    ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  Storage/InternalToExternalStorage-InformationLeak-Lean             TRONG  phát hiện; Secure: vẫn cảnh báo
+  Storage/SQLite-execSQL-Lean                                        ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  Storage/SQLlite-RawQuery-SQLInjection-Lean                         ngoài  luật xuất hiện ở Benign: CFG-DEBUG, LOG-SENS, NET-SDK
+  Storage/SQLlite-SQLInjection-Lean                                  ngoài  luật xuất hiện ở Benign: CFG-DEBUG, LOG-SENS, NET-SDK
+  System/CheckCallingOrSelfPermission-PrivilegeEscalation-Lean       ngoài  luật xuất hiện ở Benign: CFG-DEBUG, CFG-EXPORT, NET-SDK
+  System/CheckPermission-PrivilegeEscalation-Lean                    ngoài  luật xuất hiện ở Benign: CFG-DEBUG, CFG-EXPORT, NET-SDK
+  System/ClipboardUse-InformationExposure-Lean                       ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  System/DynamicCodeLoading-CodeInjection-Lean                       ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK
+  System/EnforceCallingOrSelfPermission-PrivilegeEscalation-Lean     ngoài  luật xuất hiện ở Benign: CFG-DEBUG, CFG-EXPORT, NET-SDK
+  System/EnforcePermission-PrivilegeEscalation-Lean                  ngoài  luật xuất hiện ở Benign: CFG-DEBUG, CFG-EXPORT, NET-SDK
+  System/UniqueIDs-IdentityLeak-Lean                                 ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK, STO-EXT
+  TemplateCategory/TemplateBenchmark                                 không có báo cáo Benign
+  Web/HttpConnection-MITM-Lean                                       TRONG  phát hiện (≥medium); Secure: hết cảnh báo
+  Web/JavaScriptExecution-CodeInjection-Lean                         TRONG  phát hiện; Secure: hết cảnh báo
+  Web/UnsafeIntentURLImpl-InformationExposure-Lean                   ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK, WEB-JS
+  Web/WebView-CookieOverwrite-Lean                                   ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK, WEB-JS
+  Web/WebView-NoUserPermission-InformationExposure-Lean              ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK, WEB-IFACE, WEB-JS
+  Web/WebViewAllowContentAccess-UnauthorizedFileAccess-Lean          ngoài  luật xuất hiện ở Benign: CFG-DEBUG, CFG-EXPORT, NET-SDK, WEB-JS
+  Web/WebViewAllowFileAccess-UnauthorizedFileAccess-Lean             ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK, WEB-JS
+  Web/WebViewIgnoreSSLWarning-MITM-Lean                              ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK, WEB-JS
+  Web/WebViewInterceptRequest-MITM-Lean                              ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-HTTP, NET-SDK, WEB-IFACE, WEB-JS
+  Web/WebViewLoadDataWithBaseUrl-UnauthorizedFileAccess-Lean         ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-SDK, WEB-JS
+  Web/WebViewOverrideUrl-MITM-Lean                                   ngoài  luật xuất hiện ở Benign: CFG-DEBUG, NET-HTTP, NET-SDK, WEB-JS
+  Web/WebViewProceed-UnauthorizedAccess-Lean                         ngoài  luật xuất hiện ở Benign: CFG-DEBUG, CFG-EXPORT, LOG-SENS, NET-SDK, WEB-JS
+
+  → benchmark có báo cáo Benign: 60
+  → trong phạm vi: phát hiện 7/10 (70.0%), ở ≥ medium 4/10
+  → bản Secure của các benchmark trong phạm vi vẫn còn cảnh báo cùng luật: 1/10

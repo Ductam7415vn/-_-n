@@ -48,3 +48,12 @@ python3 ../scripts/apiscan.py scan com.money.manager.ex_1118.apk
 python3 ../scripts/apiscan.py scan com.termux_1002.apk
 python3 ../scripts/apiscan.py scan me.hackerchick.catima_1004.apk
 ```
+
+## Recall trên app có lỗ hổng cố ý và Ghera (2026-12-11) — `recall_vuln/`, `ghera/`
+
+| Tệp | Nguồn | SHA-256 |
+|---|---|---|
+| `recall_vuln/AndroGoat_v2.0.1.apk` | github.com/satishpatnayak/AndroGoat releases v2.0.1 | `3e6f6b538b82874dd94c0d8cdadd69ba54d49b59d2c7eb055073892e8a4fc0e0` |
+| `recall_vuln/ovaa_1.0.0_release-unsigned.apk` | github.com/oversecured/ovaa releases 1.0.0 | `f43e2a8181d557117dee82d10b19ccd4b9f8dbf29624a58add69d955dde63518` |
+| `recall_vuln/InjuredAndroid_1.0.12.apk` | github.com/B3nac/InjuredAndroid releases v1.0.12 (không dùng) | `b6b8d2dbd7a428b7754e6e537ba5790c35a73253533454e0768dbf1520a7ed15` |
+| `ghera/repo/**/Benign|Secure/*.apk` (119 tệp) | bitbucket.org/secure-it-i/android-app-vulnerability-benchmarks commit `ea1dbe2`, Git LFS | khớp `oid sha256` trong con trỏ LFS của từng tệp |
