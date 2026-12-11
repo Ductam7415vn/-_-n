@@ -2,6 +2,9 @@
 
 Chạy thử ngày 2026-11-10 trên MacBook Apple Silicon. Thời gian lần đầu (chưa có cache, gồm cả apktool + JADX):
 InsecureBankv2 13–19 s, NewPipe 25–45 s. Khi đã có cache: dưới 1 s.
+Chạy lại ngày 2026-12-11 (cài sạch `pip install ".[config]"`, 76/76 ca kiểm thử qua): lần đầu InsecureBankv2 30 s,
+NewPipe 80 s; có cache: 0 s. Kết quả giống hệt báo cáo chạy sẵn (22 cảnh báo ≥ medium + 6 endpoint; 1 cảnh báo + 145
+endpoint). Vì thời gian lần đầu dao động mạnh, **luôn chạy `demo.sh` một lần trước giờ bảo vệ** để có cache.
 
 ## Chuẩn bị (trước giờ bảo vệ)
 

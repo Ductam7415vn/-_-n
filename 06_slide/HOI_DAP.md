@@ -15,7 +15,7 @@ gần như không mất lỗ hổng thật — trên holdout đợt 7–9 tầng
 precision 17,2% so với 5,0%, tức là người kiểm thử đọc ít hơn khoảng 3,6 lần số cảnh báo để có cùng số lỗ hổng thật.
 
 **Bổ sung:** Lọc ≥ medium: 331 → 138 cảnh báo (−58,3%), chỉ mất 3/57 TP. Kết quả "không đạt" cũng là một phát hiện: nó
-cho thấy precision báo trên tập phát triển (40–63% ở ≥ medium) là con số lạc quan giả.
+cho thấy precision báo trên tập phát triển (39–63% ở ≥ medium) là con số lạc quan giả.
 *Minh chứng:* Bảng 3.6, 3.7; `03_benchmark/ket-qua-test/final/summary.txt`.
 
 ### 2. Tại sao precision trên tập phát triển cao mà holdout lại thấp?

@@ -346,7 +346,7 @@ Bảng 3.5 cho thấy precision trên NewPipe tăng dần qua từng kỹ thuậ
 | + LOG-SENS theo giá trị | 6 | 1 | 16,7% |
 | + STO-EXT theo đường dẫn tệp | 3 | 1 | 33,3% |
 
-Trên toàn tập phát triển tại thời điểm đóng băng mỗi đợt, precision gộp dao động 14–42% với mọi cảnh báo và 40–63% ở
+Trên toàn tập phát triển tại thời điểm đóng băng mỗi đợt, precision gộp dao động 14–42% với mọi cảnh báo và 39–63% ở
 ngưỡng ≥ medium (đường màu xanh ở Hình 3.3, mục 3.4.3). Nếu chỉ nhìn các con số này, có thể kết luận rằng công cụ gần đạt
 mục tiêu 50%.
 
@@ -742,7 +742,7 @@ dụng có chủ đích với ZAP ở cấu hình mặc định. Burp Suite và 
 
 **Bài học về phương pháp đánh giá.** Kết quả quan trọng nhất của chương không phải một con số precision cụ thể, mà là
 khoảng cách giữa tập phát triển và holdout. Nếu chỉ đo trên các ứng dụng đã dùng để chỉnh luật, đồ án có thể báo cáo
-precision 40–63% và kết luận gần đạt mục tiêu. Giao thức holdout nhiều đợt cho thấy con số thật trên ứng dụng mới thấp hơn
+precision 39–63% và kết luận gần đạt mục tiêu. Giao thức holdout nhiều đợt cho thấy con số thật trên ứng dụng mới thấp hơn
 nhiều và phụ thuộc mạnh vào miền ứng dụng. Đồ án đề xuất rằng việc đánh giá công cụ phân tích tĩnh nên kết hợp một bộ đáp
 án có chủ đích (để đo recall) với nhiều đợt holdout trên ứng dụng thật (để đo precision).
 
@@ -784,7 +784,7 @@ gắn nhãn OWASP trong khoảng một giây phân tích cho mỗi ứng dụng.
 
 - **RQ1:** các kỹ thuật giảm báo nhầm giữ được recall 6/6 trên các lỗ hổng tĩnh của InsecureBankv2, kể cả ở ngưỡng tin
   cậy ≥ medium.
-- **RQ2:** precision trên tập phát triển (40–63% ở ngưỡng ≥ medium) không phản ánh precision trên ứng dụng mới; qua mười
+- **RQ2:** precision trên tập phát triển (39–63% ở ngưỡng ≥ medium) không phản ánh precision trên ứng dụng mới; qua mười
   một đợt holdout, precision dao động 2,8–40% và không có xu hướng tăng (Spearman −0,14, p = 0,48). Mục tiêu ≥ 50% trên
   ứng dụng mới không đạt.
 - **RQ3:** lọc ở ngưỡng ≥ medium bỏ 58,3% số cảnh báo và 69,3% số báo nhầm mà chỉ mất 3/57 lỗ hổng thật. Precision

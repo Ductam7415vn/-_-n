@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Demo trước hội đồng: quét InsecureBankv2 (và tuỳ chọn NewPipe) rồi mở báo cáo HTML.
-#   bash 06_slide/demo/demo.sh            # quét thật, dùng cache nếu đã giải nén (≈ 0,2 s), lần đầu ≈ 19 s
-#   bash 06_slide/demo/demo.sh --cold     # xoá cache của lần demo trước để chạy cả JADX (≈ 19 s)
-#   bash 06_slide/demo/demo.sh --newpipe  # thêm app thật NewPipe (lần đầu ≈ 45 s)
+#   bash 06_slide/demo/demo.sh            # quét thật, dùng cache nếu đã giải nén (< 1 s), lần đầu ≈ 20–30 s
+#   bash 06_slide/demo/demo.sh --cold     # xoá cache của lần demo trước để chạy cả JADX (≈ 20–30 s)
+#   bash 06_slide/demo/demo.sh --newpipe  # thêm app thật NewPipe (lần đầu ≈ 45–80 s)
 #   bash 06_slide/demo/demo.sh --offline  # không quét, mở báo cáo đã chạy sẵn trong 06_slide/demo/
 set -u
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"

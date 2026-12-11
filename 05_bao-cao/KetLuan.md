@@ -66,7 +66,7 @@ chế bỏ qua cảnh báo — cùng bốn tính chất mà thiết kế bảo �
   lập được để đánh giá các công cụ khác.
 
 Kết quả quan trọng nhất về phương pháp là precision đo trên tập ứng dụng dùng để chỉnh luật không phản ánh precision trên
-ứng dụng mới. Trên tập phát triển, precision ở ngưỡng ≥ medium là 40–63%, trong khi trên mười một đợt holdout precision chỉ
+ứng dụng mới. Trên tập phát triển, precision ở ngưỡng ≥ medium là 39–63%, trong khi trên mười một đợt holdout precision chỉ
 dao động 2,8–40% và không có xu hướng tăng qua các đợt.
 
 **Thứ năm, về giá trị thực tế.** Khi rà soát cảnh báo của công cụ trên ứng dụng thật, đồ án ghi nhận một số phát hiện bảo
