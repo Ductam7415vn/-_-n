@@ -1,0 +1,129 @@
+{
+  "meta": {
+    "app": "edu.ksu.cs.benign",
+    "scope": [
+      "edu.ksu.cs.benign"
+    ],
+    "time": "2026-12-11 15:19",
+    "rules": "v2",
+    "apk": "BlockCipher-ECB-InformationExposure-Lean-benign.apk",
+    "apk_sha256": "6b5631ecb256b661289f367c9a595e89b71f2b76a856138e05f62c405434d10a",
+    "tool_version": "1.0.0",
+    "analysis_seconds": 0.01
+  },
+  "issues": [
+    {
+      "rule_id": "CFG-DEBUG",
+      "owasp": "M8",
+      "title": "Ứng dụng bật cờ debuggable",
+      "severity": "high",
+      "location": "AndroidManifest.xml:3",
+      "evidence": "android:debuggable=\"true\"",
+      "note": "Bản phát hành không được để true.",
+      "confidence": "high",
+      "fingerprint": "1dcd3297e240"
+    },
+    {
+      "rule_id": "NET-SDK",
+      "owasp": "M5",
+      "title": "targetSdk=27 (<28): cleartext HTTP được phép mặc định",
+      "severity": "medium",
+      "location": "apktool.yml",
+      "evidence": "targetSdkVersion=27",
+      "note": "Từ Android 9 (SDK 28) cleartext mới bị chặn mặc định.",
+      "confidence": "high",
+      "fingerprint": "602aaf7fc3ab"
+    },
+    {
+      "rule_id": "LOG-SENS",
+      "owasp": "M9",
+      "title": "Ghi log có thể chứa dữ liệu nhạy cảm",
+      "severity": "medium",
+      "location": "edu/ksu/cs/benign/ResetPasswordActivity.java:39",
+      "evidence": "Log.d(\"Benign/ResetPwdActivity\", \"Token = \" + token);",
+      "note": "Log in ra giá trị nhạy cảm (không tính thông điệp cố định chỉ chứa từ khoá); bản phát hành nên loại bỏ.",
+      "confidence": "high",
+      "fingerprint": "5c87934fb013"
+    },
+    {
+      "rule_id": "CRY-WEAK",
+      "owasp": "M10",
+      "title": "Thuật toán/chế độ mã hoá yếu",
+      "severity": "high",
+      "location": "edu/ksu/cs/benign/NewPasswordActivity.java:30",
+      "evidence": "Cipher cipher = Cipher.getInstance(\"AES\");",
+      "note": "v2/ECB: Cipher.getInstance(\"AES\") không ghi chế độ — Android mặc định dùng ECB.",
+      "confidence": "medium",
+      "fingerprint": "d6a05fc82413"
+    },
+    {
+      "rule_id": "CRY-KEYHARD",
+      "owasp": "M1",
+      "title": "Khoá mã hoá lấy từ tài nguyên cố định",
+      "severity": "high",
+      "location": "edu/ksu/cs/benign/NewPasswordActivity.java:31",
+      "evidence": "SecretKeySpec secretKeySpec = new SecretKeySpec(getResources().getString(R.string.secret_key).getBytes(), \"AES\");",
+      "note": "v2/RES: R.string.secret_key là hằng đóng gói trong APK.",
+      "confidence": "medium",
+      "fingerprint": "44e5535b1fbd"
+    },
+    {
+      "rule_id": "CRY-WEAK",
+      "owasp": "M10",
+      "title": "Thuật toán/chế độ mã hoá yếu",
+      "severity": "high",
+      "location": "edu/ksu/cs/benign/ResetPasswordActivity.java:60",
+      "evidence": "Cipher cipher = Cipher.getInstance(\"AES\");",
+      "note": "v2/ECB: Cipher.getInstance(\"AES\") không ghi chế độ — Android mặc định dùng ECB.",
+      "confidence": "medium",
+      "fingerprint": "0a0830e8ee89"
+    },
+    {
+      "rule_id": "CRY-KEYHARD",
+      "owasp": "M1",
+      "title": "Khoá mã hoá lấy từ tài nguyên cố định",
+      "severity": "high",
+      "location": "edu/ksu/cs/benign/ResetPasswordActivity.java:61",
+      "evidence": "SecretKeySpec secretKeySpec = new SecretKeySpec(getResources().getString(R.string.secret_key).getBytes(), \"AES\");",
+      "note": "v2/RES: R.string.secret_key là hằng đóng gói trong APK.",
+      "confidence": "medium",
+      "fingerprint": "d457356dad01"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "res/values/strings.xml:34",
+      "evidence": "<string name=\"secret_key\">0123456789!@#$%^</string>",
+      "note": "v2/RES: chuỗi tài nguyên có tên dạng bí mật.",
+      "confidence": "medium",
+      "fingerprint": "e4db511431a0"
+    }
+  ],
+  "suppressed": [],
+  "attack_surface": [
+    {
+      "component": "edu.ksu.cs.benign.ResetPasswordActivity",
+      "type": "activity",
+      "exported": "ngầm định",
+      "actions": [
+        "android.intent.action.MAIN"
+      ],
+      "reason": "Điểm vào ứng dụng (MAIN/LAUNCHER) — bắt buộc exported",
+      "location": "AndroidManifest.xml:4"
+    },
+    {
+      "component": "edu.ksu.cs.benign.NewPasswordActivity",
+      "type": "activity",
+      "exported": "ngầm định",
+      "actions": [
+        "edu.ksu.cs.benign.NEWPASS"
+      ],
+      "reason": "Nhận action của app bên thứ ba (app không tự gửi action này)",
+      "location": "AndroidManifest.xml:10"
+    }
+  ],
+  "endpoints": [],
+  "requests": []
+}

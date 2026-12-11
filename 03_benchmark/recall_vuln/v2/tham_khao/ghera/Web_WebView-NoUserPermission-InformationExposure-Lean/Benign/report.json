@@ -1,0 +1,97 @@
+{
+  "meta": {
+    "app": "edu.ksu.cs.benign",
+    "scope": [
+      "edu.ksu.cs.benign"
+    ],
+    "time": "2026-12-11 15:19",
+    "rules": "v2",
+    "apk": "WebView-NoUserPermission-InformationExposure-Lean-benign.apk",
+    "apk_sha256": "34f4d31c33f2c9979d12515fd9906afa6e4c1cf143ddbec6f4e921b0bb5adddf",
+    "tool_version": "1.0.0",
+    "analysis_seconds": 0.01
+  },
+  "issues": [
+    {
+      "rule_id": "CFG-DEBUG",
+      "owasp": "M8",
+      "title": "Ứng dụng bật cờ debuggable",
+      "severity": "high",
+      "location": "AndroidManifest.xml:6",
+      "evidence": "android:debuggable=\"true\"",
+      "note": "Bản phát hành không được để true.",
+      "confidence": "high",
+      "fingerprint": "1dcd3297e240"
+    },
+    {
+      "rule_id": "NET-SDK",
+      "owasp": "M5",
+      "title": "targetSdk=27 (<28): cleartext HTTP được phép mặc định",
+      "severity": "medium",
+      "location": "apktool.yml",
+      "evidence": "targetSdkVersion=27",
+      "note": "Từ Android 9 (SDK 28) cleartext mới bị chặn mặc định.",
+      "confidence": "high",
+      "fingerprint": "602aaf7fc3ab"
+    },
+    {
+      "rule_id": "WEB-IFACE",
+      "owasp": "M4",
+      "title": "WebView addJavascriptInterface",
+      "severity": "medium",
+      "location": "edu/ksu/cs/benign/MainActivity.java:24",
+      "evidence": "webView.addJavascriptInterface(new GPSTracker(this), \"Benign\");",
+      "note": "Có thể cho JS gọi vào mã native.",
+      "confidence": "medium",
+      "fingerprint": "3a09fa84ba67"
+    },
+    {
+      "rule_id": "WEB-IFACE",
+      "owasp": "M4",
+      "title": "WebView addJavascriptInterface",
+      "severity": "medium",
+      "location": "edu/ksu/cs/benign/MainActivity.java:29",
+      "evidence": "webView2.addJavascriptInterface(new GPSTracker(this), \"Benign\");",
+      "note": "Có thể cho JS gọi vào mã native.",
+      "confidence": "medium",
+      "fingerprint": "70fa73418a86"
+    },
+    {
+      "rule_id": "WEB-JS",
+      "owasp": "M4",
+      "title": "WebView bật JavaScript",
+      "severity": "low",
+      "location": "edu/ksu/cs/benign/MainActivity.java:38",
+      "evidence": "webView.getSettings().setJavaScriptEnabled(true);",
+      "note": "Rủi ro khi kết hợp tải nội dung không tin cậy / file://.",
+      "confidence": "low",
+      "fingerprint": "7dce59ba4f66"
+    },
+    {
+      "rule_id": "WEB-IFACE",
+      "owasp": "M4",
+      "title": "WebView addJavascriptInterface",
+      "severity": "medium",
+      "location": "edu/ksu/cs/benign/MainActivity.java:54",
+      "evidence": "webView.addJavascriptInterface(new GPSTracker(this), \"Benign\");",
+      "note": "Có thể cho JS gọi vào mã native.",
+      "confidence": "medium",
+      "fingerprint": "3a09fa84ba67"
+    }
+  ],
+  "suppressed": [],
+  "attack_surface": [
+    {
+      "component": "edu.ksu.cs.benign.MainActivity",
+      "type": "activity",
+      "exported": "ngầm định",
+      "actions": [
+        "android.intent.action.MAIN"
+      ],
+      "reason": "Điểm vào ứng dụng (MAIN/LAUNCHER) — bắt buộc exported",
+      "location": "AndroidManifest.xml:7"
+    }
+  ],
+  "endpoints": [],
+  "requests": []
+}

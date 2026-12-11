@@ -1,0 +1,206 @@
+{
+  "meta": {
+    "app": "com.insecureshop",
+    "scope": [
+      "com.insecureshop"
+    ],
+    "time": "2026-12-11 15:00",
+    "apk": "InsecureShop_v1.0.apk",
+    "apk_sha256": "a83298ae4a37fcab8101e8b41e513dd2199af71a94ea537d556a318e07d4d1bd",
+    "tool_version": "1.0.0",
+    "analysis_seconds": 0.02
+  },
+  "issues": [
+    {
+      "rule_id": "CFG-DEBUG",
+      "owasp": "M8",
+      "title": "Ứng dụng bật cờ debuggable",
+      "severity": "high",
+      "location": "AndroidManifest.xml:9",
+      "evidence": "android:debuggable=\"true\"",
+      "note": "Bản phát hành không được để true.",
+      "confidence": "high",
+      "fingerprint": "1dcd3297e240"
+    },
+    {
+      "rule_id": "CFG-BACKUP",
+      "owasp": "M8",
+      "title": "Cho phép sao lưu dữ liệu ứng dụng",
+      "severity": "medium",
+      "location": "AndroidManifest.xml:9",
+      "evidence": "android:allowBackup=\"true\"",
+      "note": "Cho phép trích xuất dữ liệu qua adb backup trên máy đã cắm.",
+      "confidence": "high",
+      "fingerprint": "6e4d5926b73a"
+    },
+    {
+      "rule_id": "NET-CLEAR",
+      "owasp": "M5",
+      "title": "Cho phép lưu lượng HTTP không mã hoá",
+      "severity": "high",
+      "location": "AndroidManifest.xml:9",
+      "evidence": "android:usesCleartextTraffic=\"true\"",
+      "note": "",
+      "confidence": "high",
+      "fingerprint": "506e7ca61e85"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: AboutUsActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:26",
+      "evidence": "com.insecureshop.AboutUsActivity",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "7dc653c0f143"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: WebView2Activity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:43",
+      "evidence": "com.insecureshop.WebView2Activity",
+      "note": "Nhận action com.insecureshop.action.WEBVIEW mà chính app tự gửi — kênh nội bộ, app khác cũng gửi được. Exported ngầm định do targetSdk=29.",
+      "confidence": "medium",
+      "fingerprint": "235cfc6fd90f"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: ResultActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:52",
+      "evidence": "com.insecureshop.ResultActivity",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "ddb77bb9868e"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: InsecureShopProvider",
+      "severity": "high",
+      "location": "AndroidManifest.xml:53",
+      "evidence": "com.insecureshop.contentProvider.InsecureShopProvider",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "213b8c5085bd"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: UploadService",
+      "severity": "high",
+      "location": "AndroidManifest.xml:57",
+      "evidence": "net.gotev.uploadservice.UploadService",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "7398a520175d"
+    },
+    {
+      "rule_id": "LOG-SENS",
+      "owasp": "M9",
+      "title": "Ghi log có thể chứa dữ liệu nhạy cảm",
+      "severity": "medium",
+      "location": "com/insecureshop/LoginActivity.java:87",
+      "evidence": "Log.d(\"userName\", username);",
+      "note": "Log in ra giá trị nhạy cảm (không tính thông điệp cố định chỉ chứa từ khoá); bản phát hành nên loại bỏ.",
+      "confidence": "low",
+      "fingerprint": "725557cf6bc8"
+    },
+    {
+      "rule_id": "LOG-SENS",
+      "owasp": "M9",
+      "title": "Ghi log có thể chứa dữ liệu nhạy cảm",
+      "severity": "medium",
+      "location": "com/insecureshop/LoginActivity.java:88",
+      "evidence": "Log.d(\"password\", password);",
+      "note": "Log in ra giá trị nhạy cảm (không tính thông điệp cố định chỉ chứa từ khoá); bản phát hành nên loại bỏ.",
+      "confidence": "high",
+      "fingerprint": "7a0245230cfc"
+    },
+    {
+      "rule_id": "WEB-JS",
+      "owasp": "M4",
+      "title": "WebView bật JavaScript",
+      "severity": "low",
+      "location": "com/insecureshop/PrivateActivity.java:55",
+      "evidence": "settings.setJavaScriptEnabled(true);",
+      "note": "Rủi ro khi kết hợp tải nội dung không tin cậy / file://.",
+      "confidence": "low",
+      "fingerprint": "7309cc989bf7"
+    },
+    {
+      "rule_id": "WEB-JS",
+      "owasp": "M4",
+      "title": "WebView bật JavaScript",
+      "severity": "low",
+      "location": "com/insecureshop/WebViewActivity.java:59",
+      "evidence": "settings.setJavaScriptEnabled(true);",
+      "note": "Rủi ro khi kết hợp tải nội dung không tin cậy / file://.",
+      "confidence": "low",
+      "fingerprint": "289b7af8d91e"
+    },
+    {
+      "rule_id": "WEB-JS",
+      "owasp": "M4",
+      "title": "WebView bật JavaScript",
+      "severity": "low",
+      "location": "com/insecureshop/WebView2Activity.java:64",
+      "evidence": "settings.setJavaScriptEnabled(true);",
+      "note": "Rủi ro khi kết hợp tải nội dung không tin cậy / file://.",
+      "confidence": "low",
+      "fingerprint": "6e0df75819e9"
+    }
+  ],
+  "suppressed": [],
+  "attack_surface": [
+    {
+      "component": "com.insecureshop.ChooserActivity",
+      "type": "activity",
+      "exported": "ngầm định",
+      "actions": [
+        "android.intent.action.VIEW",
+        "android.intent.action.SEND"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:10"
+    },
+    {
+      "component": "com.insecureshop.ProductListActivity",
+      "type": "activity",
+      "exported": "ngầm định",
+      "actions": [
+        "android.intent.action.MAIN"
+      ],
+      "reason": "Điểm vào ứng dụng (MAIN/LAUNCHER) — bắt buộc exported",
+      "location": "AndroidManifest.xml:28"
+    },
+    {
+      "component": "com.insecureshop.WebViewActivity",
+      "type": "activity",
+      "exported": "ngầm định",
+      "actions": [
+        "android.intent.action.VIEW"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:35"
+    }
+  ],
+  "endpoints": [
+    "images.pexels.com/photos/225157/pexels-photo-225157.jpeg",
+    "images.pexels.com/photos/264819/pexels-photo-264819.jpeg",
+    "images.pexels.com/photos/277390/pexels-photo-277390.jpeg",
+    "images.pexels.com/photos/343720/pexels-photo-343720.jpeg",
+    "images.pexels.com/photos/532803/pexels-photo-532803.jpeg",
+    "images.pexels.com/photos/789812/pexels-photo-789812.jpeg",
+    "images.pexels.com/photos/7974/pexels-photo.jpg",
+    "images.pexels.com/photos/984619/pexels-photo-984619.jpeg",
+    "www.insecureshop.com/",
+    "www.insecureshopapp.com",
+    "www.insecureshopapp.com/"
+  ],
+  "requests": []
+}

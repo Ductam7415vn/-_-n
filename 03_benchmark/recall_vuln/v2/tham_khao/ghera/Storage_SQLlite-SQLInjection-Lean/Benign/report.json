@@ -1,0 +1,74 @@
+{
+  "meta": {
+    "app": "edu.ksu.cs.benign",
+    "scope": [
+      "edu.ksu.cs.benign"
+    ],
+    "time": "2026-12-11 15:19",
+    "rules": "v2",
+    "apk": "SQLlite-SQLInjection-Lean-benign.apk",
+    "apk_sha256": "96bc5a5776c4753e8107f2b4dd3f6c65052f7d3b24c7841bcd3f55bf1f00b82c",
+    "tool_version": "1.0.0",
+    "analysis_seconds": 0.01
+  },
+  "issues": [
+    {
+      "rule_id": "CFG-DEBUG",
+      "owasp": "M8",
+      "title": "Ứng dụng bật cờ debuggable",
+      "severity": "high",
+      "location": "AndroidManifest.xml:4",
+      "evidence": "android:debuggable=\"true\"",
+      "note": "Bản phát hành không được để true.",
+      "confidence": "high",
+      "fingerprint": "1dcd3297e240"
+    },
+    {
+      "rule_id": "NET-SDK",
+      "owasp": "M5",
+      "title": "targetSdk=27 (<28): cleartext HTTP được phép mặc định",
+      "severity": "medium",
+      "location": "apktool.yml",
+      "evidence": "targetSdkVersion=27",
+      "note": "Từ Android 9 (SDK 28) cleartext mới bị chặn mặc định.",
+      "confidence": "high",
+      "fingerprint": "602aaf7fc3ab"
+    },
+    {
+      "rule_id": "LOG-SENS",
+      "owasp": "M9",
+      "title": "Ghi log có thể chứa dữ liệu nhạy cảm",
+      "severity": "medium",
+      "location": "edu/ksu/cs/benign/MiddleActivity.java:61",
+      "evidence": "Log.d(TAG, username + password);",
+      "note": "Log in ra giá trị nhạy cảm (không tính thông điệp cố định chỉ chứa từ khoá); bản phát hành nên loại bỏ.",
+      "confidence": "high",
+      "fingerprint": "605448f82465"
+    }
+  ],
+  "suppressed": [],
+  "attack_surface": [
+    {
+      "component": "edu.ksu.cs.benign.MainActivity",
+      "type": "activity",
+      "exported": "ngầm định",
+      "actions": [
+        "android.intent.action.MAIN"
+      ],
+      "reason": "Điểm vào ứng dụng (MAIN/LAUNCHER) — bắt buộc exported",
+      "location": "AndroidManifest.xml:5"
+    },
+    {
+      "component": "edu.ksu.cs.benign.MiddleActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "edu.ksu.cs.benign.DB"
+      ],
+      "reason": "Nhận action của app bên thứ ba (app không tự gửi action này)",
+      "location": "AndroidManifest.xml:12"
+    }
+  ],
+  "endpoints": [],
+  "requests": []
+}

@@ -101,7 +101,7 @@ def scan_apk(apk: str, a, cfg: dict, out: str | None) -> dict:
     pkgs = [x.strip() for v in a.app_pkg for x in v.split(",") if x.strip()] or cfg["app_pkg"]
     started = time.perf_counter()
     result = static_scan.analyze(apktool_dir, jadx_dir, pkgs, a.min_confidence or cfg["min_confidence"] or "low",
-                                 cfg["disable"], cfg["suppress"], a.export_rules)
+                                 cfg["disable"], cfg["suppress"], a.export_rules, getattr(a, "rules", "v1"))
     result["meta"].update({"apk": os.path.basename(apk), "apk_sha256": digest, "tool_version": __version__,
                            "analysis_seconds": round(time.perf_counter() - started, 2)})
     if a.config:
@@ -344,6 +344,9 @@ def add_scan_options(s, app_pkg: bool = True) -> None:
     s.add_argument("--force-decompile", action="store_true", help="Giải nén lại kể cả khi đã có")
     s.add_argument("--export-rules", choices=static_scan.EXPORT_RULES, default="v1",
                    help="Bộ luật CFG-EXPORT: v1 (mặc định, dùng trong đánh giá Chương 3) v2 (thử nghiệm holdout 10) hoặc v3 (thử nghiệm holdout 11)")
+    s.add_argument("--rules", choices=static_scan.CODE_RULE_SETS, default="v1",
+                   help="Bộ luật mã nguồn: v1 (mặc định, dùng trong đánh giá Chương 3) hoặc v2 (thử nghiệm mục 3.6.5: "
+                        "strings.xml, ECB ngầm định, log qua biến trung gian, tệp tạm ở bộ nhớ ngoài)")
 
 
 def main(argv=None) -> int:

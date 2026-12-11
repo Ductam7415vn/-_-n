@@ -456,6 +456,18 @@
   - Luận văn: mục 3.6.4 + Bảng 3.13 mới (bảng ZAP thành 3.14), 3.4.1, 3.8, 3.9, Kết luận (kết quả, hạn chế, hướng phát
     triển), TLTK [36] AndroGoat, [37] OVAA.
 
+- **2026-12-11 (chiều) — đối chứng mobsfscan + bộ luật v2**
+  - mobsfscan 1.2.0 (uv, Python 3.12; semgrep 1.172.0 tải bằng curl vì PyPI ~50 KB/s) trên cùng 111 lỗ hổng (AndroGoat, OVAA,
+    Ghera), ánh xạ luật khoá trước khi chạy. Lượt đầu lỗi "semgrep not found" (PATH) → bỏ, chạy lại. Kết quả: mobsfscan
+    23/35 (65,7%), apiscan 18/29 (62,1%), chỉ trùng 5, gộp 36/111; Ghera bản đã sửa còn cảnh báo: mobsfscan 10/13, apiscan 1/7.
+    → `03_benchmark/recall_vuln/mobsfscan/`.
+  - Bộ luật v2 (`--rules v2`: RES, ECB, MULTI, TMP), tiêu chí ghi trước; tập kiểm tra mới InsecureShop v1.0 + DVBA v1.1.0.
+    IB 6/6, 78/78 ca kiểm thử; tập mới v1 = v2 = 3/6; 28 app thật: 9 cảnh báo mới, cả 9 FP (người gán nhãn xác nhận) → bỏ RES,
+    MULTI; TMP, ECB chưa đủ dữ liệu; giữ v1 mặc định. Tham khảo Ghera 7/10 → 9/10 nhưng Secure 1 → 3.
+    → `03_benchmark/recall_vuln/v2/`.
+  - Luận văn: mục 3.6.4 thêm Bảng 3.14 (mobsfscan), mục 3.6.5 + Bảng 3.15 (v2), bảng ZAP thành 3.16; 3.5, 3.9, Kết luận;
+    TLTK [38] InsecureShop, [39] DVBA.
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [x] Trao đổi GVHD — thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).

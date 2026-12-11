@@ -1,0 +1,188 @@
+{
+ "insecureshop": [
+  {
+   "id": "IS01",
+   "mo_ta": "Hardcoded Credentials",
+   "co_che": [
+    "CRY-KEYLIT"
+   ],
+   "dieu_kien": []
+  },
+  {
+   "id": "IS02",
+   "mo_ta": "Insufficient URL Validation (deeplink → WebView)",
+   "co_che": [],
+   "dieu_kien": [
+    "be-mat"
+   ]
+  },
+  {
+   "id": "IS03",
+   "mo_ta": "Weak Host Validation Check",
+   "co_che": [],
+   "dieu_kien": [
+    "be-mat"
+   ]
+  },
+  {
+   "id": "IS04",
+   "mo_ta": "Arbitrary Code Execution via third-party package contexts",
+   "co_che": [],
+   "dieu_kien": []
+  },
+  {
+   "id": "IS05",
+   "mo_ta": "Access to Protected Components (embedded Intent)",
+   "co_che": [],
+   "dieu_kien": [
+    "be-mat",
+    "CFG-EXPORT"
+   ]
+  },
+  {
+   "id": "IS06",
+   "mo_ta": "Unprotected Data URIs (loadUrl)",
+   "co_che": [],
+   "dieu_kien": [
+    "WEB-JS"
+   ]
+  },
+  {
+   "id": "IS07",
+   "mo_ta": "Theft of Arbitrary files via ChooserActivity",
+   "co_che": [],
+   "dieu_kien": [
+    "be-mat"
+   ]
+  },
+  {
+   "id": "IS08",
+   "mo_ta": "Using Components with Known Vulnerabilities",
+   "co_che": [],
+   "dieu_kien": []
+  },
+  {
+   "id": "IS09",
+   "mo_ta": "Insecure Broadcast Receiver registered in exported activity",
+   "co_che": [],
+   "dieu_kien": [
+    "be-mat"
+   ]
+  },
+  {
+   "id": "IS10",
+   "mo_ta": "AWS Cognito Misconfiguration",
+   "co_che": [],
+   "dieu_kien": [
+    "KEY-SERVICE",
+    "CRY-KEYLIT"
+   ]
+  },
+  {
+   "id": "IS11",
+   "mo_ta": "Insecure use of FilePaths in FileProvider",
+   "co_che": [],
+   "dieu_kien": []
+  },
+  {
+   "id": "IS12",
+   "mo_ta": "Implicit intent broadcast with sensitive data",
+   "co_che": [],
+   "dieu_kien": []
+  },
+  {
+   "id": "IS13",
+   "mo_ta": "Intercepting Implicit intent to load arbitrary URL",
+   "co_che": [],
+   "dieu_kien": []
+  },
+  {
+   "id": "IS14",
+   "mo_ta": "Insecure setResult in exported Activity",
+   "co_che": [],
+   "dieu_kien": [
+    "be-mat",
+    "CFG-EXPORT"
+   ]
+  },
+  {
+   "id": "IS15",
+   "mo_ta": "Insecure Content Provider",
+   "co_che": [
+    "CFG-EXPORT"
+   ],
+   "dieu_kien": []
+  },
+  {
+   "id": "IS16",
+   "mo_ta": "Lack of SSL Certificate Validation (onReceivedSslError)",
+   "co_che": [],
+   "dieu_kien": []
+  },
+  {
+   "id": "IS17",
+   "mo_ta": "Insecure WebView Properties Enabled",
+   "co_che": [],
+   "dieu_kien": [
+    "WEB-JS"
+   ]
+  },
+  {
+   "id": "IS18",
+   "mo_ta": "Insecure Data Storage (credentials unencrypted)",
+   "co_che": [],
+   "dieu_kien": []
+  },
+  {
+   "id": "IS19",
+   "mo_ta": "Insecure Logging (credentials in logcat)",
+   "co_che": [
+    "LOG-SENS"
+   ],
+   "dieu_kien": []
+  }
+ ],
+ "dvba": [
+  {
+   "id": "DV01",
+   "mo_ta": "Hardcoded sensitive information",
+   "co_che": [
+    "CRY-KEYLIT",
+    "KEY-SERVICE"
+   ],
+   "dieu_kien": []
+  },
+  {
+   "id": "DV02",
+   "mo_ta": "Logcat leakage",
+   "co_che": [
+    "LOG-SENS"
+   ],
+   "dieu_kien": []
+  },
+  {
+   "id": "DV03",
+   "mo_ta": "Exported activities",
+   "co_che": [
+    "CFG-EXPORT"
+   ],
+   "dieu_kien": []
+  },
+  {
+   "id": "DV04",
+   "mo_ta": "Webview integration",
+   "co_che": [],
+   "dieu_kien": [
+    "WEB-JS"
+   ]
+  },
+  {
+   "id": "DV05",
+   "mo_ta": "Deep links",
+   "co_che": [],
+   "dieu_kien": [
+    "be-mat"
+   ]
+  }
+ ]
+}

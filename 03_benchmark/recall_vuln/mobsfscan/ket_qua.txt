@@ -1,0 +1,66 @@
+=== mobsfscan theo ánh xạ ghi trước ===
+
+androgoat: 33 mục
+  mobsfscan: trong phạm vi 8, phát hiện 5 (không tính mức INFO: 4)
+  apiscan v1: trong phạm vi 16, phát hiện 10
+  được ít nhất một công cụ phát hiện: 12; cả hai: 3; chỉ mobsfscan: 2; chỉ apiscan: 7
+
+ovaa: 18 mục
+  mobsfscan: trong phạm vi 7, phát hiện 5 (không tính mức INFO: 4)
+  apiscan v1: trong phạm vi 3, phát hiện 1
+  được ít nhất một công cụ phát hiện: 5; cả hai: 1; chỉ mobsfscan: 4; chỉ apiscan: 0
+
+ghera: 60 mục
+  mobsfscan: trong phạm vi 20, phát hiện 13 (không tính mức INFO: 11)
+  apiscan v1: trong phạm vi 10, phát hiện 7
+  được ít nhất một công cụ phát hiện: 19; cả hai: 1; chỉ mobsfscan: 12; chỉ apiscan: 6
+
+GỘP: 111 mục
+  mobsfscan: trong phạm vi 35, phát hiện 23 (không tính mức INFO: 19)
+  apiscan v1: trong phạm vi 29, phát hiện 18
+  được ít nhất một công cụ phát hiện: 36; cả hai: 5; chỉ mobsfscan: 18; chỉ apiscan: 13
+
+Chi tiết mục được ít nhất một công cụ phát hiện (mobsfscan / apiscan):
+  androgoat AG09                                                           mobsfscan=x apiscan=-
+  androgoat AG12                                                           mobsfscan=x apiscan=-
+  androgoat AG15                                                           mobsfscan=- apiscan=x
+  androgoat AG16                                                           mobsfscan=- apiscan=x
+  androgoat AG17                                                           mobsfscan=- apiscan=x
+  androgoat AG20                                                           mobsfscan=x apiscan=x
+  androgoat AG21                                                           mobsfscan=x apiscan=x
+  androgoat AG22                                                           mobsfscan=- apiscan=x
+  androgoat AG26                                                           mobsfscan=- apiscan=x
+  androgoat AG27                                                           mobsfscan=- apiscan=x
+  androgoat AG28                                                           mobsfscan=- apiscan=x
+  androgoat AG30                                                           mobsfscan=x apiscan=x
+  ovaa      OV04                                                           mobsfscan=x apiscan=-
+  ovaa      OV05                                                           mobsfscan=x apiscan=-
+  ovaa      OV12                                                           mobsfscan=x apiscan=-
+  ovaa      OV13                                                           mobsfscan=x apiscan=-
+  ovaa      OV14                                                           mobsfscan=x apiscan=x
+  ghera     Crypto/BlockCipher-ECB-InformationExposure-Lean                mobsfscan=x apiscan=-
+  ghera     Crypto/ConstantKey-ForgeryAttack-Lean                          mobsfscan=x apiscan=x
+  ghera     ICC/EmptyPendingIntent-PrivEscalation-Lean                     mobsfscan=x apiscan=-
+  ghera     ICC/ImplicitPendingIntent-IntentHijack-Lean                    mobsfscan=x apiscan=-
+  ghera     ICC/UnprotectedBroadcastRecv-PrivEscalation-Lean               mobsfscan=- apiscan=x
+  ghera     Networking/CheckValidity-InformationExposure-Lean              mobsfscan=x apiscan=-
+  ghera     Networking/IncorrectHostNameVerification-MITM-Lean             mobsfscan=x apiscan=-
+  ghera     Networking/InsecureSSLSocket-MITM-Lean                         mobsfscan=x apiscan=-
+  ghera     Networking/InsecureSSLSocketFactory-MITM-Lean                  mobsfscan=x apiscan=-
+  ghera     Networking/InvalidCertificateAuthority-MITM-Lean               mobsfscan=x apiscan=-
+  ghera     Storage/ExternalStorage-DataInjection-Lean                     mobsfscan=- apiscan=x
+  ghera     Storage/ExternalStorage-InformationLeak-Lean                   mobsfscan=- apiscan=x
+  ghera     Storage/InternalToExternalStorage-InformationLeak-Lean         mobsfscan=- apiscan=x
+  ghera     Web/HttpConnection-MITM-Lean                                   mobsfscan=- apiscan=x
+  ghera     Web/JavaScriptExecution-CodeInjection-Lean                     mobsfscan=- apiscan=x
+  ghera     Web/UnsafeIntentURLImpl-InformationExposure-Lean               mobsfscan=x apiscan=-
+  ghera     Web/WebViewAllowFileAccess-UnauthorizedFileAccess-Lean         mobsfscan=x apiscan=-
+  ghera     Web/WebViewIgnoreSSLWarning-MITM-Lean                          mobsfscan=x apiscan=-
+  ghera     Web/WebViewProceed-UnauthorizedAccess-Lean                     mobsfscan=x apiscan=-
+
+Ghera bản Secure còn cảnh báo cùng luật: mobsfscan 10, apiscan 1
+
+Số cảnh báo mobsfscan (cặp luật–tệp; mọi mức / bỏ INFO):
+  AndroGoat_v2.0.1                  30 /    13
+  ovaa_1.0.0_release-unsigned       14 /    12
+  ghera                            131 /    68

@@ -1,0 +1,866 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "apiscan",
+          "version": "1.0.0",
+          "rules": [
+            {
+              "id": "CFG-BACKUP",
+              "name": "CFGBACKUP",
+              "shortDescription": {
+                "text": "Cho phép sao lưu dữ liệu ứng dụng"
+              },
+              "help": {
+                "text": "OWASP Mobile Top 10 2024 M8 – Security Misconfiguration"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "owasp-mobile-2024-m8"
+                ],
+                "security-severity": "5.0"
+              }
+            },
+            {
+              "id": "CFG-DEBUG",
+              "name": "CFGDEBUG",
+              "shortDescription": {
+                "text": "Ứng dụng bật cờ debuggable"
+              },
+              "help": {
+                "text": "OWASP Mobile Top 10 2024 M8 – Security Misconfiguration"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "owasp-mobile-2024-m8"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "CFG-EXPORT",
+              "name": "CFGEXPORT",
+              "shortDescription": {
+                "text": "Thành phần exported không bảo vệ: ShowDataReceiver"
+              },
+              "help": {
+                "text": "OWASP Mobile Top 10 2024 M8 – Security Misconfiguration"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "owasp-mobile-2024-m8"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "CRY-HASH",
+              "name": "CRYHASH",
+              "shortDescription": {
+                "text": "Hàm băm yếu cho dữ liệu nhạy cảm"
+              },
+              "help": {
+                "text": "OWASP Mobile Top 10 2024 M10 – Insufficient Cryptography"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "owasp-mobile-2024-m10"
+                ],
+                "security-severity": "5.0"
+              }
+            },
+            {
+              "id": "CRY-KEYLIT",
+              "name": "CRYKEYLIT",
+              "shortDescription": {
+                "text": "Khoá/bí mật viết cứng dạng chuỗi"
+              },
+              "help": {
+                "text": "OWASP Mobile Top 10 2024 M1 – Improper Credential Usage"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "owasp-mobile-2024-m1"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "KEY-SERVICE",
+              "name": "KEYSERVICE",
+              "shortDescription": {
+                "text": "Chuỗi giống API key dịch vụ"
+              },
+              "help": {
+                "text": "OWASP Mobile Top 10 2024 M1 – Improper Credential Usage"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "owasp-mobile-2024-m1"
+                ],
+                "security-severity": "3.0"
+              }
+            },
+            {
+              "id": "LOG-SENS",
+              "name": "LOGSENS",
+              "shortDescription": {
+                "text": "Ghi log có thể chứa dữ liệu nhạy cảm"
+              },
+              "help": {
+                "text": "OWASP Mobile Top 10 2024 M9 – Insecure Data Storage"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "owasp-mobile-2024-m9"
+                ],
+                "security-severity": "5.0"
+              }
+            },
+            {
+              "id": "NET-HTTP",
+              "name": "NETHTTP",
+              "shortDescription": {
+                "text": "Chuỗi http:// trong mã (cleartext)"
+              },
+              "help": {
+                "text": "OWASP Mobile Top 10 2024 M5 – Insecure Communication"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "owasp-mobile-2024-m5"
+                ],
+                "security-severity": "5.0"
+              }
+            },
+            {
+              "id": "NET-NSC",
+              "name": "NETNSC",
+              "shortDescription": {
+                "text": "network_security_config cho phép cleartext"
+              },
+              "help": {
+                "text": "OWASP Mobile Top 10 2024 M5 – Insecure Communication"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "owasp-mobile-2024-m5"
+                ],
+                "security-severity": "5.0"
+              }
+            },
+            {
+              "id": "NET-TRUST",
+              "name": "NETTRUST",
+              "shortDescription": {
+                "text": "Tin cậy CA do người dùng cài (user trust anchor)"
+              },
+              "help": {
+                "text": "OWASP Mobile Top 10 2024 M5 – Insecure Communication"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "owasp-mobile-2024-m5"
+                ],
+                "security-severity": "5.0"
+              }
+            },
+            {
+              "id": "STO-EXT",
+              "name": "STOEXT",
+              "shortDescription": {
+                "text": "Ghi dữ liệu ra bộ nhớ ngoài"
+              },
+              "help": {
+                "text": "OWASP Mobile Top 10 2024 M9 – Insecure Data Storage"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "owasp-mobile-2024-m9"
+                ],
+                "security-severity": "5.0"
+              }
+            },
+            {
+              "id": "WEB-JS",
+              "name": "WEBJS",
+              "shortDescription": {
+                "text": "WebView bật JavaScript"
+              },
+              "help": {
+                "text": "OWASP Mobile Top 10 2024 M4 – Insufficient Input/Output Validation"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "owasp-mobile-2024-m4"
+                ],
+                "security-severity": "3.0"
+              }
+            }
+          ]
+        }
+      },
+      "originalUriBaseIds": {
+        "SRCROOT": {
+          "description": {
+            "text": "Mã Java dịch ngược bằng JADX (sources/) hoặc thư mục giải nén apktool"
+          }
+        }
+      },
+      "properties": {
+        "app": "owasp.sat.agoat",
+        "apk_sha256": "3e6f6b538b82874dd94c0d8cdadd69ba54d49b59d2c7eb055073892e8a4fc0e0",
+        "scope": [
+          "owasp.sat.agoat"
+        ],
+        "hidden": 0
+      },
+      "results": [
+        {
+          "ruleId": "CFG-DEBUG",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "Ứng dụng bật cờ debuggable: android:debuggable=\"true\""
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "1dcd3297e240"
+          },
+          "properties": {
+            "confidence": "high",
+            "owasp": "M8",
+            "note": "Bản phát hành không được để true."
+          }
+        },
+        {
+          "ruleId": "CFG-BACKUP",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "Cho phép sao lưu dữ liệu ứng dụng: android:allowBackup=\"true\""
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 12
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "6e4d5926b73a"
+          },
+          "properties": {
+            "confidence": "high",
+            "owasp": "M8",
+            "note": "Cho phép trích xuất dữ liệu qua adb backup trên máy đã cắm."
+          }
+        },
+        {
+          "ruleId": "CFG-EXPORT",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "Thành phần exported không bảo vệ: ShowDataReceiver: owasp.sat.agoat.ShowDataReceiver"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 38
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "694c39c08c4c"
+          },
+          "properties": {
+            "confidence": "medium",
+            "owasp": "M8",
+            "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp."
+          }
+        },
+        {
+          "ruleId": "CFG-EXPORT",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "Thành phần exported không bảo vệ: DownloadInvoiceService: owasp.sat.agoat.DownloadInvoiceService"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 48
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "54105c11f87a"
+          },
+          "properties": {
+            "confidence": "medium",
+            "owasp": "M8",
+            "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp."
+          }
+        },
+        {
+          "ruleId": "CFG-EXPORT",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "Thành phần exported không bảo vệ: ContentProviderActivity: owasp.sat.agoat.ContentProviderActivity"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 43
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "5e850125bb4e"
+          },
+          "properties": {
+            "confidence": "medium",
+            "owasp": "M8",
+            "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp."
+          }
+        },
+        {
+          "ruleId": "NET-NSC",
+          "ruleIndex": 8,
+          "level": "warning",
+          "message": {
+            "text": "network_security_config cho phép cleartext: cleartextTrafficPermitted=\"true\""
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "res/xml/network_security_config.xml",
+                  "uriBaseId": "SRCROOT"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "8343f37cc05d"
+          },
+          "properties": {
+            "confidence": "high",
+            "owasp": "M5",
+            "note": "base-config: áp cho mọi kết nối."
+          }
+        },
+        {
+          "ruleId": "NET-TRUST",
+          "ruleIndex": 9,
+          "level": "warning",
+          "message": {
+            "text": "Tin cậy CA do người dùng cài (user trust anchor): user certificates trusted"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "res/xml/network_security_config.xml",
+                  "uriBaseId": "SRCROOT"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "a5738d77e954"
+          },
+          "properties": {
+            "confidence": "high",
+            "owasp": "M5",
+            "note": "base-config: áp cho mọi kết nối."
+          }
+        },
+        {
+          "ruleId": "NET-NSC",
+          "ruleIndex": 8,
+          "level": "warning",
+          "message": {
+            "text": "Cho phép cleartext tới domain công khai: cleartextTrafficPermitted=\"true\" (domain-config: cve.org)"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "res/xml/network_security_config.xml",
+                  "uriBaseId": "SRCROOT"
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "d3b6eeacedbd"
+          },
+          "properties": {
+            "confidence": "medium",
+            "owasp": "M5",
+            "note": "Chỉ áp cho các domain liệt kê."
+          }
+        },
+        {
+          "ruleId": "WEB-JS",
+          "ruleIndex": 11,
+          "level": "note",
+          "message": {
+            "text": "WebView bật JavaScript: webView.getSettings().setJavaScriptEnabled(true);"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "owasp/sat/agoat/QRCodeXSSActivity.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 36
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "faa23f096da9"
+          },
+          "properties": {
+            "confidence": "low",
+            "owasp": "M4",
+            "note": "Rủi ro khi kết hợp tải nội dung không tin cậy / file://."
+          }
+        },
+        {
+          "ruleId": "WEB-JS",
+          "ruleIndex": 11,
+          "level": "note",
+          "message": {
+            "text": "WebView bật JavaScript: webViewSettings.setJavaScriptEnabled(true);"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "owasp/sat/agoat/InputValidationsWebViewURLActivity.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 37
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "78a02e543bb3"
+          },
+          "properties": {
+            "confidence": "low",
+            "owasp": "M4",
+            "note": "Rủi ro khi kết hợp tải nội dung không tin cậy / file://."
+          }
+        },
+        {
+          "ruleId": "WEB-JS",
+          "ruleIndex": 11,
+          "level": "note",
+          "message": {
+            "text": "WebView bật JavaScript: webSettings.setJavaScriptEnabled(true);"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "owasp/sat/agoat/XSSActivity.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 24
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "b5019d8c3244"
+          },
+          "properties": {
+            "confidence": "low",
+            "owasp": "M4",
+            "note": "Rủi ro khi kết hợp tải nội dung không tin cậy / file://."
+          }
+        },
+        {
+          "ruleId": "CRY-KEYLIT",
+          "ruleIndex": 4,
+          "level": "error",
+          "message": {
+            "text": "Khoá/bí mật viết cứng dạng chuỗi: private final String aws_access_key_id = \"AKIA…(đã che)\";"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "owasp/sat/agoat/CloudServicesActivity.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 19
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "8f66a4624efc"
+          },
+          "properties": {
+            "confidence": "high",
+            "owasp": "M1",
+            "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*)."
+          }
+        },
+        {
+          "ruleId": "KEY-SERVICE",
+          "ruleIndex": 5,
+          "level": "note",
+          "message": {
+            "text": "Chuỗi giống API key dịch vụ: AKIAX56QKKOL…"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "owasp/sat/agoat/CloudServicesActivity.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 19
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "40bc7dcf7a24"
+          },
+          "properties": {
+            "confidence": "low",
+            "owasp": "M1",
+            "note": "RẤT DỄ BÁO NHẦM: khoá Firebase/Maps thường được phép công khai."
+          }
+        },
+        {
+          "ruleId": "CRY-KEYLIT",
+          "ruleIndex": 4,
+          "level": "error",
+          "message": {
+            "text": "Khoá/bí mật viết cứng dạng chuỗi: private final String aws_secret_access_key = \"Ovi…(đã che)\";"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "owasp/sat/agoat/CloudServicesActivity.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 20
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "3da4fdb1a5dc"
+          },
+          "properties": {
+            "confidence": "high",
+            "owasp": "M1",
+            "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*)."
+          }
+        },
+        {
+          "ruleId": "LOG-SENS",
+          "ruleIndex": 6,
+          "level": "warning",
+          "message": {
+            "text": "Ghi log có thể chứa dữ liệu nhạy cảm: Log.d(\"[Info]\", \"Connected to AWS account using Access key \" + this$0.aws_access_key_id + \" and secret key \" + this$0.aws_secret_access_key);"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "owasp/sat/agoat/CloudServicesActivity.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 62
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "0631e9f111e9"
+          },
+          "properties": {
+            "confidence": "low",
+            "owasp": "M9",
+            "note": "Log in ra giá trị nhạy cảm (không tính thông điệp cố định chỉ chứa từ khoá); bản phát hành nên loại bỏ."
+          }
+        },
+        {
+          "ruleId": "NET-HTTP",
+          "ruleIndex": 7,
+          "level": "warning",
+          "message": {
+            "text": "Chuỗi http:// trong mã (cleartext): private String httpurl = \"http://demo.testfire.net\";"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "owasp/sat/agoat/TrafficActivity.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 37
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "d0b6a325b1e7"
+          },
+          "properties": {
+            "confidence": "medium",
+            "owasp": "M5",
+            "note": "Có thể là endpoint gọi không mã hoá (đã loại URI namespace và mã kiểm tra/nâng cấp http→https)."
+          }
+        },
+        {
+          "ruleId": "CRY-HASH",
+          "ruleIndex": 3,
+          "level": "warning",
+          "message": {
+            "text": "Hàm băm yếu cho dữ liệu nhạy cảm: MessageDigest messageDigest = MessageDigest.getInstance(\"MD5\");"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "owasp/sat/agoat/AccessControlIssue1Activity.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 98
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "4a8469c06891"
+          },
+          "properties": {
+            "confidence": "low",
+            "owasp": "M10",
+            "note": "MD5/SHA-1 không nên dùng để băm mật khẩu."
+          }
+        },
+        {
+          "ruleId": "CRY-KEYLIT",
+          "ruleIndex": 4,
+          "level": "error",
+          "message": {
+            "text": "Khoá/bí mật viết cứng dạng chuỗi: private final String openAIApiKey = \"sk-…(đã che)\";"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "owasp/sat/agoat/AIChatActivity.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 18
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "331e2a9ea668"
+          },
+          "properties": {
+            "confidence": "low",
+            "owasp": "M1",
+            "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*)."
+          }
+        },
+        {
+          "ruleId": "LOG-SENS",
+          "ruleIndex": 6,
+          "level": "warning",
+          "message": {
+            "text": "Ghi log có thể chứa dữ liệu nhạy cảm: Log.v(\"Query\", qry);"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "owasp/sat/agoat/InsecureStorageSQLiteActivity.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 74
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "316765b1fa6f"
+          },
+          "properties": {
+            "confidence": "medium",
+            "owasp": "M9",
+            "note": "v2/MULTI: biến được gán từ giá trị nhạy cảm ở dòng trước trong cùng hàm rồi ghi log."
+          }
+        },
+        {
+          "ruleId": "LOG-SENS",
+          "ruleIndex": 6,
+          "level": "warning",
+          "message": {
+            "text": "Ghi log có thể chứa dữ liệu nhạy cảm: Log.v(\"Query\", qry);"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "owasp/sat/agoat/SQLinjectionActivity.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 76
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "beacd7bf47b8"
+          },
+          "properties": {
+            "confidence": "medium",
+            "owasp": "M9",
+            "note": "v2/MULTI: biến được gán từ giá trị nhạy cảm ở dòng trước trong cùng hàm rồi ghi log."
+          }
+        },
+        {
+          "ruleId": "STO-EXT",
+          "ruleIndex": 10,
+          "level": "warning",
+          "message": {
+            "text": "Ghi dữ liệu ra bộ nhớ ngoài: File userinfo = File.createTempFile(\"users\", \"_tmp\", this$0.getExternalFilesDir(null));"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "owasp/sat/agoat/InsecureStorageSDCardActivity.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 49
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "4e5ed885af17"
+          },
+          "properties": {
+            "confidence": "low",
+            "owasp": "M9",
+            "note": "v2/TMP: tệp tạm tạo trong thư mục bộ nhớ ngoài."
+          }
+        },
+        {
+          "ruleId": "LOG-SENS",
+          "ruleIndex": 6,
+          "level": "warning",
+          "message": {
+            "text": "Ghi log có thể chứa dữ liệu nhạy cảm: Log.i(\"Info:\", logMessage);"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "owasp/sat/agoat/InsecureLoggingActivity.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 42
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "faf4646edd45"
+          },
+          "properties": {
+            "confidence": "medium",
+            "owasp": "M9",
+            "note": "v2/MULTI: biến được gán từ giá trị nhạy cảm ở dòng trước trong cùng hàm rồi ghi log."
+          }
+        }
+      ]
+    }
+  ]
+}

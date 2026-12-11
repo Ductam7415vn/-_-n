@@ -1,0 +1,126 @@
+{
+  "errors": [],
+  "mobsfscan_version": "1.2.0",
+  "results": {
+    "android_certificate_pinning": {
+      "metadata": {
+        "cwe": "CWE-295: Improper Certificate Validation",
+        "description": "This app does not use a TLS/SSL certificate or public key pinning in code to detect or prevent MITM attacks in secure communication channel. Please verify if pinning is enabled in `network_security_config.xml`.",
+        "masvs": "MSTG-NETWORK-4",
+        "owasp-mobile": "M3: Insecure Communication",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05g-Testing-Network-Communication.md#testing-custom-certificate-stores-and-certificate-pinning-mstg-network-4",
+        "severity": "INFO"
+      }
+    },
+    "android_certificate_transparency": {
+      "metadata": {
+        "cwe": "CWE-295: Improper Certificate Validation",
+        "description": "This app does not enforce TLS Certificate Transparency that helps to detect SSL certificates that have been mistakenly issued by a certificate authority or maliciously acquired from an otherwise unimpeachable certificate authority.",
+        "masvs": "MSTG-NETWORK-4",
+        "owasp-mobile": "M3: Insecure Communication",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05g-Testing-Network-Communication.md#testing-custom-certificate-stores-and-certificate-pinning-mstg-network-4",
+        "severity": "INFO"
+      }
+    },
+    "android_detect_tapjacking": {
+      "metadata": {
+        "cwe": "CWE-200: Information Exposure",
+        "description": "This app does not have capabilities to prevent tapjacking attacks. An attacker can hijack the user's taps and tricks him into performing some critical operations that he did not intend to.",
+        "masvs": "MSTG-PLATFORM-9",
+        "owasp-mobile": "M1: Improper Platform Usage",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05h-Testing-Platform-Interaction.md#testing-for-overlay-attacks-mstg-platform-9",
+        "severity": "INFO"
+      }
+    },
+    "android_logging": {
+      "files": [
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/908461194dda4439/jadx/sources/edu/ksu/cs/benign/DownloadService.java",
+          "match_lines": [
+            37,
+            106
+          ],
+          "match_position": [
+            9,
+            10
+          ],
+          "match_string": "        File file2 = null;\n        String FILENAME = intent.getStringExtra(\"filename\");\n        try {\n            FileInputStream fis = openFileInput(FILENAME);\n            Throwable th3 = null;\n            try {\n                try {\n                    InputStreamReader isr = new InputStreamReader(fis);\n                    try {\n                        BufferedReader bufferedReader = new BufferedReader(isr);\n                        try {\n                            StringBuilder sb = new StringBuilder();\n                            while (true) {\n                                String line = bufferedReader.readLine();\n                                if (line == null) {\n                                    break;\n                                } else {\n                                    sb.append(line);\n                                }\n                            }\n                            Log.d(TAG, sb.toString());\n                            file2 = new File(getExternalFilesDir(null), FILENAME);\n                            OutputStream os = new FileOutputStream(file2);\n                            os.write(sb.toString().getBytes());\n                            if (bufferedReader != null) {\n                                bufferedReader.close();\n                            }\n                            if (isr != null) {\n                                isr.close();\n                            }\n                            if (fis != null) {\n                                fis.close();\n                            }\n                            Log.d(TAG, \"Written to external storage in = \" + file2.getAbsolutePath());\n                            String getPackage = intent.getStringExtra(\"confirmationPackage\");\n                            String getAction = intent.getStringExtra(\"confirmationReceiver\");\n                            Intent i = new Intent();\n                            i.setPackage(getPackage);\n                            i.setAction(getAction);\n                            sendBroadcast(i);\n                        } catch (Throwable th4) {\n                            th = th4;\n                            file = file2;\n                            th2 = null;\n                            if (bufferedReader != null) {\n                                throw th;\n                            }\n                            if (th2 == null) {\n                                bufferedReader.close();\n                                throw th;\n                            }\n                            bufferedReader.close();\n                            throw th;\n                        }\n                    } catch (Throwable th5) {\n                        th = th5;\n                        file = file2;\n                    }\n                } catch (Throwable th6) {\n                    th3 = th6;\n                    throw th3;\n                }\n            } catch (Throwable th7) {\n                th = th7;\n            }\n        } catch (IOException e) {\n            Log.d(TAG, \"error while saving ...\");\n            e.printStackTrace();\n            throw new RuntimeException(\"IOException occurred.\");\n        }"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/908461194dda4439/jadx/sources/edu/ksu/cs/benign/DownloadService.java",
+          "match_lines": [
+            48,
+            57
+          ],
+          "match_position": [
+            29,
+            55
+          ],
+          "match_string": "                            StringBuilder sb = new StringBuilder();\n                            while (true) {\n                                String line = bufferedReader.readLine();\n                                if (line == null) {\n                                    break;\n                                } else {\n                                    sb.append(line);\n                                }\n                            }\n                            Log.d(TAG, sb.toString());"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/908461194dda4439/jadx/sources/edu/ksu/cs/benign/DownloadService.java",
+          "match_lines": [
+            58,
+            70
+          ],
+          "match_position": [
+            29,
+            103
+          ],
+          "match_string": "                            file2 = new File(getExternalFilesDir(null), FILENAME);\n                            OutputStream os = new FileOutputStream(file2);\n                            os.write(sb.toString().getBytes());\n                            if (bufferedReader != null) {\n                                bufferedReader.close();\n                            }\n                            if (isr != null) {\n                                isr.close();\n                            }\n                            if (fis != null) {\n                                fis.close();\n                            }\n                            Log.d(TAG, \"Written to external storage in = \" + file2.getAbsolutePath());"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/908461194dda4439/jadx/sources/edu/ksu/cs/benign/DownloadService.java",
+          "match_lines": [
+            70,
+            70
+          ],
+          "match_position": [
+            29,
+            103
+          ],
+          "match_string": "                            Log.d(TAG, \"Written to external storage in = \" + file2.getAbsolutePath());"
+        }
+      ],
+      "metadata": {
+        "cwe": "CWE-532: Insertion of Sensitive Information into Log File",
+        "description": "The App logs information. Please ensure that sensitive information is never logged.",
+        "masvs": "MSTG-STORAGE-3",
+        "owasp-mobile": "M1: Improper Platform Usage",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05d-Testing-Data-Storage.md#logs",
+        "severity": "INFO"
+      }
+    },
+    "android_prevent_screenshot": {
+      "metadata": {
+        "cwe": "CWE-200: Information Exposure",
+        "description": "This app does not have capabilities to prevent against Screenshots from Recent Task History/ Now On Tap etc.",
+        "masvs": "MSTG-STORAGE-9",
+        "owasp-mobile": "M2: Insecure Data Storage",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05d-Testing-Data-Storage.md#finding-sensitive-information-in-auto-generated-screenshots-mstg-storage-9",
+        "severity": "INFO"
+      }
+    },
+    "android_root_detection": {
+      "metadata": {
+        "cwe": "CWE-919: Weaknesses in Mobile Applications",
+        "description": "This app does not have root detection capabilities. Running a sensitive application on a rooted device questions the device integrity and affects users data.",
+        "masvs": "MSTG-RESILIENCE-1",
+        "owasp-mobile": "M8: Code Tampering",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05j-Testing-Resiliency-Against-Reverse-Engineering.md#testing-root-detection-mstg-resilience-1",
+        "severity": "INFO"
+      }
+    },
+    "android_safetynet_api": {
+      "metadata": {
+        "cwe": "CWE-353: Missing Support for Integrity Check",
+        "description": "This app does not uses SafetyNet Attestation API that provides cryptographically-signed attestation, assessing the device's integrity. This check helps to ensure that the servers are interacting with the genuine app running on a genuine Android device. ",
+        "masvs": "MSTG-RESILIENCE-1",
+        "owasp-mobile": "M8: Code Tampering",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05j-Testing-Resiliency-Against-Reverse-Engineering.md#testing-root-detection-mstg-resilience-1",
+        "severity": "INFO"
+      }
+    }
+  }
+}

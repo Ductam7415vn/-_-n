@@ -1,0 +1,299 @@
+{
+  "meta": {
+    "app": "owasp.sat.agoat",
+    "scope": [
+      "owasp.sat.agoat"
+    ],
+    "time": "2026-12-11 15:01",
+    "rules": "v2",
+    "apk": "AndroGoat_v2.0.1.apk",
+    "apk_sha256": "3e6f6b538b82874dd94c0d8cdadd69ba54d49b59d2c7eb055073892e8a4fc0e0",
+    "tool_version": "1.0.0",
+    "analysis_seconds": 0.52
+  },
+  "issues": [
+    {
+      "rule_id": "CFG-DEBUG",
+      "owasp": "M8",
+      "title": "Ứng dụng bật cờ debuggable",
+      "severity": "high",
+      "location": "AndroidManifest.xml:12",
+      "evidence": "android:debuggable=\"true\"",
+      "note": "Bản phát hành không được để true.",
+      "confidence": "high",
+      "fingerprint": "1dcd3297e240"
+    },
+    {
+      "rule_id": "CFG-BACKUP",
+      "owasp": "M8",
+      "title": "Cho phép sao lưu dữ liệu ứng dụng",
+      "severity": "medium",
+      "location": "AndroidManifest.xml:12",
+      "evidence": "android:allowBackup=\"true\"",
+      "note": "Cho phép trích xuất dữ liệu qua adb backup trên máy đã cắm.",
+      "confidence": "high",
+      "fingerprint": "6e4d5926b73a"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: ShowDataReceiver",
+      "severity": "high",
+      "location": "AndroidManifest.xml:38",
+      "evidence": "owasp.sat.agoat.ShowDataReceiver",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "694c39c08c4c"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: DownloadInvoiceService",
+      "severity": "high",
+      "location": "AndroidManifest.xml:48",
+      "evidence": "owasp.sat.agoat.DownloadInvoiceService",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "54105c11f87a"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: ContentProviderActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:43",
+      "evidence": "owasp.sat.agoat.ContentProviderActivity",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "5e850125bb4e"
+    },
+    {
+      "rule_id": "NET-NSC",
+      "owasp": "M5",
+      "title": "network_security_config cho phép cleartext",
+      "severity": "medium",
+      "location": "res/xml/network_security_config.xml",
+      "evidence": "cleartextTrafficPermitted=\"true\"",
+      "note": "base-config: áp cho mọi kết nối.",
+      "confidence": "high",
+      "fingerprint": "8343f37cc05d"
+    },
+    {
+      "rule_id": "NET-TRUST",
+      "owasp": "M5",
+      "title": "Tin cậy CA do người dùng cài (user trust anchor)",
+      "severity": "medium",
+      "location": "res/xml/network_security_config.xml",
+      "evidence": "user certificates trusted",
+      "note": "base-config: áp cho mọi kết nối.",
+      "confidence": "high",
+      "fingerprint": "a5738d77e954"
+    },
+    {
+      "rule_id": "NET-NSC",
+      "owasp": "M5",
+      "title": "Cho phép cleartext tới domain công khai",
+      "severity": "medium",
+      "location": "res/xml/network_security_config.xml",
+      "evidence": "cleartextTrafficPermitted=\"true\" (domain-config: cve.org)",
+      "note": "Chỉ áp cho các domain liệt kê.",
+      "confidence": "medium",
+      "fingerprint": "d3b6eeacedbd"
+    },
+    {
+      "rule_id": "WEB-JS",
+      "owasp": "M4",
+      "title": "WebView bật JavaScript",
+      "severity": "low",
+      "location": "owasp/sat/agoat/QRCodeXSSActivity.java:36",
+      "evidence": "webView.getSettings().setJavaScriptEnabled(true);",
+      "note": "Rủi ro khi kết hợp tải nội dung không tin cậy / file://.",
+      "confidence": "low",
+      "fingerprint": "faa23f096da9"
+    },
+    {
+      "rule_id": "WEB-JS",
+      "owasp": "M4",
+      "title": "WebView bật JavaScript",
+      "severity": "low",
+      "location": "owasp/sat/agoat/InputValidationsWebViewURLActivity.java:37",
+      "evidence": "webViewSettings.setJavaScriptEnabled(true);",
+      "note": "Rủi ro khi kết hợp tải nội dung không tin cậy / file://.",
+      "confidence": "low",
+      "fingerprint": "78a02e543bb3"
+    },
+    {
+      "rule_id": "WEB-JS",
+      "owasp": "M4",
+      "title": "WebView bật JavaScript",
+      "severity": "low",
+      "location": "owasp/sat/agoat/XSSActivity.java:24",
+      "evidence": "webSettings.setJavaScriptEnabled(true);",
+      "note": "Rủi ro khi kết hợp tải nội dung không tin cậy / file://.",
+      "confidence": "low",
+      "fingerprint": "b5019d8c3244"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "owasp/sat/agoat/CloudServicesActivity.java:19",
+      "evidence": "private final String aws_access_key_id = \"AKIA…(đã che)\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "high",
+      "fingerprint": "8f66a4624efc"
+    },
+    {
+      "rule_id": "KEY-SERVICE",
+      "owasp": "M1",
+      "title": "Chuỗi giống API key dịch vụ",
+      "severity": "low",
+      "location": "owasp/sat/agoat/CloudServicesActivity.java:19",
+      "evidence": "AKIAX56QKKOL…",
+      "note": "RẤT DỄ BÁO NHẦM: khoá Firebase/Maps thường được phép công khai.",
+      "confidence": "low",
+      "fingerprint": "40bc7dcf7a24"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "owasp/sat/agoat/CloudServicesActivity.java:20",
+      "evidence": "private final String aws_secret_access_key = \"Ovi…(đã che)\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "high",
+      "fingerprint": "3da4fdb1a5dc"
+    },
+    {
+      "rule_id": "LOG-SENS",
+      "owasp": "M9",
+      "title": "Ghi log có thể chứa dữ liệu nhạy cảm",
+      "severity": "medium",
+      "location": "owasp/sat/agoat/CloudServicesActivity.java:62",
+      "evidence": "Log.d(\"[Info]\", \"Connected to AWS account using Access key \" + this$0.aws_access_key_id + \" and secret key \" + this$0.aws_secret_access_key);",
+      "note": "Log in ra giá trị nhạy cảm (không tính thông điệp cố định chỉ chứa từ khoá); bản phát hành nên loại bỏ.",
+      "confidence": "low",
+      "fingerprint": "0631e9f111e9"
+    },
+    {
+      "rule_id": "NET-HTTP",
+      "owasp": "M5",
+      "title": "Chuỗi http:// trong mã (cleartext)",
+      "severity": "medium",
+      "location": "owasp/sat/agoat/TrafficActivity.java:37",
+      "evidence": "private String httpurl = \"http://demo.testfire.net\";",
+      "note": "Có thể là endpoint gọi không mã hoá (đã loại URI namespace và mã kiểm tra/nâng cấp http→https).",
+      "confidence": "medium",
+      "fingerprint": "d0b6a325b1e7"
+    },
+    {
+      "rule_id": "CRY-HASH",
+      "owasp": "M10",
+      "title": "Hàm băm yếu cho dữ liệu nhạy cảm",
+      "severity": "medium",
+      "location": "owasp/sat/agoat/AccessControlIssue1Activity.java:98",
+      "evidence": "MessageDigest messageDigest = MessageDigest.getInstance(\"MD5\");",
+      "note": "MD5/SHA-1 không nên dùng để băm mật khẩu.",
+      "confidence": "low",
+      "fingerprint": "4a8469c06891"
+    },
+    {
+      "rule_id": "CRY-KEYLIT",
+      "owasp": "M1",
+      "title": "Khoá/bí mật viết cứng dạng chuỗi",
+      "severity": "high",
+      "location": "owasp/sat/agoat/AIChatActivity.java:18",
+      "evidence": "private final String openAIApiKey = \"sk-…(đã che)\";",
+      "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*).",
+      "confidence": "low",
+      "fingerprint": "331e2a9ea668"
+    },
+    {
+      "rule_id": "LOG-SENS",
+      "owasp": "M9",
+      "title": "Ghi log có thể chứa dữ liệu nhạy cảm",
+      "severity": "medium",
+      "location": "owasp/sat/agoat/InsecureStorageSQLiteActivity.java:74",
+      "evidence": "Log.v(\"Query\", qry);",
+      "note": "v2/MULTI: biến được gán từ giá trị nhạy cảm ở dòng trước trong cùng hàm rồi ghi log.",
+      "confidence": "medium",
+      "fingerprint": "316765b1fa6f"
+    },
+    {
+      "rule_id": "LOG-SENS",
+      "owasp": "M9",
+      "title": "Ghi log có thể chứa dữ liệu nhạy cảm",
+      "severity": "medium",
+      "location": "owasp/sat/agoat/SQLinjectionActivity.java:76",
+      "evidence": "Log.v(\"Query\", qry);",
+      "note": "v2/MULTI: biến được gán từ giá trị nhạy cảm ở dòng trước trong cùng hàm rồi ghi log.",
+      "confidence": "medium",
+      "fingerprint": "beacd7bf47b8"
+    },
+    {
+      "rule_id": "STO-EXT",
+      "owasp": "M9",
+      "title": "Ghi dữ liệu ra bộ nhớ ngoài",
+      "severity": "medium",
+      "location": "owasp/sat/agoat/InsecureStorageSDCardActivity.java:49",
+      "evidence": "File userinfo = File.createTempFile(\"users\", \"_tmp\", this$0.getExternalFilesDir(null));",
+      "note": "v2/TMP: tệp tạm tạo trong thư mục bộ nhớ ngoài.",
+      "confidence": "low",
+      "fingerprint": "4e5ed885af17"
+    },
+    {
+      "rule_id": "LOG-SENS",
+      "owasp": "M9",
+      "title": "Ghi log có thể chứa dữ liệu nhạy cảm",
+      "severity": "medium",
+      "location": "owasp/sat/agoat/InsecureLoggingActivity.java:42",
+      "evidence": "Log.i(\"Info:\", logMessage);",
+      "note": "v2/MULTI: biến được gán từ giá trị nhạy cảm ở dòng trước trong cùng hàm rồi ghi log.",
+      "confidence": "medium",
+      "fingerprint": "faf4646edd45"
+    }
+  ],
+  "suppressed": [],
+  "attack_surface": [
+    {
+      "component": "owasp.sat.agoat.SplashActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.MAIN"
+      ],
+      "reason": "Điểm vào ứng dụng (MAIN/LAUNCHER) — bắt buộc exported",
+      "location": "AndroidManifest.xml:17"
+    },
+    {
+      "component": "owasp.sat.agoat.AccessControl1ViewActivity",
+      "type": "activity",
+      "exported": "khai báo",
+      "actions": [
+        "android.intent.action.VIEW"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:31"
+    }
+  ],
+  "endpoints": [
+    "cve.org",
+    "demo.testfire.net",
+    "owasp.org",
+    "raw.githubusercontent.com/satishpatnayak/MyTest/master/AndroGoatInvoice.txt"
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/",
+      "params": [],
+      "body": null,
+      "source": "OkHttp",
+      "locations": [
+        "owasp/sat/agoat/TrafficActivity.java:184"
+      ]
+    }
+  ]
+}

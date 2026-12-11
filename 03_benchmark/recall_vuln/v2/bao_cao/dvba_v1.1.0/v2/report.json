@@ -1,0 +1,175 @@
+{
+  "meta": {
+    "app": "com.app.damnvulnerablebank",
+    "scope": [
+      "com.app.damnvulnerablebank"
+    ],
+    "time": "2026-12-11 15:00",
+    "rules": "v2",
+    "apk": "dvba_v1.1.0.apk",
+    "apk_sha256": "76c308fac6a655a3534771777780e004feb1d91be032857768c891b2baf40ba6",
+    "tool_version": "1.0.0",
+    "analysis_seconds": 0.02
+  },
+  "issues": [
+    {
+      "rule_id": "CFG-BACKUP",
+      "owasp": "M8",
+      "title": "Cho phép sao lưu dữ liệu ứng dụng",
+      "severity": "medium",
+      "location": "AndroidManifest.xml:6",
+      "evidence": "android:allowBackup=\"true\"",
+      "note": "Cho phép trích xuất dữ liệu qua adb backup trên máy đã cắm.",
+      "confidence": "high",
+      "fingerprint": "6e4d5926b73a"
+    },
+    {
+      "rule_id": "NET-CLEAR",
+      "owasp": "M5",
+      "title": "Cho phép lưu lượng HTTP không mã hoá",
+      "severity": "high",
+      "location": "AndroidManifest.xml:6",
+      "evidence": "android:usesCleartextTraffic=\"true\"",
+      "note": "",
+      "confidence": "high",
+      "fingerprint": "506e7ca61e85"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: SendMoney",
+      "severity": "high",
+      "location": "AndroidManifest.xml:22",
+      "evidence": "com.app.damnvulnerablebank.SendMoney",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "dafc4095823b"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: ViewBalance",
+      "severity": "high",
+      "location": "AndroidManifest.xml:27",
+      "evidence": "com.app.damnvulnerablebank.ViewBalance",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "f61cdf6f0d36"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: DeviceCredentialHandlerActivity",
+      "severity": "high",
+      "location": "AndroidManifest.xml:39",
+      "evidence": "androidx.biometric.DeviceCredentialHandlerActivity",
+      "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp.",
+      "confidence": "medium",
+      "fingerprint": "ec2dadc01288"
+    },
+    {
+      "rule_id": "NET-NSC",
+      "owasp": "M5",
+      "title": "network_security_config cho phép cleartext",
+      "severity": "medium",
+      "location": "res/xml/network_security_config.xml",
+      "evidence": "cleartextTrafficPermitted=\"true\"",
+      "note": "base-config: áp cho mọi kết nối.",
+      "confidence": "high",
+      "fingerprint": "8343f37cc05d"
+    },
+    {
+      "rule_id": "NET-TRUST",
+      "owasp": "M5",
+      "title": "Tin cậy CA do người dùng cài (user trust anchor)",
+      "severity": "medium",
+      "location": "res/xml/network_security_config.xml",
+      "evidence": "user certificates trusted",
+      "note": "base-config: áp cho mọi kết nối.",
+      "confidence": "high",
+      "fingerprint": "a5738d77e954"
+    },
+    {
+      "rule_id": "STO-EXT",
+      "owasp": "M9",
+      "title": "Ghi dữ liệu ra bộ nhớ ngoài",
+      "severity": "medium",
+      "location": "com/app/damnvulnerablebank/MainActivity.java:162",
+      "evidence": "if (new File(Environment.getExternalStorageDirectory().toString() + File.separatorChar + \"windows\" + File.separatorChar + \"BstSharedFolder\").exists()) {",
+      "note": "App tự tạo đường dẫn tệp trong bộ nhớ ngoài — app khác có thể đọc/ghi trên thiết bị cũ.",
+      "confidence": "low",
+      "fingerprint": "0792ae19702c"
+    },
+    {
+      "rule_id": "WEB-JS",
+      "owasp": "M4",
+      "title": "WebView bật JavaScript",
+      "severity": "low",
+      "location": "com/app/damnvulnerablebank/CurrencyRates.java:21",
+      "evidence": "webView.getSettings().setJavaScriptEnabled(true);",
+      "note": "Rủi ro khi kết hợp tải nội dung không tin cậy / file://.",
+      "confidence": "low",
+      "fingerprint": "5d3710dee642"
+    },
+    {
+      "rule_id": "WEB-JS",
+      "owasp": "M4",
+      "title": "WebView bật JavaScript",
+      "severity": "low",
+      "location": "com/app/damnvulnerablebank/CurrencyRates.java:28",
+      "evidence": "webView.getSettings().setJavaScriptEnabled(true);",
+      "note": "Rủi ro khi kết hợp tải nội dung không tin cậy / file://.",
+      "confidence": "low",
+      "fingerprint": "5d3710dee642"
+    },
+    {
+      "rule_id": "KEY-SERVICE",
+      "owasp": "M1",
+      "title": "Chuỗi giống API key dịch vụ",
+      "severity": "low",
+      "location": "res/values/strings.xml:74",
+      "evidence": "<string name=\"google_api_key\">AIza…(đã che)</string>",
+      "note": "v2/RES: chuỗi tài nguyên có tên dạng bí mật.",
+      "confidence": "low",
+      "fingerprint": "29ed54016f9f"
+    },
+    {
+      "rule_id": "KEY-SERVICE",
+      "owasp": "M1",
+      "title": "Chuỗi giống API key dịch vụ",
+      "severity": "low",
+      "location": "res/values/strings.xml:76",
+      "evidence": "<string name=\"google_crash_reporting_api_key\">AIza…(đã che)</string>",
+      "note": "v2/RES: chuỗi tài nguyên có tên dạng bí mật.",
+      "confidence": "low",
+      "fingerprint": "508719f2579e"
+    }
+  ],
+  "suppressed": [],
+  "attack_surface": [
+    {
+      "component": "com.app.damnvulnerablebank.CurrencyRates",
+      "type": "activity",
+      "exported": "ngầm định",
+      "actions": [
+        "android.intent.action.VIEW"
+      ],
+      "reason": "Nhận intent hệ thống/chuẩn công khai — cần rà soát xử lý dữ liệu đầu vào",
+      "location": "AndroidManifest.xml:8"
+    },
+    {
+      "component": "com.app.damnvulnerablebank.SplashScreen",
+      "type": "activity",
+      "exported": "ngầm định",
+      "actions": [
+        "android.intent.action.MAIN"
+      ],
+      "reason": "Điểm vào ứng dụng (MAIN/LAUNCHER) — bắt buộc exported",
+      "location": "AndroidManifest.xml:32"
+    }
+  ],
+  "endpoints": [
+    "www.xe.com/"
+  ],
+  "requests": []
+}

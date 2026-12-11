@@ -1,0 +1,174 @@
+{
+  "errors": [],
+  "mobsfscan_version": "1.2.0",
+  "results": {
+    "android_certificate_pinning": {
+      "metadata": {
+        "cwe": "CWE-295: Improper Certificate Validation",
+        "description": "This app does not use a TLS/SSL certificate or public key pinning in code to detect or prevent MITM attacks in secure communication channel. Please verify if pinning is enabled in `network_security_config.xml`.",
+        "masvs": "MSTG-NETWORK-4",
+        "owasp-mobile": "M3: Insecure Communication",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05g-Testing-Network-Communication.md#testing-custom-certificate-stores-and-certificate-pinning-mstg-network-4",
+        "severity": "INFO"
+      }
+    },
+    "android_certificate_transparency": {
+      "metadata": {
+        "cwe": "CWE-295: Improper Certificate Validation",
+        "description": "This app does not enforce TLS Certificate Transparency that helps to detect SSL certificates that have been mistakenly issued by a certificate authority or maliciously acquired from an otherwise unimpeachable certificate authority.",
+        "masvs": "MSTG-NETWORK-4",
+        "owasp-mobile": "M3: Insecure Communication",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05g-Testing-Network-Communication.md#testing-custom-certificate-stores-and-certificate-pinning-mstg-network-4",
+        "severity": "INFO"
+      }
+    },
+    "android_detect_tapjacking": {
+      "metadata": {
+        "cwe": "CWE-200: Information Exposure",
+        "description": "This app does not have capabilities to prevent tapjacking attacks. An attacker can hijack the user's taps and tricks him into performing some critical operations that he did not intend to.",
+        "masvs": "MSTG-PLATFORM-9",
+        "owasp-mobile": "M1: Improper Platform Usage",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05h-Testing-Platform-Interaction.md#testing-for-overlay-attacks-mstg-platform-9",
+        "severity": "INFO"
+      }
+    },
+    "android_logging": {
+      "files": [
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/a5013b64bd754829/jadx/sources/edu/ksu/cs/benign/MiddleActivity.java",
+          "match_lines": [
+            50,
+            51
+          ],
+          "match_position": [
+            9,
+            27
+          ],
+          "match_string": "        String query = \"UPDATE \" + MyDatabase.Table1.TABLE_NAME + \" SET \" + MyDatabase.Table1.COLUMN_NAME_VALUE + \" = '\" + this.value + \"' WHERE \" + MyDatabase.Table1.COLUMN_NAME_KEY + \" = '\" + this.key + \"'\";\n        Log.d(\"Q\", query);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/a5013b64bd754829/jadx/sources/edu/ksu/cs/benign/MiddleActivity.java",
+          "match_lines": [
+            72,
+            72
+          ],
+          "match_position": [
+            13,
+            63
+          ],
+          "match_string": "            Log.d(TAG, \"cursor count = \" + cursor.getCount());"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/a5013b64bd754829/jadx/sources/edu/ksu/cs/benign/MiddleActivity.java",
+          "match_lines": [
+            90,
+            93
+          ],
+          "match_position": [
+            13,
+            43
+          ],
+          "match_string": "            String key = cursor.getString(cursor.getColumnIndex(\"key\"));\n            String value = cursor.getString(cursor.getColumnIndex(\"value\"));\n            displayResult(loopCount, key, value);\n            Log.d(TAG, key + \" \" + value);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/a5013b64bd754829/jadx/sources/edu/ksu/cs/benign/MiddleActivity.java",
+          "match_lines": [
+            91,
+            93
+          ],
+          "match_position": [
+            13,
+            43
+          ],
+          "match_string": "            String value = cursor.getString(cursor.getColumnIndex(\"value\"));\n            displayResult(loopCount, key, value);\n            Log.d(TAG, key + \" \" + value);"
+        }
+      ],
+      "metadata": {
+        "cwe": "CWE-532: Insertion of Sensitive Information into Log File",
+        "description": "The App logs information. Please ensure that sensitive information is never logged.",
+        "masvs": "MSTG-STORAGE-3",
+        "owasp-mobile": "M1: Improper Platform Usage",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05d-Testing-Data-Storage.md#logs",
+        "severity": "INFO"
+      }
+    },
+    "android_prevent_screenshot": {
+      "metadata": {
+        "cwe": "CWE-200: Information Exposure",
+        "description": "This app does not have capabilities to prevent against Screenshots from Recent Task History/ Now On Tap etc.",
+        "masvs": "MSTG-STORAGE-9",
+        "owasp-mobile": "M2: Insecure Data Storage",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05d-Testing-Data-Storage.md#finding-sensitive-information-in-auto-generated-screenshots-mstg-storage-9",
+        "severity": "INFO"
+      }
+    },
+    "android_root_detection": {
+      "metadata": {
+        "cwe": "CWE-919: Weaknesses in Mobile Applications",
+        "description": "This app does not have root detection capabilities. Running a sensitive application on a rooted device questions the device integrity and affects users data.",
+        "masvs": "MSTG-RESILIENCE-1",
+        "owasp-mobile": "M8: Code Tampering",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05j-Testing-Resiliency-Against-Reverse-Engineering.md#testing-root-detection-mstg-resilience-1",
+        "severity": "INFO"
+      }
+    },
+    "android_safetynet_api": {
+      "metadata": {
+        "cwe": "CWE-353: Missing Support for Integrity Check",
+        "description": "This app does not uses SafetyNet Attestation API that provides cryptographically-signed attestation, assessing the device's integrity. This check helps to ensure that the servers are interacting with the genuine app running on a genuine Android device. ",
+        "masvs": "MSTG-RESILIENCE-1",
+        "owasp-mobile": "M8: Code Tampering",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05j-Testing-Resiliency-Against-Reverse-Engineering.md#testing-root-detection-mstg-resilience-1",
+        "severity": "INFO"
+      }
+    },
+    "hardcoded_api_key": {
+      "files": [
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/a5013b64bd754829/jadx/sources/edu/ksu/cs/benign/MainActivity.java",
+          "match_lines": [
+            32,
+            32
+          ],
+          "match_position": [
+            17,
+            75
+          ],
+          "match_string": "                contentValues.put(MyDatabase.Table1.COLUMN_NAME_KEY, \"1\");"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/a5013b64bd754829/jadx/sources/edu/ksu/cs/benign/MainActivity.java",
+          "match_lines": [
+            35,
+            35
+          ],
+          "match_position": [
+            17,
+            75
+          ],
+          "match_string": "                contentValues.put(MyDatabase.Table1.COLUMN_NAME_KEY, \"2\");"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/a5013b64bd754829/jadx/sources/edu/ksu/cs/benign/MyDatabase.java",
+          "match_lines": [
+            10,
+            10
+          ],
+          "match_position": [
+            9,
+            53
+          ],
+          "match_string": "        public static String COLUMN_NAME_KEY = \"key\";"
+        }
+      ],
+      "metadata": {
+        "cwe": "CWE-798: Use of Hard-coded Credentials",
+        "description": "A hardcoded Key is identified.",
+        "masvs": "MSTG-STORAGE-14",
+        "owasp-mobile": "M9: Reverse Engineering",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05d-Testing-Data-Storage.md#storing-a-key---example",
+        "severity": "WARNING"
+      }
+    }
+  }
+}

@@ -70,6 +70,9 @@ chế bỏ qua cảnh báo — cùng bốn tính chất suy ra từ đặc tả,
   - Precision của MobSF ước lượng 5,0%, so với 17,2% của `apiscan`; hiệu số là 12,2 điểm %, khoảng tin cậy 95% tính
     bằng bootstrap theo ứng dụng từ 5,0 đến 28,3 điểm %.
   - Số lỗ hổng thật hai công cụ tìm được tương đương, nhưng `apiscan` đưa ra ít cảnh báo hơn khoảng 3,6 lần.
+  - Trên 111 lỗ hổng của AndroGoat, OVAA và Ghera (chưa dùng để chỉnh luật), recall của mobsfscan và apiscan tương đương
+    trong phạm vi luật của mỗi công cụ (65,7% và 62,1%) nhưng chỉ trùng 5 lỗ hổng; gộp lại phát hiện 36/111. Trên bản đã sửa
+    của Ghera, mobsfscan vẫn cảnh báo ở 10/13 benchmark, apiscan ở 1/7.
 
 **Thứ tư, về phương pháp và dữ liệu.** Đồ án đóng góp:
 - Giao thức đánh giá holdout mười một đợt: luật được đóng băng trước khi gặp ứng dụng mới.
@@ -104,6 +107,8 @@ Các hạn chế dưới đây được phân tích kèm số liệu ở mục 3
 - **Chỉ một người gán nhãn**, chưa đo độ đồng thuận giữa các người gán (bộ phiếu và script tính kappa đã chuẩn bị sẵn).
   Recall trên ứng dụng thật mới đo được trên 7 lỗ hổng đã công bố, thiên về thành phần exported; recall của các luật mật
   mã, lưu trữ, ghi log mới đo trên ứng dụng có lỗ hổng cố ý và Ghera.
+- **Cải tiến theo mẫu không khái quát.** Hai lần thử cải tiến luật theo các ca bỏ sót (CFG-EXPORT v2/v3 ở mục 3.6.3 và bộ
+  luật v2 ở mục 3.6.5) đều trông tốt trên dữ liệu dùng để thiết kế nhưng không thêm lỗ hổng nào trên dữ liệu mới.
 - **Phạm vi luật hẹp.** Chỉ 26% lỗ hổng được công bố trên AndroGoat, OVAA và Ghera có luật tương ứng; SQL injection, kiểm
   tra chứng chỉ tự viết, cài đặt WebView ngoài JavaScript, lỗi logic giữa các thành phần đều nằm ngoài khả năng của công cụ.
 - **Lỗi logic ở bề mặt tiếp nhận intent chỉ được chỉ ra, không được cảnh báo**: 4/7 lỗ hổng đã công bố thuộc nhóm này.
@@ -118,9 +123,10 @@ Các hạn chế dưới đây được phân tích kèm số liệu ở mục 3
 
 ## Hướng phát triển
 
-- Mở rộng các luật theo bốn nguyên nhân bỏ sót đã đo ở mục 3.6.4: đọc tài nguyên `strings.xml`, nhận ra chế độ ECB ngầm
-  định của `Cipher.getInstance("AES")`, theo dõi giá trị qua nhiều dòng trong một hàm, và mở rộng mẫu ghi tệp ra bộ nhớ
-  ngoài. Mỗi thay đổi cần được đo lại bằng một đợt holdout và trên tập ứng dụng có lỗ hổng cố ý mới.
+- Phân tích ngữ nghĩa thay cho mẫu từ khoá. Bộ luật v2 (mục 3.6.5) sửa bốn nguyên nhân bỏ sót bằng thêm mẫu: không thêm
+  lỗ hổng nào trên tập kiểm tra chưa thấy và chỉ sinh báo nhầm trên 28 ứng dụng thật. Hướng đúng là phân tích luồng dữ liệu
+  thật (nguồn nhạy cảm → lời gọi log, khoá → `SecretKeySpec`) thay vì so khớp tên biến, kèm phạm vi mã chịu được việc R8 dời
+  lớp ra ngoài package của ứng dụng.
 - Mở rộng phân tích luồng dữ liệu xuyên lớp để theo dõi khoá, mật khẩu và URL được khai báo ở lớp này nhưng dùng ở lớp
   khác.
 - Phân tích nội dung bước kiểm tra bên gọi của thành phần exported. Hai quy tắc CFG-EXPORT mà phép đo recall chỉ ra đã bị

@@ -1,0 +1,6 @@
+Khoá trước khi cài v2 và đo: 2026-12-11 14:47:29 +0700
+27deb226a8e18a3f753595627dc04fd55dd9bacb3041f698a690dfca4d86a16a  TIEU_CHI.md
+b69d861cf3544e573fbac6719d222aa1a66079723b06859f7301e4474002256e  dap_an_tap_moi.json
+Đóng băng v2 trước khi quét tập kiểm tra: 2026-12-11 15:00:15 +0700
+0b33a0d581ff88f211576a513c1be71da45867974ea629283ea0c008d59e2254  04_code/scripts/static_scan.py
+87ddbb5b9e6ff57f54a92aec5bf3bb5365e0b14b8b235a1fbd97c4ad6aa94f1d  04_code/scripts/apiscan.py

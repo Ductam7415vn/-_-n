@@ -1,0 +1,514 @@
+{
+  "errors": [],
+  "mobsfscan_version": "1.2.0",
+  "results": {
+    "android_biometric_without_crypto": {
+      "files": [
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/BioMetricAuthActivity.java",
+          "match_lines": [
+            76,
+            91
+          ],
+          "match_position": [
+            9,
+            10
+          ],
+          "match_string": "        @Override // androidx.biometric.BiometricPrompt.AuthenticationCallback\n        public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {\n            Intrinsics.checkNotNullParameter(result, \"result\");\n            super.onAuthenticationSucceeded(result);\n            this.$builder.setMessage(\"Authentication succeeded!\");\n            Toast.makeText(this.this$0.getApplicationContext(), \"Authentication succeeded! \", 0).show();\n            this.$builder.setPositiveButton(\"OK\", new DialogInterface.OnClickListener() { // from class: owasp.sat.agoat.BioMetricAuthActivity$onCreate$1$$ExternalSyntheticLambda2\n                @Override // android.content.DialogInterface.OnClickListener\n                public final void onClick(DialogInterface dialogInterface, int i) {\n                    dialogInterface.dismiss();\n                }\n            });\n            AlertDialog dialog = this.$builder.create();\n            Intrinsics.checkNotNullExpressionValue(dialog, \"builder.create()\");\n            dialog.show();\n        }"
+        }
+      ],
+      "metadata": {
+        "cwe": "CWE-287: Improper Authentication",
+        "description": "Biometric authentication succeeds without using the cryptographic object from AuthenticationResult. Bind authentication to a Keystore-backed cryptographic operation so the protected operation cannot proceed solely from the callback result.",
+        "masvs": "MSTG-AUTH-8",
+        "owasp-mobile": "M4: Insecure Authentication",
+        "reference": "https://mas.owasp.org/MASTG/tests/android/MASVS-AUTH/MASTG-TEST-0018/",
+        "severity": "WARNING"
+      }
+    },
+    "android_certificate_transparency": {
+      "metadata": {
+        "cwe": "CWE-295: Improper Certificate Validation",
+        "description": "This app does not enforce TLS Certificate Transparency that helps to detect SSL certificates that have been mistakenly issued by a certificate authority or maliciously acquired from an otherwise unimpeachable certificate authority.",
+        "masvs": "MSTG-NETWORK-4",
+        "owasp-mobile": "M3: Insecure Communication",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05g-Testing-Network-Communication.md#testing-custom-certificate-stores-and-certificate-pinning-mstg-network-4",
+        "severity": "INFO"
+      }
+    },
+    "android_detect_tapjacking": {
+      "metadata": {
+        "cwe": "CWE-200: Information Exposure",
+        "description": "This app does not have capabilities to prevent tapjacking attacks. An attacker can hijack the user's taps and tricks him into performing some critical operations that he did not intend to.",
+        "masvs": "MSTG-PLATFORM-9",
+        "owasp-mobile": "M1: Improper Platform Usage",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05h-Testing-Platform-Interaction.md#testing-for-overlay-attacks-mstg-platform-9",
+        "severity": "INFO"
+      }
+    },
+    "android_logging": {
+      "files": [
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/InsecureLoggingActivity.java",
+          "match_lines": [
+            41,
+            42
+          ],
+          "match_position": [
+            9,
+            36
+          ],
+          "match_string": "        String logMessage = \"Username: \" + ((Object) $username.getText()) + \" and Password: \" + ((Object) $password.getText()) + \" are verified\";\n        Log.i(\"Info:\", logMessage);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/InsecureLoggingActivity.java",
+          "match_lines": [
+            43,
+            43
+          ],
+          "match_position": [
+            9,
+            40
+          ],
+          "match_string": "        System.out.println(logMessage);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/InsecureStorageSDCardActivity.java",
+          "match_lines": [
+            49,
+            58
+          ],
+          "match_position": [
+            17,
+            77
+          ],
+          "match_string": "                File userinfo = File.createTempFile(\"users\", \"_tmp\", this$0.getExternalFilesDir(null));\n                System.out.println((Object) (\"userinfo \" + userinfo));\n                userinfo.setReadable(true);\n                userinfo.setWritable(true);\n                FileWriter fw = new FileWriter(userinfo);\n                fw.write(data);\n                fw.close();\n                builder.setMessage(\"Username and Password are verified\");\n                Toast.makeText(this$0.getApplicationContext(), \"Username and Password are verified\", 1).show();\n                Log.i(\"Info\", \"Data saved to\" + userinfo.getAbsolutePath());"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/InsecureStorageSDCardActivity.java",
+          "match_lines": [
+            50,
+            50
+          ],
+          "match_position": [
+            17,
+            71
+          ],
+          "match_string": "                System.out.println((Object) (\"userinfo \" + userinfo));"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/InsecureStorageSDCardActivity.java",
+          "match_lines": [
+            58,
+            58
+          ],
+          "match_position": [
+            17,
+            77
+          ],
+          "match_string": "                Log.i(\"Info\", \"Data saved to\" + userinfo.getAbsolutePath());"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/InsecureStorageSQLiteActivity.java",
+          "match_lines": [
+            33,
+            33
+          ],
+          "match_position": [
+            13,
+            90
+          ],
+          "match_string": "            Log.e(\"Error:\", \"Error occurred while creating database: \" + e.getMessage());"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/InsecureStorageSQLiteActivity.java",
+          "match_lines": [
+            52,
+            74
+          ],
+          "match_position": [
+            9,
+            29
+          ],
+          "match_string": "        String qry = \"INSERT INTO users (username, password) VALUES('\" + ((Object) $username.getText()) + \"','\" + ((Object) $password.getText()) + \"')\";\n        try {\n            SQLiteDatabase sQLiteDatabase = this$0.mDB;\n            if (sQLiteDatabase != null) {\n                sQLiteDatabase.execSQL(qry);\n            }\n            builder.setMessage(\"Username and Password are verified\");\n            Toast.makeText(this$0.getApplicationContext(), \"Username and Password are verified\", 1).show();\n        } catch (Exception e) {\n            Log.d(\"Error\", \"Error occurred when inserting data into database: \" + e.getMessage());\n            builder.setMessage(\"There is an issue while verifying the username and password- \" + e.getMessage());\n            Toast.makeText(this$0.getApplicationContext(), \"There is an issue while verifying the username and password - \" + e.getMessage(), 1).show();\n        }\n        builder.setPositiveButton(\"OK\", new DialogInterface.OnClickListener() { // from class: owasp.sat.agoat.InsecureStorageSQLiteActivity$$ExternalSyntheticLambda1\n            @Override // android.content.DialogInterface.OnClickListener\n            public final void onClick(DialogInterface dialogInterface, int i) {\n                dialogInterface.dismiss();\n            }\n        });\n        AlertDialog dialog = builder.create();\n        Intrinsics.checkNotNullExpressionValue(dialog, \"builder.create()\");\n        dialog.show();\n        Log.v(\"Query\", qry);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/InsecureStorageSQLiteActivity.java",
+          "match_lines": [
+            61,
+            61
+          ],
+          "match_position": [
+            13,
+            99
+          ],
+          "match_string": "            Log.d(\"Error\", \"Error occurred when inserting data into database: \" + e.getMessage());"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/InsecureStorageSharedPrefs1Activity.java",
+          "match_lines": [
+            80,
+            80
+          ],
+          "match_position": [
+            9,
+            57
+          ],
+          "match_string": "        System.out.println((Object) (\"Score \" + score));"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/InsecureStorageSharedPrefs1Activity.java",
+          "match_lines": [
+            81,
+            81
+          ],
+          "match_position": [
+            9,
+            57
+          ],
+          "match_string": "        System.out.println((Object) (\"Level \" + level));"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/InsecureStorageSharedPrefs1Activity.java",
+          "match_lines": [
+            100,
+            100
+          ],
+          "match_position": [
+            9,
+            87
+          ],
+          "match_string": "        System.out.println((Object) (\"Score is \" + score + \" and Level is \" + level));"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/RootDetectionActivity.java",
+          "match_lines": [
+            75,
+            75
+          ],
+          "match_position": [
+            13,
+            35
+          ],
+          "match_string": "            System.out.println(e);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/SQLinjectionActivity.java",
+          "match_lines": [
+            44,
+            76
+          ],
+          "match_position": [
+            9,
+            29
+          ],
+          "match_string": "        String qry = \"SELECT * FROM users WHERE username='\" + ((Object) $username.getText()) + \"'\";\n        try {\n            this$0.mDB = this$0.openOrCreateDatabase(\"aGoat\", 0, null);\n            SQLiteDatabase sQLiteDatabase = this$0.mDB;\n            Cursor qryResult = sQLiteDatabase != null ? sQLiteDatabase.rawQuery(qry, null) : null;\n            StringBuilder strb = new StringBuilder(\"\");\n            if (qryResult == null || qryResult.getCount() <= 0) {\n                strb.append(\"User: (\" + ((Object) $username.getText()) + \") not found\");\n            } else {\n                qryResult.moveToFirst();\n                do {\n                    strb.append(\"Username: (\" + qryResult.getString(1) + \") password: (\" + qryResult.getString(2) + \")\\n\");\n                } while (qryResult.moveToNext());\n                qryResult.close();\n            }\n            builder.setMessage(\"Users Found:\\n \" + ((Object) strb));\n            Toast.makeText(this$0, strb.toString(), 1).show();\n            Log.e(\"QueryResult\", strb.toString());\n        } catch (Exception e) {\n            Log.d(\"Error\", \"Error occurred when querying database: \" + e.getMessage());\n            builder.setMessage(\"Error occurred:\\n \" + e.getMessage());\n            Toast.makeText(this$0.getApplicationContext(), \"Error occurred: \" + e.getMessage(), 1).show();\n        }\n        builder.setPositiveButton(\"OK\", new DialogInterface.OnClickListener() { // from class: owasp.sat.agoat.SQLinjectionActivity$$ExternalSyntheticLambda0\n            @Override // android.content.DialogInterface.OnClickListener\n            public final void onClick(DialogInterface dialogInterface, int i) {\n                dialogInterface.dismiss();\n            }\n        });\n        AlertDialog dialog = builder.create();\n        Intrinsics.checkNotNullExpressionValue(dialog, \"builder.create()\");\n        dialog.show();\n        Log.v(\"Query\", qry);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/SQLinjectionActivity.java",
+          "match_lines": [
+            49,
+            61
+          ],
+          "match_position": [
+            13,
+            51
+          ],
+          "match_string": "            StringBuilder strb = new StringBuilder(\"\");\n            if (qryResult == null || qryResult.getCount() <= 0) {\n                strb.append(\"User: (\" + ((Object) $username.getText()) + \") not found\");\n            } else {\n                qryResult.moveToFirst();\n                do {\n                    strb.append(\"Username: (\" + qryResult.getString(1) + \") password: (\" + qryResult.getString(2) + \")\\n\");\n                } while (qryResult.moveToNext());\n                qryResult.close();\n            }\n            builder.setMessage(\"Users Found:\\n \" + ((Object) strb));\n            Toast.makeText(this$0, strb.toString(), 1).show();\n            Log.e(\"QueryResult\", strb.toString());"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/SQLinjectionActivity.java",
+          "match_lines": [
+            63,
+            63
+          ],
+          "match_position": [
+            13,
+            88
+          ],
+          "match_string": "            Log.d(\"Error\", \"Error occurred when querying database: \" + e.getMessage());"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/TrafficActivity.java",
+          "match_lines": [
+            146,
+            146
+          ],
+          "match_position": [
+            21,
+            112
+          ],
+          "match_string": "                    System.out.println((Object) (responseBodyBody != null ? responseBodyBody.string() : null));"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/TrafficActivity.java",
+          "match_lines": [
+            186,
+            187
+          ],
+          "match_position": [
+            25,
+            120
+          ],
+          "match_string": "                        ResponseBody responseBodyBody = response.body();\n                        Log.v(\"Response\", String.valueOf(responseBodyBody != null ? responseBodyBody.string() : null));"
+        }
+      ],
+      "metadata": {
+        "cwe": "CWE-532: Insertion of Sensitive Information into Log File",
+        "description": "The App logs information. Please ensure that sensitive information is never logged.",
+        "masvs": "MSTG-STORAGE-3",
+        "owasp-mobile": "M1: Improper Platform Usage",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05d-Testing-Data-Storage.md#logs",
+        "severity": "INFO"
+      }
+    },
+    "android_prevent_screenshot": {
+      "metadata": {
+        "cwe": "CWE-200: Information Exposure",
+        "description": "This app does not have capabilities to prevent against Screenshots from Recent Task History/ Now On Tap etc.",
+        "masvs": "MSTG-STORAGE-9",
+        "owasp-mobile": "M2: Insecure Data Storage",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05d-Testing-Data-Storage.md#finding-sensitive-information-in-auto-generated-screenshots-mstg-storage-9",
+        "severity": "INFO"
+      }
+    },
+    "android_safetynet_api": {
+      "metadata": {
+        "cwe": "CWE-353: Missing Support for Integrity Check",
+        "description": "This app does not uses SafetyNet Attestation API that provides cryptographically-signed attestation, assessing the device's integrity. This check helps to ensure that the servers are interacting with the genuine app running on a genuine Android device. ",
+        "masvs": "MSTG-RESILIENCE-1",
+        "owasp-mobile": "M8: Code Tampering",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05j-Testing-Resiliency-Against-Reverse-Engineering.md#testing-root-detection-mstg-resilience-1",
+        "severity": "INFO"
+      }
+    },
+    "command_injection": {
+      "files": [
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/InputValidationsOSCMDInjectionMain2Activity.java",
+          "match_lines": [
+            39,
+            39
+          ],
+          "match_position": [
+            13,
+            56
+          ],
+          "match_string": "            Process p = Runtime.getRuntime().exec(ip1);"
+        }
+      ],
+      "metadata": {
+        "cwe": "CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')",
+        "description": "User controlled strings in exec() will result in command execution.",
+        "masvs": "MSTG-PLATFORM-2",
+        "owasp-mobile": "M7: Client Code Quality",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x04h-Testing-Code-Quality.md#injection-flaws-mstg-arch-2-and-mstg-platform-2",
+        "severity": "ERROR"
+      }
+    },
+    "hardcoded_api_key": {
+      "files": [
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/AIChatActivity.java",
+          "match_lines": [
+            18,
+            18
+          ],
+          "match_position": [
+            5,
+            86
+          ],
+          "match_string": "    private final String openAIApiKey = \"sk-…(đã che)\";"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/CloudServicesActivity.java",
+          "match_lines": [
+            19,
+            19
+          ],
+          "match_position": [
+            5,
+            68
+          ],
+          "match_string": "    private final String aws_access_key_id = \"AKIA…(đã che)\";"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/CloudServicesActivity.java",
+          "match_lines": [
+            20,
+            20
+          ],
+          "match_position": [
+            5,
+            92
+          ],
+          "match_string": "    private final String aws_secret_access_key = \"Ovi…(đã che)\";"
+        }
+      ],
+      "metadata": {
+        "cwe": "CWE-798: Use of Hard-coded Credentials",
+        "description": "A hardcoded Key is identified.",
+        "masvs": "MSTG-STORAGE-14",
+        "owasp-mobile": "M9: Reverse Engineering",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05d-Testing-Data-Storage.md#storing-a-key---example",
+        "severity": "WARNING"
+      }
+    },
+    "hardcoded_secret": {
+      "files": [
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/CloudServicesActivity.java",
+          "match_lines": [
+            20,
+            20
+          ],
+          "match_position": [
+            5,
+            92
+          ],
+          "match_string": "    private final String aws_secret_access_key = \"Ovi…(đã che)\";"
+        }
+      ],
+      "metadata": {
+        "cwe": "CWE-798: Use of Hard-coded Credentials",
+        "description": "A hardcoded secret is identified.",
+        "masvs": "MSTG-STORAGE-14",
+        "owasp-mobile": "M9: Reverse Engineering",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05d-Testing-Data-Storage.md#storing-a-key---example",
+        "severity": "WARNING"
+      }
+    },
+    "hardcoded_username": {
+      "files": [
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/ContentProviderActivity.java",
+          "match_lines": [
+            37,
+            37
+          ],
+          "match_position": [
+            5,
+            53
+          ],
+          "match_string": "    public static final String USERNAME = \"username\";"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/InsecureStorageSDCardActivity.java",
+          "match_lines": [
+            49,
+            49
+          ],
+          "match_position": [
+            17,
+            104
+          ],
+          "match_string": "                File userinfo = File.createTempFile(\"users\", \"_tmp\", this$0.getExternalFilesDir(null));"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/InsecureStorageTempActivity.java",
+          "match_lines": [
+            43,
+            43
+          ],
+          "match_position": [
+            13,
+            112
+          ],
+          "match_string": "            File userinfo = File.createTempFile(\"users\", \"tmp\", new File(this$0.getApplicationInfo().dataDir));"
+        }
+      ],
+      "metadata": {
+        "cwe": "CWE-798: Use of Hard-coded Credentials",
+        "description": "A hardcoded username in plain text is identified.",
+        "masvs": "MSTG-STORAGE-14",
+        "owasp-mobile": "M9: Reverse Engineering",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05d-Testing-Data-Storage.md#storing-a-key---example",
+        "severity": "WARNING"
+      }
+    },
+    "weak_hash": {
+      "files": [
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/AccessControlIssue1Activity.java",
+          "match_lines": [
+            98,
+            98
+          ],
+          "match_position": [
+            9,
+            72
+          ],
+          "match_string": "        MessageDigest messageDigest = MessageDigest.getInstance(\"MD5\");"
+        }
+      ],
+      "metadata": {
+        "cwe": "CWE-327: Use of a Broken or Risky Cryptographic Algorithm",
+        "description": "Weak Hash algorithm used. The hash algorithm is known to have hash collisions.",
+        "masvs": "MSTG-CRYPTO-4",
+        "owasp-mobile": "M5: Insufficient Cryptography",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x04g-Testing-Cryptography.md#identifying-insecure-andor-deprecated-cryptographic-algorithms-mstg-crypto-4",
+        "severity": "WARNING"
+      }
+    },
+    "webview_allow_file_from_url": {
+      "files": [
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/InputValidationsWebViewURLActivity.java",
+          "match_lines": [
+            40,
+            40
+          ],
+          "match_position": [
+            9,
+            61
+          ],
+          "match_string": "        webViewSettings.setAllowFileAccessFromFileURLs(true);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/InputValidationsWebViewURLActivity.java",
+          "match_lines": [
+            41,
+            41
+          ],
+          "match_position": [
+            9,
+            66
+          ],
+          "match_string": "        webViewSettings.setAllowUniversalAccessFromFileURLs(true);"
+        }
+      ],
+      "metadata": {
+        "cwe": "CWE-200: Information Exposure",
+        "description": "Ensure that user controlled URLs never reaches the Webview. Enabling file access from URLs in WebView can leak sensitive information from the file system.",
+        "masvs": "MSTG-PLATFORM-7",
+        "owasp-mobile": "M1: Improper Platform Usage",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05h-Testing-Platform-Interaction.md#static-analysis-6",
+        "severity": "WARNING"
+      }
+    },
+    "webview_set_allow_file_access": {
+      "files": [
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/rv_work/3e6f6b538b82874d/jadx/sources/owasp/sat/agoat/InputValidationsWebViewURLActivity.java",
+          "match_lines": [
+            38,
+            38
+          ],
+          "match_position": [
+            9,
+            50
+          ],
+          "match_string": "        webViewSettings.setAllowFileAccess(true);"
+        }
+      ],
+      "metadata": {
+        "cwe": "CWE-73: External Control of File Name or Path",
+        "description": "WebView File System Access is enabled. An attacker able to inject script into a WebView, could exploit the opportunity to access local resources.",
+        "masvs": "MSTG-PLATFORM-6",
+        "owasp-mobile": "M7: Client Code Quality",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05h-Testing-Platform-Interaction.md/#testing-webview-protocol-handlers-mstg-platform-6",
+        "severity": "WARNING"
+      }
+    }
+  }
+}

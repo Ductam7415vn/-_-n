@@ -80,6 +80,10 @@ REFS_MOI = [
     "Online: https://github.com/satishpatnayak/AndroGoat [Truy cập: 11/12/2026].",
     "[37]. Oversecured. OVAA — Oversecured Vulnerable Android App, phiên bản 1.0.0. GitHub, 2026. Online: "
     "https://github.com/oversecured/ovaa [Truy cập: 11/12/2026].",
+    "[38]. hax0rgb. InsecureShop — Intentionally Vulnerable Android Application, phiên bản 1.0. GitHub, 2022. Online: "
+    "https://github.com/hax0rgb/InsecureShop [Truy cập: 11/12/2026].",
+    "[39]. Tammana, R. và cộng sự. Damn Vulnerable Bank, phiên bản 1.1.0. GitHub, 2020. Online: "
+    "https://github.com/rewanthtammana/Damn-Vulnerable-Bank [Truy cập: 11/12/2026].",
 ]
 
 KY_HIEU_MOI = [

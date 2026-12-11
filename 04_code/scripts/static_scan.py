@@ -808,6 +808,101 @@ def scan_code(jadx_dir: str, app_pkg: str | None,
     return issues, sorted(endpoints)
 
 
+CODE_RULE_SETS = ("v1", "v2")
+V2_ECB = re.compile(r'Cipher\.getInstance\(\s*"AES"\s*\)')
+V2_TMP = re.compile(rf'File\.createTempFile\([^;]*{EXT_DIR}')
+RES_LOOKUP = re.compile(r'getString\(\s*R\.string\.([\w$]+)\s*\)')
+CRYPTO_CONTEXT = re.compile(r'SecretKeySpec|IvParameterSpec|Cipher|encrypt|decrypt', re.I)
+RES_IV_NAME = re.compile(r'(?:^|_)iv(?:_|$)', re.I)
+RES_KEY_NAME = re.compile(r'secret|key|passw|pwd|token', re.I)
+RES_STRING = re.compile(r'<string name="([^"]+)"[^>]*>([^<]*)</string>')
+URL_WITH_CREDS = re.compile(r'[a-z][a-z0-9+.\-]*://[^/\s:@]+:[^/\s@]+@', re.I)
+RES_LABEL_SUFFIX = re.compile(r'_(description|hint|title|label|text|message|summary|toggle|error|desc|caption|content)$',
+                              re.I)
+
+
+def tainted_log_lines(lines: list[str]) -> set[int]:
+    """Số dòng (1-based) ghi log một biến cục bộ đã được gán từ biểu thức chứa giá trị nhạy cảm trong cùng hàm
+    (ví dụ msg = "Password: " + p; Log.i(TAG, msg)). Dòng mà luật v1 đã bắt không tính lại."""
+    hits = set()
+    methods, _ = split_methods(lines)
+    for _, _, body in methods:
+        tainted: set[str] = set()
+        for k in body:
+            ln = lines[k]
+            for m in ASSIGNMENT.finditer(ln):
+                rhs = m.group(2)
+                joined = any(SENSITIVE_WORD.search(lit.group(0)) and LIT_JOINED_TO_VALUE.match(rhs, lit.end() - 1)
+                             for lit in STR_LIT.finditer(rhs))
+                if joined or SENSITIVE_WORD.search(STR_LIT.sub('""', rhs)):
+                    tainted.add(m.group(1))
+            for call in LOG_CALL.finditer(ln):
+                args = STR_LIT.sub('""', log_call_args(ln, call.end()))
+                if (tainted and not logs_sensitive_value(ln)
+                        and any(re.search(rf'\b{re.escape(v)}\b', args) for v in tainted)):
+                    hits.add(k + 1)
+    return hits
+
+
+def scan_v2_extras(apktool_dir: str, jadx_dir: str, app_pkg) -> list[Issue]:
+    """Cảnh báo bổ sung của bộ luật v2 (rút ra từ các ca bỏ sót trên AndroGoat, OVAA, Ghera; xem
+    03_benchmark/recall_vuln/v2/TIEU_CHI.md). Chỉ thêm cảnh báo, không đổi cảnh báo của v1; ghi chú mỗi cảnh báo
+    bắt đầu bằng "v2/<thay đổi>" để đo riêng từng thay đổi: RES, ECB, MULTI, TMP."""
+    out: list[Issue] = []
+    for jf in iter_java(jadx_dir, app_pkg):
+        bn = os.path.basename(jf)
+        if bn in ("R.java", "BuildConfig.java") or bn.startswith("R$"):
+            continue
+        text = read(jf)
+        if not text:
+            continue
+        base = os.path.join(jadx_dir, "sources")
+        loc = rel(jf, base if os.path.isdir(base) else jadx_dir)
+        lines = text.splitlines()
+        multi = tainted_log_lines(lines)
+        for i, ln in enumerate(lines, 1):
+            if V2_ECB.search(ln):
+                out.append(Issue("CRY-WEAK", "M10", "Thuật toán/chế độ mã hoá yếu", "high", f"{loc}:{i}",
+                                 ln.strip()[:160], "v2/ECB: Cipher.getInstance(\"AES\") không ghi chế độ — Android "
+                                 "mặc định dùng ECB.", "medium"))
+            if V2_TMP.search(ln):
+                out.append(Issue("STO-EXT", "M9", "Ghi dữ liệu ra bộ nhớ ngoài", "medium", f"{loc}:{i}",
+                                 ln.strip()[:160], "v2/TMP: tệp tạm tạo trong thư mục bộ nhớ ngoài.",
+                                 code_alert_confidence("STO-EXT", ln, text)))
+            if i in multi:
+                out.append(Issue("LOG-SENS", "M9", "Ghi log có thể chứa dữ liệu nhạy cảm", "medium", f"{loc}:{i}",
+                                 ln.strip()[:160], "v2/MULTI: biến được gán từ giá trị nhạy cảm ở dòng trước trong "
+                                 "cùng hàm rồi ghi log.", "medium"))
+            if CRYPTO_CONTEXT.search(ln):
+                for m in RES_LOOKUP.finditer(ln):
+                    name = m.group(1)
+                    rid = "CRY-IV0" if RES_IV_NAME.search(name) else "CRY-KEYHARD" if RES_KEY_NAME.search(name) else ""
+                    if rid:
+                        out.append(Issue(rid, "M10" if rid == "CRY-IV0" else "M1",
+                                         "IV cố định lấy từ tài nguyên" if rid == "CRY-IV0"
+                                         else "Khoá mã hoá lấy từ tài nguyên cố định", "high", f"{loc}:{i}",
+                                         ln.strip()[:160], f"v2/RES: R.string.{name} là hằng đóng gói trong APK.",
+                                         "medium"))
+    strings = os.path.join(apktool_dir, "res", "values", "strings.xml")
+    for i, ln in enumerate(read(strings).splitlines(), 1):
+        for m in RES_STRING.finditer(ln):
+            name, value = m.group(1), m.group(2).strip()
+            if URL_WITH_CREDS.search(value):
+                out.append(Issue("CRY-KEYLIT", "M1", "Khoá/bí mật viết cứng dạng chuỗi", "high",
+                                 f"res/values/strings.xml:{i}", ln.strip()[:160],
+                                 "v2/RES: URL tài nguyên chứa tên đăng nhập và mật khẩu.", "high"))
+            elif (RES_KEY_NAME.search(name) and not RES_LABEL_SUFFIX.search(name) and len(value) >= 8
+                  and not re.search(r'\s', value) and value[:1] not in "@?" and not is_key_name_constant(name, value)
+                  and (re.search(r'\d', value) or KNOWN_KEY_PREFIX.match(value))):
+                public_key = API_KEY_PAT.fullmatch(f'"{value}"')
+                out.append(Issue("KEY-SERVICE" if public_key else "CRY-KEYLIT", "M1",
+                                 "Chuỗi giống API key dịch vụ" if public_key else "Khoá/bí mật viết cứng dạng chuỗi",
+                                 "low" if public_key else "high", f"res/values/strings.xml:{i}", ln.strip()[:160],
+                                 "v2/RES: chuỗi tài nguyên có tên dạng bí mật.",
+                                 "low" if public_key else secret_value_confidence(value)))
+    return out
+
+
 # --------------------------------------------------------------------------- #
 #  Xuất báo cáo
 # --------------------------------------------------------------------------- #
@@ -1018,7 +1113,7 @@ Công cụ không thực hiện tấn công và không gửi yêu cầu mạng t
 
 def analyze(apktool_dir: str, jadx_dir: str, app_pkgs: list[str] | None = None,
             min_confidence: str = "low", disable: set[str] | None = None,
-            suppress: list[dict] | None = None, export_rules: str = "v1") -> dict:
+            suppress: list[dict] | None = None, export_rules: str = "v1", rules: str = "v1") -> dict:
     """Chạy toàn bộ phân tích trên APK đã giải nén. app_pkgs rỗng → tự suy phạm vi mã từ Manifest.
 
     disable: mã luật bị tắt hẳn. suppress: các mục bỏ qua đã kiểm tra bằng apiscan_config.parse_config;
@@ -1026,6 +1121,8 @@ def analyze(apktool_dir: str, jadx_dir: str, app_pkgs: list[str] | None = None,
     export_rules: "v2" = bộ luật CFG-EXPORT thử nghiệm (holdout đợt 10): không hạ low chỉ vì mã có gọi API kiểm tra
     bên gọi (CVE-2021-43863 có gọi nhưng kiểm tra sai), và service nhận action tuỳ biến là cảnh báo. "v3" = v2 nhưng
     action thuộc namespace thư viện không tính là tuỳ biến (holdout đợt 11).
+    rules: "v2" = thêm cảnh báo của scan_v2_extras (tài nguyên strings.xml, ECB ngầm định, log qua biến trung gian,
+    tệp tạm ở bộ nhớ ngoài); "v1" giữ nguyên bộ luật dùng trong đánh giá Chương 3.
     """
     import datetime
     manifest_pkg = guess_app_pkg(apktool_dir)
@@ -1035,6 +1132,10 @@ def analyze(apktool_dir: str, jadx_dir: str, app_pkgs: list[str] | None = None,
     nsc_issues = scan_nsc(apktool_dir)
     raw_requests: list[dict] = []
     code_issues, endpoints = scan_code(jadx_dir, scan_scope, raw_requests)
+    if rules == "v2":
+        seen = {(i.rule_id, i.location) for i in code_issues}
+        code_issues += [i for i in scan_v2_extras(apktool_dir, jadx_dir, scan_scope)
+                        if (i.rule_id, i.location) not in seen]
     refine_export_confidence(man_issues, jadx_dir, export_rules)
     issues = assign_confidence(man_issues + nsc_issues + code_issues)
     for it in issues:
@@ -1051,6 +1152,8 @@ def analyze(apktool_dir: str, jadx_dir: str, app_pkgs: list[str] | None = None,
         meta["disabled_rules"] = sorted(disable)
     if export_rules != "v1":
         meta["export_rules"] = export_rules
+    if rules != "v1":
+        meta["rules"] = rules
     return {"meta": meta, "issues": shown, "hidden": len(issues) - len(shown),
             "suppressed": suppressed, "disabled": len(disabled), "unmatched_suppressions": unmatched,
             "attack_surface": surface, "endpoints": endpoints,

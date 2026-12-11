@@ -1,0 +1,145 @@
+{
+ "androgoat": {
+  "AG08": [
+   "android_sensitive_input_keyboard_cache"
+  ],
+  "AG09": [
+   "android_logging"
+  ],
+  "AG11": [
+   "sqlite_injection"
+  ],
+  "AG12": [
+   "webview_set_allow_file_access",
+   "webview_allow_file_from_url"
+  ],
+  "AG19": [
+   "hardcoded_secret",
+   "hardcoded_api_key",
+   "hardcoded_password",
+   "google_api_key",
+   "hardcoded_username"
+  ],
+  "AG20": [
+   "hardcoded_secret",
+   "hardcoded_api_key",
+   "hardcoded_password",
+   "google_api_key",
+   "hardcoded_username"
+  ],
+  "AG21": [
+   "hardcoded_secret",
+   "hardcoded_api_key",
+   "hardcoded_password",
+   "google_api_key",
+   "hardcoded_username"
+  ],
+  "AG30": [
+   "weak_hash"
+  ]
+ },
+ "ovaa": {
+  "OV04": [
+   "webview_allow_file_from_url",
+   "android_deeplink_to_webview"
+  ],
+  "OV05": [
+   "android_intent_redirection"
+  ],
+  "OV09": [
+   "object_deserialization"
+  ],
+  "OV11": [
+   "object_deserialization"
+  ],
+  "OV12": [
+   "android_provider_path_traversal"
+  ],
+  "OV13": [
+   "android_logging"
+  ],
+  "OV14": [
+   "aes_hardcoded_key",
+   "hardcoded_secret",
+   "hardcoded_api_key",
+   "hardcoded_password",
+   "google_api_key",
+   "hardcoded_username"
+  ]
+ },
+ "ghera": {
+  "Crypto/BlockCipher-ECB-InformationExposure-Lean": [
+   "aes_ecb_mode",
+   "aes_ecb_mode_default"
+  ],
+  "Crypto/BlockCipher-NonRandomIV-InformationExposure-Lean": [
+   "cbc_static_iv",
+   "weak_iv"
+  ],
+  "Crypto/ConstantKey-ForgeryAttack-Lean": [
+   "aes_hardcoded_key",
+   "hardcoded_secret",
+   "hardcoded_api_key",
+   "hardcoded_password",
+   "google_api_key",
+   "hardcoded_username"
+  ],
+  "Crypto/ExposedCredentials-InformationExposure-Lean": [
+   "hardcoded_secret",
+   "hardcoded_api_key",
+   "hardcoded_password",
+   "google_api_key",
+   "hardcoded_username"
+  ],
+  "ICC/EmptyPendingIntent-PrivEscalation-Lean": [
+   "android_pending_intent_not_immutable"
+  ],
+  "ICC/ImplicitPendingIntent-IntentHijack-Lean": [
+   "android_pending_intent_not_immutable"
+  ],
+  "Networking/CheckValidity-InformationExposure-Lean": [
+   "accept_self_signed_certificate"
+  ],
+  "Networking/IncorrectHostNameVerification-MITM-Lean": [
+   "accept_self_signed_certificate"
+  ],
+  "Networking/InsecureSSLSocket-MITM-Lean": [
+   "accept_self_signed_certificate",
+   "insecure_tls_version",
+   "insecure_sslv3"
+  ],
+  "Networking/InsecureSSLSocketFactory-MITM-Lean": [
+   "accept_self_signed_certificate"
+  ],
+  "Networking/InvalidCertificateAuthority-MITM-Lean": [
+   "accept_self_signed_certificate"
+  ],
+  "Networking/OpenSocket-InformationLeak-Lean": [
+   "android_local_server_socket"
+  ],
+  "Storage/SQLite-execSQL-Lean": [
+   "sqlite_injection"
+  ],
+  "Storage/SQLlite-RawQuery-SQLInjection-Lean": [
+   "sqlite_injection"
+  ],
+  "Storage/SQLlite-SQLInjection-Lean": [
+   "sqlite_injection"
+  ],
+  "Web/JavaScriptExecution-CodeInjection-Lean": [
+   "webview_javascript_interface"
+  ],
+  "Web/UnsafeIntentURLImpl-InformationExposure-Lean": [
+   "android_intent_redirection"
+  ],
+  "Web/WebViewAllowFileAccess-UnauthorizedFileAccess-Lean": [
+   "webview_set_allow_file_access"
+  ],
+  "Web/WebViewIgnoreSSLWarning-MITM-Lean": [
+   "ignore_ssl_certificate_errors"
+  ],
+  "Web/WebViewProceed-UnauthorizedAccess-Lean": [
+   "ignore_ssl_certificate_errors"
+  ]
+ }
+}

@@ -1,0 +1,64 @@
+{
+  "meta": {
+    "app": "edu.ksu.cs.benign",
+    "scope": [
+      "edu.ksu.cs.benign"
+    ],
+    "time": "2026-12-11 15:19",
+    "rules": "v2",
+    "apk": "UnprotectedBroadcastRecv-PrivEscalation-Lean-benign.apk",
+    "apk_sha256": "d9b0d0cafd430c8c6dab05a256fd27be7043f01c7c8c16289822883dadccb79e",
+    "tool_version": "1.0.0",
+    "analysis_seconds": 0.01
+  },
+  "issues": [
+    {
+      "rule_id": "CFG-DEBUG",
+      "owasp": "M8",
+      "title": "Ứng dụng bật cờ debuggable",
+      "severity": "high",
+      "location": "AndroidManifest.xml:5",
+      "evidence": "android:debuggable=\"true\"",
+      "note": "Bản phát hành không được để true.",
+      "confidence": "high",
+      "fingerprint": "1dcd3297e240"
+    },
+    {
+      "rule_id": "NET-SDK",
+      "owasp": "M5",
+      "title": "targetSdk=27 (<28): cleartext HTTP được phép mặc định",
+      "severity": "medium",
+      "location": "apktool.yml",
+      "evidence": "targetSdkVersion=27",
+      "note": "Từ Android 9 (SDK 28) cleartext mới bị chặn mặc định.",
+      "confidence": "high",
+      "fingerprint": "602aaf7fc3ab"
+    },
+    {
+      "rule_id": "CFG-EXPORT",
+      "owasp": "M8",
+      "title": "Thành phần exported không bảo vệ: MyReceiver",
+      "severity": "high",
+      "location": "AndroidManifest.xml:12",
+      "evidence": "edu.ksu.cs.benign.MyReceiver",
+      "note": "Nhận action edu.ksu.cs.benign.myrecv mà chính app tự gửi — kênh nội bộ, app khác cũng gửi được.",
+      "confidence": "medium",
+      "fingerprint": "21e5a7d806b5"
+    }
+  ],
+  "suppressed": [],
+  "attack_surface": [
+    {
+      "component": "edu.ksu.cs.benign.MainActivity",
+      "type": "activity",
+      "exported": "ngầm định",
+      "actions": [
+        "android.intent.action.MAIN"
+      ],
+      "reason": "Điểm vào ứng dụng (MAIN/LAUNCHER) — bắt buộc exported",
+      "location": "AndroidManifest.xml:6"
+    }
+  ],
+  "endpoints": [],
+  "requests": []
+}

@@ -57,3 +57,5 @@ python3 ../scripts/apiscan.py scan me.hackerchick.catima_1004.apk
 | `recall_vuln/ovaa_1.0.0_release-unsigned.apk` | github.com/oversecured/ovaa releases 1.0.0 | `f43e2a8181d557117dee82d10b19ccd4b9f8dbf29624a58add69d955dde63518` |
 | `recall_vuln/InjuredAndroid_1.0.12.apk` | github.com/B3nac/InjuredAndroid releases v1.0.12 (không dùng) | `b6b8d2dbd7a428b7754e6e537ba5790c35a73253533454e0768dbf1520a7ed15` |
 | `ghera/repo/**/Benign|Secure/*.apk` (119 tệp) | bitbucket.org/secure-it-i/android-app-vulnerability-benchmarks commit `ea1dbe2`, Git LFS | khớp `oid sha256` trong con trỏ LFS của từng tệp |
+| `recall_vuln/InsecureShop_v1.0.apk` | github.com/hax0rgb/InsecureShop releases v1.0 | `a83298ae4a37fcab8101e8b41e513dd2199af71a94ea537d556a318e07d4d1bd` |
+| `recall_vuln/dvba_v1.1.0.apk` | github.com/rewanthtammana/Damn-Vulnerable-Bank releases v1.1.0 | `76c308fac6a655a3534771777780e004feb1d91be032857768c891b2baf40ba6` |

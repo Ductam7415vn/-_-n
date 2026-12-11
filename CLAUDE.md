@@ -37,7 +37,7 @@ OUTPUT dùng được**:
 | Hạng mục | Trạng thái | File |
 |---|---|---|
 | `apiscan.py scan app.apk` — một lệnh: tự giải nén, tự suy phạm vi mã, gọi bộ luật `static_scan.py`, xuất HTML/JSON + điểm tin cậy | ✅ chạy thật | `04_code/scripts/apiscan.py`, `static_scan.py` |
-| Bộ test hồi quy (`python3 -m unittest discover -s 04_code/tests -v`) | ✅ 76 ca (2026-12-11) | `04_code/tests/` |
+| Bộ test hồi quy (`python3 -m unittest discover -s 04_code/tests -v`) | ✅ 78 ca (2026-12-11) | `04_code/tests/` |
 | `apiscan.py batch` — nhiều APK → báo cáo từng app + `index.html`/`summary.csv` | ✅ chạy thật 20 APK (2026-11-08) | `apiscan.py`, `03_benchmark/ket-qua-test/batch_20apk/` |
 | Cấu hình YAML + suppression (`--config`, `baseline`) | ✅ (2026-11-08) | `apiscan_config.py`, `apiscan.example.yml` |
 | `apiscan.py dynamic` — ZAP dẫn đường bằng bản đồ endpoint, gộp tĩnh + động (+ MobSF) | ✅ chạy thật trên backend IB (2026-11-08): XSS ×2; V07/V08/V09/V12 kiểm chứng tay; yêu cầu mẫu tự trích từ mã (HttpClient/Retrofit) cho cùng 2 XSS | `dynamic_scan.py`, `03_benchmark/ket-qua-test/dynamic_ib/` |
@@ -49,6 +49,7 @@ OUTPUT dùng được**:
 | Luận văn Chương 3 | ✅ bản thảo đầy đủ (2026-10-04) — chờ chốt ❓ nhãn cấu hình mạng, borderline | `05_bao-cao/Chuong3.md` → `Chuong3_apiscan.docx` (`xuat_docx.py`), hình ở `05_bao-cao/hinh/` |
 | Recall trên lỗ hổng đã công bố (10 CVE/GHSL ghi trước; 3 CVE OsmAnd loại vì bản đo đã sửa → 7 CVE, 4 app) | ✅ đúng cơ chế 3/7, đúng thành phần 4/7, bỏ sót 0 (2026-11-08, đính chính 2026-12-11) | `03_benchmark/recall_cve/` |
 | Recall trên app có lỗ hổng cố ý (AndroGoat 2.0.1, OVAA 1.0.0) + Ghera (60 benchmark), tiêu chí khoá trước khi quét | ✅ 18/29 mục trong phạm vi (62,1%; ≥ medium 44,8%); chỉ 29/111 lỗ hổng có luật (2026-12-11) | `03_benchmark/recall_vuln/` |
+| Đối chứng mobsfscan trên 111 lỗ hổng; bộ luật v2 (`--rules v2`) đo trên InsecureShop + DVBA + 28 app | ✅ mobsfscan 23/35 vs apiscan 18/29, chỉ trùng 5; v2 không thêm TP (3/6 = v1, 0/9 cảnh báo mới) → giữ v1 (2026-12-11) | `03_benchmark/recall_vuln/mobsfscan/`, `v2/` |
 | Bộ đo đồng thuận gán nhãn (phiếu 80 mục + kappa) | 🔶 sẵn sàng, chưa có người gán 2 | `03_benchmark/ground-truth/dong_thuan/`, `dong_thuan.py` |
 | Quét động (Burp/ZAP/Frida) | ❌ cần máy Mac + emulator | — |
 | Luận văn hoàn chỉnh (bìa → Chương 1–3 → Kết luận → TLTK → Phụ lục) | ✅ bản ghép 2026-10-04 — mở Word cập nhật mục lục | `05_bao-cao/ghep_luan_van.py` → `DoAnTotNghiep_NguyenDucTam.docx`, `KetLuan.md` |

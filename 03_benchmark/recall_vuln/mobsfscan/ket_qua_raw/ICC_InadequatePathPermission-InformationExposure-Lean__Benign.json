@@ -1,0 +1,234 @@
+{
+  "errors": [],
+  "mobsfscan_version": "1.2.0",
+  "results": {
+    "android_certificate_pinning": {
+      "metadata": {
+        "cwe": "CWE-295: Improper Certificate Validation",
+        "description": "This app does not use a TLS/SSL certificate or public key pinning in code to detect or prevent MITM attacks in secure communication channel. Please verify if pinning is enabled in `network_security_config.xml`.",
+        "masvs": "MSTG-NETWORK-4",
+        "owasp-mobile": "M3: Insecure Communication",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05g-Testing-Network-Communication.md#testing-custom-certificate-stores-and-certificate-pinning-mstg-network-4",
+        "severity": "INFO"
+      }
+    },
+    "android_certificate_transparency": {
+      "metadata": {
+        "cwe": "CWE-295: Improper Certificate Validation",
+        "description": "This app does not enforce TLS Certificate Transparency that helps to detect SSL certificates that have been mistakenly issued by a certificate authority or maliciously acquired from an otherwise unimpeachable certificate authority.",
+        "masvs": "MSTG-NETWORK-4",
+        "owasp-mobile": "M3: Insecure Communication",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05g-Testing-Network-Communication.md#testing-custom-certificate-stores-and-certificate-pinning-mstg-network-4",
+        "severity": "INFO"
+      }
+    },
+    "android_detect_tapjacking": {
+      "metadata": {
+        "cwe": "CWE-200: Information Exposure",
+        "description": "This app does not have capabilities to prevent tapjacking attacks. An attacker can hijack the user's taps and tricks him into performing some critical operations that he did not intend to.",
+        "masvs": "MSTG-PLATFORM-9",
+        "owasp-mobile": "M1: Improper Platform Usage",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05h-Testing-Platform-Interaction.md#testing-for-overlay-attacks-mstg-platform-9",
+        "severity": "INFO"
+      }
+    },
+    "android_logging": {
+      "files": [
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/b32386bfb429075b/jadx/sources/edu/ksu/cs/benign/provider/UserDetailsContentProvider.java",
+          "match_lines": [
+            72,
+            126
+          ],
+          "match_position": [
+            17,
+            18
+          ],
+          "match_string": "                File file = new File(path);\n                try {\n                    BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(new FileInputStream(file)));\n                    try {\n                        cursor = new MatrixCursor(new String[]{\"FirstNm\", \"LastNm\", \"University\"});\n                        while (true) {\n                            String line = bufferedReader.readLine();\n                            if (line == null) {\n                                if (bufferedReader != null) {\n                                    bufferedReader.close();\n                                    break;\n                                }\n                                return cursor;\n                            }\n                            String[] elems = line.split(\",\");\n                            if (selectionArgs[0].equals(elems[0])) {\n                                ArrayList<String> columnValues = new ArrayList<>();\n                                if (elems.length == 4) {\n                                    columnValues.add(elems[1]);\n                                    columnValues.add(elems[2]);\n                                    columnValues.add(elems[3]);\n                                    cursor.addRow(columnValues);\n                                } else {\n                                    continue;\n                                }\n                            }\n                            Log.d(\"UserDetailsCP...\", \"error while reading \" + file);\n                            e.printStackTrace();\n                            return null;\n                        }\n                    } catch (Throwable th7) {\n                        try {\n                            throw th7;\n                        } catch (Throwable th8) {\n                            th = th8;\n                            th = th7;\n                            th2 = th;\n                            if (bufferedReader != null) {\n                                throw th2;\n                            }\n                            if (th == null) {\n                                bufferedReader.close();\n                                throw th2;\n                            }\n                            bufferedReader.close();\n                            throw th2;\n                            e = e;\n                            Log.d(\"UserDetailsCP...\", \"error while reading \" + file);\n                            e.printStackTrace();\n                            return null;\n                        }\n                    }\n                } catch (IOException e) {\n                    e = e;\n                }"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/b32386bfb429075b/jadx/sources/edu/ksu/cs/benign/provider/UserDetailsContentProvider.java",
+          "match_lines": [
+            98,
+            98
+          ],
+          "match_position": [
+            29,
+            86
+          ],
+          "match_string": "                            Log.d(\"UserDetailsCP...\", \"error while reading \" + file);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/b32386bfb429075b/jadx/sources/edu/ksu/cs/benign/provider/UserDetailsContentProvider.java",
+          "match_lines": [
+            119,
+            119
+          ],
+          "match_position": [
+            29,
+            86
+          ],
+          "match_string": "                            Log.d(\"UserDetailsCP...\", \"error while reading \" + file);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/b32386bfb429075b/jadx/sources/edu/ksu/cs/benign/provider/UserDetailsContentProvider.java",
+          "match_lines": [
+            130,
+            179
+          ],
+          "match_position": [
+            17,
+            18
+          ],
+          "match_string": "                File file2 = new File(path2);\n                try {\n                    BufferedReader bufferedReader2 = new BufferedReader(new InputStreamReader(new FileInputStream(file2)));\n                    try {\n                        cursor = new MatrixCursor(new String[]{\"ID\", \"City\"});\n                        while (true) {\n                            String line2 = bufferedReader2.readLine();\n                            if (line2 == null) {\n                                if (bufferedReader2 != null) {\n                                    bufferedReader2.close();\n                                    break;\n                                }\n                                return cursor;\n                            }\n                            String[] elems2 = line2.split(\",\");\n                            if (selectionArgs[0].equals(elems2[0])) {\n                                ArrayList<String> columnValues2 = new ArrayList<>();\n                                if (elems2.length == 2) {\n                                    columnValues2.add(elems2[0]);\n                                    columnValues2.add(elems2[1]);\n                                    cursor.addRow(columnValues2);\n                                } else {\n                                    continue;\n                                }\n                            }\n                            Log.d(\"UserDetailsCP...\", \"error while reading \" + file2);\n                            e.printStackTrace();\n                            return null;\n                        }\n                    } catch (Throwable th9) {\n                        th = th9;\n                        th3 = null;\n                        th4 = th;\n                        if (bufferedReader2 != null) {\n                            throw th4;\n                        }\n                        if (th3 == null) {\n                            bufferedReader2.close();\n                            throw th4;\n                        }\n                        bufferedReader2.close();\n                        throw th4;\n                        e = e;\n                        Log.d(\"UserDetailsCP...\", \"error while reading \" + file2);\n                        e.printStackTrace();\n                        return null;\n                    }\n                } catch (IOException e2) {\n                    e = e2;\n                }"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/b32386bfb429075b/jadx/sources/edu/ksu/cs/benign/provider/UserDetailsContentProvider.java",
+          "match_lines": [
+            155,
+            155
+          ],
+          "match_position": [
+            29,
+            87
+          ],
+          "match_string": "                            Log.d(\"UserDetailsCP...\", \"error while reading \" + file2);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/b32386bfb429075b/jadx/sources/edu/ksu/cs/benign/provider/UserDetailsContentProvider.java",
+          "match_lines": [
+            173,
+            173
+          ],
+          "match_position": [
+            25,
+            83
+          ],
+          "match_string": "                        Log.d(\"UserDetailsCP...\", \"error while reading \" + file2);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/b32386bfb429075b/jadx/sources/edu/ksu/cs/benign/provider/UserDetailsContentProvider.java",
+          "match_lines": [
+            183,
+            236
+          ],
+          "match_position": [
+            17,
+            18
+          ],
+          "match_string": "                File file3 = new File(path3);\n                try {\n                    BufferedReader bufferedReader3 = new BufferedReader(new InputStreamReader(new FileInputStream(file3)));\n                    try {\n                        cursor = new MatrixCursor(new String[]{\"ID\", \"SSN\"});\n                        while (true) {\n                            String line3 = bufferedReader3.readLine();\n                            if (line3 == null) {\n                                if (bufferedReader3 != null) {\n                                    bufferedReader3.close();\n                                    break;\n                                }\n                                return cursor;\n                            }\n                            String[] elems3 = line3.split(\",\");\n                            if (selectionArgs[0].equals(elems3[0])) {\n                                ArrayList<String> columnValues3 = new ArrayList<>();\n                                if (elems3.length == 2) {\n                                    columnValues3.add(elems3[0]);\n                                    columnValues3.add(elems3[1]);\n                                    cursor.addRow(columnValues3);\n                                } else {\n                                    continue;\n                                }\n                            }\n                            Log.d(\"UserDetailsCP...\", \"error while reading \" + file3);\n                            e.printStackTrace();\n                            return null;\n                        }\n                    } catch (Throwable th10) {\n                        try {\n                            throw th10;\n                        } catch (Throwable th11) {\n                            th = th11;\n                            th5 = th10;\n                            th6 = th;\n                            if (bufferedReader3 != null) {\n                                throw th6;\n                            }\n                            if (th5 == null) {\n                                bufferedReader3.close();\n                                throw th6;\n                            }\n                            bufferedReader3.close();\n                            throw th6;\n                            e = e;\n                            Log.d(\"UserDetailsCP...\", \"error while reading \" + file3);\n                            e.printStackTrace();\n                            return null;\n                        }\n                    }\n                } catch (IOException e3) {\n                    e = e3;\n                }"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/b32386bfb429075b/jadx/sources/edu/ksu/cs/benign/provider/UserDetailsContentProvider.java",
+          "match_lines": [
+            208,
+            208
+          ],
+          "match_position": [
+            29,
+            87
+          ],
+          "match_string": "                            Log.d(\"UserDetailsCP...\", \"error while reading \" + file3);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/b32386bfb429075b/jadx/sources/edu/ksu/cs/benign/provider/UserDetailsContentProvider.java",
+          "match_lines": [
+            229,
+            229
+          ],
+          "match_position": [
+            29,
+            87
+          ],
+          "match_string": "                            Log.d(\"UserDetailsCP...\", \"error while reading \" + file3);"
+        }
+      ],
+      "metadata": {
+        "cwe": "CWE-532: Insertion of Sensitive Information into Log File",
+        "description": "The App logs information. Please ensure that sensitive information is never logged.",
+        "masvs": "MSTG-STORAGE-3",
+        "owasp-mobile": "M1: Improper Platform Usage",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05d-Testing-Data-Storage.md#logs",
+        "severity": "INFO"
+      }
+    },
+    "android_prevent_screenshot": {
+      "metadata": {
+        "cwe": "CWE-200: Information Exposure",
+        "description": "This app does not have capabilities to prevent against Screenshots from Recent Task History/ Now On Tap etc.",
+        "masvs": "MSTG-STORAGE-9",
+        "owasp-mobile": "M2: Insecure Data Storage",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05d-Testing-Data-Storage.md#finding-sensitive-information-in-auto-generated-screenshots-mstg-storage-9",
+        "severity": "INFO"
+      }
+    },
+    "android_root_detection": {
+      "metadata": {
+        "cwe": "CWE-919: Weaknesses in Mobile Applications",
+        "description": "This app does not have root detection capabilities. Running a sensitive application on a rooted device questions the device integrity and affects users data.",
+        "masvs": "MSTG-RESILIENCE-1",
+        "owasp-mobile": "M8: Code Tampering",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05j-Testing-Resiliency-Against-Reverse-Engineering.md#testing-root-detection-mstg-resilience-1",
+        "severity": "INFO"
+      }
+    },
+    "android_safetynet_api": {
+      "metadata": {
+        "cwe": "CWE-353: Missing Support for Integrity Check",
+        "description": "This app does not uses SafetyNet Attestation API that provides cryptographically-signed attestation, assessing the device's integrity. This check helps to ensure that the servers are interacting with the genuine app running on a genuine Android device. ",
+        "masvs": "MSTG-RESILIENCE-1",
+        "owasp-mobile": "M8: Code Tampering",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05j-Testing-Resiliency-Against-Reverse-Engineering.md#testing-root-detection-mstg-resilience-1",
+        "severity": "INFO"
+      }
+    },
+    "hardcoded_username": {
+      "files": [
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/b32386bfb429075b/jadx/sources/edu/ksu/cs/benign/provider/UserDetailsContentProvider.java",
+          "match_lines": [
+            22,
+            22
+          ],
+          "match_position": [
+            9,
+            80
+          ],
+          "match_string": "        sUriMatcher.addURI(\"edu.ksu.cs.benign.userdetails\", \"/user/school\", 1);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/b32386bfb429075b/jadx/sources/edu/ksu/cs/benign/provider/UserDetailsContentProvider.java",
+          "match_lines": [
+            23,
+            23
+          ],
+          "match_position": [
+            9,
+            81
+          ],
+          "match_string": "        sUriMatcher.addURI(\"edu.ksu.cs.benign.userdetails\", \"/user/address\", 2);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/b32386bfb429075b/jadx/sources/edu/ksu/cs/benign/provider/UserDetailsContentProvider.java",
+          "match_lines": [
+            24,
+            24
+          ],
+          "match_position": [
+            9,
+            77
+          ],
+          "match_string": "        sUriMatcher.addURI(\"edu.ksu.cs.benign.userdetails\", \"/user/ssn\", 3);"
+        }
+      ],
+      "metadata": {
+        "cwe": "CWE-798: Use of Hard-coded Credentials",
+        "description": "A hardcoded username in plain text is identified.",
+        "masvs": "MSTG-STORAGE-14",
+        "owasp-mobile": "M9: Reverse Engineering",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05d-Testing-Data-Storage.md#storing-a-key---example",
+        "severity": "WARNING"
+      }
+    }
+  }
+}

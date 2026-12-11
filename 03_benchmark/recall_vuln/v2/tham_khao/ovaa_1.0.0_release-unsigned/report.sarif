@@ -1,0 +1,500 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "apiscan",
+          "version": "1.0.0",
+          "rules": [
+            {
+              "id": "CFG-BACKUP",
+              "name": "CFGBACKUP",
+              "shortDescription": {
+                "text": "Cho phép sao lưu dữ liệu ứng dụng"
+              },
+              "help": {
+                "text": "OWASP Mobile Top 10 2024 M8 – Security Misconfiguration"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "owasp-mobile-2024-m8"
+                ],
+                "security-severity": "5.0"
+              }
+            },
+            {
+              "id": "CFG-EXPORT",
+              "name": "CFGEXPORT",
+              "shortDescription": {
+                "text": "Thành phần exported không bảo vệ: LoginActivity"
+              },
+              "help": {
+                "text": "OWASP Mobile Top 10 2024 M8 – Security Misconfiguration"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "owasp-mobile-2024-m8"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "CRY-KEYHARD",
+              "name": "CRYKEYHARD",
+              "shortDescription": {
+                "text": "SecretKeySpec dùng khoá bắt nguồn từ hằng viết cứng"
+              },
+              "help": {
+                "text": "OWASP Mobile Top 10 2024 M1 – Improper Credential Usage"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "owasp-mobile-2024-m1"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "CRY-KEYLIT",
+              "name": "CRYKEYLIT",
+              "shortDescription": {
+                "text": "Khoá/bí mật viết cứng dạng chuỗi"
+              },
+              "help": {
+                "text": "OWASP Mobile Top 10 2024 M1 – Improper Credential Usage"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "owasp-mobile-2024-m1"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "CRY-WEAK",
+              "name": "CRYWEAK",
+              "shortDescription": {
+                "text": "Thuật toán/chế độ mã hoá yếu"
+              },
+              "help": {
+                "text": "OWASP Mobile Top 10 2024 M10 – Insufficient Cryptography"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "owasp-mobile-2024-m10"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "STO-EXT",
+              "name": "STOEXT",
+              "shortDescription": {
+                "text": "Ghi dữ liệu ra bộ nhớ ngoài"
+              },
+              "help": {
+                "text": "OWASP Mobile Top 10 2024 M9 – Insecure Data Storage"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "owasp-mobile-2024-m9"
+                ],
+                "security-severity": "5.0"
+              }
+            },
+            {
+              "id": "WEB-JS",
+              "name": "WEBJS",
+              "shortDescription": {
+                "text": "WebView bật JavaScript"
+              },
+              "help": {
+                "text": "OWASP Mobile Top 10 2024 M4 – Insufficient Input/Output Validation"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "owasp-mobile-2024-m4"
+                ],
+                "security-severity": "3.0"
+              }
+            }
+          ]
+        }
+      },
+      "originalUriBaseIds": {
+        "SRCROOT": {
+          "description": {
+            "text": "Mã Java dịch ngược bằng JADX (sources/) hoặc thư mục giải nén apktool"
+          }
+        }
+      },
+      "properties": {
+        "app": "oversecured.ovaa",
+        "apk_sha256": "f43e2a8181d557117dee82d10b19ccd4b9f8dbf29624a58add69d955dde63518",
+        "scope": [
+          "oversecured.ovaa"
+        ],
+        "hidden": 0
+      },
+      "results": [
+        {
+          "ruleId": "CFG-BACKUP",
+          "ruleIndex": 0,
+          "level": "warning",
+          "message": {
+            "text": "Cho phép sao lưu dữ liệu ứng dụng: android:allowBackup=\"true\""
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 8
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "6e4d5926b73a"
+          },
+          "properties": {
+            "confidence": "high",
+            "owasp": "M8",
+            "note": "Cho phép trích xuất dữ liệu qua adb backup trên máy đã cắm."
+          }
+        },
+        {
+          "ruleId": "CFG-EXPORT",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "Thành phần exported không bảo vệ: LoginActivity: oversecured.ovaa.activities.LoginActivity"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 23
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "e981f1ed5c0a"
+          },
+          "properties": {
+            "confidence": "medium",
+            "owasp": "M8",
+            "note": "Nhận action oversecured.ovaa.action.LOGIN mà chính app tự gửi — kênh nội bộ, app khác cũng gửi được."
+          }
+        },
+        {
+          "ruleId": "CFG-EXPORT",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "Thành phần exported không bảo vệ: MainActivity: oversecured.ovaa.activities.MainActivity"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 35
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "c5e3d975e334"
+          },
+          "properties": {
+            "confidence": "medium",
+            "owasp": "M8",
+            "note": "Nhận action oversecured.ovaa.action.ACTIVITY_MAIN mà chính app tự gửi — kênh nội bộ, app khác cũng gửi được."
+          }
+        },
+        {
+          "ruleId": "CFG-EXPORT",
+          "ruleIndex": 1,
+          "level": "error",
+          "message": {
+            "text": "Thành phần exported không bảo vệ: TheftOverwriteProvider: oversecured.ovaa.providers.TheftOverwriteProvider"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "AndroidManifest.xml",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 52
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "f98f24c65f52"
+          },
+          "properties": {
+            "confidence": "medium",
+            "owasp": "M8",
+            "note": "Không có intent-filter: không có lý do để app khác gọi trực tiếp."
+          }
+        },
+        {
+          "ruleId": "STO-EXT",
+          "ruleIndex": 5,
+          "level": "warning",
+          "message": {
+            "text": "Ghi dữ liệu ra bộ nhớ ngoài: return ParcelFileDescriptor.open(new File(Environment.getExternalStorageDirectory(), uri.getLastPathSegment()), 805306368);"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "oversecured/ovaa/providers/TheftOverwriteProvider.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 46
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "1b72fc1d40fd"
+          },
+          "properties": {
+            "confidence": "low",
+            "owasp": "M9",
+            "note": "App tự tạo đường dẫn tệp trong bộ nhớ ngoài — app khác có thể đọc/ghi trên thiết bị cũ."
+          }
+        },
+        {
+          "ruleId": "CRY-KEYLIT",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "Khoá/bí mật viết cứng dạng chuỗi: private static final String PASSWORD_KEY = \"password\";"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "oversecured/ovaa/utils/LoginUtils.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "7d538f1872ed"
+          },
+          "properties": {
+            "confidence": "low",
+            "owasp": "M1",
+            "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*)."
+          }
+        },
+        {
+          "ruleId": "STO-EXT",
+          "ruleIndex": 5,
+          "level": "warning",
+          "message": {
+            "text": "Ghi dữ liệu ra bộ nhớ ngoài: File file = new File(context.getExternalCacheDir(), \"\" + System.currentTimeMillis());"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "oversecured/ovaa/utils/FileUtils.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 26
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "022fcd341ec2"
+          },
+          "properties": {
+            "confidence": "low",
+            "owasp": "M9",
+            "note": "App tự tạo đường dẫn tệp trong bộ nhớ ngoài — app khác có thể đọc/ghi trên thiết bị cũ."
+          }
+        },
+        {
+          "ruleId": "CRY-KEYLIT",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "Khoá/bí mật viết cứng dạng chuỗi: private static final String KEY = \"49u5gh249gh24985ghf429gh4ch8f23f\";"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "oversecured/ovaa/utils/WeakCrypto.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "ab854838eff1"
+          },
+          "properties": {
+            "confidence": "medium",
+            "owasp": "M1",
+            "note": "Chuỗi bí mật nhúng thẳng trong mã (đã loại regex/PATTERN, SQL và hằng TÊN khoá như KEY_*/PREF_*)."
+          }
+        },
+        {
+          "ruleId": "CRY-KEYHARD",
+          "ruleIndex": 2,
+          "level": "error",
+          "message": {
+            "text": "SecretKeySpec dùng khoá bắt nguồn từ hằng viết cứng: SecretKeySpec secretKeySpec = new SecretKeySpec(KEY.getBytes(), \"AES\");"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "oversecured/ovaa/utils/WeakCrypto.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 16
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "feb820fbd1ad"
+          },
+          "properties": {
+            "confidence": "high",
+            "owasp": "M1",
+            "note": "Byte khoá truy ngược (trong cùng tệp, qua biến/tham số) về literal chuỗi hoặc mảng byte."
+          }
+        },
+        {
+          "ruleId": "WEB-JS",
+          "ruleIndex": 6,
+          "level": "note",
+          "message": {
+            "text": "WebView bật JavaScript: webView.getSettings().setJavaScriptEnabled(true);"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "oversecured/ovaa/activities/WebViewActivity.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 24
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "aa69364f3a3a"
+          },
+          "properties": {
+            "confidence": "low",
+            "owasp": "M4",
+            "note": "Rủi ro khi kết hợp tải nội dung không tin cậy / file://."
+          }
+        },
+        {
+          "ruleId": "CRY-WEAK",
+          "ruleIndex": 4,
+          "level": "error",
+          "message": {
+            "text": "Thuật toán/chế độ mã hoá yếu: Cipher cipher = Cipher.getInstance(\"AES\");"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "oversecured/ovaa/utils/WeakCrypto.java",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 17
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "c63c7d0a3014"
+          },
+          "properties": {
+            "confidence": "medium",
+            "owasp": "M10",
+            "note": "v2/ECB: Cipher.getInstance(\"AES\") không ghi chế độ — Android mặc định dùng ECB."
+          }
+        },
+        {
+          "ruleId": "CRY-KEYLIT",
+          "ruleIndex": 3,
+          "level": "error",
+          "message": {
+            "text": "Khoá/bí mật viết cứng dạng chuỗi: <string name=\"test_url\">https://adm1n:passw0rd@dev.victim.com</string>"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "res/values/strings.xml",
+                  "uriBaseId": "SRCROOT"
+                },
+                "region": {
+                  "startLine": 42
+                }
+              }
+            }
+          ],
+          "partialFingerprints": {
+            "apiscanFingerprint/v1": "09e3ff6da7f2"
+          },
+          "properties": {
+            "confidence": "high",
+            "owasp": "M1",
+            "note": "v2/RES: URL tài nguyên chứa tên đăng nhập và mật khẩu."
+          }
+        }
+      ]
+    }
+  ]
+}

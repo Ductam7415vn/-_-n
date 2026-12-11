@@ -536,7 +536,8 @@ cleartext, tin CA người dùng). MobSF bỏ sót 16/57 TP:
 Ngược lại, mẫu của MobSF chứa một lỗ hổng mà `apiscan` bỏ sót. Một ứng dụng trong tập tạo cơ sở dữ liệu người dùng mặc
 định ở bộ nhớ ngoài, nhưng đoạn mã này bị R8 dời sang package `defpackage`, nằm ngoài phạm vi `apiscan` tự suy.
 
-Precision của MobSF thấp hơn ở mọi quy ước gán nhãn. Ở quy ước chính, hai khoảng Wilson không chồng nhau; ở quy ước
+Precision của MobSF thấp hơn ở mọi quy ước gán nhãn. Một phép so recall công bằng hơn, trên các ứng dụng chưa dùng để
+chỉnh luật của apiscan, được trình bày ở mục 3.6.4. Ở quy ước chính, hai khoảng Wilson không chồng nhau; ở quy ước
 nhạy, chúng chồng nhau một phần (1,0–8,5% so với 6,9–13,3%). Khoảng Wilson coi mỗi cảnh báo là độc lập, trong khi cảnh
 báo dồn theo ứng dụng (Gadgetbridge 100, KeePassDX 50, Nextcloud 46 cảnh báo). Tính bằng bootstrap theo ứng dụng, hai
 khoảng rộng hơn và chạm nhau ở biên (9,1–34,7% so với 1,0–9,2%), nên so sánh đúng là qua hiệu số ghép cặp theo ứng dụng:
@@ -562,7 +563,8 @@ Chi tiết số liệu và nhãn có lý do nằm ở `03_benchmark/ket-qua-test
 
 Mục này đo phần mà nhãn ở mục 3.4 không đo được — số lỗ hổng thật bị bỏ sót — trên một tập lỗ hổng đã công bố (3.6.1,
 3.6.2), rồi dùng các trường hợp bỏ sót để thử một bộ luật cải tiến theo giao thức holdout (3.6.3). Cuối cùng, mục 3.6.4
-đo lại recall của RQ1 trên các ứng dụng có lỗ hổng cố ý và bộ chuẩn Ghera, những ứng dụng chưa từng dùng để chỉnh luật.
+đo lại recall của RQ1 trên các ứng dụng có lỗ hổng cố ý và bộ chuẩn Ghera, những ứng dụng chưa từng dùng để chỉnh luật,
+và mục 3.6.5 thử một bộ luật cải tiến rút ra từ các ca bỏ sót ở đó.
 
 ### 3.6.1. Tập lỗ hổng và tiêu chí chấm
 
@@ -737,16 +739,71 @@ Phân tích chín ca bỏ sót (sau khi chấm, không dùng để sửa luật)
   rõ, không có luật tương ứng), và ở benchmark ExposedCredentials của Ghera, STO-EXT thực ra chỉ đúng dòng ghi kho khoá ra bộ
   nhớ ngoài. Cách chấm được giữ nguyên theo đáp án ghi trước.
 
-Dữ liệu, đáp án và báo cáo nằm ở `03_benchmark/recall_vuln/`.
+Để có một mốc so sánh công bằng hơn mục 3.5, đồ án chạy mobsfscan 1.2.0 — phần phân tích mã tĩnh tách riêng của MobSF —
+trên cùng ba tập, cùng phạm vi mã. Trước khi chạy, mỗi lỗ hổng được ánh xạ sang các luật của mobsfscan chỉ dựa trên mã luật
+và mô tả lỗ hổng, rồi khoá bằng mã băm. mobsfscan chỉ quét mã nguồn, không đọc Manifest hay network security config, nên các
+lỗi cấu hình nằm ngoài phạm vi của nó. Kết quả ở Bảng 3.14.
+
+*Bảng 3.14. Recall của apiscan v1 và mobsfscan trên cùng 111 lỗ hổng*
+
+| Tập | mobsfscan: phát hiện / trong phạm vi | apiscan: phát hiện / trong phạm vi | Ít nhất một công cụ | Cả hai |
+|---|---|---|---|---|
+| AndroGoat 2.0.1 | 5 / 8 | 10 / 16 | 12 | 3 |
+| OVAA 1.0.0 | 5 / 7 | 1 / 3 | 5 | 1 |
+| Ghera (bản lỗi) | 13 / 20 | 7 / 10 | 19 | 1 |
+| Gộp | 23 / 35 (65,7%) | 18 / 29 (62,1%) | 36 / 111 | 5 |
+
+Hai công cụ có recall tương đương trong phạm vi của mình nhưng phạm vi gần như không giao nhau: chỉ 5 lỗ hổng được cả hai
+phát hiện. mobsfscan bắt được kiểm tra chứng chỉ TLS tự viết, cài đặt WebView, PendingIntent, chuyển hướng intent và SQL
+injection; apiscan bắt được cấu hình Manifest và network security config, ghi ra bộ nhớ ngoài, URL http:// và cầu nối
+JavaScript. Khác biệt rõ nhất nằm ở bản đã sửa của Ghera: trong các benchmark mỗi công cụ phát hiện, mobsfscan vẫn cảnh báo
+cùng luật ở 10/13 bản đã sửa, apiscan chỉ 1/7. Nghĩa là các kỹ thuật lọc theo ngữ cảnh giúp apiscan phân biệt được mã đã sửa,
+còn mobsfscan báo theo sự xuất hiện của API. Gộp cả hai công cụ cũng chỉ phát hiện 36/111 lỗ hổng (32%), nên phân tích tĩnh
+dựa trên luật, dù của công cụ nào, vẫn bỏ sót phần lớn lỗ hổng mà các ứng dụng này minh hoạ. Số liệu ở
+`03_benchmark/recall_vuln/mobsfscan/`.
+
+### 3.6.5. Thử nghiệm bộ luật v2 rút ra từ các ca bỏ sót
+
+Bốn nguyên nhân bỏ sót ở mục 3.6.4 được cài thành bộ luật thử nghiệm v2 (tuỳ chọn `--rules v2`, bộ luật mặc định v1 giữ
+nguyên), mỗi thay đổi chỉ thêm cảnh báo: đọc tài nguyên `strings.xml` và coi khoá, IV lấy từ tài nguyên là hằng (RES); coi
+`Cipher.getInstance("AES")` là ECB (ECB); theo dõi biến được gán từ giá trị nhạy cảm rồi ghi log trong cùng hàm (MULTI); và
+nhận ra tệp tạm tạo ở bộ nhớ ngoài (TMP). Như ở mục 3.6.3, tiêu chí được ghi trước: giữ một thay đổi nếu (a) InsecureBankv2
+vẫn 6/6 và bộ kiểm thử qua, (b) recall trên một tập kiểm tra chưa từng thấy không giảm, và (c) các cảnh báo mới nó sinh ra trên
+28 ứng dụng thật có precision không thấp hơn 22,2% (precision ≥ medium của v1 trên holdout đợt 10–11); thay đổi sinh ít hơn
+3 cảnh báo thì (c) chưa kết luận. Tập kiểm tra chưa thấy gồm InsecureShop [38] và Damn Vulnerable Bank [39], với đáp án lấy
+từ danh sách lỗ hổng của tác giả; trong lúc phát triển v2, mã của hai ứng dụng này không được mở.
+
+*Bảng 3.15. Bộ luật v2 so với v1 theo tiêu chí ghi trước*
+
+| Phép đo | v1 | v2 |
+|---|---|---|
+| InsecureBankv2 (mục tĩnh) | 6/6 | 6/6 |
+| Tập kiểm tra chưa thấy (InsecureShop, DVBA), mục trong phạm vi | 3/6 | 3/6 |
+| Cảnh báo mới trên 28 ứng dụng thật (TP / tổng) | — | 0/9 (RES 0/4, MULTI 0/4, TMP 0/1, ECB 0/0) |
+| Tham khảo: Ghera bản lỗi, trong phạm vi | 7/10 | 9/10 |
+| Tham khảo: Ghera bản đã sửa còn cảnh báo | 1/10 | 3/10 |
+
+Theo tiêu chí ghi trước, RES và MULTI bị bỏ (0/4 TP mỗi thay đổi), TMP và ECB chưa đủ dữ liệu để kết luận, và bộ luật mặc
+định vẫn là v1. Trên dữ liệu đã dùng để rút ra các thay đổi, v2 trông như cải tiến rõ: bắt thêm hai bài của AndroGoat, thông
+tin đăng nhập trong `strings.xml` của OVAA và hai benchmark mật mã của Ghera. Nhưng trên tập kiểm tra chưa thấy, v2 không thêm
+được lỗ hổng nào. Ba lỗ hổng cả hai bộ luật cùng bỏ sót lại có nguyên nhân khác: thông tin đăng nhập đặt qua `map.put` không
+có tên gợi ý, khoá XOR bị R8 dời ra ngoài package của ứng dụng, và từ khoá nằm ở tag thay vì ở giá trị của lời gọi log. Trên
+28 ứng dụng thật, cả 9 cảnh báo mới đều là báo nhầm: MULTI coi biến là nhạy cảm vì tên hàm trong biểu thức chứa từ khoá
+(`nextToken()`), RES coi tên khoá cài đặt `encryption_algorithm_key` là khoá mã hoá. Trên Ghera, v2 còn làm bản đã sửa của
+hai benchmark xuất hiện cảnh báo mới.
+
+Đây là lần thứ hai, sau mục 3.6.3, một cải tiến trông tốt trên dữ liệu dùng để thiết kế nó không đứng vững trên dữ liệu mới.
+Kết quả củng cố bài học của RQ2: mỗi ca bỏ sót có nguyên nhân riêng, và một luật dựa trên dấu hiệu được viết để bắt đúng ca
+đó dễ khớp với những mẫu vô hại trong ứng dụng khác. Dữ liệu ở `03_benchmark/recall_vuln/v2/`.
 
 ## 3.7. Quét động có dẫn đường trên InsecureBankv2
 
 Phần này kiểm tra lệnh `dynamic` (mục 3.2.6) trên backend của InsecureBankv2. Backend chạy trong container chỉ lắng nghe ở
 127.0.0.1, và OWASP ZAP 2.17.0 dùng chung network namespace với nó. Để đo phân tích tĩnh giúp quét động được bao nhiêu,
 ZAP được chạy với bốn cấu hình. Mỗi cấu hình dùng một cặp container mới để cơ sở dữ liệu luôn ở trạng thái sạch. Kết quả ở
-Bảng 3.14.
+Bảng 3.16.
 
-*Bảng 3.14. Kết quả ZAP trên backend InsecureBankv2 theo đầu vào dẫn đường*
+*Bảng 3.16. Kết quả ZAP trên backend InsecureBankv2 theo đầu vào dẫn đường*
 
 | Cấu hình | Đầu vào cho ZAP | Cảnh báo | Mức high | Endpoint API được quét |
 |---|---|---|---|---|
@@ -863,5 +920,5 @@ gắn nhãn OWASP trong khoảng một giây phân tích cho mỗi ứng dụng.
 
 Ba đánh giá bổ sung cho thấy: so với MobSF, `apiscan` tìm được số lỗ hổng thật tương đương với ít cảnh báo hơn khoảng
 3,6 lần, và precision cao hơn 5,0–28,3 điểm % (khoảng tin cậy 95% theo ứng dụng) (mục 3.5); trên 7 lỗ hổng đã công bố còn tồn tại trong bản được đo, công cụ đúng cơ chế 3/7 và chỉ trỏ tới thành phần
-cho 4/7 còn lại (mục 3.6); và bản đồ endpoint tĩnh là điều kiện để ZAP quét được API của InsecureBankv2 (mục 3.7). Các kết quả này cùng
+cho 4/7 còn lại (mục 3.6), và bộ luật v2 rút ra từ các ca bỏ sót không thêm lỗ hổng nào trên tập kiểm tra chưa thấy mà chỉ sinh 9 báo nhầm trên 28 ứng dụng thật (mục 3.6.5); và bản đồ endpoint tĩnh là điều kiện để ZAP quét được API của InsecureBankv2 (mục 3.7). Các kết quả này cùng
 hạn chế ở mục 3.8 được tổng kết trong phần Kết luận và hướng phát triển.

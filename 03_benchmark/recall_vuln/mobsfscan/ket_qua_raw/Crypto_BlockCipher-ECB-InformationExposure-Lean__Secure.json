@@ -1,0 +1,282 @@
+{
+  "errors": [],
+  "mobsfscan_version": "1.2.0",
+  "results": {
+    "android_certificate_pinning": {
+      "metadata": {
+        "cwe": "CWE-295: Improper Certificate Validation",
+        "description": "This app does not use a TLS/SSL certificate or public key pinning in code to detect or prevent MITM attacks in secure communication channel. Please verify if pinning is enabled in `network_security_config.xml`.",
+        "masvs": "MSTG-NETWORK-4",
+        "owasp-mobile": "M3: Insecure Communication",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05g-Testing-Network-Communication.md#testing-custom-certificate-stores-and-certificate-pinning-mstg-network-4",
+        "severity": "INFO"
+      }
+    },
+    "android_certificate_transparency": {
+      "metadata": {
+        "cwe": "CWE-295: Improper Certificate Validation",
+        "description": "This app does not enforce TLS Certificate Transparency that helps to detect SSL certificates that have been mistakenly issued by a certificate authority or maliciously acquired from an otherwise unimpeachable certificate authority.",
+        "masvs": "MSTG-NETWORK-4",
+        "owasp-mobile": "M3: Insecure Communication",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05g-Testing-Network-Communication.md#testing-custom-certificate-stores-and-certificate-pinning-mstg-network-4",
+        "severity": "INFO"
+      }
+    },
+    "android_detect_tapjacking": {
+      "metadata": {
+        "cwe": "CWE-200: Information Exposure",
+        "description": "This app does not have capabilities to prevent tapjacking attacks. An attacker can hijack the user's taps and tricks him into performing some critical operations that he did not intend to.",
+        "masvs": "MSTG-PLATFORM-9",
+        "owasp-mobile": "M1: Improper Platform Usage",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05h-Testing-Platform-Interaction.md#testing-for-overlay-attacks-mstg-platform-9",
+        "severity": "INFO"
+      }
+    },
+    "android_logging": {
+      "files": [
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/34b15639475e3040/jadx/sources/edu/ksu/cs/benign/ResetPasswordActivity.java",
+          "match_lines": [
+            53,
+            54
+          ],
+          "match_position": [
+            29,
+            79
+          ],
+          "match_string": "                            String token = Base64.encodeToString(cipher.doFinal(emailAddr.getBytes()), 0);\n                            Log.d(\"Benign/ResetPassword\", \"Token = \" + token);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/34b15639475e3040/jadx/sources/edu/ksu/cs/benign/ResetPasswordActivity.java",
+          "match_lines": [
+            54,
+            54
+          ],
+          "match_position": [
+            29,
+            79
+          ],
+          "match_string": "                            Log.d(\"Benign/ResetPassword\", \"Token = \" + token);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/34b15639475e3040/jadx/sources/edu/ksu/cs/benign/ResetPasswordActivity.java",
+          "match_lines": [
+            56,
+            58
+          ],
+          "match_position": [
+            29,
+            91
+          ],
+          "match_string": "                            String initializationVector = Base64.encodeToString(cipher.getIV(), 0);\n                            intent.putExtra(\"initVector\", initializationVector);\n                            Log.d(\"Benign/ResetPassword\", \"IV = \" + initializationVector);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/34b15639475e3040/jadx/sources/edu/ksu/cs/benign/ResetPasswordActivity.java",
+          "match_lines": [
+            58,
+            58
+          ],
+          "match_position": [
+            29,
+            91
+          ],
+          "match_string": "                            Log.d(\"Benign/ResetPassword\", \"IV = \" + initializationVector);"
+        }
+      ],
+      "metadata": {
+        "cwe": "CWE-532: Insertion of Sensitive Information into Log File",
+        "description": "The App logs information. Please ensure that sensitive information is never logged.",
+        "masvs": "MSTG-STORAGE-3",
+        "owasp-mobile": "M1: Improper Platform Usage",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05d-Testing-Data-Storage.md#logs",
+        "severity": "INFO"
+      }
+    },
+    "android_prevent_screenshot": {
+      "metadata": {
+        "cwe": "CWE-200: Information Exposure",
+        "description": "This app does not have capabilities to prevent against Screenshots from Recent Task History/ Now On Tap etc.",
+        "masvs": "MSTG-STORAGE-9",
+        "owasp-mobile": "M2: Insecure Data Storage",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05d-Testing-Data-Storage.md#finding-sensitive-information-in-auto-generated-screenshots-mstg-storage-9",
+        "severity": "INFO"
+      }
+    },
+    "android_root_detection": {
+      "metadata": {
+        "cwe": "CWE-919: Weaknesses in Mobile Applications",
+        "description": "This app does not have root detection capabilities. Running a sensitive application on a rooted device questions the device integrity and affects users data.",
+        "masvs": "MSTG-RESILIENCE-1",
+        "owasp-mobile": "M8: Code Tampering",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05j-Testing-Resiliency-Against-Reverse-Engineering.md#testing-root-detection-mstg-resilience-1",
+        "severity": "INFO"
+      }
+    },
+    "android_safetynet_api": {
+      "metadata": {
+        "cwe": "CWE-353: Missing Support for Integrity Check",
+        "description": "This app does not uses SafetyNet Attestation API that provides cryptographically-signed attestation, assessing the device's integrity. This check helps to ensure that the servers are interacting with the genuine app running on a genuine Android device. ",
+        "masvs": "MSTG-RESILIENCE-1",
+        "owasp-mobile": "M8: Code Tampering",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05j-Testing-Resiliency-Against-Reverse-Engineering.md#testing-root-detection-mstg-resilience-1",
+        "severity": "INFO"
+      }
+    },
+    "hardcoded_password": {
+      "files": [
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/34b15639475e3040/jadx/sources/edu/ksu/cs/benign/NewPasswordActivity.java",
+          "match_lines": [
+            47,
+            47
+          ],
+          "match_position": [
+            25,
+            91
+          ],
+          "match_string": "                        Log.d(\"Secure/NewPassword\", \"Exception while decrypting data\", e);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/34b15639475e3040/jadx/sources/edu/ksu/cs/benign/NewPasswordActivity.java",
+          "match_lines": [
+            51,
+            51
+          ],
+          "match_position": [
+            21,
+            101
+          ],
+          "match_string": "                    Log.d(\"Secure/NewPassword\", \"Exception while initializing cipher instance\", e2);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/34b15639475e3040/jadx/sources/edu/ksu/cs/benign/NewPasswordActivity.java",
+          "match_lines": [
+            55,
+            55
+          ],
+          "match_position": [
+            17,
+            80
+          ],
+          "match_string": "                Log.d(\"Secure/NewPassword\", \"Exception while decoding IV\", e3);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/34b15639475e3040/jadx/sources/edu/ksu/cs/benign/NewPasswordActivity.java",
+          "match_lines": [
+            59,
+            59
+          ],
+          "match_position": [
+            13,
+            89
+          ],
+          "match_string": "            Log.d(\"Secure/NewPassword\", \"Exception while creating cipher instance\", e4);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/34b15639475e3040/jadx/sources/edu/ksu/cs/benign/ResetPasswordActivity.java",
+          "match_lines": [
+            44,
+            44
+          ],
+          "match_position": [
+            21,
+            115
+          ],
+          "match_string": "                    Toast.makeText(ResetPasswordActivity.this.getApplicationContext(), \"Invalid email\", 1).show();"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/34b15639475e3040/jadx/sources/edu/ksu/cs/benign/ResetPasswordActivity.java",
+          "match_lines": [
+            55,
+            55
+          ],
+          "match_position": [
+            29,
+            124
+          ],
+          "match_string": "                            Toast.makeText(ResetPasswordActivity.this.getApplicationContext(), \"Token emailed!\", 1).show();"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/34b15639475e3040/jadx/sources/edu/ksu/cs/benign/ResetPasswordActivity.java",
+          "match_lines": [
+            60,
+            60
+          ],
+          "match_position": [
+            29,
+            109
+          ],
+          "match_string": "                            Log.d(\"Benign/ResetPassword\", \"Exception while encrypting data second time\", e);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/34b15639475e3040/jadx/sources/edu/ksu/cs/benign/ResetPasswordActivity.java",
+          "match_lines": [
+            61,
+            61
+          ],
+          "match_position": [
+            29,
+            146
+          ],
+          "match_string": "                            Toast.makeText(ResetPasswordActivity.this.getApplicationContext(), \"Token was not emailed.  Try again :(\", 1).show();"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/34b15639475e3040/jadx/sources/edu/ksu/cs/benign/ResetPasswordActivity.java",
+          "match_lines": [
+            64,
+            64
+          ],
+          "match_position": [
+            25,
+            107
+          ],
+          "match_string": "                        Log.d(\"Benign/ResetPassword\", \"Exception while initializing cipher instance\", e2);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/34b15639475e3040/jadx/sources/edu/ksu/cs/benign/ResetPasswordActivity.java",
+          "match_lines": [
+            65,
+            65
+          ],
+          "match_position": [
+            25,
+            118
+          ],
+          "match_string": "                        Toast.makeText(ResetPasswordActivity.this.getApplicationContext(), \"Cipher error\", 1).show();"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/34b15639475e3040/jadx/sources/edu/ksu/cs/benign/ResetPasswordActivity.java",
+          "match_lines": [
+            68,
+            68
+          ],
+          "match_position": [
+            21,
+            99
+          ],
+          "match_string": "                    Log.d(\"Benign/ResetPassword\", \"Exception while creating cipher instance\", e3);"
+        },
+        {
+          "file_path": "/private/tmp/claude-501/s/446379098595/scratchpad/ghera_work/work/34b15639475e3040/jadx/sources/edu/ksu/cs/benign/ResetPasswordActivity.java",
+          "match_lines": [
+            69,
+            69
+          ],
+          "match_position": [
+            21,
+            114
+          ],
+          "match_string": "                    Toast.makeText(ResetPasswordActivity.this.getApplicationContext(), \"Cipher error\", 1).show();"
+        }
+      ],
+      "metadata": {
+        "cwe": "CWE-798: Use of Hard-coded Credentials",
+        "description": "A hardcoded password in plain text is identified.",
+        "masvs": "MSTG-STORAGE-14",
+        "owasp-mobile": "M9: Reverse Engineering",
+        "reference": "https://github.com/MobSF/owasp-mstg/blob/master/Document/0x05d-Testing-Data-Storage.md#storing-a-key---example",
+        "severity": "WARNING"
+      }
+    }
+  }
+}
