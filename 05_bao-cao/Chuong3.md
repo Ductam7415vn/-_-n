@@ -754,7 +754,14 @@ tệp) mà phân tích tĩnh không phân biệt được với lỗ hổng nế
 cleartext và tin CA người dùng ở cấp toàn ứng dụng là lỗ hổng hay hành vi có chủ đích. Mọi so sánh precision giữa các công
 cụ chỉ có ý nghĩa khi dùng cùng một quy ước gán nhãn được công bố rõ.
 
-**Hạn chế của nghiên cứu** (các mối đe doạ tới tính hợp lệ của kết quả thực nghiệm [25]):
+**Phạm vi đóng góp ở tầng API.** Đóng góp của đồ án ở tầng API là dẫn đường, không phải phát hiện. Phân tích tĩnh cho
+bản đồ endpoint cùng phương thức và tham số của yêu cầu, và mục 3.7 cho thấy thiếu bản đồ này thì ZAP không quét được
+endpoint API nào của InsecureBankv2. Nhưng khi đã có bản đồ, ZAP chỉ tự phát hiện được lỗi chèn mã (XSS) và lỗi cấu hình;
+các lỗi phân quyền và lỗi luồng xác thực, vốn là trọng tâm của OWASP API Security Top 10, đều phải kiểm chứng bằng yêu cầu
+viết tay. Nhãn API Top 10 vì vậy chỉ xuất hiện trong báo cáo của lệnh quét động, và phần động mới được thực hiện trên một
+ứng dụng có chủ đích.
+
+**Giới hạn kỹ thuật của công cụ.**
 
 - *Phạm vi mã*: namespace không có thành phần nào khai báo trong Manifest (mã lõi của Briar và Conversations) không được
   tự suy và cần chỉ định bằng `--app-pkg`. Trước khi có bộ suy phạm vi, precision của Nextcloud bị thổi phồng (44,4% với
@@ -762,15 +769,28 @@ cụ chỉ có ý nghĩa khi dùng cùng một quy ước gán nhãn được c�
 - *Mã đã tối ưu*: R8 [28] đổi tên hàm (hàm `replace` thành `p.g0`) và gộp mã thư viện vào package ứng dụng làm một số heuristic
   kết luận sai.
 - *Phân tích luồng dữ liệu* chỉ trong một tệp; khoá khai báo ở lớp này và dùng ở lớp khác không được theo dõi.
-- *Phân tích tĩnh không thấy lỗi phía máy chủ* (V08, V09, V12) và lỗi "vắng mặt cơ chế" (V03). Phần động (mục 3.7) mới
-  thực hiện trên một ứng dụng có chủ đích; ZAP không tự phát hiện lỗi nghiệp vụ, mà các lỗi này phải kiểm chứng thủ công.
-- *Recall trên ứng dụng thật mới đo trên 7 lỗ hổng đã công bố* (mục 3.6; 3 lỗ hổng khác bị loại vì bản được đo đã sửa),
-  thiên về thành phần exported; recall trên 19
-  ứng dụng của tập đánh giá vẫn chưa biết vì nhãn chỉ gán cho cảnh báo công cụ đưa ra.
-- *Một người gán nhãn*, chưa đo độ đồng thuận giữa người gán; mỗi đợt holdout có ít cảnh báo (7–169). Bộ phiếu gán nhãn
-  ẩn nhãn gốc (80 cảnh báo lấy mẫu phân tầng) và script tính Cohen's kappa [30] đã được chuẩn bị ở
+- *Phân tích tĩnh không thấy lỗi phía máy chủ* (V08, V09, V12) và lỗi "vắng mặt cơ chế" (V03).
+
+**Các mối đe doạ tới tính hợp lệ của kết quả.** Theo cách phân loại của Wohlin và cộng sự [25]:
+
+- *Hiệu lực cấu trúc* (phép đo có đo đúng khái niệm không). Precision được đo bằng nhãn của một người gán, chưa có độ đồng
+  thuận giữa người gán. Nhãn TP nghĩa là "điểm yếu có thật", chưa được xác nhận là khai thác được trên ứng dụng thật. Kết quả
+  phụ thuộc quy ước gán nhãn: precision tầng high đổi từ 80,6% xuống 9,7% khi đổi quy ước về cấu hình mạng. Với MobSF, đơn vị
+  "một cảnh báo" (cặp luật–tệp) do đồ án chọn, nên tỉ lệ "ít cảnh báo hơn khoảng 3,6 lần" phụ thuộc cách đếm này. Bộ phiếu
+  gán nhãn ẩn nhãn gốc (80 cảnh báo lấy mẫu phân tầng) và script tính Cohen's kappa [30] đã được chuẩn bị ở
   `03_benchmark/ground-truth/dong_thuan/` cho người gán thứ hai.
-- *Đối chứng MobSF dựa trên mẫu*: precision của MobSF ước lượng từ 100/1.182 cảnh báo, do cùng một người gán nhãn.
+- *Hiệu lực nội tại* (kết quả có do yếu tố khác gây ra không). Cùng một người viết luật, chọn ứng dụng holdout và gán nhãn,
+  nên việc chọn ứng dụng có thể vô tình thiên lệch; các đợt 10–11 còn được chọn có chủ đích để có nhiều thành phần exported.
+  Giao thức holdout giảm rủi ro này bằng cách đóng băng luật và ghi tiêu chí trước, nhưng không loại bỏ được. Khi gán nhãn
+  mẫu của MobSF, người gán đã biết nhãn của `apiscan`.
+- *Hiệu lực ngoại tại* (kết quả có khái quát được không). Mọi ứng dụng thật đều là ứng dụng mã nguồn mở trên F-Droid, ít bị
+  làm rối mã và gần như không có SDK quảng cáo; chưa có ứng dụng thương mại, ngân hàng hay thương mại điện tử. Tập lỗ hổng
+  đã công bố chỉ có 7 mục và thiên về thành phần exported, nên recall của các luật mật mã, lưu trữ, ghi log chưa được đo.
+  Phần động mới chạy trên một ứng dụng có chủ đích với ZAP ở cấu hình mặc định.
+- *Hiệu lực kết luận* (kết luận thống kê có vững không). Mỗi đợt holdout chỉ có 2–6 ứng dụng và 7–169 cảnh báo, nên
+  precision từng đợt dao động mạnh. Vì cảnh báo của cùng một ứng dụng không độc lập, khoảng tin cậy được tính bằng
+  bootstrap theo ứng dụng và rộng hơn đáng kể so với khoảng Wilson. Precision của MobSF ước lượng từ mẫu 100/1.182 cảnh báo.
+  Recall trên 19 ứng dụng của tập đánh giá vẫn chưa biết, vì nhãn chỉ gán cho cảnh báo công cụ đưa ra.
 
 **Đạo đức.** Thực nghiệm chỉ dùng ứng dụng có lỗ hổng có chủ đích và ứng dụng mã nguồn mở, chỉ phân tích tĩnh, không gửi
 yêu cầu tới máy chủ của bên thứ ba. Hai phát hiện mức nghiêm trọng cao được ẩn danh trong báo cáo cho tới khi nhà phát

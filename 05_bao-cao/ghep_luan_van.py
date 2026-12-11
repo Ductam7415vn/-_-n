@@ -74,6 +74,8 @@ REFS_MOI = [
     "pp. 1–26.",
     "[34]. Spearman, C. The Proof and Measurement of Association between Two Things. The American Journal of "
     "Psychology, Vol. 15, No. 1, 1904, pp. 72–101.",
+    "[35]. GitHub. Metadata for CodeQL queries — CodeQL documentation. Online: "
+    "https://codeql.github.com/docs/writing-codeql-queries/metadata-for-codeql-queries/ [Truy cập: 11/12/2026].",
 ]
 
 KY_HIEU_MOI = [
@@ -358,10 +360,14 @@ CH1_THAY = [
      "cụ trên ứng dụng thật, chưa từng dùng để chỉnh luật, ít được báo cáo. Một công cụ phát hiện tốt trên tập chuẩn nhưng "
      "báo nhiều cảnh báo nhầm trên ứng dụng thật sẽ khó được dùng trong thực tế. Khoảng trống thứ hai là góc nhìn tầng API: "
      "phần lớn đánh giá dừng ở OWASP Mobile Top 10, trong khi nhóm lỗ hổng nguy hiểm nhất với dữ liệu người dùng nằm ở tầng "
-     "API, và kết quả phân tích tĩnh — như danh sách điểm cuối API có trong mã — chưa được dùng để dẫn đường cho kiểm thử "
-     "động. Khoảng trống thứ ba là mức chắc chắn của từng cảnh báo: trong các công cụ đã khảo sát, cảnh báo chỉ được xếp "
-     "theo mức nghiêm trọng, chưa kèm độ chắc chắn của bằng chứng, nên người kiểm thử không có căn cứ để đọc cảnh báo nào "
-     "trước. Ba khoảng trống này định hướng các yêu cầu của công cụ apiscan ở Chương 2."),
+     "API, và trong bảy công cụ đã khảo sát (Bảng 1.4), kết quả phân tích tĩnh — như danh sách điểm cuối API có trong mã "
+     "— chưa được dùng để dẫn đường cho công cụ kiểm thử động. Khoảng trống thứ ba là mức chắc chắn của từng cảnh báo: "
+     "các công cụ đã khảo sát xếp cảnh báo theo mức nghiêm trọng, chưa kèm độ chắc chắn của bằng chứng. Một số công cụ "
+     "phân tích mã tổng quát có gắn độ chính xác, ví dụ CodeQL gắn thuộc tính precision (low, medium, high, very-high) cho "
+     "mỗi truy vấn [35], nhưng giá trị này thuộc về luật, giống nhau cho mọi kết quả của cùng một luật. Độ chắc chắn theo "
+     "từng cảnh báo, dựa trên tín hiệu ngữ cảnh của chính cảnh báo đó, chưa có trong các công cụ đã khảo sát, nên người "
+     "kiểm thử không có căn cứ để đọc cảnh báo nào trước. Ba khoảng trống này định hướng các yêu cầu của công cụ apiscan "
+     "ở Chương 2."),
     ("Chương 1 đã trình bày toàn bộ",
      "Chương 1 đã trình bày nền tảng lý thuyết của đề tài: kiến trúc giao tiếp API của ứng dụng Android và sự bất đối xứng "
      "trong khả năng kiểm soát giữa phía ứng dụng và phía máy chủ; vai trò của TLS và Certificate Pinning; bề mặt tấn công "

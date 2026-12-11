@@ -3,8 +3,18 @@
 ## Kết quả đạt được
 
 Đồ án bắt đầu từ việc khảo sát các công cụ tự động phát hiện lỗ hổng bảo mật API của ứng dụng Android. Từ đó, đồ án xây
-dựng được một công cụ phân tích tĩnh có đầu ra dùng được, kèm một phương pháp đánh giá công cụ trung thực. Đối chiếu với
-các mục tiêu đặt ra trong đề cương, đồ án đạt được các kết quả sau.
+dựng được một công cụ phân tích tĩnh có đầu ra dùng được, kèm một phương pháp đánh giá công cụ trung thực.
+
+**Đóng góp chính.** Đồ án có ba đóng góp:
+1. Công cụ `apiscan`: phân tích tĩnh tệp APK bằng một lệnh, giảm báo nhầm theo ngữ cảnh, chấm độ tin cậy cho từng cảnh
+   báo, xuất bản đồ endpoint và dùng bản đồ này để dẫn đường cho quét động.
+2. Một giao thức đánh giá và bộ dữ liệu để tái lập: mười một đợt holdout với luật đóng băng và tiêu chí ghi trước, cùng
+   695 nhãn có lý do trên InsecureBankv2 và 28 ứng dụng thật.
+3. Một kết quả âm được đo cẩn thận: precision đo trên ứng dụng đã dùng để chỉnh luật (39–63% ở ngưỡng ≥ medium) không phản
+   ánh precision trên ứng dụng mới (2,8–40% theo đợt, không có xu hướng tăng qua mười một đợt), nên mục tiêu ≥ 50% trên
+   ứng dụng mới không đạt.
+
+Đối chiếu với các mục tiêu đặt ra trong đề cương, đồ án đạt được các kết quả sau.
 
 **Thứ nhất, về tổng quan và môi trường thực nghiệm.** Chương 1 hệ thống hoá:
 - cơ chế giao tiếp API của ứng dụng Android;
@@ -19,7 +29,7 @@ trước khi dùng đáp án để chấm công cụ.
 
 Chương 2 đặc tả công cụ trước khi cài đặt: mười lăm yêu cầu chức năng, tám yêu cầu phi chức năng, sáu use case, và đặc tả
 hình thức phần lõi phân tích — cảnh báo, phạm vi mã, luật dạng mẫu cú pháp kèm điều kiện ngữ cảnh, hàm độ tin cậy, cơ
-chế bỏ qua cảnh báo — cùng bốn tính chất mà thiết kế bảo đảm, mỗi tính chất được kiểm bằng ca kiểm thử hồi quy.
+chế bỏ qua cảnh báo — cùng bốn tính chất suy ra từ đặc tả, mỗi tính chất được kiểm trên mã cài đặt bằng ca kiểm thử hồi quy.
 
 **Thứ hai, về công cụ.** Công cụ `apiscan` đi từ một tệp APK tới báo cáo HTML/JSON chỉ bằng một lệnh. Công cụ có các đặc
 điểm sau:

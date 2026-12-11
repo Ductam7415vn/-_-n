@@ -360,7 +360,8 @@ analyze(a, D, Σ, θ) = (Shown, |Hidden|, Supp, |Dis|, Unmatched(Σ), Surface(a)
 Tức là công cụ sinh mọi cảnh báo, bỏ những cảnh báo của luật bị tắt, tách các cảnh báo khớp mục bỏ qua, rồi chỉ hiển thị
 những cảnh báo còn lại có độ tin cậy từ ngưỡng `θ` trở lên; số cảnh báo bị ẩn và bị tắt vẫn được ghi vào báo cáo.
 
-Các tính chất mà thiết kế bảo đảm:
+Bốn tính chất dưới đây suy ra trực tiếp từ các định nghĩa trên. Việc mã cài đặt tuân theo chúng không được chứng minh hình
+thức trên mã nguồn, mà được kiểm bằng ca kiểm thử hồi quy (Bảng 2.10):
 
 - **(P1) Phân hoạch.** `I₀ = Shown ⊎ Hidden ⊎ π₁(Supp) ⊎ Dis`. Không cảnh báo nào biến mất mà không được đếm: báo cáo
   luôn cho biết bao nhiêu cảnh báo bị ẩn, bị bỏ qua, bị tắt.
@@ -511,6 +512,6 @@ hoạch (P1) ở mục 2.3.7.
 Chương 2 đã xác định mười lăm yêu cầu chức năng và tám yêu cầu phi chức năng của `apiscan`, mô hình hoá sáu ca sử dụng
 và đặc tả chi tiết bốn ca sử dụng chính. Phần lõi phân tích được đặc tả hình thức: cảnh báo là bộ bảy có ràng buộc, phạm vi
 mã là hàm của Manifest, mỗi luật mã nguồn là tích của mẫu cú pháp và điều kiện ngữ cảnh, độ tin cậy là hàm hai tầng,
-và cơ chế bỏ qua là phép phân hoạch theo mục khớp đầu tiên. Từ đặc tả rút ra bốn tính chất thiết kế bảo đảm, trong đó
+và cơ chế bỏ qua là phép phân hoạch theo mục khớp đầu tiên. Từ đặc tả rút ra bốn tính chất, được kiểm trên mã cài đặt bằng ca kiểm thử hồi quy, trong đó
 (P3) chỉ ra rằng lọc ngữ cảnh luôn thu hẹp tập cảnh báo nên recall phải được kiểm lại sau mỗi thay đổi luật. Chương 3
 trình bày cài đặt các đặc tả này và đánh giá công cụ trên InsecureBankv2 cùng 29 ứng dụng mã nguồn mở.
