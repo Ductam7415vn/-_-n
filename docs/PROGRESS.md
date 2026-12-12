@@ -510,7 +510,8 @@
 - [x] Tự trích phương thức + tham số endpoint từ mã (HttpClient, Retrofit) → yêu cầu mẫu cho ZAP (2026-11-08). OkHttp ✅ 2026-11-11. Còn: Burp/Frida.
 - [ ] Tìm người gán nhãn thứ hai → `dong_thuan.py score`.
 - [x] Sửa slide theo `06_slide/CAP_NHAT_2026-12-10.md` (2026-12-12, PPTX + Artifact mới).
-- [ ] Sửa Docker → xuất PDF (Gotenberg) + `dien_muc_luc.py`; chạy MobSF trên 10 app holdout 10–11 (đối chứng công bằng).
+- [x] Xuất PDF (Gotenberg qua Colima, 127 trang) + `dien_muc_luc.py` (106 mục) — 2026-12-12.
+- [ ] Chạy MobSF trên 10 app holdout 10–11 (đối chứng công bằng).
 - [ ] Kiểm nội dung [20] (Janus, SQLi, phát hiện root) qua thư viện trường.
 - [x] Holdout đợt 10 đo 2 quy tắc CFG-EXPORT rút ra từ phép đo recall (2026-11-10): chưa kết luận được (< 3 cảnh báo bị tác động), giữ v1 mặc định.
 - [x] Holdout đợt 11 (2026-11-11): bỏ cả hai quy tắc CFG-EXPORT của v2 (0/8 TP trên 10 app mới); v3 chưa kết luận; giữ v1.
