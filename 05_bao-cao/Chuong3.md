@@ -887,7 +887,9 @@ viết tay. Nhãn API Top 10 vì vậy chỉ xuất hiện trong báo cáo của
 - *Hiệu lực cấu trúc* (phép đo có đo đúng khái niệm không). Precision được đo bằng nhãn của một người gán, chưa có độ đồng
   thuận giữa người gán. Nhãn TP nghĩa là "điểm yếu có thật", chưa được xác nhận là khai thác được trên ứng dụng thật. Kết quả
   phụ thuộc quy ước gán nhãn: precision tầng high đổi từ 80,6% xuống 9,7% khi đổi quy ước về cấu hình mạng. Với MobSF, đơn vị
-  "một cảnh báo" (cặp luật–tệp) do đồ án chọn, nên tỉ lệ "ít cảnh báo hơn khoảng 3,6 lần" phụ thuộc cách đếm này. Bộ phiếu
+  "một cảnh báo" (cặp luật–tệp) do đồ án chọn, nên tỉ lệ "ít cảnh báo hơn khoảng 3,6 lần" phụ thuộc cách đếm này. Precision
+  được dùng làm thước đo thay cho tính dùng được, nhưng chưa có thực nghiệm với người kiểm thử (thời gian rà soát, số phát
+  hiện được xử lý), nên lợi ích của việc đọc theo thứ tự tầng tin cậy mới là suy luận từ số cảnh báo. Bộ phiếu
   gán nhãn ẩn nhãn gốc (80 cảnh báo lấy mẫu phân tầng: 30 TP, 50 FP) và script tính Cohen's kappa [30] đã được chuẩn bị ở
   `03_benchmark/ground-truth/dong_thuan/` cho người gán thứ hai nhưng chưa có người gán thứ hai. Để có một mốc tạm thời, phiếu
   được giao cho một mô hình ngôn ngữ (Claude) chạy trong môi trường cách ly, chỉ nhận hướng dẫn gán nhãn và phiếu, không biết
@@ -924,13 +926,13 @@ endpoint và độ tin cậy cho từng cảnh báo, trong khoảng một giây 
 dùng để chỉnh luật, recall trong phạm vi luật của `apiscan` (18/29, 62,1%) tương đương mobsfscan (23/35), nhưng trên bản đã
 sửa của Ghera, `apiscan` chỉ còn cảnh báo ở 1/7 benchmark so với 10/13 của mobsfscan. Ablation cho thấy bốn trong bảy kỹ
 thuật giảm báo nhầm chặn được báo nhầm mà không làm mất lỗ hổng đã biết nào (riêng việc phân biệt tên khoá và bí mật chặn
-hơn 1.000 cảnh báo trên 28 ứng dụng thật). So với MobSF trên 19 ứng dụng, precision cao hơn 5,0–28,3 điểm % với số cảnh báo
-ít hơn khoảng 3,6 lần. Lọc ở ngưỡng tin cậy ≥ medium bỏ 58,3% số cảnh báo, 69,3% số báo nhầm, chỉ mất 3/57 lỗ hổng thật
-(RQ3).
+hơn 1.000 cảnh báo trên 28 ứng dụng thật). Trên 19 ứng dụng của tập đánh giá chính, vốn đã dùng để chỉnh luật, precision
+cao hơn MobSF 5,0–28,3 điểm % với số cảnh báo ít hơn khoảng 3,6 lần, và lọc ở ngưỡng tin cậy ≥ medium bỏ 58,3% số cảnh
+báo, 69,3% số báo nhầm, chỉ mất 3/57 lỗ hổng thật (RQ3).
 
 **Thứ hai, precision trên ứng dụng mới thấp và không cải thiện được bằng cách thêm mẫu.** Precision đo trên tập phát triển
 (39–63% ở ngưỡng ≥ medium) không phản ánh precision trên ứng dụng mới: qua mười một đợt holdout, precision dao động 2,8–40%
-và không có xu hướng tăng (RQ2). Hai lần cải tiến luật theo các ca bỏ sót — CFG-EXPORT v2/v3 (mục 3.6.3) và bộ luật v2 (mục
+và không có xu hướng tăng (RQ2); ở ngưỡng ≥ medium, precision holdout các đợt 6–11 là 3,8–30,8%, gộp 15,5% (23/148). Hai lần cải tiến luật theo các ca bỏ sót — CFG-EXPORT v2/v3 (mục 3.6.3) và bộ luật v2 (mục
 3.6.5) — đều trông tốt trên dữ liệu dùng để thiết kế nhưng không thêm được lỗ hổng nào trên dữ liệu mới và chỉ sinh báo
 nhầm. Mục tiêu precision ≥ 50% trên ứng dụng mới không đạt.
 

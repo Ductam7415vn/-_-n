@@ -33,6 +33,13 @@ tên tệp do người dùng nhập vào thư mục cache không lọc; `Setting
 được qua `setResult` (bản 0.9.9.63 đã sửa); Wikipedia r/50575 kiểm tra host bằng `endsWith("wikipedia.org")` không có dấu
 chấm ranh giới và chuyển nguyên URI của trang cảm ơn quyên góp sang màn hình khác mà không kiểm domain.
 
+Nguồn advisory của năm lỗ hổng năm 2026 (danh mục [29]): CVE-2026-65993 — GHSL-2026-101,
+https://securitylab.github.com/advisories/GHSL-2026-101_apps-android-wikipedia/; CVE-2026-65994 — GHSL-2026-103,
+https://securitylab.github.com/advisories/GHSL-2026-103_apps-android-wikipedia/; CVE-2026-65995 — GHSL-2026-109,
+https://securitylab.github.com/advisories/GHSL-2026-109_osmand/; CVE-2026-65996 — GHSL-2026-106,
+https://securitylab.github.com/advisories/GHSL-2026-106_OsmAnd/; CVE-2026-65997 — GHSL-2026-108, tra theo mã trong
+danh mục https://securitylab.github.com/advisories/.
+
 **CFG-EXPORT v2/v3 (mục 3.6.3).** Holdout đợt 10 (Organic Maps, Etar, FlorisBoard, OpenTracks): precision của v1 là
 11,8% (2/17), ở ngưỡng ≥ medium 15,4% (2/13); của v2 là 10,5% (2/19) và 13,3% (2/15). Thay đổi thứ nhất không tác động tới
 cảnh báo nào; thay đổi thứ hai thêm 2 cảnh báo, đều là FP (dịch vụ thư viện Android Auto, Health Connect có xác thực bên

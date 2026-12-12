@@ -32,10 +32,11 @@ hoặc có văn bản cho phép.
 - *Công cụ dùng được và các kỹ thuật lọc có tác dụng đo được.* Trên 111 lỗ hổng đã biết chưa dùng để chỉnh luật, recall
   trong phạm vi luật của `apiscan` (62,1%) tương đương mobsfscan (65,7%), nhưng trên bản đã sửa của Ghera, `apiscan` còn
   cảnh báo ở 1/7 benchmark so với 10/13 của mobsfscan. Bốn trong bảy kỹ thuật giảm báo nhầm chặn được báo nhầm mà không
-  làm mất lỗ hổng đã biết nào. So với MobSF trên 19 ứng dụng, precision cao hơn 5,0–28,3 điểm % với số cảnh báo ít hơn
-  khoảng 3,6 lần; lọc ở ngưỡng ≥ medium bỏ 69,3% số báo nhầm mà chỉ mất 3/57 lỗ hổng thật.
-- *Precision trên ứng dụng mới thấp.* Mục tiêu ≥ 50% không đạt; hai lần cải tiến luật đều không thêm lỗ hổng nào trên dữ
-  liệu mới.
+  làm mất lỗ hổng đã biết nào. Trên 19 ứng dụng đã dùng để chỉnh luật, precision cao hơn MobSF 5,0–28,3 điểm % với số
+  cảnh báo ít hơn khoảng 3,6 lần, và lọc ở ngưỡng ≥ medium bỏ 69,3% số báo nhầm mà chỉ mất 3/57 lỗ hổng thật.
+- *Precision trên ứng dụng mới thấp.* Trên holdout, precision là 2,8–40% theo đợt với mọi cảnh báo và 3,8–30,8% ở ngưỡng
+  ≥ medium (đợt 6–11, gộp 15,5%). Mục tiêu ≥ 50% không đạt; hai lần cải tiến luật đều không thêm lỗ hổng nào trên dữ liệu
+  mới.
 - *Phạm vi phân tích tĩnh dựa trên luật là giới hạn chính.* Recall 6/6 trên InsecureBankv2 không lặp lại trên ứng dụng mới;
   chỉ 26% lỗ hổng được công bố có luật tương ứng, và hai công cụ gộp lại phát hiện 32%. Ở tầng API, bản đồ endpoint tĩnh là
   điều kiện để ZAP quét được API của InsecureBankv2, nhưng lỗi phân quyền và lỗi luồng xác thực vẫn phải kiểm chứng thủ công.
@@ -54,6 +55,8 @@ Các hạn chế được phân tích kèm số liệu ở mục 3.8; phần nà
   thuận với một mô hình ngôn ngữ gán nhãn mù là kappa 0,608, chỉ dùng làm mốc tạm thời); kết quả
   precision còn phụ thuộc quy ước gán nhãn, ví dụ precision tầng high đổi từ 80,6% xuống 9,7% khi coi cấu hình cleartext
   ở cấp toàn ứng dụng là hành vi có chủ đích.
+- **Chưa đo với người dùng**: precision được dùng thay cho tính dùng được; thời gian rà soát và lợi ích của việc đọc theo
+  tầng tin cậy chưa được đo với người kiểm thử thật.
 - **Phạm vi luật hẹp**: SQL injection, kiểm tra chứng chỉ tự viết, cài đặt WebView ngoài JavaScript, lỗi logic giữa các
   thành phần (4/7 lỗ hổng đã công bố thuộc nhóm này), lỗ hổng phía máy chủ và lỗi "vắng mặt cơ chế" như thiếu certificate
   pinning đều nằm ngoài khả năng của công cụ.

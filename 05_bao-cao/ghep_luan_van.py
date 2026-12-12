@@ -374,7 +374,7 @@ CH1_THAY = [
     ("Hướng nghiên cứu đánh giá hiệu quả",
      "Hướng nghiên cứu đánh giá hiệu quả của công cụ phân tích bảo mật Android đã được đặt ra từ khá sớm. Công trình có tính nền tảng là nghiên cứu của Ranganath và Mitra công bố năm 2018 và sau đó đăng trên tạp chí Empirical Software Engineering, trong đó nhóm tác giả đánh giá một loạt công cụ phân tích tĩnh miễn phí trên tập chuẩn Ghera gồm các lỗ hổng đã biết [19]. Kết luận đáng chú ý nhất của nghiên cứu là ngay cả khi gộp kết quả của cả mười bốn công cụ phát hiện lỗ hổng được khảo sát, các công cụ cũng chỉ phát hiện được 30 trong 42 lỗ hổng đã biết của tập chuẩn, cho thấy khoảng cách lớn giữa năng lực được quảng bá và năng lực thực tế của công cụ. Tập chuẩn Ghera do Mitra và Ranganath xây dựng [18] — ban đầu gồm 25 lỗ hổng, đến thời điểm đánh giá ở [19] đã mở rộng lên 42 — cũng chính là mô hình phương pháp luận mà đồ án tham khảo khi thiết kế ma trận kiểm thử: mỗi lỗ hổng phải được tái hiện một cách xác định, có thể lặp lại và có kết quả kỳ vọng rõ ràng thì phép đo mới có ý nghĩa."),
     ("Nhóm công trình thứ hai tập trung riêng vào MobSF",
-     "Nhóm công trình thứ hai tập trung riêng vào MobSF. Nghiên cứu công bố trên IEEE năm 2024 phân tích lỗ hổng ứng dụng "
+     "Nhóm công trình thứ hai tập trung riêng vào MobSF. Khan và cộng sự (hội nghị ICECT của IEEE, 2024) phân tích lỗ hổng ứng dụng "
      "Android bằng MobSF và ghi nhận khả năng phát hiện của công cụ đối với các lỗ hổng như Janus, tiêm nhiễm câu lệnh "
      "truy vấn và các sai sót trong cài đặt mật mã, đồng thời chỉ ra hạn chế của phần phân tích động khi ứng dụng có cơ "
      "chế phát hiện thiết bị đã root [20]. Bảng 1.5 tổng hợp các công trình tiêu biểu đã khảo sát."),
@@ -439,6 +439,10 @@ def sua_chuong_1(doc):
     if len(hang) != 1:
         raise LookupError("không thấy dòng các khung kiểm thử kết hợp trong Bảng 1.5")
     bang._tbl.remove(hang[0]._tr)
+    o = [r.cells[0] for r in bang.rows if r.cells[0].text.strip() == "Nghiên cứu MobSF trên IEEE [20]"]
+    if len(o) != 1:
+        raise LookupError("không thấy dòng nghiên cứu MobSF trong Bảng 1.5")
+    set_text(o[0].paragraphs[0]._p, "Khan và cộng sự [20]")
 
 
 def build_front_and_ch1(path):
@@ -667,6 +671,7 @@ HEADING_HA_CAP = {"Heading1": "Heading2", "Heading2": "Heading3", "Heading3": "H
 def doi_so_phu_luc_e(text):
     text = re.sub(r"\b(Hình|Bảng|[Mm]ục) 2\.(\d)", r"\1 E.\2", text)
     text = re.sub(r"^2\.(\d)", r"E.\1", text)
+    text = text.replace("Nguyên tắc xuyên suốt của chương", "Nguyên tắc xuyên suốt của phụ lục")
     return text.replace("Chương này", "Phụ lục này").replace("chương này", "phụ lục này")
 
 
