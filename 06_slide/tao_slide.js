@@ -6,8 +6,8 @@ const A = (f) => path.join(__dirname, "assets", f);
 const H = (f) => path.join(ROOT, "05_bao-cao", "hinh", f);
 const OUT = process.argv[2] || path.join(__dirname, "BaoVe_apiscan_NguyenDucTam.pptx");
 
-const FH = "Cambria";
-const FB = "Calibri";
+const FH = "Times New Roman";
+const FB = "Times New Roman";
 const P = {
   navy: "0B3C68", blue: "145DA0", sky: "9FCDFF", ice: "DAE3F3", mist: "F3F6FB", rose: "FBE3E3", red: "AE0000",
   ink: "1F2A37", grey: "5B6B7C", line: "D5DEE9", white: "FFFFFF",
@@ -422,17 +422,17 @@ pres.addSection({ title: PH.c3 });
 // 15. Chương 3 – cài đặt
 {
   const s = trang("Chương 3 · Cài đặt và đánh giá", "3.2. Luồng xử lý và bộ luật của apiscan", PH.c3);
-  hinh(s, "hinh3_1_kien_truc.png", 2.126, M, Y0, 7.9, 3.65, "Luồng xử lý của apiscan");
+  hinh(s, "hinh3_1_kien_truc.png", 2.126, M, Y0, 7.9, 3.5, "Luồng xử lý của apiscan");
   const x = M + 8.2, w = W - M - x;
   s.addShape(pres.ShapeType.roundRect, { x, y: Y0, w, h: 3.65, rectRadius: 0.08, fill: { color: P.navy }, line: { color: P.navy, width: 0.5 } });
   chu(s, x + 0.25, Y0 + 0.22, w - 0.5, 0.3, "MỘT LỆNH", { fs: 11, bold: true, color: P.sky, cs: 1.5 });
   s.addText("apiscan scan app.apk\n  --min-confidence medium", { x: x + 0.25, y: Y0 + 0.58, w: w - 0.5, h: 0.75, fontFace: "Courier New", fontSize: 12, color: P.white, fill: { color: "0A3157" }, margin: [6, 8, 6, 8], valign: "middle", isTextBox: true });
   chu(s, x + 0.25, Y0 + 1.5, w - 0.5, 2.0, "- Chỉ đọc tệp APK\n- Thư mục làm việc theo SHA-256, quét lại dùng lại\n- Phân tích trung vị **0,82 giây** / ứng dụng", { fs: 13.5, color: P.white, em: P.sky, gap: 6 });
-  chu(s, M, 5.6, CW, 0.3, "20 LUẬT GẮN NHÃN OWASP MOBILE TOP 10 – 2024", { fs: 11, bold: true, color: P.blue, cs: 1.5 });
+  chu(s, M, 5.47, CW, 0.3, "20 LUẬT GẮN NHÃN OWASP MOBILE TOP 10 – 2024", { fs: 11, bold: true, color: P.blue, cs: 1.5 });
   const g = [["M1", "CRY-KEYLIT, CRY-KEYHARD, KEY-SERVICE"], ["M4", "WEB-JS, WEB-IFACE"], ["M5", "NET-CLEAR, NET-NSC, NET-TRUST, NET-SDK, NET-HTTP"], ["M8", "CFG-DEBUG, CFG-BACKUP, CFG-EXPORT, API-HIDDEN"], ["M9", "STO-EXT, STO-PREF-WORLD, LOG-SENS"], ["M10", "CRY-WEAK, CRY-IV0, CRY-HASH"]];
   const tw = (CW - 5 * 0.12) / 6;
   g.forEach(([k, v], i) => {
-    the(s, M + i * (tw + 0.12), 5.95, tw, 0.92, { fill: i % 2 ? P.ice : P.mist, title: k, tfs: 13, body: v, fs: 10, m: [5, 7, 4, 7], gap: 1 });
+    the(s, M + i * (tw + 0.12), 5.8, tw, 1.07, { fill: i % 2 ? P.ice : P.mist, title: k, tfs: 13, body: v, fs: 10, m: [6, 6, 2, 4], gap: 0 });
   });
 }
 
@@ -472,7 +472,7 @@ pres.addSection({ title: PH.c3 });
   chu(s, x, Y0 + 1.7, w, 0.3, "ĐẦU RA DÙNG ĐƯỢC", { fs: 11, bold: true, color: P.blue, cs: 1.5 });
   const outs = ["HTML", "JSON", "SARIF 2.1.0", "--fail-on (CI)", "batch + index.html", "baseline YAML", "dynamic (ZAP)", "Giao diện cục bộ"];
   const cw = (w - 3 * 0.15) / 4;
-  outs.forEach((t, i) => vien(s, x + (i % 4) * (cw + 0.15), Y0 + 2.1 + Math.floor(i / 4) * 0.62, cw, 0.48, t, { fill: i < 4 ? P.ice : P.mist, fs: 12 }));
+  outs.forEach((t, i) => vien(s, x + (i % 4) * (cw + 0.15), Y0 + 2.1 + Math.floor(i / 4) * 0.62, cw, 0.48, t, { fill: i < 4 ? P.ice : P.mist, fs: 11 }));
   the(s, x, Y0 + 3.55, w, 1.7, { fill: P.mist, border: P.line, valign: "middle", fs: 14, body: "Trên InsecureBankv2: 24 cảnh báo → 24 kết quả SARIF thuộc 13 luật; **--fail-on high** trả mã thoát 3, chặn bản build vì còn 8 cảnh báo tin cậy high." });
 }
 

@@ -3,7 +3,7 @@
 ## Bản PPTX (thiết kế lại 2026-12-12)
 
 `BaoVe_apiscan_NguyenDucTam.pptx` — 28 slide, khổ 16:9 (13,33 × 7,5 in). Giữ bảng màu xanh của bản cũ, bỏ khung mẫu
-`DID_Registration_slide.pptx`; tiêu đề Cambria, nội dung Calibri; bìa và trang cảm ơn nền xanh đậm, trang nội dung nền trắng
+`DID_Registration_slide.pptx`; font Times New Roman theo mẫu trường; bìa và trang cảm ơn nền xanh đậm, trang nội dung nền trắng
 với nhãn chương và tiêu đề cùng vị trí. `BaoVe_apiscan_NguyenDucTam.pdf` là bản xem trước (LibreOffice qua Gotenberg). Sinh lại bằng:
 
 ```bash
