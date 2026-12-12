@@ -1,0 +1,53 @@
+Số mục chấm: 80/80
+Đồng ý: 65/80 = 81.2%
+Cohen's kappa: 0.608 (bootstrap 95%: 0.424–0.772)
+Kappa chặt (borderline → FP ở cả hai phía): 0.752
+  Nhãn gốc TP: người gán 2 đồng ý 24/30
+  Nhãn gốc FP: người gán 2 đồng ý 41/50
+
+Bất đồng:
+  M007 Nextcloud 35.0.0 CFG-EXPORT AndroidManifest.xml:237: gốc TP — người 2 FP
+      gốc: Provider exported không permission; isCallerNotAllowed() trả 'được phép' cho URI gốc/file/dir (bảng filelist) → app khác query/insert/delete metadata tệp đồng b
+      người 2: Provider exported để đồng bộ, theo ghi chú mã có kiểm tra danh tính app gọi.
+  M016 Gadgetbridge 0.94.0 STO-EXT nodomain/freeyourgadget/gadgetbridge/activities/DataManagementActivity.java:483: gốc FP — người 2 TP
+      gốc: Tệp xuất/nhập do người dùng chủ động hoặc cache/tệp thiết bị trong thư mục external riêng của app, không phải ghi lén dữ liệu nhạy cảm
+      người 2: Nhập SharedPreferences (có thể chứa khoá xác thực thiết bị) từ tệp trên bộ nhớ ngoài có thể bị thay.
+  M018 Gadgetbridge 0.94.0 STO-EXT nodomain/freeyourgadget/gadgetbridge/activities/DataManagementActivity.java:216: gốc FP — người 2 TP
+      gốc: Tệp xuất/nhập do người dùng chủ động hoặc cache/tệp thiết bị trong thư mục external riêng của app, không phải ghi lén dữ liệu nhạy cảm
+      người 2: Xuất SharedPreferences (có khoá xác thực thiết bị) ra bộ nhớ ngoài.
+  M025 Gadgetbridge 0.94.0 WEB-IFACE nodomain/freeyourgadget/gadgetbridge/activities/ExternalPebbleJSActivity.java:113: gốc FP — người 2 TP
+      gốc: WebView/JS bridge cho trang của chính nhà cung cấp thiết bị (HTTPS) hoặc runtime Pebble đóng gói trong app — theo thiết kế
+      người 2: WebView bật JS + file access từ file URL và nhiều JS interface, trang cấu hình Pebble từ bên thứ ba có thể gọi native.
+  M027 Gadgetbridge 0.94.0 STO-EXT nodomain/freeyourgadget/gadgetbridge/activities/DataManagementActivity.java:386: gốc FP — người 2 TP
+      gốc: Tệp xuất/nhập do người dùng chủ động hoặc cache/tệp thiết bị trong thư mục external riêng của app, không phải ghi lén dữ liệu nhạy cảm
+      người 2: Xuất SharedPreferences (có khoá xác thực thiết bị) ra bộ nhớ ngoài.
+  M028 Jellyfin 2.7.3 WEB-IFACE org/jellyfin/mobile/webapp/WebViewFragment.java:418: gốc TP — người 2 FP
+      gốc: Cầu nối native (downloadFiles, openUrl, getDeviceInformation…) mở cho web UI tải từ server; server có thể qua HTTP (cleartext cho phép) → MITM/XSS gọi được hàm 
+      người 2: Cầu nối native cần cho web client Jellyfin từ máy chủ người dùng cấu hình.
+  M030 KeePassDX 4.5.5 NET-HTTP com/kunzisoft/keepass/utils/UriUtil.java:216: gốc TP — người 2 FP
+      gốc: URL của mục mật khẩu không có scheme bị mặc định http:// trước khi mở trình duyệt — nhất quán với Feeder/RedReader
+      người 2: Thêm http:// cho URL người dùng nhập để mở bằng trình duyệt, không phải endpoint API.
+  M031 Jellyfin 2.7.3 WEB-IFACE org/jellyfin/mobile/webapp/WebViewFragment.java:412: gốc TP — người 2 FP
+      gốc: Cầu nối native (downloadFiles, openUrl, getDeviceInformation…) mở cho web UI tải từ server; server có thể qua HTTP (cleartext cho phép) → MITM/XSS gọi được hàm 
+      người 2: Cầu nối native cần cho web client Jellyfin từ máy chủ người dùng cấu hình.
+  M039 Gadgetbridge 0.94.0 STO-EXT nodomain/freeyourgadget/gadgetbridge/util/healthconnect/GadgetbridgeDataExporter.java:115: gốc FP — người 2 TP
+      gốc: Tệp xuất/nhập do người dùng chủ động hoặc cache/tệp thiết bị trong thư mục external riêng của app, không phải ghi lén dữ liệu nhạy cảm
+      người 2: Xuất dữ liệu sức khoẻ ra JSON trên bộ nhớ ngoài.
+  M040 RedReader 1.26 CFG-BACKUP AndroidManifest.xml:18: gốc TP — người 2 FP
+      gốc: fullBackupContent include accounts_oauth2.db (token OAuth Reddit) + sharedpref, không requireFlags mã hoá; minSdk 21 → adb backup trích được trên Android ≤ 11 (
+      người 2: Có quy tắc backup_rules/data_extraction_rules, không xác định được dữ liệu nhạy cảm bị sao lưu.
+  M041 Gadgetbridge 0.94.0 WEB-IFACE nodomain/freeyourgadget/gadgetbridge/activities/ExternalPebbleJSActivity.java:111: gốc FP — người 2 TP
+      gốc: WebView/JS bridge cho trang của chính nhà cung cấp thiết bị (HTTPS) hoặc runtime Pebble đóng gói trong app — theo thiết kế
+      người 2: WebView bật JS + file access từ file URL, lộ JSInterface cho trang cấu hình Pebble bên thứ ba.
+  M049 Gadgetbridge 0.94.0 STO-EXT nodomain/freeyourgadget/gadgetbridge/activities/DataManagementActivity.java:1145: gốc FP — người 2 TP
+      gốc: Tệp xuất/nhập do người dùng chủ động hoặc cache/tệp thiết bị trong thư mục external riêng của app, không phải ghi lén dữ liệu nhạy cảm
+      người 2: Xuất SharedPreferences theo thiết bị (có khoá xác thực) ra bộ nhớ ngoài.
+  M064 Gadgetbridge 0.94.0 STO-EXT nodomain/freeyourgadget/gadgetbridge/activities/DataManagementActivity.java:1029: gốc FP — người 2 TP
+      gốc: Tệp xuất/nhập do người dùng chủ động hoặc cache/tệp thiết bị trong thư mục external riêng của app, không phải ghi lén dữ liệu nhạy cảm
+      người 2: Nhập CSDL từ tệp trên bộ nhớ ngoài có thể bị thay.
+  M066 Jellyfin 2.7.3 CFG-BACKUP AndroidManifest.xml:27: gốc TP — người 2 FP
+      gốc: allowBackup=true, backup_content include app_webview (cookie/localStorage chứa token đăng nhập server), database, preferences — không requireFlags mã hoá; minSd
+      người 2: Có fullBackupContent backup_content, không xác định được dữ liệu nhạy cảm bị sao lưu.
+  M071 Gadgetbridge 0.94.0 STO-EXT nodomain/freeyourgadget/gadgetbridge/activities/DataManagementActivity.java:975: gốc FP — người 2 TP
+      gốc: Tệp xuất/nhập do người dùng chủ động hoặc cache/tệp thiết bị trong thư mục external riêng của app, không phải ghi lén dữ liệu nhạy cảm
+      người 2: Xuất SharedPreferences theo thiết bị (có khoá xác thực) ra bộ nhớ ngoài.

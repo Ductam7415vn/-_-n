@@ -74,3 +74,9 @@ cấu hình (base, domain, debug) chỉ còn 3 cảnh báo thật sự mới, đ
 ứng dụng", ghi trước để đo mã bị R8 dời ra ngoài phạm vi, không dùng được vì mã thư viện cũng tham chiếu lớp R của ứng dụng
 sau khi dựng; kết quả ở mục 3.8 dùng dấu hiệu thăm dò (package làm rối được mã của ứng dụng import trực tiếp), được thêm sau
 khi ghi tiêu chí.
+
+**Đồng thuận gán nhãn với mô hình ngôn ngữ (mục 3.8).** Phiếu 80 cảnh báo (`03_benchmark/ground-truth/dong_thuan/`) được chép
+cùng hướng dẫn gán nhãn vào một thư mục riêng; một tác tử mô hình ngôn ngữ được khởi động mới, không có ngữ cảnh của đồ án,
+được yêu cầu chỉ đọc ba tệp đó và xác nhận đã tuân thủ. Ràng buộc này là chỉ dẫn, không được chặn về kỹ thuật. Kết quả và
+phân tích từng bất đồng ở `dong_thuan/ai_mu/KET_QUA.md`. Một phiếu xáo thứ tự để người gán gốc tự gán lại (đo độ nhất quán
+intra-rater) được chuẩn bị ở `dong_thuan/tu_gan_lai/`.

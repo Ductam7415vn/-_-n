@@ -883,8 +883,15 @@ viết tay. Nhãn API Top 10 vì vậy chỉ xuất hiện trong báo cáo của
   thuận giữa người gán. Nhãn TP nghĩa là "điểm yếu có thật", chưa được xác nhận là khai thác được trên ứng dụng thật. Kết quả
   phụ thuộc quy ước gán nhãn: precision tầng high đổi từ 80,6% xuống 9,7% khi đổi quy ước về cấu hình mạng. Với MobSF, đơn vị
   "một cảnh báo" (cặp luật–tệp) do đồ án chọn, nên tỉ lệ "ít cảnh báo hơn khoảng 3,6 lần" phụ thuộc cách đếm này. Bộ phiếu
-  gán nhãn ẩn nhãn gốc (80 cảnh báo lấy mẫu phân tầng) và script tính Cohen's kappa [30] đã được chuẩn bị ở
-  `03_benchmark/ground-truth/dong_thuan/` cho người gán thứ hai.
+  gán nhãn ẩn nhãn gốc (80 cảnh báo lấy mẫu phân tầng: 30 TP, 50 FP) và script tính Cohen's kappa [30] đã được chuẩn bị ở
+  `03_benchmark/ground-truth/dong_thuan/` cho người gán thứ hai nhưng chưa có người gán thứ hai. Để có một mốc tạm thời, phiếu
+  được giao cho một mô hình ngôn ngữ (Claude) chạy trong môi trường cách ly, chỉ nhận hướng dẫn gán nhãn và phiếu, không biết
+  nhãn gốc. Mức đồng ý là 65/80 (81,2%), Cohen's kappa 0,608 (khoảng tin cậy 95% bootstrap 0,424–0,772), và 0,752 khi coi
+  các mục borderline là FP ở cả hai phía. Trong 15 mục bất đồng, 8 mục do một quy ước chưa được viết vào hướng dẫn (tệp
+  xuất/nhập do người dùng chủ động là hành vi cố ý), 4 mục do phiếu không chứa ngữ cảnh mà người gán gốc đã đọc (tệp quy tắc
+  sao lưu, cấu hình cleartext), chỉ 3 mục là khác biệt nhận định. Mô hình gán TP nhiều hơn người gán gốc ở nhóm bộ nhớ ngoài,
+  nên bất đồng không cho thấy nhãn gốc nghiêng về phía có lợi cho công cụ. Kết quả này không thay được người gán thứ hai:
+  mô hình ngôn ngữ không phải một chuyên gia độc lập, và việc cách ly chỉ dựa trên chỉ dẫn cho mô hình.
 - *Hiệu lực nội tại* (kết quả có do yếu tố khác gây ra không). Cùng một người viết luật, chọn ứng dụng holdout và gán nhãn,
   nên việc chọn ứng dụng có thể vô tình thiên lệch; các đợt 10–11 còn được chọn có chủ đích để có nhiều thành phần exported.
   Giao thức holdout giảm rủi ro này bằng cách đóng băng luật và ghi tiêu chí trước, nhưng không loại bỏ được. Khi gán nhãn

@@ -50,7 +50,8 @@ văn bản cho phép của chủ ứng dụng.
 
 Các hạn chế được phân tích kèm số liệu ở mục 3.8; phần này chỉ tóm tắt.
 
-- **Một người gán nhãn**, chưa đo độ đồng thuận giữa các người gán (bộ phiếu và script tính kappa đã chuẩn bị sẵn); kết quả
+- **Một người gán nhãn**, chưa đo độ đồng thuận với người gán thứ hai (bộ phiếu và script tính kappa đã chuẩn bị sẵn; đồng
+  thuận với một mô hình ngôn ngữ gán nhãn mù là kappa 0,608, chỉ dùng làm mốc tạm thời); kết quả
   precision còn phụ thuộc quy ước gán nhãn, ví dụ precision tầng high đổi từ 80,6% xuống 9,7% khi coi cấu hình cleartext
   ở cấp toàn ứng dụng là hành vi có chủ đích.
 - **Phạm vi luật hẹp**: SQL injection, kiểm tra chứng chỉ tự viết, cài đặt WebView ngoài JavaScript, lỗi logic giữa các
