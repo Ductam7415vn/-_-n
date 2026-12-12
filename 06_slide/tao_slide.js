@@ -464,7 +464,7 @@ function bang(s, rows, x, y, colW, o = {}) {
 
 // 21. Quét động
 {
-  const s = noiDung("CHƯƠNG 3. CÀI ĐẶT VÀ ĐÁNH GIÁ CÔNG CỤ APISCAN", "3.7. Quét động có dẫn đường trên backend InsecureBankv2");
+  const s = noiDung("CHƯƠNG 3. CÀI ĐẶT VÀ ĐÁNH GIÁ CÔNG CỤ APISCAN", "3.7.1. Quét động có dẫn đường trên backend InsecureBankv2");
   bang(s, [
     ["Cấu hình", "Đầu vào cho OWASP ZAP", "Cảnh báo", "High", "Endpoint quét"],
     ["A", "Chỉ URL gốc", "3", "0", "0/6"],
@@ -475,6 +475,21 @@ function bang(s, rows, x, y, colW, o = {}) {
   the(s, 0.9, 6.55, 5.9, 3.5, C.light, "**Dẫn đường, không phát hiện:** không có bản đồ endpoint, spider của ZAP không tìm được API nào (0/6)", { fs: 21 });
   the(s, 7.15, 6.55, 5.9, 3.5, C.mid, "**Cấu hình D:** tự trích đủ 5 POST khớp tên tham số; ZAP tìm ra **XSS phản xạ** ở /login, /devlogin – ngoài đáp án", { fs: 21 });
   the(s, 13.4, 6.55, 5.9, 3.5, C.pink, "**Cổng an toàn:** chỉ quét máy chủ cục bộ, mạng riêng hoặc có văn bản cho phép. V07, V08, V09, V12 kiểm chứng thủ công", { fs: 21 });
+}
+
+// 21b. Quét động trên máy chủ thật Jellyfin
+{
+  const s = noiDung("CHƯƠNG 3. CÀI ĐẶT VÀ ĐÁNH GIÁ CÔNG CỤ APISCAN", "3.7.2. Quét động trên máy chủ thật tự dựng: Jellyfin 10.11.11");
+  bang(s, [
+    ["Cấu hình", "Đầu vào cho OWASP ZAP", "Cảnh báo (M/L/I)", "API đã gửi", "API nhận 2xx"],
+    ["A0", "Chỉ URL gốc", "2/38/5", "4", "4"],
+    ["B0", "A0 + 11 đường dẫn từ bản đồ endpoint", "2/38/8", "17", "4"],
+    ["A1", "A0 + token của người dùng thường", "2/38/5", "4", "4"],
+    ["B1", "B0 + token của người dùng thường", "2/39/16", "17", "5"],
+  ], 0.9, 1.95, [1.6, 7.6, 3.2, 3.0, 3.0], { rowH: 0.72, fs: 21 });
+  the(s, 0.9, 5.95, 5.9, 4.1, C.light, "**Bản đồ từ APK:** 11/11 đường dẫn khớp OpenAPI nhưng chỉ phủ 11/314 API máy chủ, vì ứng dụng phần lớn là WebView (tuỳ chọn v2, tập phát triển)", { fs: 21 });
+  the(s, 7.15, 5.95, 5.9, 4.1, C.mid, "**Thiếu id thật:** bản đồ tăng API được gửi 4 → 17 nhưng 2xx chỉ 4 → 5. Không có high; 2 medium là thiếu header ở /web/", { fs: 21 });
+  the(s, 13.4, 5.95, 5.9, 4.1, C.pink, "**Phân quyền, 17 ca thủ công:** 13 an toàn; 2 lỗ hổng đã biết (issue #5415): người dùng thường đọc chính sách quyền của mọi tài khoản. ZAP không thấy", { fs: 21 });
 }
 
 // 22. Phát hiện thực tế
@@ -507,7 +522,7 @@ function bang(s, rows, x, y, colW, o = {}) {
   const cols = [
     ["Công cụ dùng được", C.mid, C.black, C.light, "- Một lệnh, khoảng 1 giây phân tích / ứng dụng\n- Recall 18/29 tương đương mobsfscan 23/35; bản đã sửa: 1/7 so với 10/13\n- 4/7 kỹ thuật lọc không mất lỗ hổng đã biết\n- Hơn MobSF 5,0–28,3 điểm % precision, ít cảnh báo hơn 3,6 lần"],
     ["Precision trên ứng dụng mới thấp", C.dark, C.white, C.light, "- Tập phát triển 39–63% (≥ medium), holdout 2,8–40%\n- Không có xu hướng tăng qua 11 đợt\n- Hai lần cải tiến theo ca bỏ sót: 0 lỗ hổng mới trên dữ liệu mới\n- Mục tiêu ≥ 50% không đạt"],
-    ["Phạm vi luật là giới hạn chính", C.dark, C.white, C.pink, "- 6/6 InsecureBankv2 không lặp lại trên ứng dụng mới\n- 26% lỗ hổng có luật; gộp với mobsfscan 32%\n- CVE: đúng cơ chế 3/7, chỉ trỏ thành phần 4/7\n- Tầng API: bản đồ endpoint là điều kiện để ZAP quét; lỗi phân quyền kiểm thủ công"],
+    ["Phạm vi luật là giới hạn chính", C.dark, C.white, C.pink, "- 6/6 InsecureBankv2 không lặp lại trên ứng dụng mới\n- 26% lỗ hổng có luật; gộp với mobsfscan 32%\n- CVE: đúng cơ chế 3/7, chỉ trỏ thành phần 4/7\n- Tầng API: bản đồ endpoint giúp ZAP chạm tới API; lỗi phân quyền (InsecureBankv2, Jellyfin) vẫn kiểm thủ công"],
   ];
   cols.forEach(([h, hf, hc, bf, b], i) => {
     const x = 0.9 + i * 6.2;
@@ -520,9 +535,9 @@ function bang(s, rows, x, y, colW, o = {}) {
 {
   const s = noiDung("KẾT LUẬN");
   nhan(s, 1.3, 2.45, 4.0, 0.95, "Hạn chế", { fs: 26 });
-  the(s, 6.2, 1.3, 13.1, 4.4, C.light, "- Precision ≥ 50% trên ứng dụng mới chưa đạt (holdout 2,8–40%)\n- Một người gán nhãn (cả ánh xạ luật mobsfscan); mốc tạm: mô hình ngôn ngữ gán mù, kappa 0,61 – chưa thay người gán thứ hai\n- Phạm vi luật hẹp: 29/111 lỗ hổng có luật; luồng dữ liệu chỉ trong một tệp\n- Chưa chạy Burp Suite, Frida; quét động mới trên InsecureBankv2", { fs: 22, gap: 8 });
+  the(s, 6.2, 1.3, 13.1, 4.4, C.light, "- Precision ≥ 50% trên ứng dụng mới chưa đạt (holdout 2,8–40%)\n- Một người gán nhãn (cả ánh xạ luật mobsfscan); mốc tạm: mô hình ngôn ngữ gán mù, kappa 0,61 – chưa thay người gán thứ hai\n- Phạm vi luật hẹp: 29/111 lỗ hổng có luật; luồng dữ liệu chỉ trong một tệp\n- Quét động mới trên 2 máy chủ cục bộ (InsecureBankv2, Jellyfin); chưa chạy Burp Suite, Frida", { fs: 22, gap: 8 });
   nhan(s, 1.3, 7.45, 4.0, 0.95, "Hướng phát triển", { fs: 26 });
-  the(s, 6.2, 6.0, 13.1, 4.1, C.mid, "- Phân tích luồng dữ liệu xuyên lớp thay cho so khớp mẫu\n- Phạm vi mã chịu được việc R8 dời lớp\n- Thêm người gán nhãn độc lập; mở rộng holdout sang miền ngân hàng, thương mại điện tử (khi được phép)\n- Đưa Burp Suite, Frida vào quy trình kiểm thử động", { fs: 22, gap: 8 });
+  the(s, 6.2, 6.0, 13.1, 4.1, C.mid, "- Phân tích luồng dữ liệu xuyên lớp thay cho so khớp mẫu\n- Phạm vi mã chịu được việc R8 dời lớp\n- Thêm người gán nhãn độc lập; mở rộng holdout sang miền ngân hàng, thương mại điện tử (khi được phép)\n- Quét động: lấy id thật cho ZAP, sinh ca kiểm thử phân quyền từ bản đồ; thêm Burp Suite, Frida", { fs: 22, gap: 8 });
 }
 
 // 25. Cảm ơn

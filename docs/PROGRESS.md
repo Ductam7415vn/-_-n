@@ -496,6 +496,9 @@
   - Luận văn: 3.7 tách thành 3.7.1 (InsecureBankv2) và 3.7.2 (Jellyfin) với Bảng 3.18, 3.19 mới; 3.2.6 thêm `--header`,
     `--endpoint-rules v2`; 3.8, 3.9, Phụ lục F (F.1 + nhật ký sai lệch), Kết luận (kết quả, hạn chế, hướng phát triển);
     TLTK [40] Jellyfin, [41] issue jellyfin#5415. Ghép lại docx; mục lục cần mở Word cập nhật, PDF chưa xuất (Docker Desktop hỏng).
+  - Slide: thêm slide 24 (3.7.2 Jellyfin), slide 23 thành 3.7.1, cập nhật slide kết luận + hạn chế/hướng phát triển → 28 slide;
+    kịch bản đánh số lại, thêm lời nói slide 24 (tổng khoảng 21 phút); HOI_DAP câu 13, 15 bổ sung, câu 30 mới. Kiểm hiển thị
+    qua Gotenberg trên Colima. Bản Artifact Slides (22 trang, cũ) chưa cập nhật.
 
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 

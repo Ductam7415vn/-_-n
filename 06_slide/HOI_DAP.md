@@ -148,6 +148,10 @@ phản xạ ở `/login` và `/devlogin` — ngoài đáp án, đã xác minh ta
 đích mà phân tích tĩnh giúp xác định. Hạn chế: một app, ZAP cấu hình mặc định; giá trị tham số (kể cả mật khẩu hợp lệ) không trích được
 từ mã tĩnh; bộ trích hỗ trợ HttpClient, Retrofit, OkHttp nhưng chưa đọc được mã bị R8 làm rối (Tusky) và URL chỉ biết lúc chạy. *Minh chứng:* Bảng 3.17, `03_benchmark/ket-qua-test/dynamic_ib/KET_QUA.md`.
 
+**Trên máy chủ thật (Jellyfin 10.11.11, tự dựng):** bản đồ tăng đường dẫn API ZAP gửi từ 4 lên 17 nhưng phản hồi 2xx chỉ 4 lên
+5, vì thiếu id thật; không có cảnh báo high. Hai lỗi phân quyền chỉ lộ ra khi kiểm thủ công bằng hai tài khoản (câu 30).
+*Minh chứng:* Bảng 3.18, 3.19, `03_benchmark/dynamic_jellyfin/KET_QUA.md`.
+
 ### 14. Sao benchmark 7 công cụ ở Phụ lục E chưa chạy đủ?
 
 **Ngắn:** Trọng tâm đồ án đã chuyển sang xây công cụ (được thầy hướng dẫn đồng ý ngày 2026-10-04); benchmark giữ vai trò
@@ -162,7 +166,8 @@ từ mã tĩnh; bộ trích hỗ trợ HttpClient, Retrofit, OkHttp nhưng chưa
 
 **Ngắn:** Có. Em dùng hai nhóm: app có lỗ hổng có chủ đích (InsecureBankv2, AndroGoat, OVAA, Ghera) để đo recall, và 29
 app mã nguồn mở đang phát hành thật trên F-Droid để đo precision. Với app thật của bên thứ ba, em chỉ phân tích tĩnh tệp APK,
-không gửi yêu cầu nào tới máy chủ của nhà phát triển. Quét động chỉ chạy trên backend InsecureBankv2 dựng cục bộ, và
+không gửi yêu cầu nào tới máy chủ của nhà phát triển. Quét động chỉ chạy trên máy chủ em tự dựng trên máy mình (backend InsecureBankv2, Jellyfin
+Server với dữ liệu giả), và
 lệnh `dynamic` có cổng an toàn: chỉ cho phép loopback/mạng riêng, hoặc phải có tệp văn bản cho phép.
 
 ### 16. Hai lỗ hổng nghiêm trọng em tìm được đã xử lý thế nào?
@@ -304,6 +309,16 @@ làm lệnh trả mã 3. Dấu vân tay không chứa số dòng (tính chất P
 *Minh chứng:* `test_scan_passes_once_high_alerts_are_suppressed`, `test_stable_across_line_shift`.
 
 ---
+
+### 30. Hai lỗ hổng phân quyền trên Jellyfin có phải phát hiện của em không?
+
+**Ngắn:** Không. Người dùng thường đọc được hồ sơ và 42 trường chính sách quyền của mọi tài khoản, kể cả quản trị, qua
+`GET /Users` và `GET /Users/{id}`. Lỗi này đã được nêu công khai trong issue jellyfin/jellyfin#5415 từ năm 2021 (đóng năm
+2025 với lý do trùng lặp); em tái lập được trên bản 10.11.11. Vì đã công khai nên không cần công bố có trách nhiệm riêng.
+
+**Bổ sung:** Ý nghĩa của kết quả này nằm ở phép so sánh: ZAP ở cả bốn cấu hình, kể cả khi có token và bản đồ endpoint, không
+phát hiện được nó. Ba ca ghi (đánh dấu đã xem, yêu thích, nâng quyền quản trị) đều bị chặn 403. *Minh chứng:* Bảng 3.19,
+`03_benchmark/dynamic_jellyfin/e3/cham_tay.md`.
 
 ## Câu chốt khi bị dồn về hạn chế
 

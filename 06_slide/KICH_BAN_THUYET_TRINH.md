@@ -1,6 +1,6 @@
 # Kịch bản thuyết trình bảo vệ đồ án
 
-Đi kèm `BaoVe_apiscan_NguyenDucTam.pptx` (27 slide). Lời nói của từng slide nằm trong khối trích dẫn (`>`). `tao_slide.js`
+Đi kèm `BaoVe_apiscan_NguyenDucTam.pptx` (28 slide). Lời nói của từng slide nằm trong khối trích dẫn (`>`). `tao_slide.js`
 chép các khối này vào ghi chú người nói của PPTX: mở Presenter View là thấy lời nói của slide đang chiếu.
 
 Số liệu khớp `05_bao-cao/Chuong3.md` và `KetLuan.md`. Câu hỏi dễ gặp trỏ tới số câu trong `HOI_DAP.md`.
@@ -13,13 +13,13 @@ Số liệu khớp `05_bao-cao/Chuong3.md` và `KetLuan.md`. Câu hỏi dễ g�
 | Chương 1 | 6–10 | 3 phút |
 | Chương 2 | 11–13 | 2 phút |
 | Chương 3: cài đặt, phương pháp | 14–18 | 4 phút |
-| Chương 3: kết quả | 19–24 | 6 phút |
-| Kết luận | 25–27 | 2 phút |
-| **Tổng** | | **khoảng 20 phút** |
+| Chương 3: kết quả | 19–25 | 7 phút |
+| Kết luận | 26–28 | 2 phút |
+| **Tổng** | | **khoảng 21 phút** |
 | Demo (nếu hội đồng cho) | sau slide 17 | 3 phút |
 
 **Nếu chỉ được 15 phút:** nói lướt slide 7, 9, 13 (mỗi slide một câu), bỏ chi tiết bảy kỹ thuật ở slide 16 (chỉ đọc câu
-ràng buộc và ablation), không demo. Không cắt slide 19–22: đó là phần hội đồng chấm.
+ràng buộc và ablation), ở slide 24 chỉ nói câu cuối (hai lỗ hổng phân quyền ZAP không thấy), không demo. Không cắt slide 19–22: đó là phần hội đồng chấm.
 
 **Nguyên tắc khi nói:**
 - Mỗi slide một thông điệp, nói câu thông điệp trước rồi mới giải thích số.
@@ -266,7 +266,7 @@ Câu hỏi dễ gặp: HOI_DAP 1, 2, 20. Nói chậm, chỉ vào khoảng cách 
 
 Câu hỏi dễ gặp: HOI_DAP 3, 10.
 
-## Slide 23 — 3.7. Quét động có dẫn đường (50 giây)
+## Slide 23 — 3.7.1. Quét động có dẫn đường trên InsecureBankv2 (40 giây)
 
 > Ở tầng API, em đo vai trò dẫn đường của bản đồ endpoint với OWASP ZAP trên backend InsecureBankv2, chạy cục bộ.
 >
@@ -276,7 +276,24 @@ Câu hỏi dễ gặp: HOI_DAP 3, 10.
 > Lỗi phân quyền và lỗi nghiệp vụ, như V08, V09, em kiểm chứng thủ công dựa trên bản đồ này. Công cụ có cổng an toàn: chỉ
 > quét máy chủ cục bộ, mạng riêng hoặc có văn bản cho phép.
 
-## Slide 24 — 3.4.6. Phát hiện trên ứng dụng thật (45 giây)
+## Slide 24 — 3.7.2. Quét động trên máy chủ thật Jellyfin (50 giây)
+
+> InsecureBankv2 là backend nhỏ viết ra để có lỗi, nên em chạy lại cùng quy trình trên phần mềm máy chủ thật: Jellyfin
+> 10.11.11, máy chủ media mã nguồn mở, do em tự dựng trên máy mình với dữ liệu giả và hai tài khoản thử. Tiêu chí đo được
+> khoá trước khi khởi động máy chủ.
+>
+> Bản đồ endpoint từ APK khớp 11 trên 11 đường dẫn của OpenAPI, nhưng chỉ phủ 11 trên 314 API của máy chủ, vì ứng dụng chủ
+> yếu là WebView. Với ZAP, bản đồ tăng số đường dẫn API được gửi từ 4 lên 17, nhưng số phản hồi hợp lệ chỉ từ 4 lên 5: tham
+> số được điền giá trị giả, không phải id thật. Trên máy chủ thật, nút thắt chuyển từ biết endpoint sang có giá trị tham số
+> hợp lệ.
+>
+> Kiểm thử phân quyền thủ công 17 ca: 13 an toàn, kể cả ba ca ghi bị chặn; hai ca cho phép người dùng thường đọc chính sách
+> quyền của mọi tài khoản. Lỗi này đã được nêu công khai trong issue 5415 của Jellyfin, nên em ghi là tái lập, không phải
+> phát hiện mới. ZAP ở cả bốn cấu hình đều không thấy hai lỗi này.
+
+Câu hỏi dễ gặp: HOI_DAP 13, 30.
+
+## Slide 25 — 3.4.6. Phát hiện trên ứng dụng thật (45 giây)
 
 > Khi rà soát cảnh báo trên ứng dụng thật, em ghi nhận một số phát hiện bảo mật, trong đó có hai lỗ hổng mức cao ở thành phần
 > exported không được bảo vệ. Em báo cho nhà phát triển trước khi công khai chi tiết, nên trên slide không nêu tên.
@@ -286,7 +303,7 @@ Câu hỏi dễ gặp: HOI_DAP 3, 10.
 
 Trước buổi bảo vệ: kiểm lại đã gửi báo cáo cho nhà phát triển chưa, ngày gửi, để trả lời HOI_DAP 16.
 
-## Slide 25 — Kết luận: ba thông điệp (60 giây)
+## Slide 26 — Kết luận: ba thông điệp (60 giây)
 
 > Em xin tóm tắt kết quả bằng ba thông điệp.
 >
@@ -296,19 +313,21 @@ Trước buổi bảo vệ: kiểm lại đã gửi báo cáo cho nhà phát tri
 > Hai: precision trên ứng dụng mới thấp, từ 2,8 đến 40%, không có xu hướng tăng, và việc thêm mẫu theo ca bỏ sót không cải
 > thiện được trên dữ liệu mới.
 >
-> Ba: phạm vi của phân tích tĩnh dựa trên luật là giới hạn chính — chỉ 26% lỗ hổng có luật tương ứng.
+> Ba: phạm vi của phân tích tĩnh dựa trên luật là giới hạn chính — chỉ 26% lỗ hổng có luật tương ứng. Ở tầng API, bản đồ
+> endpoint giúp ZAP chạm tới API, nhưng lỗi phân quyền ở cả InsecureBankv2 lẫn Jellyfin vẫn phải kiểm thủ công.
 
-## Slide 26 — Hạn chế và hướng phát triển (45 giây)
+## Slide 27 — Hạn chế và hướng phát triển (45 giây)
 
 > Về hạn chế: mục tiêu precision 50% chưa đạt; nhãn do một người gán — em đã có một mốc tạm bằng mô hình ngôn ngữ gán mù với
-> kappa 0,61, nhưng chưa thay được người gán thứ hai; phạm vi luật hẹp; và chưa chạy Burp Suite, Frida.
+> kappa 0,61, nhưng chưa thay được người gán thứ hai; phạm vi luật hẹp; quét động mới chạy trên hai máy chủ cục bộ và chưa
+> chạy Burp Suite, Frida.
 >
 > Hướng phát triển ưu tiên là phân tích luồng dữ liệu xuyên lớp thay cho so khớp mẫu, mời người gán nhãn độc lập và mở rộng
 > holdout sang các miền như ngân hàng, thương mại điện tử khi được phép.
 
 Câu hỏi dễ gặp: HOI_DAP 5, 26.
 
-## Slide 27 — Cảm ơn (15 giây)
+## Slide 28 — Cảm ơn (15 giây)
 
 > Em xin chân thành cảm ơn các thầy cô đã lắng nghe. Em rất mong nhận được câu hỏi và góp ý của hội đồng.
 
