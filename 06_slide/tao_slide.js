@@ -20,21 +20,33 @@ pres.theme = { headFontFace: FH, bodyFontFace: FB };
 pres.author = "Nguyễn Đức Tâm";
 pres.title = "Nghiên cứu công cụ tự động phát hiện lỗ hổng bảo mật API của ứng dụng Android";
 
+const SO_TRANG = { x: 6.27, y: 6.95, w: 0.8, h: 0.42, fontFace: FB, fontSize: 19, bold: true, color: "000000", align: "center" };
+const HX = 1.97;
+
 pres.defineSlideMaster({
   title: "NOI_DUNG",
   background: { color: P.white },
   objects: [
-    { placeholder: { options: { name: "title", type: "title", x: M, y: 0.62, w: CW, h: 0.72, fontFace: FH, fontSize: 28, bold: true, color: P.navy, align: "left", valign: "top", margin: 0 }, text: "" } },
-    { text: { text: "Nguyễn Đức Tâm  ·  Đồ án tốt nghiệp  ·  apiscan", options: { x: M, y: 7.02, w: 8, h: 0.3, fontFace: FB, fontSize: 10, color: P.grey, margin: 0 } } },
+    { image: { x: 0.75, y: 0.05, w: 1.1, h: 1.05, path: A("logo_kma.png") } },
+    { line: { x: HX, y: 0.61, w: 10.13, h: 0, line: { color: "D3D3D3", width: 2 } } },
+    { placeholder: { options: { name: "title", type: "title", x: HX, y: 0.67, w: 11.0, h: 0.45, fontFace: FH, fontSize: 19, bold: true, color: P.blue, align: "left", valign: "top", margin: 0 }, text: "" } },
   ],
-  slideNumber: { x: W - M - 0.8, y: 7.0, w: 0.8, h: 0.32, fontFace: FB, fontSize: 11, color: P.grey, align: "right" },
+  slideNumber: SO_TRANG,
 });
 pres.defineSlideMaster({
-  title: "NEN_TOI",
-  background: { color: P.navy },
-  objects: [],
-  slideNumber: { x: W - M - 0.8, y: 7.0, w: 0.8, h: 0.32, fontFace: FB, fontSize: 11, color: P.sky, align: "right" },
+  title: "TRANG_TRI",
+  background: { color: P.white },
+  objects: [{ image: { x: -0.8, y: 2.8, w: 3.13, h: 4.69, path: A("tam_giac.png") } }],
+  slideNumber: SO_TRANG,
 });
+
+const TEN_CHUONG = {
+  "Mở đầu": "ĐẶT VẤN ĐỀ",
+  "Chương 1": "CHƯƠNG 1. TỔNG QUAN VỀ BẢO MẬT API CỦA ỨNG DỤNG ANDROID",
+  "Chương 2": "CHƯƠNG 2. PHÂN TÍCH VÀ THIẾT KẾ CÔNG CỤ APISCAN",
+  "Chương 3": "CHƯƠNG 3. CÀI ĐẶT VÀ ĐÁNH GIÁ CÔNG CỤ APISCAN",
+  "Kết luận": "KẾT LUẬN",
+};
 
 function rich(src, base = {}) {
   const lines = src.split("\n");
@@ -57,7 +69,7 @@ function rich(src, base = {}) {
 
 function trang(nhan, tieuDe, phan) {
   const s = pres.addSlide({ masterName: "NOI_DUNG", sectionTitle: phan });
-  s.addText(nhan.toUpperCase(), { x: M, y: 0.32, w: CW, h: 0.3, fontFace: FB, fontSize: 12, bold: true, color: P.blue, charSpacing: 1.5, margin: 0, isTextBox: true });
+  s.addText(TEN_CHUONG[phan], { x: HX, y: 0.13, w: 11.0, h: 0.44, fontFace: FH, fontSize: 20, bold: true, color: "000000", valign: "bottom", margin: 0, isTextBox: true });
   s.addText(tieuDe, { placeholder: "title" });
   return s;
 }
@@ -151,38 +163,36 @@ const PH = { mo: "Mở đầu", c1: "Chương 1", c2: "Chương 2", c3: "Chươn
 // 1. Bìa
 pres.addSection({ title: PH.mo });
 {
-  const s = pres.addSlide({ masterName: "NEN_TOI", sectionTitle: PH.mo });
-  s.addShape(pres.ShapeType.ellipse, { x: 9.2, y: -1.6, w: 6.2, h: 6.2, fill: { color: P.blue, transparency: 45 }, line: { color: P.blue, transparency: 100 } });
-  s.addShape(pres.ShapeType.ellipse, { x: 10.9, y: 3.9, w: 3.6, h: 3.6, fill: { color: P.sky, transparency: 85 }, line: { color: P.sky, transparency: 100 } });
-  s.addImage({ path: A("logo_kma.png"), x: M, y: 0.5, w: 0.84, h: 0.8 });
-  chu(s, M + 1.0, 0.62, 7, 0.6, "HỌC VIỆN KỸ THUẬT MẬT MÃ", { fs: 14, bold: true, color: P.white, valign: "middle", cs: 1.5 });
-  chu(s, M, 2.05, 9, 0.35, "ĐỒ ÁN TỐT NGHIỆP", { fs: 14, bold: true, color: P.sky, cs: 2 });
-  chu(s, M, 2.45, 10.2, 1.9, "Nghiên cứu công cụ tự động phát hiện lỗ hổng bảo mật API của ứng dụng Android", { fs: 36, bold: true, head: true, color: P.white, valign: "top" });
-  chu(s, M, 4.4, 10, 0.5, "Công cụ apiscan: phân tích tĩnh tệp APK, bản đồ endpoint và điểm tin cậy cho từng cảnh báo", { fs: 17, color: P.ice });
-  chu(s, M, 5.6, 4, 0.3, "Sinh viên thực hiện", { fs: 12, color: P.sky });
-  chu(s, M, 5.92, 4.5, 0.45, "Nguyễn Đức Tâm – AT19A", { fs: 20, bold: true, color: P.white });
-  chu(s, M + 5.0, 5.6, 4, 0.3, "Người hướng dẫn", { fs: 12, color: P.sky });
-  chu(s, M + 5.0, 5.92, 4.5, 0.45, "ThS. Trần Quang Kỳ", { fs: 20, bold: true, color: P.white });
+  const s = pres.addSlide({ sectionTitle: PH.mo });
+  s.background = { color: P.white };
+  s.addImage({ path: A("tam_giac.png"), x: -0.19, y: 0.21, w: 4.88, h: 7.29 });
+  s.addImage({ path: A("logo_kma.png"), x: 12.08, y: 0.05, w: 1.21, h: 1.16 });
+  s.addImage({ path: A("chu_kma.png"), x: 8.79, y: 0.34, w: 3.29, h: 0.5 });
+  chu(s, 3.3, 1.17, 9.4, 2.5, "ĐỀ TÀI\nNGHIÊN CỨU CÔNG CỤ TỰ ĐỘNG PHÁT HIỆN LỖ HỔNG BẢO MẬT API CỦA ỨNG DỤNG ANDROID", { fs: 27, bold: true, head: true, color: "3F3F3F", align: "center", valign: "middle", gap: 8 });
+  chu(s, 5.07, 4.0, 3.07, 1.2, "Sinh viên thực hiện:\nNgười hướng dẫn:", { fs: 21, bold: true, gap: 12 });
+  chu(s, 8.2, 4.0, 4.8, 1.2, "Nguyễn Đức Tâm – AT19A\nThS. Trần Quang Kỳ", { fs: 21, gap: 12 });
+  s.slideNumber = SO_TRANG;
 }
 
 // 2. Nội dung
 {
-  const s = trang("Tổng quan", "Nội dung trình bày", PH.mo);
+  const s = pres.addSlide({ masterName: "TRANG_TRI", sectionTitle: PH.mo });
+  s.addImage({ path: A("logo_kma.png"), x: 12.19, y: 0.05, w: 1.1, h: 1.05 });
+  s.addImage({ path: A("chu_kma.png"), x: 9.04, y: 0.34, w: 3.15, h: 0.47 });
+  chu(s, 3.47, 0.47, 4, 0.55, "NỘI DUNG", { fs: 32, bold: true, head: true, color: P.red, valign: "middle" });
   const muc = [
-    ["Đặt vấn đề", "Bối cảnh, quan sát ban đầu và đóng góp chính", "Slide 3–5"],
-    ["Chương 1. Tổng quan về bảo mật API của ứng dụng Android", "Bề mặt tấn công, OWASP, phương pháp, công cụ, khoảng trống", "Slide 6–10"],
-    ["Chương 2. Phân tích và thiết kế công cụ apiscan", "Yêu cầu, ca sử dụng, đặc tả hình thức, kiến trúc", "Slide 11–13"],
-    ["Chương 3. Cài đặt và đánh giá công cụ apiscan", "Cài đặt, phương pháp đánh giá, kết quả RQ1–RQ3, quét động", "Slide 14–25"],
-    ["Kết luận", "Ba thông điệp, hạn chế và hướng phát triển", "Slide 26–27"],
+    ["ĐẶT VẤN ĐỀ", "Bối cảnh, quan sát ban đầu và đóng góp chính", "Slide 3–5"],
+    ["CHƯƠNG 1. TỔNG QUAN VỀ BẢO MẬT API CỦA ỨNG DỤNG ANDROID", "Bề mặt tấn công, OWASP, phương pháp, công cụ, khoảng trống", "Slide 6–10"],
+    ["CHƯƠNG 2. PHÂN TÍCH VÀ THIẾT KẾ CÔNG CỤ APISCAN", "Yêu cầu, ca sử dụng, đặc tả hình thức, kiến trúc", "Slide 11–13"],
+    ["CHƯƠNG 3. CÀI ĐẶT VÀ ĐÁNH GIÁ CÔNG CỤ APISCAN", "Cài đặt, phương pháp đánh giá, kết quả RQ1–RQ3, quét động", "Slide 14–25"],
+    ["KẾT LUẬN", "Ba thông điệp, hạn chế và hướng phát triển", "Slide 26–27"],
   ];
   muc.forEach(([t, d, r], i) => {
-    const y = Y0 + i * 1.04;
-    const chinh = i === 3;
-    s.addShape(pres.ShapeType.roundRect, { x: M, y, w: CW, h: 0.9, rectRadius: 0.08, fill: { color: chinh ? P.ice : P.mist }, line: { color: chinh ? P.ice : P.mist, width: 0.5 } });
-    so(s, M + 0.22, y + 0.2, String(i + 1).padStart(2, "0"), 0.5, { fill: chinh ? P.navy : P.blue, fs: 14 });
-    chu(s, M + 0.95, y + 0.12, 8.6, 0.38, t, { fs: 17, bold: true, head: true, color: P.navy });
-    chu(s, M + 0.95, y + 0.5, 8.6, 0.32, d, { fs: 13, color: P.grey });
-    chu(s, W - M - 2.2, y + 0.25, 2.0, 0.4, r, { fs: 13, color: P.blue, bold: true, align: "right", valign: "middle" });
+    const y = 1.45 + i * 1.0;
+    s.addShape(pres.ShapeType.triangle, { x: 3.47, y: y + 0.08, w: 0.28, h: 0.25, fill: { color: P.white }, line: { color: "7F7F7F", width: 1.5 } });
+    chu(s, 3.95, y, 8.0, 0.42, t, { fs: 16, bold: true, head: true, color: "000000" });
+    chu(s, 3.95, y + 0.42, 7.6, 0.32, d, { fs: 13, color: P.grey });
+    chu(s, 11.95, y + 0.02, 1.1, 0.4, r, { fs: 12, bold: true, color: P.blue, align: "right" });
   });
 }
 
@@ -644,12 +654,13 @@ pres.addSection({ title: PH.kl });
 
 // 28. Cảm ơn
 {
-  const s = pres.addSlide({ masterName: "NEN_TOI", sectionTitle: PH.kl });
-  s.addShape(pres.ShapeType.ellipse, { x: -1.6, y: 3.6, w: 5.6, h: 5.6, fill: { color: P.blue, transparency: 45 }, line: { color: P.blue, transparency: 100 } });
-  s.addShape(pres.ShapeType.ellipse, { x: 10.2, y: -1.4, w: 4.2, h: 4.2, fill: { color: P.sky, transparency: 85 }, line: { color: P.sky, transparency: 100 } });
-  s.addImage({ path: A("logo_kma.png"), x: (W - 1.05) / 2, y: 1.55, w: 1.05, h: 1.0 });
-  chu(s, M, 2.9, CW, 1.0, "Em xin chân thành cảm ơn!", { fs: 44, bold: true, head: true, color: P.white, align: "center", valign: "middle" });
-  chu(s, M, 4.0, CW, 0.5, "Rất mong nhận được câu hỏi và góp ý của Hội đồng", { fs: 18, color: P.sky, align: "center" });
+  const s = pres.addSlide({ sectionTitle: PH.kl });
+  s.background = { color: P.white };
+  s.addImage({ path: A("tam_giac.png"), x: -0.42, y: 0.31, w: 4.88, h: 7.29 });
+  s.addImage({ path: A("logo_kma.png"), x: 1.17, y: 0.05, w: 1.1, h: 1.05 });
+  chu(s, 2.0, 2.87, 9.33, 0.93, "EM XIN CHÂN THÀNH CẢM ƠN!", { fs: 32, bold: true, head: true, color: "000000", align: "center", valign: "middle" });
+  chu(s, 2.0, 3.85, 9.33, 0.5, "Rất mong nhận được câu hỏi và góp ý của Hội đồng", { fs: 18, color: P.blue, align: "center" });
+  s.slideNumber = SO_TRANG;
 }
 
 const kichBan = require("fs").readFileSync(path.join(__dirname, "KICH_BAN_THUYET_TRINH.md"), "utf8");
