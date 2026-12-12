@@ -207,14 +207,14 @@ thức holdout ở mục 3.3.4 với các chỉ số ở mục 3.3.5.
 
 ### 3.3.1. Bộ đáp án InsecureBankv2 và hiệu chỉnh đáp án
 
-Recall được đo trên sáu lỗ hổng thuộc phạm vi phân tích tĩnh của đáp án V01–V12 (Bảng E.10): V01 (khoá viết cứng), V02
+Recall được đo trên sáu lỗ hổng thuộc phạm vi phân tích tĩnh của đáp án V01–V12 (Bảng E.4): V01 (khoá viết cứng), V02
 (HTTP không mã hoá), V05 (mật mã yếu), V06 (thành phần exported), V07 (cửa hậu `/devlogin`) và V11 (allowBackup). Điều
 kiện chấm được đặt chặt: V06 chỉ đạt khi phát hiện đủ cả sáu thành phần exported; V02 đạt khi phát hiện cả cấu hình
 targetSdk lẫn chuỗi `http://` ở ba tệp gọi mạng. Tệp APK có SHA-256 `b18af2a0…94a4`.
 
 Trước khi dùng đáp án để chấm công cụ, đáp án được đối chiếu lại với hai nguồn sự thật: mã dịch ngược của ứng dụng và mã
 nguồn công khai của máy chủ đi kèm (`AndroLabServer/app.py`). Việc đối chiếu cho thấy mô tả của bốn mục và một phần Bảng
-E.7 không khớp với mã thật (Bảng 3.3); các mục này đã được hiệu chỉnh trong Phụ lục E. Nhóm OWASP của cả bốn mục giữ
+E.3 không khớp với mã thật (Bảng 3.3); các mục này đã được hiệu chỉnh trong Phụ lục E. Nhóm OWASP của cả bốn mục giữ
 nguyên. Trong sáu mục tĩnh dùng để đo recall, chỉ V05 thay đổi mô tả và vẫn thuộc M10, vẫn phát hiện được bằng phân tích
 tĩnh; V04, V08, V09 thuộc nhánh động, không tham gia phép đo. Vì vậy kết quả recall không bị ảnh hưởng. Sai sót trong
 chính tài liệu đáp án cho thấy đáp án cũng cần được kiểm chứng bằng mã nguồn trước khi dùng để chấm công cụ.
@@ -227,7 +227,7 @@ chính tài liệu đáp án cho thấy đáp án cũng cần được kiểm ch
 | V05 (M10) | Dùng DES khoá 56 bit | AES/CBC với khoá viết cứng và IV tĩnh toàn số 0 | `CryptoClass.java:22-23` |
 | V08 (API1) | Đổi tham số định danh để xem giao dịch của người khác | `/dotransfer` nhận tài khoản nguồn tuỳ ý → chuyển tiền từ tài khoản của người khác | `app.py`, hàm `dotransfer` |
 | V09 (M3, API2) | Mã thông báo không được kiểm tra, phiên không hết hạn | Không có cơ chế phiên; `/changepassword` không xác thực; phản hồi `/login` cho phép dò tên người dùng | `app.py`, hàm `login`, `changepassword` |
-| Bảng E.7 | Có điểm cuối `/getusers`; `/getaccounts` lộ dữ liệu thừa | Máy chủ chỉ có 5 điểm cuối; `/getaccounts` chỉ trả số tài khoản — rủi ro thật là gửi lại thông tin đăng nhập ở mọi yêu cầu | `app.py` |
+| Bảng E.3 | Có điểm cuối `/getusers`; `/getaccounts` lộ dữ liệu thừa | Máy chủ chỉ có 5 điểm cuối; `/getaccounts` chỉ trả số tài khoản — rủi ro thật là gửi lại thông tin đăng nhập ở mọi yêu cầu | `app.py` |
 
 ### 3.3.2. Tập ứng dụng thật
 
@@ -670,38 +670,14 @@ về nhóm thành phần exported, vì nguồn công bố chính tập trung và
 
 ### 3.6.3. Thử nghiệm bộ luật CFG-EXPORT v2 và v3
 
-Phân tích sau khi xem kết quả (không dùng để sửa các số liệu ở mục 3.6.2) chỉ ra hai điểm cần cải tiến:
-- **CVE-2021-43863 bị xếp tầng low** vì mã provider có gọi API kiểm tra ứng dụng gọi. Có lời gọi kiểm tra không có nghĩa
-  là kiểm tra đúng, nên quy tắc hạ tin cậy này làm mất một lỗ hổng thật ở ngưỡng khuyến nghị.
-- **CVE-2026-65995 là dịch vụ exported không có permission.** Công cụ xếp nó vào bề mặt tiếp nhận chỉ vì dịch vụ nhận một
-  action tuỳ biến. Nếu nâng riêng nhóm "service nhận action tuỳ biến, không permission" thành cảnh báo, trên 19 ứng dụng thật
-  chỉ phát sinh thêm 6 cảnh báo. Tác động của thay đổi này lên precision cần được đo bằng một đợt holdout mới.
-
-Hai thay đổi trên được cài thành bộ luật thử nghiệm v2 (tuỳ chọn `--export-rules v2`, bộ luật mặc định v1 giữ nguyên) và
-đo bằng holdout đợt 10 trên bốn ứng dụng mới (Bảng 3.4). Luật được đóng băng, tiêu chí chọn ứng dụng và tiêu chí kết luận
-được commit trước khi tải APK: giữ một thay đổi nếu nhóm cảnh báo bị nó tác động có precision không thấp hơn precision
-≥ medium của v1 trong cùng đợt, bỏ nếu thấp hơn, và chưa kết luận nếu nhóm đó có ít hơn 3 cảnh báo.
-- Precision của v1 là 11,8% (2/17), ở ngưỡng ≥ medium là 15,4% (2/13). Precision của v2 là 10,5% (2/19), ở ngưỡng ≥ medium
-  là 13,3% (2/15).
-- Thay đổi thứ nhất không tác động tới cảnh báo nào trên bốn ứng dụng này.
-- Thay đổi thứ hai thêm 2 cảnh báo, cả hai là FP. Đó là các dịch vụ do thư viện khai báo (Android Auto, Health Connect)
-  và có xác thực bên gọi trong mã.
-
-Theo tiêu chí ghi trước, cả hai thay đổi **chưa kết luận được**, vì mỗi nhóm có ít hơn 3 cảnh báo. Chạy lại trên tập phát
-triển và tập lỗ hổng đã công bố (chỉ để tham khảo, vì đây là dữ liệu đã dùng để rút ra hai thay đổi) cho thấy hai thay đổi
-đi theo hai chiều khác nhau:
-- Thay đổi thứ nhất nâng 2 cảnh báo từ low lên medium trên 19 ứng dụng (1 TP, 1 FP), và đưa CVE-2021-43863 lên ngưỡng
-  khuyến nghị.
-- Thay đổi thứ hai biến dịch vụ AIDL của OsmAnd (CVE-2026-65995) thành cảnh báo; tại thời điểm đo, việc này được tính là
-  tăng recall đúng cơ chế từ 3/10 lên 4/10. Đối chiếu sau đó (mục 3.6.1) cho thấy bản được đo đã sửa lỗi này, nên cảnh báo
-  đó thực chất cũng là một báo nhầm. Ngoài ra, cả 6 cảnh báo
-  mới trên 19 ứng dụng đều là dịch vụ của thư viện (Media3, UnifiedPush, Health Connect) nhận action giao thức của thư
-  viện, cùng dạng với 2 FP của holdout: luật coi action của thư viện là action tuỳ biến của ứng dụng.
-
-Holdout đợt 11 lặp lại phép đo trên sáu ứng dụng mới, chọn theo tiêu chí ưu tiên ứng dụng có tích hợp với ứng dụng hoặc
-thiết bị khác để có nhiều thành phần exported hơn. Đợt này đo thêm bộ luật v3: giống v2, nhưng không coi action thuộc
-namespace của thư viện (`androidx.`, `org.unifiedpush.`, `com.google.android.gms.`, `com.google.firebase.`) là action tuỳ
-biến. Tiêu chí kết luận cho hai thay đổi của v2 được ghi trước là gộp đợt 10 và đợt 11. Kết quả gộp ở Bảng 3.13.
+Phân tích sau khi xem kết quả ở mục 3.6.2 (không dùng để sửa số liệu ở đó) gợi ý hai thay đổi cho luật CFG-EXPORT: (1) không
+hạ provider xuống tầng low chỉ vì mã có gọi API kiểm tra ứng dụng gọi, vì CVE-2021-43863 có lời gọi kiểm tra nhưng kiểm tra
+sai; (2) coi dịch vụ exported không permission nhận action tuỳ biến là cảnh báo, vì CVE-2026-65995 thuộc dạng này. Hai thay
+đổi được cài thành bộ luật thử nghiệm v2 (tuỳ chọn `--export-rules v2`, v1 giữ mặc định) và đo bằng holdout đợt 10 (bốn
+ứng dụng mới) rồi đợt 11 (sáu ứng dụng mới, chọn có nhiều thành phần exported), với luật đóng băng và tiêu chí kết luận ghi
+trước: giữ một thay đổi nếu nhóm cảnh báo bị nó tác động có precision không thấp hơn precision ≥ medium của v1 trên cùng các
+ứng dụng. Đợt 11 đo thêm bộ luật v3, giống v2 nhưng không coi action thuộc namespace thư viện là tuỳ biến. Kết quả gộp ở
+Bảng 3.13.
 
 *Bảng 3.13. Hai thay đổi của v2 trên holdout đợt 10 và 11 (10 ứng dụng mới)*
 
@@ -710,23 +686,13 @@ biến. Tiêu chí kết luận cho hai thay đổi của v2 được ghi trư�
 | (1) Không hạ low khi mã có gọi API kiểm tra bên gọi | 3 | 0 | 22,2% (14/63) | Bỏ |
 | (2) Service nhận action tuỳ biến, không permission → cảnh báo | 5 | 0 | 22,2% (14/63) | Bỏ |
 
-- Ba cảnh báo của thay đổi thứ nhất là hai provider của Tasks.org (đọc cần permission, các hàm ghi rỗng) và provider ảnh bìa
-  của VLC (kiểm tra UID bên gọi với danh sách cho phép). Cả ba kiểm tra bên gọi đúng, nên hạ xuống low như v1 là hợp lý.
-- Ba cảnh báo mới của thay đổi thứ hai ở đợt 11 là các dịch vụ API của OpenKeychain (OpenPGP API, SSH authentication API).
-  Mọi lệnh đều đi qua bước kiểm tra danh sách ứng dụng được người dùng cấp phép.
-- v3 không bỏ được cảnh báo nào trong ba cảnh báo trên, vì action của chúng thuộc namespace riêng của giao thức
-  (`org.openintents.*`), không phải của thư viện. Theo tiêu chí ghi trước, v3 chưa kết luận được. Trên dữ liệu cũ (chỉ tham
-  khảo), v3 bỏ 5/6 cảnh báo dịch vụ thư viện của tập phát triển và vẫn giữ CVE-2026-65995.
-
 Theo tiêu chí ghi trước, **cả hai thay đổi bị bỏ**: chúng bắt được hai CVE mà chúng được thiết kế theo, nhưng trên 10 ứng
-dụng mới không thêm được TP nào (0/8). Sự có mặt của lời gọi kiểm tra bên gọi, hay việc dịch vụ nhận action tuỳ biến, không
-đủ để phân biệt một API liên ứng dụng có xác thực đúng với một API thiếu xác thực; muốn bắt lớp lỗi này cần phân tích nội
-dung của bước kiểm tra. Đây là một kết quả âm, nhưng có được nhờ tiêu chí ghi trước: nếu chỉ nhìn tập lỗ hổng đã công bố,
-hai thay đổi trông như cải tiến (recall 3/10 → 4/10), và chính trường hợp tạo nên "cải tiến" đó hoá ra đã được sửa trong
-bản được đo.
-
-Vì vậy bộ luật mặc định vẫn là v1, và mọi số liệu khác của chương dùng v1. Chi tiết ở `03_benchmark/ket-qua-test/m3_holdout10/`
-và `m3_holdout11/`.
+dụng mới không thêm được TP nào (0/8). Cả tám cảnh báo bị tác động đều là provider hoặc dịch vụ có kiểm tra bên gọi đúng
+(Tasks.org, VLC, OpenKeychain, Android Auto, Health Connect); v3 không bỏ được cảnh báo nào trong số đó. Sự có mặt của lời gọi
+kiểm tra, hay việc dịch vụ nhận action tuỳ biến, không đủ để phân biệt một API liên ứng dụng có xác thực đúng với một API
+thiếu xác thực; muốn bắt lớp lỗi này cần phân tích nội dung của bước kiểm tra. Nếu chỉ nhìn tập lỗ hổng đã công bố, hai thay
+đổi trông như cải tiến (recall 3/10 → 4/10), nhưng chính trường hợp tạo nên "cải tiến" đó hoá ra đã được sửa trong bản được
+đo. Bộ luật mặc định vì vậy vẫn là v1. Chi tiết từng đợt ở Phụ lục F.
 
 ### 3.6.4. Recall trên ứng dụng có lỗ hổng cố ý và bộ chuẩn Ghera
 

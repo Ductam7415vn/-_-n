@@ -476,6 +476,14 @@
   - R8: dấu hiệu "tham chiếu R" ghi trước không dùng được (mã thư viện cũng tham chiếu R của app); dấu hiệu thăm dò: 2/32 app.
   - Luận văn: mục 3.4.8 + Bảng 3.10 mới (các bảng sau +1, bảng ZAP thành 3.17), 3.4.4, 3.8, Kết luận. → `03_benchmark/ablation/`.
 
+- **2026-12-12 (tối) — rà soát và sửa nội dung theo docs/RA_SOAT_2026-12-12.md**
+  - Nhóm A: 76 → 80 ca; câu dẫn Bảng 2.8, 3.13, 3.14, 3.16; mở đầu Chương 3, 3.1, Lời nói đầu khớp các mục mới; đổi tên 3.6.
+  - Nhóm B: RQ1 mở rộng sang lỗ hổng đã biết ở ứng dụng chưa chỉnh luật (3.4.1 tóm tắt 3.6.4); 3.9 viết lại quanh ba thông
+    điệp; Phụ lục F mới (giao thức ghi trước, nhật ký sai lệch), chuyển chi tiết sai lệch của 3.6.1, 3.6.3, 3.6.4 xuống F.
+  - Nhóm C: Phụ lục E bỏ E.1.1–E.1.5 và mô hình mối đe doạ (11.191 → 7.154 từ; Bảng E.1–E.9, Hình E.1–E.5 đánh số lại,
+    Ch3 dẫn E.4, E.3); Kết luận 2.379 → 1.265 từ; Chương 3 14.545 → 13.972 từ. Kiểm lại: không tham chiếu mục/bảng/hình sai.
+  - Lưu ý: session khác đã commit trạng thái giữa chừng ở 1949951; phần còn lại commit sau.
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [x] Trao đổi GVHD — thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).

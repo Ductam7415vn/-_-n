@@ -7,6 +7,7 @@ Ghép luận văn hoàn chỉnh từ các phần đã viết:
   Chương 3                    ← Chuong3.md (qua xuat_docx.py)
   Phụ lục A–D                 ← Báo cáo đợt 2.docx
   Phụ lục E                   ← Chương 2 của Báo cáo đợt 2.docx, rút gọn và đánh số lại E.x
+  Phụ lục F                   ← PhuLucF.md (giao thức ghi trước, nhật ký sai lệch)
                                 (trích dẫn được đánh số lại theo danh mục hợp nhất)
   Kết luận và hướng phát triển ← KetLuan.md (qua xuat_docx.py)
   Tài liệu tham khảo hợp nhất ← danh mục của Báo cáo đợt 1 + REFS_MOI
@@ -158,8 +159,19 @@ LOI_NOI_DAU = [
     "chắc chắn còn nhiều thiếu sót. Em rất mong nhận được sự góp ý của các thầy cô để đồ án được hoàn thiện hơn.",
 ]
 
-HINH_CH2_MAP = {6: None, 7: 6, 8: None, 9: None, 10: None}
-BANG_CH2_MAP = {14: None, 15: 14, 16: None, 17: None, 18: 15}
+HINH_CH2_MAP = {3: None, 4: 3, 5: 4, 6: None, 7: 5, 8: None, 9: None, 10: None}
+BANG_CH2_MAP = {2: None, 3: None, 4: None, 5: None, 6: 2, 7: 3, 8: None, 9: None, 10: 4, 11: 5, 12: 6, 13: 7,
+                14: None, 15: 8, 16: None, 17: None, 18: 9}
+E1_MO_DAU_CU = "Chương 1 đã giới thiệu tổng quan bảy công cụ và phân loại chúng"
+E1_MO_DAU_MOI = (
+    "Chương 1 đã giới thiệu tổng quan bảy công cụ và phân loại chúng theo ba phương pháp phân tích. Mục này tóm tắt đặc "
+    "trưng kỹ thuật của chúng (Bảng E.1) và so sánh theo năm chiều có ảnh hưởng tới thiết kế thực nghiệm (mục E.1.1). Phân "
+    "tích chi tiết từng công cụ của giai đoạn benchmark ban đầu được lược bỏ vì Chương 3 không dùng tới.")
+E1_BO = "Nội dung cuối cùng là quan trọng nhất đối với chất lượng của phép đo"
+E16_CU = "Từ phân tích ở năm tiểu mục trên"
+E16_MOI = ("Bảng E.2 tổng hợp bảy công cụ theo năm chiều có ảnh hưởng trực tiếp tới thiết kế thực nghiệm: mức độ tự động "
+           "hoá, khả năng điều khiển bằng kịch bản, yêu cầu về môi trường, dạng đầu ra, và vai trò được phân công trong "
+           "nghiên cứu này.")
 
 CH2_MO_DAU_CU = "Nội dung chương gồm năm phần"
 CH2_MO_DAU_MOI = (
@@ -575,6 +587,17 @@ def replace_starting(doc, prefix, text):
 def rut_gon_ch2(doc):
     """Chương 2 viết cho hướng benchmark bảy công cụ ban đầu; giữ phần Chương 3 còn dùng (công cụ, ứng dụng đích, môi
     trường, ma trận, gán nhãn, mối đe doạ) và bỏ chi tiết của phần benchmark chưa thực hiện để luận văn về 75–85 trang."""
+    i = find(doc, heading_pred("2.1.1."))
+    remove_range(doc, i, find(doc, heading_pred("2.1.6."), i))
+    i = find(doc, heading_pred("2.1.6."))
+    set_text(body_elements(doc)[i], text_of(body_elements(doc)[i]).replace("2.1.6.", "2.1.1.", 1))
+    replace_starting(doc, E1_MO_DAU_CU, E1_MO_DAU_MOI)
+    el = body_elements(doc)[find(doc, lambda t, el: t.startswith(E1_BO))]
+    el.getparent().remove(el)
+    i = find(doc, heading_pred("2.2.4."))
+    remove_range(doc, i, find(doc, heading_pred("2.2.5."), i))
+    i = find(doc, heading_pred("2.2.5."))
+    set_text(body_elements(doc)[i], text_of(body_elements(doc)[i]).replace("2.2.5.", "2.2.4.", 1))
     i = find(doc, heading_pred("2.3.5."))
     remove_range(doc, i, find(doc, heading_pred("2.4."), i))
     i = find(doc, heading_pred("2.4."))
@@ -606,21 +629,27 @@ def rut_gon_ch2(doc):
             if DE_DOA_SACH_CU in text_of(p):
                 set_text(p, DE_DOA_SACH_MOI)
 
+    replace_starting(doc, E16_CU, E16_MOI)
+    con_bo = [text_of(el) for el in body_elements(doc)
+              for m in re.finditer(r"(Hình|Bảng) 2\.(\d+)\b", text_of(el))
+              if (HINH_CH2_MAP if m.group(1) == "Hình" else BANG_CH2_MAP).get(int(m.group(2)), 0) is None]
+    if con_bo:
+        raise LookupError("còn tham chiếu tới hình/bảng đã bỏ ở chương 2: " + " | ".join(s[:80] for s in con_bo))
     for t in doc.element.body.iter(qn("w:t")):
         if t.text and re.search(r"(Hình|Bảng) 2\.\d", t.text):
             t.text = renumber_ch2(t.text) or t.text
     stale = [text_of(el) for el in body_elements(doc)
-             if re.search(r"(Hình 2\.(8|9|10)\b|Bảng 2\.1[678]\b|2\.3\.[56]\b|2\.5\.[456]\b|TC-01\.)", text_of(el))]
+             if re.search(r"(2\.3\.[56]\b|2\.5\.[456]\b|2\.1\.[2-6]\b|2\.2\.5\b|TC-01\.)", text_of(el))]
     if stale:
         raise LookupError("còn tham chiếu tới phần đã bỏ ở chương 2: " + " | ".join(s[:80] for s in stale))
 
 
 PHU_LUC_E_TIEU_DE = "Phụ lục E. Công cụ, ứng dụng đích và môi trường thực nghiệm"
 PHU_LUC_E_MO_DAU = (
-    "Phụ lục này trình bày phần khảo sát và chuẩn bị thực nghiệm làm cơ sở cho Chương 3. Mục E.1 phân tích cơ chế hoạt "
-    "động và ranh giới năng lực của bảy công cụ đã giới thiệu ở Chương 1, kết thúc bằng sơ đồ quyết định ánh xạ từ đặc "
-    "trưng của lỗ hổng sang công cụ phù hợp. Mục E.2 phân tích ứng dụng đích InsecureBankv2: luồng nghiệp vụ, mô hình mối "
-    "đe doạ và tập lỗ hổng đã biết đóng vai trò đáp án chuẩn. Mục E.3 mô tả môi trường thực nghiệm và cách triển khai "
+    "Phụ lục này trình bày phần khảo sát và chuẩn bị thực nghiệm làm cơ sở cho Chương 3. Mục E.1 tóm tắt đặc trưng và so "
+    "sánh bảy công cụ đã giới thiệu ở Chương 1, kết thúc bằng sơ đồ quyết định ánh xạ từ đặc trưng của lỗ hổng sang công "
+    "cụ phù hợp. Mục E.2 trình bày ứng dụng đích InsecureBankv2: luồng nghiệp vụ, các điểm cuối API và tập lỗ hổng đã "
+    "biết đóng vai trò đáp án chuẩn. Mục E.3 mô tả môi trường thực nghiệm và cách triển khai "
     "từng công cụ. Mục E.4 tóm tắt mười hai kịch bản kiểm thử. Mục E.5 trình bày ma trận kiểm thử, quy ước gán nhãn kết "
     "quả và các mối đe doạ tới tính hợp lệ của phép đo.")
 PHU_LUC_E_DOAN_CU = "Chương 1 đã kết luận rằng không một phương pháp kiểm tra đơn lẻ nào"

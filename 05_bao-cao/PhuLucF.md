@@ -33,6 +33,21 @@ tên tệp do người dùng nhập vào thư mục cache không lọc; `Setting
 được qua `setResult` (bản 0.9.9.63 đã sửa); Wikipedia r/50575 kiểm tra host bằng `endsWith("wikipedia.org")` không có dấu
 chấm ranh giới và chuyển nguyên URI của trang cảm ơn quyên góp sang màn hình khác mà không kiểm domain.
 
+**CFG-EXPORT v2/v3 (mục 3.6.3).** Holdout đợt 10 (Organic Maps, Etar, FlorisBoard, OpenTracks): precision của v1 là
+11,8% (2/17), ở ngưỡng ≥ medium 15,4% (2/13); của v2 là 10,5% (2/19) và 13,3% (2/15). Thay đổi thứ nhất không tác động tới
+cảnh báo nào; thay đổi thứ hai thêm 2 cảnh báo, đều là FP (dịch vụ thư viện Android Auto, Health Connect có xác thực bên
+gọi). Vì mỗi nhóm có ít hơn 3 cảnh báo, đợt 10 chưa kết luận được, nên tiêu chí kết luận cho đợt 11 được ghi trước là gộp hai
+đợt. Chạy lại trên dữ liệu cũ (chỉ tham khảo): thay đổi thứ nhất nâng 2 cảnh báo từ low lên medium trên 19 ứng dụng (1 TP,
+1 FP) và đưa CVE-2021-43863 lên ngưỡng khuyến nghị; thay đổi thứ hai biến CVE-2026-65995 thành cảnh báo (recall 3/10 → 4/10
+khi đó) nhưng cả 6 cảnh báo mới trên 19 ứng dụng là dịch vụ thư viện (Media3, UnifiedPush, Health Connect) nhận action của
+thư viện. Holdout đợt 11 (KDE Connect, OpenKeychain, VLC, Tasks.org, Binary Eye, MuPDF viewer): ba cảnh báo của thay đổi thứ
+nhất là hai provider của Tasks.org (đọc cần permission, hàm ghi rỗng) và provider ảnh bìa của VLC (kiểm tra UID bên gọi với
+danh sách cho phép); ba cảnh báo mới của thay đổi thứ hai là dịch vụ OpenPGP API và SSH authentication API của OpenKeychain,
+đi qua bước kiểm tra danh sách ứng dụng được người dùng cấp phép. v3 (bỏ action thuộc `androidx.`, `org.unifiedpush.`,
+`com.google.android.gms.`, `com.google.firebase.`) không bỏ được ba cảnh báo này vì action thuộc namespace giao thức
+`org.openintents.*`; trên dữ liệu cũ v3 bỏ 5/6 cảnh báo dịch vụ thư viện. Dữ liệu ở `03_benchmark/ket-qua-test/m3_holdout10/`
+và `m3_holdout11/`.
+
 **Recall trên ứng dụng có lỗ hổng cố ý và Ghera (mục 3.6.4).** (1) InjuredAndroid 1.0.12 được tải nhưng không dùng: README
 là thử thách dạng CTF, không có danh sách lỗ hổng để làm đáp án. DIVA không dùng vì không có APK phát hành trên kho chính
 thức. (2) Đáp án ghi trước xếp sai luật ở ba mục: hai bài SharedPreferences của AndroGoat dùng chế độ private (lỗi thật là
