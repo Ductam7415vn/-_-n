@@ -1,0 +1,1 @@
+thoi_gian_giay=0

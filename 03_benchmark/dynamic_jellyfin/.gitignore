@@ -1,0 +1,3 @@
+server/state.json
+server/auth_*.txt
+server/config_snapshot.tgz

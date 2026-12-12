@@ -102,7 +102,8 @@ def scan_apk(apk: str, a, cfg: dict, out: str | None) -> dict:
     started = time.perf_counter()
     result = static_scan.analyze(apktool_dir, jadx_dir, pkgs, a.min_confidence or cfg["min_confidence"] or "low",
                                  cfg["disable"], cfg["suppress"], a.export_rules, getattr(a, "rules", "v1"),
-                                 frozenset(x for v in (getattr(a, "ablate", None) or []) for x in v.split(",") if x))
+                                 frozenset(x for v in (getattr(a, "ablate", None) or []) for x in v.split(",") if x),
+                                 getattr(a, "endpoint_rules", "v1"))
     result["meta"].update({"apk": os.path.basename(apk), "apk_sha256": digest, "tool_version": __version__,
                            "analysis_seconds": round(time.perf_counter() - started, 2)})
     if a.config:
@@ -291,6 +292,7 @@ def cmd_dynamic(a) -> int:
         static = json.load(f)
     try:
         auth = dynamic_scan.check_target(a.target, a.authorization)
+        headers = dynamic_scan.parse_headers(getattr(a, "header", None))
         seeds, skipped = dynamic_scan.seed_urls(static.get("endpoints", []), a.target)
         manual = dynamic_scan.parse_seed_file(a.seed_requests, a.target) if a.seed_requests else []
         auto = [] if a.no_auto_requests else dynamic_scan.auto_requests(static.get("requests", []), a.target)
@@ -300,11 +302,17 @@ def cmd_dynamic(a) -> int:
                 data = json.load(f)
             raw = data["alerts"] if isinstance(data, dict) else data
             print(f"Dùng cảnh báo ZAP có sẵn: {a.zap_json} ({len(raw)} mục)")
+            zap_urls = []
+            scan_status = {}
         else:
+            scan_status = {}
             print(f"ZAP {a.zap}: {len(seeds)} URL từ bản đồ endpoint, {len(requests)} yêu cầu mẫu "
                   f"({sum(r.get('origin') == 'static' for r in requests)} tự trích từ mã) → spider + active scan")
-            raw = dynamic_scan.run_zap(dynamic_scan.Zap(a.zap, a.zap_key), a.target, seeds, requests,
-                                       ascan_limit=a.max_minutes * 60)
+            zap = dynamic_scan.Zap(a.zap, a.zap_key)
+            raw = dynamic_scan.run_zap(zap, a.target, seeds, requests, ascan_limit=a.max_minutes * 60,
+                                       spider_limit=getattr(a, "spider_minutes", 10) * 60, headers=headers,
+                                       status=scan_status)
+            zap_urls = zap.call("view", "core", "urls", baseurl=a.target).get("urls", [])
         dynamic = dynamic_scan.normalize_zap(raw, a.target, seeds + [r["url"] for r in requests])
         mobsf = dynamic_scan.load_mobsf(a.mobsf_json, static["meta"].get("scope", [])) if a.mobsf_json else None
     except dynamic_scan.DynamicError as exc:
@@ -313,11 +321,12 @@ def cmd_dynamic(a) -> int:
     meta = {"target": a.target, "time": datetime.datetime.now().strftime("%Y-%m-%d %H:%M"), "authorization": auth,
             "seeds": len(seeds), "seed_requests": len(requests),
             "auto_requests": sum(r.get("origin") == "static" for r in requests), "skipped_endpoints": skipped,
-            "static_report": os.path.abspath(a.report)}
+            "static_report": os.path.abspath(a.report), "headers": [n for n, _ in headers], **scan_status}
     out = a.output or os.path.join(os.path.dirname(os.path.abspath(a.report)), "dynamic")
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "merged.json"), "w", encoding="utf-8") as f:
-        json.dump({"meta": meta, "static": static["issues"], "dynamic": dynamic, "mobsf": mobsf, "zap_raw": raw},
+        json.dump({"meta": meta, "static": static["issues"], "dynamic": dynamic, "mobsf": mobsf, "zap_raw": raw,
+                   "zap_urls": zap_urls},
                   f, ensure_ascii=False, indent=2)
     with open(os.path.join(out, "merged.html"), "w", encoding="utf-8") as f:
         f.write(dynamic_scan.merged_html(static, dynamic, mobsf, meta))
@@ -351,6 +360,9 @@ def add_scan_options(s, app_pkg: bool = True) -> None:
     s.add_argument("--rules", choices=static_scan.CODE_RULE_SETS, default="v1",
                    help="Bộ luật mã nguồn: v1 (mặc định, dùng trong đánh giá Chương 3) hoặc v2 (thử nghiệm mục 3.6.5: "
                         "strings.xml, ECB ngầm định, log qua biến trung gian, tệp tạm ở bộ nhớ ngoài)")
+    s.add_argument("--endpoint-rules", choices=static_scan.ENDPOINT_RULES, default="v1",
+                   help="Bản đồ endpoint: v1 (mặc định) hoặc v2 (thêm đường dẫn URI template \"/x/{id}\" ở mọi tệp, "
+                        "kể cả SDK/thư viện ngoài phạm vi mã)")
 
 
 def main(argv=None) -> int:
@@ -386,6 +398,10 @@ def main(argv=None) -> int:
                    help="Không tự sinh yêu cầu mẫu từ report.json[\"requests\"] (phương thức + tham số trích từ mã)")
     d.add_argument("--mobsf-json", help="Báo cáo JSON của MobSF để gộp (mobsf_batch.py)")
     d.add_argument("--max-minutes", type=float, default=60, help="Giới hạn thời gian active scan (phút)")
+    d.add_argument("--spider-minutes", type=float, default=10, help="Giới hạn thời gian spider (phút)")
+    d.add_argument("--header", action="append", metavar="'TÊN: GIÁ TRỊ' | @TỆP",
+                   help="Header thêm vào mọi yêu cầu của ZAP (vd token xác thực của tài khoản thử); chỉ tên header "
+                        "được ghi vào báo cáo. Dùng @tệp để không lộ token trên dòng lệnh")
     d.add_argument("-o", "--output", help="Thư mục kết quả (mặc định <thư mục report>/dynamic)")
     d.set_defaults(func=cmd_dynamic)
     u = sub.add_parser("ui", help="Mở giao diện web cục bộ (127.0.0.1) cho mọi lệnh trên", add_help=False)

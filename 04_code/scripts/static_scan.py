@@ -818,6 +818,26 @@ def scan_code(jadx_dir: str, app_pkg: str | None,
     return issues, sorted(endpoints)
 
 
+ENDPOINT_RULES = ("v1", "v2")
+URI_TEMPLATE_LIT = re.compile(r'"(/[a-zA-Z][a-zA-Z0-9/_\-{}.]{1,100})"')
+URI_TEMPLATE_PARAM = re.compile(r'/\{[A-Za-z_][A-Za-z0-9_]*\}')
+
+
+def scan_endpoint_templates(jadx_dir: str) -> set[str]:
+    """Đường dẫn dạng URI template ("/Items/{itemId}") ở mọi tệp của APK, kể cả ngoài phạm vi mã.
+
+    SDK sinh từ OpenAPI và mã đã qua R8 hay nằm ngoài package của app (defpackage), không có dấu hiệu
+    HttpPost/OkHttp/Retrofit; tham số {tên} trong literal là tín hiệu API đủ mạnh mà không cần dấu hiệu đó.
+    """
+    found: set[str] = set()
+    for jf in iter_java(jadx_dir, None):
+        text = read(jf)
+        if "/{" not in text:
+            continue
+        found.update(m.group(1) for m in URI_TEMPLATE_LIT.finditer(text) if URI_TEMPLATE_PARAM.search(m.group(1)))
+    return found
+
+
 CODE_RULE_SETS = ("v1", "v2")
 ABLATIONS = ("net-http-ctx", "export-surface", "log-value", "sto-path", "keylit-name", "keyhard-flow", "nsc-scope")
 V2_ECB = re.compile(r'Cipher\.getInstance\(\s*"AES"\s*\)')
@@ -1125,7 +1145,7 @@ Công cụ không thực hiện tấn công và không gửi yêu cầu mạng t
 def analyze(apktool_dir: str, jadx_dir: str, app_pkgs: list[str] | None = None,
             min_confidence: str = "low", disable: set[str] | None = None,
             suppress: list[dict] | None = None, export_rules: str = "v1", rules: str = "v1",
-            ablate: frozenset = frozenset()) -> dict:
+            ablate: frozenset = frozenset(), endpoint_rules: str = "v1") -> dict:
     """Chạy toàn bộ phân tích trên APK đã giải nén. app_pkgs rỗng → tự suy phạm vi mã từ Manifest.
 
     disable: mã luật bị tắt hẳn. suppress: các mục bỏ qua đã kiểm tra bằng apiscan_config.parse_config;
@@ -1136,6 +1156,7 @@ def analyze(apktool_dir: str, jadx_dir: str, app_pkgs: list[str] | None = None,
     ablate: tên các kỹ thuật giảm báo nhầm (ABLATIONS) bị tắt — chỉ dùng cho thực nghiệm ablation.
     rules: "v2" = thêm cảnh báo của scan_v2_extras (tài nguyên strings.xml, ECB ngầm định, log qua biến trung gian,
     tệp tạm ở bộ nhớ ngoài); "v1" giữ nguyên bộ luật dùng trong đánh giá Chương 3.
+    endpoint_rules: "v2" = bản đồ endpoint thêm URI template ở mọi tệp (scan_endpoint_templates).
     """
     import datetime
     unknown = set(ablate) - set(ABLATIONS)
@@ -1148,6 +1169,8 @@ def analyze(apktool_dir: str, jadx_dir: str, app_pkgs: list[str] | None = None,
     nsc_issues = scan_nsc(apktool_dir, ablate)
     raw_requests: list[dict] = []
     code_issues, endpoints = scan_code(jadx_dir, scan_scope, raw_requests, ablate)
+    if endpoint_rules == "v2":
+        endpoints = sorted(set(endpoints) | scan_endpoint_templates(jadx_dir))
     if rules == "v2":
         seen = {(i.rule_id, i.location) for i in code_issues}
         code_issues += [i for i in scan_v2_extras(apktool_dir, jadx_dir, scan_scope)
@@ -1170,6 +1193,8 @@ def analyze(apktool_dir: str, jadx_dir: str, app_pkgs: list[str] | None = None,
         meta["export_rules"] = export_rules
     if rules != "v1":
         meta["rules"] = rules
+    if endpoint_rules != "v1":
+        meta["endpoint_rules"] = endpoint_rules
     if ablate:
         meta["ablate"] = sorted(ablate)
     return {"meta": meta, "issues": shown, "hidden": len(issues) - len(shown),

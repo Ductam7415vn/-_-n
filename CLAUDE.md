@@ -51,6 +51,7 @@ OUTPUT dùng được**:
 | Recall trên app có lỗ hổng cố ý (AndroGoat 2.0.1, OVAA 1.0.0) + Ghera (60 benchmark), tiêu chí khoá trước khi quét | ✅ 18/29 mục trong phạm vi (62,1%; ≥ medium 44,8%); chỉ 29/111 lỗ hổng có luật (2026-12-11) | `03_benchmark/recall_vuln/` |
 | Đối chứng mobsfscan trên 111 lỗ hổng; bộ luật v2 (`--rules v2`) đo trên InsecureShop + DVBA + 28 app | ✅ mobsfscan 23/35 vs apiscan 18/29, chỉ trùng 5; v2 không thêm TP (3/6 = v1, 0/9 cảnh báo mới) → giữ v1 (2026-12-11) | `03_benchmark/recall_vuln/mobsfscan/`, `v2/` |
 | Ablation 7 kỹ thuật giảm báo nhầm (`--ablate`), điểm tin cậy trên lỗ hổng đã biết, phạm vi R8 | ✅ 4 kỹ thuật có tác dụng, 3 đánh đổi; 16/21 phát hiện đúng ở ≥ medium; R8 2/32 app (2026-12-12) | `03_benchmark/ablation/` |
+| Quét động trên máy chủ thật tự dựng (Jellyfin 10.11.11, ZAP 4 cấu hình + 17 ca BOLA, tiêu chí khoá trước) | ✅ bản đồ tăng API được gửi 4 → 17 nhưng 2xx 4 → 5; BOLA 2 lỗ hổng đã biết (API3), ZAP không thấy (2026-12-12) | `03_benchmark/dynamic_jellyfin/KET_QUA.md` |
 | Bộ đo đồng thuận gán nhãn (phiếu 80 mục + kappa) | 🔶 sẵn sàng, chưa có người gán 2 | `03_benchmark/ground-truth/dong_thuan/`, `dong_thuan.py` |
 | Quét động (Burp/ZAP/Frida) | ❌ cần máy Mac + emulator | — |
 | Luận văn hoàn chỉnh (bìa → Chương 1–3 → Kết luận → TLTK → Phụ lục) | ✅ bản ghép 2026-10-04 — mở Word cập nhật mục lục | `05_bao-cao/ghep_luan_van.py` → `DoAnTotNghiep_NguyenDucTam.docx`, `KetLuan.md` |

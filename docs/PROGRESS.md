@@ -484,6 +484,16 @@
     Ch3 dẫn E.4, E.3); Kết luận 2.379 → 1.265 từ; Chương 3 14.545 → 13.972 từ. Kiểm lại: không tham chiếu mục/bảng/hình sai.
   - Lưu ý: session khác đã commit trạng thái giữa chừng ở 1949951; phần còn lại commit sau.
 
+- **2026-12-12 (đêm) — quét động trên máy chủ thật tự dựng: Jellyfin 10.11.11**
+  - Tiêu chí khoá trước (`TIEU_CHI.md`). E1: bản đồ v1 0 endpoint; grep thô 22/23 khớp OpenAPI; `--endpoint-rules v2`
+    (tập phát triển) 11/11 khớp, phủ 11/314.
+  - E2 (ZAP, 4 cấu hình): bản đồ tăng đường dẫn API được gửi 4 → 17 nhưng 2xx chỉ 4 → 5 (tham số giữ chỗ không phải id thật);
+    token không có bản đồ không đổi gì; 2 medium (thiếu XFO, CSP ở `/web/`) xác minh đúng, không có high.
+  - E3 (17 ca BOLA): 13 an toàn, 2 lỗ hổng đã biết công khai (người dùng thường đọc `Policy` của mọi người dùng, API3), 2 mơ hồ.
+    ZAP không phát hiện được hai lỗ hổng này.
+  - Sửa: ảnh chụp `/config` (docker commit không lưu volume), cổng 8090 bị chiếm, `apiscan dynamic` giữ kết quả khi chạm giới
+    hạn thời gian; 85/85 ca kiểm thử. → `03_benchmark/dynamic_jellyfin/KET_QUA.md`.
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [x] Trao đổi GVHD — thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).

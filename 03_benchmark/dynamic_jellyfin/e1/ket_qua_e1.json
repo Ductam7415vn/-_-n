@@ -1,0 +1,63 @@
+{
+ "M-v1": {
+  "tong": 0,
+  "khop": 0,
+  "duong_dan_openapi_phu": 0,
+  "openapi_tong": 314,
+  "khong_khop": [],
+  "phu": []
+ },
+ "M-grep": {
+  "tong": 23,
+  "khop": 22,
+  "duong_dan_openapi_phu": 22,
+  "openapi_tong": 314,
+  "khong_khop": [
+   "/JOC"
+  ],
+  "phu": [
+   "/Artists",
+   "/Audio/{itemId}/universal",
+   "/DisplayPreferences/{displayPreferencesId}",
+   "/Genres",
+   "/Items",
+   "/Items/{itemId}",
+   "/Items/{itemId}/Download",
+   "/Items/{itemId}/Images/{imageType}",
+   "/Items/{itemId}/PlaybackInfo",
+   "/MediaSegments/{itemId}",
+   "/Sessions/Playing",
+   "/Sessions/Playing/Progress",
+   "/Sessions/Playing/Stopped",
+   "/System/Endpoint",
+   "/System/Info/Public",
+   "/UserPlayedItems/{itemId}",
+   "/UserViews",
+   "/Users/Me",
+   "/Videos/ActiveEncodings",
+   "/Videos/{itemId}/Trickplay/{width}/{index}.jpg",
+   "/Videos/{itemId}/stream",
+   "/Videos/{itemId}/stream.{container}"
+  ]
+ },
+ "M-v1+": {
+  "tong": 11,
+  "khop": 11,
+  "duong_dan_openapi_phu": 11,
+  "openapi_tong": 314,
+  "khong_khop": [],
+  "phu": [
+   "/Audio/{itemId}/universal",
+   "/DisplayPreferences/{displayPreferencesId}",
+   "/Items/{itemId}",
+   "/Items/{itemId}/Download",
+   "/Items/{itemId}/Images/{imageType}",
+   "/Items/{itemId}/PlaybackInfo",
+   "/MediaSegments/{itemId}",
+   "/UserPlayedItems/{itemId}",
+   "/Videos/{itemId}/Trickplay/{width}/{index}.jpg",
+   "/Videos/{itemId}/stream",
+   "/Videos/{itemId}/stream.{container}"
+  ]
+ }
+}

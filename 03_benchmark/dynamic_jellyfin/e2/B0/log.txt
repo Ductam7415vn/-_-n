@@ -1,0 +1,6 @@
+ZAP http://127.0.0.1:8099: 11 URL từ bản đồ endpoint, 0 yêu cầu mẫu (0 tự trích từ mã) → spider + active scan
+Cảnh báo động: 48 | theo mức: {'medium': 2, 'low': 38, 'info': 8}
+Theo OWASP API 2023: {'?': 8, 'API8': 40}
+Báo cáo hợp nhất: /Volumes/BetaSoft/Desktop/Đồ án/03_benchmark/dynamic_jellyfin/e2/B0/merged.html
+thoi_gian_giay=168
+{'so_thong_diep': 8323, 'theo_ma': {'0xx': 14, '2xx': 7346, '3xx': 51, '4xx': 913}, 'co_token': 0, 'openapi_da_gui': 17, 'openapi_2xx': 4, 'openapi_tong': 314}

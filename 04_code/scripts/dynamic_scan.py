@@ -100,8 +100,9 @@ def seed_urls(endpoints: list[str], target: str) -> tuple[list[str], list[str]]:
     root = target.rstrip("/")
     seeds, skipped = [], []
     for ep in endpoints:
+        ep = re.sub(r"\{([^}/]+)\}", lambda m: placeholder(m.group(1)), ep)
         if ep.startswith("/"):
-            seeds.append(root + ep)
+            seeds.append(root + urllib.parse.quote(ep, safe="/%"))
             continue
         u = urllib.parse.urlsplit(ep)
         if u.scheme in ("http", "https") and u.hostname == base.hostname and (u.port or None) == (base.port or None):
@@ -188,17 +189,43 @@ class Zap:
         except OSError as exc:
             raise DynamicError(f"ZAP {component}/{name}: {exc}") from exc
 
-    def wait(self, component: str, scan_id: str, poll: float, limit: float) -> None:
+    def wait(self, component: str, scan_id: str, poll: float, limit: float) -> bool:
+        """Chờ quét xong; quá giới hạn thì dừng quét, giữ kết quả đã có và trả False."""
         deadline = time.monotonic() + limit
         while int(self.call("view", component, "status", scanId=scan_id)["status"]) < 100:
             if time.monotonic() > deadline:
                 self.call("action", component, "stop", scanId=scan_id)
-                raise DynamicError(f"{component} quá {limit:.0f} s — đã dừng")
+                print(f"{component} chạm giới hạn {limit:.0f} s — đã dừng, giữ kết quả đến lúc dừng")
+                return False
             time.sleep(poll)
+        return True
+
+
+def parse_headers(values: list[str] | None) -> list[tuple[str, str]]:
+    """'Tên: giá trị', hoặc '@tệp' chứa mỗi dòng một header (tránh để token trên dòng lệnh)."""
+    lines: list[str] = []
+    for v in values or []:
+        if v.startswith("@"):
+            with open(v[1:], encoding="utf-8") as f:
+                lines += [ln.rstrip("\n") for ln in f if ln.strip()]
+        else:
+            lines.append(v)
+    out = []
+    for ln in lines:
+        name, sep, value = ln.partition(":")
+        if not sep or not name.strip():
+            raise DynamicError(f"header không hợp lệ (cần 'Tên: giá trị'): {name.strip()[:40]}")
+        out.append((name.strip(), value.strip()))
+    return out
 
 
 def run_zap(zap: Zap, target: str, seeds: list[str], requests: list[dict], poll: float = 2,
-            spider_limit: float = 600, ascan_limit: float = 3600) -> list[dict]:
+            spider_limit: float = 600, ascan_limit: float = 3600,
+            headers: list[tuple[str, str]] | None = None, status: dict | None = None) -> list[dict]:
+    status = {} if status is None else status
+    for i, (name, value) in enumerate(headers or []):
+        zap.call("action", "replacer", "addRule", description=f"apiscan-header-{i}", enabled="true",
+                 matchType="REQ_HEADER", matchRegex="false", matchString=name, replacement=value)
     zap.call("action", "context", "newContext", contextName="apiscan")
     zap.call("action", "context", "includeInContext", contextName="apiscan",
              regex=urllib.parse.urljoin(target, "/").rstrip("/") + ".*")
@@ -207,10 +234,10 @@ def run_zap(zap: Zap, target: str, seeds: list[str], requests: list[dict], poll:
     for req in requests:
         zap.call("action", "core", "sendRequest", request=raw_request(req), followRedirects="false")
     sid = zap.call("action", "spider", "scan", url=target, contextName="apiscan", recurse="true")["scan"]
-    zap.wait("spider", sid, poll, spider_limit)
+    status["spider_completed"] = zap.wait("spider", sid, poll, spider_limit) is not False
     aid = zap.call("action", "ascan", "scan", url=target, contextName="apiscan", recurse="true",
                    inScopeOnly="false")["scan"]
-    zap.wait("ascan", aid, poll, ascan_limit)
+    status["ascan_completed"] = zap.wait("ascan", aid, poll, ascan_limit) is not False
     return zap.call("view", "core", "alerts", baseurl=target, start="0", count="10000")["alerts"]
 
 

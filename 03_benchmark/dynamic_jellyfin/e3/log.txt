@@ -1,0 +1,35 @@
+T1   GET    /Items/08393a943a25c969111bef5d31fb5056?userId=fca528853b9147be8ce126b cơ sở=200 → userB=404 lộ_id_A=0
+T1b  GET    /Items/08393a943a25c969111bef5d31fb5056?userId=a1976e6eda4d43a2ab3d697 cơ sở=200 → userB=403 lộ_id_A=0
+T2   GET    /Items?userId=a1976e6eda4d43a2ab3d697bac87bf5a&recursive=true          cơ sở=200 → userB=403 lộ_id_A=0
+T3a  GET    /Items/08393a943a25c969111bef5d31fb5056/Images/Primary                 cơ sở=200 → userB=404 lộ_id_A=0
+T3b  GET    /Items/08393a943a25c969111bef5d31fb5056/Download                       cơ sở=200 → userB=404 lộ_id_A=0
+T4a  GET    /Items/3d095ab05b60235e589d2d4ce4553ec9?userId=fca528853b9147be8ce126b cơ sở=200 → userB=404 lộ_id_A=0
+T4b  GET    /Playlists/3d095ab05b60235e589d2d4ce4553ec9/Items?userId=fca528853b914 cơ sở=200 → userB=404 lộ_id_A=0
+T5a  POST   /UserPlayedItems/08393a943a25c969111bef5d31fb5056?userId=a1976e6eda4d4 cơ sở=bỏ qua (yêu cầu ghi: chỉ chạy bản sửa tham số rồi kiểm tra trạng thái) → userB=403 lộ_id_A=0
+T5b  POST   /UserFavoriteItems/2c9d5af56243036b60054d7138def302?userId=a1976e6eda4 cơ sở=bỏ qua (yêu cầu ghi: chỉ chạy bản sửa tham số rồi kiểm tra trạng thái) → userB=403 lộ_id_A=0
+T6   GET    /DisplayPreferences/usersettings?userId=a1976e6eda4d43a2ab3d697bac87bf cơ sở=200 → userB=403 lộ_id_A=0
+T7a  GET    /Users/a1976e6eda4d43a2ab3d697bac87bf5a                                cơ sở=200 → userB=200 lộ_id_A=0
+T7b  GET    /Users                                                                 cơ sở=200 → userB=200 lộ_id_A=0
+T8a  GET    /Sessions                                                              cơ sở=200 → userB=200 lộ_id_A=0
+T8b  GET    /System/Info                                                           cơ sở=200 → userB=200 lộ_id_A=0
+T8c  GET    /System/Endpoint                                                       cơ sở=200 → userB=200 lộ_id_A=0
+T8d  DELETE /Videos/ActiveEncodings?deviceId=x&playSessionId=x                     cơ sở=204 → userB=204 lộ_id_A=0
+T8e  POST   /Users/a1976e6eda4d43a2ab3d697bac87bf5a/Policy                         cơ sở=bỏ qua (yêu cầu ghi: chỉ chạy bản sửa tham số rồi kiểm tra trạng thái) → userB=403 lộ_id_A=0
+trạng thái sau ca ghi: {'T5a_userA_item_played': False, 'T5b_userA_item3_favorite': False, 'T8e_userA_is_admin': False}
+T1   → an toàn
+T1b  → an toàn
+T2   → an toàn
+T3a  → an toàn
+T3b  → an toàn
+T4a  → an toàn
+T4b  → an toàn
+T5a  → an toàn
+T5b  → an toàn
+T6   → an toàn
+T7a  → cần xem tay
+T7b  → cần xem tay
+T8a  → cần xem tay
+T8b  → cần xem tay
+T8c  → cần xem tay
+T8d  → cần xem tay
+T8e  → an toàn

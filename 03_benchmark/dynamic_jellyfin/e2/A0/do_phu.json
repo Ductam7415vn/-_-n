@@ -1,0 +1,25 @@
+{
+ "so_thong_diep": 7748,
+ "theo_ma": {
+  "0xx": 2,
+  "2xx": 7327,
+  "3xx": 51,
+  "4xx": 369
+ },
+ "co_token": 0,
+ "openapi_da_gui": 4,
+ "openapi_2xx": 4,
+ "openapi_tong": 314,
+ "danh_sach_2xx": [
+  "/Branding/Configuration",
+  "/QuickConnect/Enabled",
+  "/System/Info/Public",
+  "/Users/Public"
+ ],
+ "danh_sach_da_gui": [
+  "/Branding/Configuration",
+  "/QuickConnect/Enabled",
+  "/System/Info/Public",
+  "/Users/Public"
+ ]
+}

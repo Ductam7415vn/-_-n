@@ -1,0 +1,39 @@
+{
+ "so_thong_diep": 8386,
+ "theo_ma": {
+  "0xx": 14,
+  "2xx": 7358,
+  "3xx": 51,
+  "4xx": 964
+ },
+ "co_token": 8387,
+ "openapi_da_gui": 17,
+ "openapi_2xx": 5,
+ "openapi_tong": 314,
+ "danh_sach_2xx": [
+  "/Branding/Configuration",
+  "/Items",
+  "/QuickConnect/Enabled",
+  "/System/Info/Public",
+  "/Users/Public"
+ ],
+ "danh_sach_da_gui": [
+  "/Audio/{itemId}/universal",
+  "/Branding/Configuration",
+  "/DisplayPreferences/{displayPreferencesId}",
+  "/Items",
+  "/Items/{itemId}",
+  "/Items/{itemId}/Download",
+  "/Items/{itemId}/Images",
+  "/Items/{itemId}/Images/{imageType}",
+  "/Items/{itemId}/PlaybackInfo",
+  "/MediaSegments/{itemId}",
+  "/QuickConnect/Enabled",
+  "/System/Info/Public",
+  "/UserPlayedItems/{itemId}",
+  "/Users/Public",
+  "/Videos/{itemId}/Trickplay/{width}/{index}.jpg",
+  "/Videos/{itemId}/stream",
+  "/Videos/{itemId}/stream.{container}"
+ ]
+}
