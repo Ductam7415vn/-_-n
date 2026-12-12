@@ -153,8 +153,11 @@ LOI_NOI_DAU = [
     "báo nhầm, đối chứng với MobSF và mobsfscan, và thảo luận các hạn chế. Phụ lục E mô tả các công cụ được khảo sát, "
     "ứng dụng đích InsecureBankv2 và khung đánh giá ban đầu; Phụ lục F ghi giao thức ghi trước và các sai lệch của "
     "từng thực nghiệm.",
-    "Mọi thực nghiệm trong đồ án chỉ dùng ứng dụng có lỗ hổng có chủ đích và ứng dụng mã nguồn mở, chỉ phân tích tĩnh "
-    "tệp APK, không gửi yêu cầu tới máy chủ của bên thứ ba. Mọi con số đều từ lần chạy thật và có tệp minh chứng đi kèm "
+    "Công cụ được đánh giá trên hai nhóm ứng dụng: ứng dụng có lỗ hổng có chủ đích (InsecureBankv2, AndroGoat, OVAA, "
+    "bộ chuẩn Ghera) để đo khả năng phát hiện trên đáp án biết trước, và 29 ứng dụng mã nguồn mở đang được phát hành "
+    "thật trên F-Droid để đo độ chính xác trong điều kiện thực tế. Với ứng dụng của bên thứ ba, đồ án chỉ phân tích "
+    "tĩnh tệp APK, không gửi yêu cầu tới máy chủ của nhà phát triển; quét động chỉ chạy trên máy chủ InsecureBankv2 "
+    "dựng trong môi trường thử nghiệm. Mọi con số đều từ lần chạy thật và có tệp minh chứng đi kèm "
     "mã nguồn của công cụ. Do thời gian thực hiện có hạn và lĩnh vực an toàn ứng dụng di động thay đổi rất nhanh, đồ án "
     "chắc chắn còn nhiều thiếu sót. Em rất mong nhận được sự góp ý của các thầy cô để đồ án được hoàn thiện hơn.",
 ]

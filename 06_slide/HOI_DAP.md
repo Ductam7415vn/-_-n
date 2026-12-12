@@ -160,8 +160,9 @@ từ mã tĩnh; bộ trích hỗ trợ HttpClient, Retrofit, OkHttp nhưng chưa
 
 ### 15. Em có quyền quét các app này không?
 
-**Ngắn:** Chỉ dùng app có lỗ hổng có chủ đích (InsecureBankv2) và app mã nguồn mở tải từ F-Droid; với app thật chỉ phân
-tích tĩnh, không gửi yêu cầu nào tới máy chủ của bên thứ ba. Quét động chỉ chạy trên backend InsecureBankv2 dựng cục bộ, và
+**Ngắn:** Có. Em dùng hai nhóm: app có lỗ hổng có chủ đích (InsecureBankv2, AndroGoat, OVAA, Ghera) để đo recall, và 29
+app mã nguồn mở đang phát hành thật trên F-Droid để đo precision. Với app thật của bên thứ ba, em chỉ phân tích tĩnh tệp APK,
+không gửi yêu cầu nào tới máy chủ của nhà phát triển. Quét động chỉ chạy trên backend InsecureBankv2 dựng cục bộ, và
 lệnh `dynamic` có cổng an toàn: chỉ cho phép loopback/mạng riêng, hoặc phải có tệp văn bản cho phép.
 
 ### 16. Hai lỗ hổng nghiêm trọng em tìm được đã xử lý thế nào?
