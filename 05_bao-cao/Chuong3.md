@@ -193,7 +193,11 @@ Ngoài lệnh `scan`, công cụ có ba lệnh phục vụ sử dụng thực t�
   (đường dẫn lấy từ chuỗi literal hoặc `addPathSegment` trong đối số hay trong phép gán gần nhất của biến được truyền vào,
   tham số từ `FormBody`, `MultipartBody`, `addQueryParameter` và `header`). Lệnh `dynamic` dùng danh sách này để tự sinh yêu cầu mẫu
   với giá trị giả cho ZAP; người dùng vẫn có thể cung cấp yêu cầu viết tay (ví dụ kèm thông tin đăng nhập hợp lệ) để
-  thay thế yêu cầu tự sinh cùng phương thức và đường dẫn.
+  thay thế yêu cầu tự sinh cùng phương thức và đường dẫn. Tuỳ chọn `--header` gắn một header (ví dụ token của tài khoản
+  thử, đọc từ tệp để không lộ trên dòng lệnh) vào mọi yêu cầu của ZAP; báo cáo chỉ ghi tên header. Khi spider hoặc active
+  scan chạm giới hạn thời gian, lệnh dừng quét và giữ các cảnh báo đã có. Với ứng dụng gọi API qua SDK sinh từ OpenAPI,
+  tuỳ chọn thử nghiệm `--endpoint-rules v2` của lệnh `scan` thêm vào bản đồ các literal dạng URI template (`"/Items/{itemId}"`)
+  ở mọi tệp, kể cả ngoài phạm vi mã (mục 3.7.2).
 
 ![Hình 3.2. Một phần báo cáo HTML của apiscan trên InsecureBankv2](hinh/hinh3_2_bao_cao_ib.png)
 
@@ -798,9 +802,15 @@ hai benchmark xuất hiện cảnh báo mới.
 Kết quả củng cố bài học của RQ2: mỗi ca bỏ sót có nguyên nhân riêng, và một luật dựa trên dấu hiệu được viết để bắt đúng ca
 đó dễ khớp với những mẫu vô hại trong ứng dụng khác. Dữ liệu ở `03_benchmark/recall_vuln/v2/`.
 
-## 3.7. Quét động có dẫn đường trên InsecureBankv2
+## 3.7. Quét động có dẫn đường
 
-Phần này kiểm tra lệnh `dynamic` (mục 3.2.6) trên backend của InsecureBankv2. Backend chạy trong container chỉ lắng nghe ở
+Mục này kiểm tra lệnh `dynamic` (mục 3.2.6) trên hai máy chủ chạy cục bộ: backend có chủ đích của InsecureBankv2 (mục
+3.7.1) và phần mềm máy chủ thật Jellyfin do sinh viên tự dựng (mục 3.7.2). Cả hai thực nghiệm chỉ gửi yêu cầu tới máy chủ
+trên máy của sinh viên.
+
+### 3.7.1. Backend có chủ đích InsecureBankv2
+
+Phần này kiểm tra lệnh `dynamic` trên backend của InsecureBankv2. Backend chạy trong container chỉ lắng nghe ở
 127.0.0.1, và OWASP ZAP 2.17.0 dùng chung network namespace với nó. Để đo phân tích tĩnh giúp quét động được bao nhiêu,
 ZAP được chạy với bốn cấu hình. Mỗi cấu hình dùng một cặp container mới để cơ sở dữ liệu luôn ở trạng thái sạch. Kết quả ở
 Bảng 3.17.
@@ -842,8 +852,66 @@ từng mục bằng các yêu cầu có chủ đích, và xác nhận được c
 
 Như vậy, quét tự động theo chữ ký chỉ phát hiện lỗi chèn mã và lỗi cấu hình. Lỗi phân quyền và lỗi luồng xác thực, vốn là
 trọng tâm của OWASP API Top 10, cần yêu cầu có chủ đích mà phân tích tĩnh giúp xác định. Thực nghiệm này chỉ dùng một ứng
-dụng có chủ đích với ZAP ở cấu hình mặc định. Burp Suite và Frida trong ma trận ở Phụ lục E vẫn chưa được chạy. Dữ liệu nằm ở
-`03_benchmark/ket-qua-test/dynamic_ib/`.
+dụng có chủ đích với ZAP ở cấu hình mặc định; mục 3.7.2 lặp lại phép đo trên phần mềm máy chủ thật. Burp Suite và Frida
+trong ma trận ở Phụ lục E vẫn chưa được chạy. Dữ liệu nằm ở `03_benchmark/ket-qua-test/dynamic_ib/`.
+
+### 3.7.2. Máy chủ thật tự dựng: Jellyfin
+
+InsecureBankv2 là backend nhỏ viết ra để có lỗi. Để biết pipeline có dùng được trên phần mềm máy chủ thật hay không, đồ án
+chạy cùng quy trình trên Jellyfin Server 10.11.11 [40], máy chủ media mã nguồn mở mà ứng dụng Jellyfin Android 2.7.3 (holdout
+đợt 3, Bảng 3.4) kết nối tới. Máy chủ là bản cài của sinh viên, chạy trong container chỉ lắng nghe ở 127.0.0.1, với dữ liệu
+giả: hai thư viện ảnh `ThuVienA`, `ThuVienB` và ba tài khoản thử (một quản trị; `userA` chỉ được xem `ThuVienA`, `userB` chỉ
+được xem `ThuVienB`). Tiêu chí đo được ghi và khoá bằng mã băm trước khi khởi động máy chủ (Phụ lục F). Đáp án cho bản đồ
+endpoint là tệp OpenAPI do chính máy chủ công bố, gồm 314 đường dẫn sau khi chuẩn hoá. Thực nghiệm có ba phần.
+
+**E1 — bản đồ endpoint.** Bản đồ của bộ luật đóng băng có 0 endpoint: ứng dụng gọi API qua SDK Kotlin sinh từ OpenAPI, nằm
+ngoài phạm vi mã và bị R8 đổi tên, không có dấu hiệu HttpPost/OkHttp/Retrofit mà bộ trích dựa vào. Tìm thô các literal dạng
+đường dẫn trong toàn bộ mã dịch ngược cho 23 chuỗi, 22 chuỗi khớp OpenAPI. Một tuỳ chọn mới, `--endpoint-rules v2`, lấy các
+literal có tham số dạng URI template (`"/Items/{itemId}"`) ở mọi tệp; nó cho 11 đường dẫn, cả 11 khớp. Vì tuỳ chọn này được
+viết sau khi đã thấy Jellyfin, đây là số của tập phát triển. Dù khớp gần như tuyệt đối, bản đồ từ APK chỉ phủ 3,5–7,0% API
+máy chủ (11–22/314 đường dẫn), vì phần lớn ứng dụng là WebView tải giao diện web từ máy chủ, và giao diện đó không nằm trong
+APK.
+
+**E2 — ZAP có và không có bản đồ, có và không có xác thực.** ZAP chạy bốn cấu hình, mỗi cấu hình trên cặp container mới với
+dữ liệu khôi phục từ cùng một ảnh chụp. Cấu hình có xác thực gắn header chứa token của `userB` vào mọi yêu cầu (tuỳ chọn
+`--header` của lệnh `dynamic`). Kết quả ở Bảng 3.18.
+
+*Bảng 3.18. Kết quả ZAP trên máy chủ Jellyfin 10.11.11 theo đầu vào dẫn đường*
+
+| Cấu hình | Đầu vào cho ZAP | Thời gian | Cảnh báo (medium/low/info) | Đường dẫn API đã gửi | Đường dẫn API nhận 2xx |
+|---|---|---|---|---|---|
+| A0 | Chỉ URL gốc | 162 s | 45 (2/38/5) | 4 | 4 |
+| B0 | A0 + 11 đường dẫn từ bản đồ (`--endpoint-rules v2`) | 168 s | 48 (2/38/8) | 17 | 4 |
+| A1 | A0 + token của `userB` | 172 s | 45 (2/38/5) | 4 | 4 |
+| B1 | B0 + token của `userB` | 170 s | 57 (2/39/16) | 17 | 5 |
+
+Không có cảnh báo mức high. Hai cảnh báo medium giống nhau ở cả bốn cấu hình và được kiểm tra lại bằng tay là đúng: trang
+`/web/` không có header `X-Frame-Options` và `Content-Security-Policy`; đây là lỗi cấu hình header, không phải lỗi API. Giao
+diện web là ứng dụng JavaScript một trang, nên spider chỉ chạm tới 4 endpoint công khai, và thêm token mà không có bản đồ
+(A1) không thay đổi gì. Bản đồ tĩnh tăng số đường dẫn API được gửi từ 4 lên 17, nhưng số đường dẫn nhận phản hồi 2xx gần
+như không đổi (4 lên 5, thêm `/Items` khi có token). Nguyên nhân là tham số đường dẫn được điền giá trị giữ chỗ chứ không
+phải mã định danh thật, nên máy chủ trả 4xx và quét chủ động không đi được vào logic nghiệp vụ. Như vậy, trên phần mềm máy
+chủ thật, giới hạn của pipeline chuyển từ việc biết endpoint sang việc có giá trị tham số hợp lệ.
+
+**E3 — kiểm thử phân quyền thủ công.** Mười bảy yêu cầu thuộc OWASP API1, API3 và API5 được liệt kê trước. Mỗi ca gửi yêu
+cầu bằng token của `userB` tới đối tượng của `userA` (mục, playlist, tuỳ chọn hiển thị, hồ sơ người dùng) hoặc tới chức năng
+quản trị, và so với yêu cầu hợp lệ của chủ đối tượng. Kết quả ở Bảng 3.19.
+
+*Bảng 3.19. Kết quả kiểm thử phân quyền trên Jellyfin 10.11.11 (token của `userB`)*
+
+| Kết luận | Số ca | Ghi chú |
+|---|---|---|
+| An toàn | 13 | Gồm cả ba ca ghi: đánh dấu đã xem, đánh dấu yêu thích và nâng quyền quản trị cho `userA` đều bị từ chối (403), trạng thái của `userA` không đổi |
+| Lỗ hổng (đã biết công khai) | 2 | `GET /Users/{userA}` và `GET /Users` trả hồ sơ cùng toàn bộ chính sách quyền của mọi người dùng, kể cả quản trị (API3) |
+| Mơ hồ | 2 | `/System/Info` lộ đường dẫn hệ thống cho người dùng thường; `DELETE /Videos/ActiveEncodings` trả 204 nhưng không có phiên nào để quan sát tác dụng |
+
+Ở hai ca lỗ hổng, người dùng thường đọc được 42 trường chính sách của mọi tài khoản (quyền quản trị, thư viện được phép,
+số lần đăng nhập sai và ngưỡng khoá tài khoản), trong khi danh sách người dùng công khai không cần đăng nhập trả về rỗng,
+tức máy chủ có ý ẩn danh sách này. Hành vi này đã được nêu công khai trong issue tổng hợp các vấn đề bảo mật tiềm ẩn của
+Jellyfin [41], nên đây là kết quả tái lập trên bản 10.11.11, không phải phát hiện mới. Cả bốn cấu hình ZAP, kể cả B1 có
+token và bản đồ, đều không phát hiện được hai lỗ hổng này. Kết quả giống với InsecureBankv2: quét động mặc định không thấy
+lỗi phân quyền, còn bản đồ endpoint chỉ giúp xác định nơi cần kiểm thử thủ công. Dữ liệu và nhật ký sai lệch nằm ở
+`03_benchmark/dynamic_jellyfin/`.
 
 ## 3.8. Thảo luận và hạn chế
 
@@ -865,8 +933,10 @@ cụ chỉ có ý nghĩa khi dùng cùng một quy ước gán nhãn được c�
 bản đồ endpoint cùng phương thức và tham số của yêu cầu, và mục 3.7 cho thấy thiếu bản đồ này thì ZAP không quét được
 endpoint API nào của InsecureBankv2. Nhưng khi đã có bản đồ, ZAP chỉ tự phát hiện được lỗi chèn mã (XSS) và lỗi cấu hình;
 các lỗi phân quyền và lỗi luồng xác thực, vốn là trọng tâm của OWASP API Security Top 10, đều phải kiểm chứng bằng yêu cầu
-viết tay. Nhãn API Top 10 vì vậy chỉ xuất hiện trong báo cáo của lệnh quét động, và phần động mới được thực hiện trên một
-ứng dụng có chủ đích.
+viết tay. Trên máy chủ thật Jellyfin (mục 3.7.2), bản đồ còn gặp thêm hai giới hạn: nó chỉ phủ phần API mà mã gốc của ứng
+dụng gọi tới (3,5–7,0% API máy chủ), và nếu không có mã định danh thật thì yêu cầu theo bản đồ chỉ nhận 4xx. Nhãn API Top 10
+vì vậy chỉ xuất hiện trong báo cáo của lệnh quét động, và phần động mới chạy trên một backend có chủ đích và một máy chủ mã
+nguồn mở tự dựng.
 
 **Giới hạn kỹ thuật của công cụ.**
 
@@ -907,7 +977,7 @@ viết tay. Nhãn API Top 10 vì vậy chỉ xuất hiện trong báo cáo của
   làm rối mã và gần như không có SDK quảng cáo; chưa có ứng dụng thương mại, ngân hàng hay thương mại điện tử. Tập lỗ hổng
   đã công bố trên ứng dụng thật chỉ có 7 mục và thiên về thành phần exported; recall của các luật mật mã, lưu trữ, ghi log
   mới đo trên ứng dụng có lỗ hổng cố ý và Ghera (mục 3.6.4), là các ứng dụng nhỏ viết để minh hoạ.
-  Phần động mới chạy trên một ứng dụng có chủ đích với ZAP ở cấu hình mặc định.
+  Phần động mới chạy trên hai máy chủ (InsecureBankv2 và Jellyfin) với ZAP ở cấu hình mặc định.
 - *Hiệu lực kết luận* (kết luận thống kê có vững không). Mỗi đợt holdout chỉ có 2–6 ứng dụng và 7–169 cảnh báo, nên
   precision từng đợt dao động mạnh. Vì cảnh báo của cùng một ứng dụng không độc lập, khoảng tin cậy được tính bằng
   bootstrap theo ứng dụng và rộng hơn đáng kể so với khoảng Wilson. Precision của MobSF ước lượng từ mẫu 100/1.182 cảnh báo.
@@ -940,6 +1010,8 @@ nhầm. Mục tiêu precision ≥ 50% trên ứng dụng mới không đạt.
 ứng dụng mới (RQ1): chỉ 26% lỗ hổng được công bố có luật tương ứng trong `apiscan`, và gộp cả `apiscan` với mobsfscan cũng
 chỉ phát hiện 32%. Trên 7 lỗ hổng đã công bố còn tồn tại trong bản được đo, công cụ đúng cơ chế 3/7 và chỉ trỏ tới thành
 phần cho 4/7 còn lại (lỗi logic ở bề mặt tiếp nhận intent). Ở tầng API, bản đồ endpoint tĩnh là điều kiện để ZAP quét được
-API của InsecureBankv2, nhưng lỗi phân quyền và lỗi luồng xác thực vẫn phải kiểm chứng thủ công (mục 3.7).
+API của InsecureBankv2, nhưng lỗi phân quyền và lỗi luồng xác thực vẫn phải kiểm chứng thủ công (mục 3.7). Trên máy chủ
+thật Jellyfin, bản đồ tăng số đường dẫn API được quét từ 4 lên 17 nhưng gần như không tăng phản hồi hợp lệ vì thiếu mã định
+danh thật, và hai lỗ hổng phân quyền (đã biết công khai) chỉ lộ ra khi kiểm thử thủ công bằng hai tài khoản.
 
 Các hạn chế ở mục 3.8 và hướng phát triển được tổng kết trong phần Kết luận.

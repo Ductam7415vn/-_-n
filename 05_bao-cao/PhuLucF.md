@@ -16,7 +16,8 @@ Với mỗi thực nghiệm có kết luận phụ thuộc vào dữ liệu mớ
 Các thực nghiệm theo giao thức này: các đợt holdout 1–11 (mục 3.3.4), recall trên lỗ hổng đã công bố (mục 3.6.1–3.6.2,
 `03_benchmark/recall_cve/`), CFG-EXPORT v2/v3 (mục 3.6.3, `m3_holdout10/`, `m3_holdout11/`), recall trên ứng dụng có lỗ hổng
 cố ý và Ghera (mục 3.6.4, `03_benchmark/recall_vuln/`), đối chứng mobsfscan (mục 3.6.4, `recall_vuln/mobsfscan/`), bộ luật
-v2 (mục 3.6.5, `recall_vuln/v2/`) và ablation (mục 3.4.8, `03_benchmark/ablation/`).
+v2 (mục 3.6.5, `recall_vuln/v2/`), ablation (mục 3.4.8, `03_benchmark/ablation/`) và quét động trên máy chủ Jellyfin
+(mục 3.7.2, `03_benchmark/dynamic_jellyfin/`, tệp khoá `KHOA_TRUOC_DO.txt`).
 
 ### F.2. Nhật ký sai lệch
 
@@ -87,3 +88,17 @@ cùng hướng dẫn gán nhãn vào một thư mục riêng; một tác tử m�
 được yêu cầu chỉ đọc ba tệp đó và xác nhận đã tuân thủ. Ràng buộc này là chỉ dẫn, không được chặn về kỹ thuật. Kết quả và
 phân tích từng bất đồng ở `dong_thuan/ai_mu/KET_QUA.md`. Một phiếu xáo thứ tự để người gán gốc tự gán lại (đo độ nhất quán
 intra-rater) được chuẩn bị ở `dong_thuan/tu_gan_lai/`.
+
+**Quét động trên máy chủ Jellyfin (mục 3.7.2).** (1) Lượt chạy E2 đầu tiên hỏng ở cả bốn cấu hình và không cho số liệu:
+ảnh chụp máy chủ tạo bằng `docker commit` không chứa volume `/config` nên máy chủ khởi động không có dữ liệu; cổng 8090 trên
+máy bị một tiến trình không liên quan chiếm nên mọi lệnh gửi "ZAP" nhận 404; script chạy lỗi khi danh sách header rỗng. Sau
+khi sửa (ảnh chụp `/config` dạng tệp nén khôi phục vào volume mới cho mỗi cấu hình, đổi cổng), cả bốn cấu hình được chạy lại
+từ đầu. (2) Lệnh `dynamic` lúc đó coi việc chạm giới hạn thời gian là lỗi và bỏ toàn bộ cảnh báo; công cụ được sửa để dừng
+quét và giữ kết quả. Trong lượt đo, không cấu hình nào chạm giới hạn. (3) Script đếm độ phủ ban đầu đếm 315 đường dẫn
+OpenAPI vì không chuẩn hoá hoa/thường như phép đo E1; script được sửa để dùng cùng cách chuẩn hoá (314). (4) Ở lần chạy đầu
+của cấu hình A1, bước đếm độ phủ lỗi do ZAP ngắt kết nối, và lịch sử của ZAP mất khi cấu hình sau dọn container; A1 được
+chạy lại toàn bộ trên cặp container mới (số cảnh báo hai lần bằng nhau, 45). (5) Script kiểm thử phân quyền E3 chưa viết
+xong phần chấm khi tiêu chí được khoá; phần này được viết theo quy tắc chấm trong tệp tiêu chí trước lần chạy duy nhất. Sau
+E3, một lượt thăm dò chỉ đọc (không thuộc ca ghi trước) lấy tên các trường trong phản hồi của hai ca lỗ hổng. (6) Tuỳ chọn
+`--endpoint-rules v2` được viết sau khi đã thấy Jellyfin nên số đo của nó thuộc tập phát triển, đúng như tệp tiêu chí đã
+ghi trước.

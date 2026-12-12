@@ -85,6 +85,10 @@ REFS_MOI = [
     "https://github.com/hax0rgb/InsecureShop [Truy cập: 11/12/2026].",
     "[39]. Tammana, R. và cộng sự. Damn Vulnerable Bank, phiên bản 1.1.0. GitHub, 2020. Online: "
     "https://github.com/rewanthtammana/Damn-Vulnerable-Bank [Truy cập: 11/12/2026].",
+    "[40]. Jellyfin Project. Jellyfin — The Free Software Media System, phiên bản 10.11.11. GitHub. Online: "
+    "https://github.com/jellyfin/jellyfin [Truy cập: 12/12/2026].",
+    "[41]. Jellyfin Project. Collection of potential security issues in Jellyfin, issue #5415, 2021. GitHub. Online: "
+    "https://github.com/jellyfin/jellyfin/issues/5415 [Truy cập: 12/12/2026].",
 ]
 
 KY_HIEU_MOI = [

@@ -40,6 +40,8 @@ hoặc có văn bản cho phép.
 - *Phạm vi phân tích tĩnh dựa trên luật là giới hạn chính.* Recall 6/6 trên InsecureBankv2 không lặp lại trên ứng dụng mới;
   chỉ 26% lỗ hổng được công bố có luật tương ứng, và hai công cụ gộp lại phát hiện 32%. Ở tầng API, bản đồ endpoint tĩnh là
   điều kiện để ZAP quét được API của InsecureBankv2, nhưng lỗi phân quyền và lỗi luồng xác thực vẫn phải kiểm chứng thủ công.
+  Trên máy chủ thật Jellyfin, bản đồ tăng số đường dẫn API được quét từ 4 lên 17 nhưng gần như không tăng phản hồi hợp lệ
+  vì thiếu mã định danh thật; hai lỗ hổng phân quyền (đã biết công khai) chỉ lộ ra khi kiểm thử thủ công bằng hai tài khoản.
 
 **Về giá trị thực tế.** Khi rà soát cảnh báo trên ứng dụng thật, đồ án ghi nhận hai lỗ hổng mức nghiêm trọng cao ở thành
 phần exported không được bảo vệ (đang được công bố có trách nhiệm cho nhà phát triển), activity của thư viện cắt ảnh bị
@@ -63,7 +65,8 @@ Các hạn chế được phân tích kèm số liệu ở mục 3.8; phần nà
 - **Phân tích theo mẫu**: luồng dữ liệu chỉ trong một tệp; luật dựa vào tên biến nên cải tiến theo mẫu không khái quát;
   phạm vi mã không nhận ra mã bị R8 dời ra ngoài package (2/32 ứng dụng đã đo, nhưng che đúng mã nhạy cảm).
 - **Dữ liệu**: chỉ ứng dụng mã nguồn mở và ứng dụng có lỗ hổng cố ý, chưa có ứng dụng thương mại; phần quét động mới chạy
-  trên một ứng dụng có chủ đích; phần Burp Suite và Frida của ma trận ở Phụ lục E chưa được chạy.
+  trên hai máy chủ chạy cục bộ (backend có chủ đích InsecureBankv2 và Jellyfin tự dựng), bản đồ endpoint từ APK chỉ phủ
+  một phần nhỏ API máy chủ khi ứng dụng là WebView; phần Burp Suite và Frida của ma trận ở Phụ lục E chưa được chạy.
 
 ## Hướng phát triển
 
@@ -71,6 +74,9 @@ Các hạn chế được phân tích kèm số liệu ở mục 3.8; phần nà
   và cho bộ suy phạm vi mã nhận ra mã bị R8 dời ra ngoài package; mỗi thay đổi đo lại bằng holdout và tập ứng dụng mới.
 - Phân tích nội dung bước kiểm tra bên gọi của thành phần exported, thay cho việc chỉ xét sự có mặt của lời gọi kiểm tra.
 - Kết hợp `apiscan` với một công cụ có phạm vi bổ sung như mobsfscan, vì hai công cụ gần như không trùng lỗ hổng phát hiện.
+- Cho lệnh `dynamic` lấy mã định danh thật từ phản hồi của các endpoint liệt kê (danh sách mục, danh sách thư viện) rồi mới
+  điền vào đường dẫn có tham số, và sinh ca kiểm thử phân quyền hai tài khoản từ bản đồ endpoint, vì đây là hai bước mà quét
+  động trên Jellyfin cho thấy còn phải làm tay.
 - Mở rộng bộ trích yêu cầu HTTP sang mã bị làm rối và URL ghép từ nhiều đoạn, thực hiện phần Burp Suite và Frida, và đưa
   kiểm thử động vào quy trình với ứng dụng có sự cho phép của chủ sở hữu.
 - Mời người gán nhãn độc lập để đo độ đồng thuận, và mở rộng tập đánh giá sang các miền ứng dụng chưa có (ngân hàng, thương

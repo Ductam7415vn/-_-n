@@ -493,6 +493,9 @@
     ZAP không phát hiện được hai lỗ hổng này.
   - Sửa: ảnh chụp `/config` (docker commit không lưu volume), cổng 8090 bị chiếm, `apiscan dynamic` giữ kết quả khi chạm giới
     hạn thời gian; 85/85 ca kiểm thử. → `03_benchmark/dynamic_jellyfin/KET_QUA.md`.
+  - Luận văn: 3.7 tách thành 3.7.1 (InsecureBankv2) và 3.7.2 (Jellyfin) với Bảng 3.18, 3.19 mới; 3.2.6 thêm `--header`,
+    `--endpoint-rules v2`; 3.8, 3.9, Phụ lục F (F.1 + nhật ký sai lệch), Kết luận (kết quả, hạn chế, hướng phát triển);
+    TLTK [40] Jellyfin, [41] issue jellyfin#5415. Ghép lại docx; mục lục cần mở Word cập nhật, PDF chưa xuất (Docker Desktop hỏng).
 
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
