@@ -6,8 +6,9 @@ nghiệm, ứng dụng đích và ma trận kiểm thử được mô tả chi t
 APK nhằm phát hiện dấu hiệu lỗ hổng, gắn nhãn OWASP Mobile Top 10 (2024) [1] cho cảnh báo tĩnh, giảm báo nhầm theo ngữ
 cảnh và chấm điểm tin cậy cho từng cảnh báo; nhãn OWASP API Security Top 10 (2023) [2] chỉ được gắn cho cảnh báo của
 lệnh quét động. Chương gồm chín phần: bối cảnh và câu hỏi nghiên cứu (3.1), cài đặt công cụ (3.2), phương pháp đánh giá
-(3.3), kết quả theo ba câu hỏi nghiên cứu (3.4), ba đánh giá bổ sung — đối chứng với công cụ sẵn có (3.5), recall trên
-lỗ hổng đã công bố (3.6), quét động có dẫn đường (3.7) — rồi thảo luận và hạn chế (3.8), kết luận chương (3.9).
+(3.3), kết quả theo ba câu hỏi nghiên cứu cùng phép đo đóng góp của từng kỹ thuật (3.4), đối chứng với MobSF (3.5),
+recall trên lỗ hổng đã biết và hai lần thử cải tiến luật (3.6), quét động có dẫn đường (3.7), rồi thảo luận và hạn chế
+(3.8), kết luận chương (3.9).
 
 ## 3.1. Bối cảnh và câu hỏi nghiên cứu
 
@@ -22,13 +23,15 @@ InsecureBankv2; (2) đạt precision từ 50% trở lên trên ứng dụng th�
 được — một lệnh từ tệp APK tới báo cáo HTML/JSON gắn nhãn OWASP, bản đồ endpoint và điểm tin cậy. Ba câu hỏi nghiên cứu
 tương ứng là:
 
-- **RQ1.** Các kỹ thuật giảm báo nhầm dựa trên ngữ cảnh có giữ được recall trên bộ đáp án không?
+- **RQ1.** Công cụ phát hiện được bao nhiêu lỗ hổng đã biết, trên bộ đáp án dùng khi phát triển và trên ứng dụng chưa dùng để
+  chỉnh luật, và các kỹ thuật giảm báo nhầm có làm mất lỗ hổng nào không?
 - **RQ2.** Precision đo trên tập ứng dụng dùng để phát triển luật phản ánh precision trên ứng dụng mới đến mức nào?
 - **RQ3.** Điểm tin cậy theo từng cảnh báo có giúp lọc báo nhầm mà không làm mất lỗ hổng thật không?
 
-Ba câu hỏi này được trả lời ở mục 3.4. Ba đánh giá bổ sung ở mục 3.5–3.7 không gắn với một mục tiêu đo được nhưng giúp đặt
-kết quả vào bối cảnh: `apiscan` đứng ở đâu so với công cụ phổ biến nhất (MobSF), công cụ bỏ sót bao nhiêu lỗ hổng thật
-trên ứng dụng thật, và bản đồ endpoint tĩnh giúp được gì cho quét động.
+Ba câu hỏi này được trả lời ở mục 3.4; với RQ1, phép đo trên ứng dụng chưa dùng để chỉnh luật nằm ở mục 3.6.4 và được tóm
+tắt ở mục 3.4.1. Mục 3.4.8 đo đóng góp của từng kỹ thuật giảm báo nhầm. Các mục 3.5–3.7 đặt kết quả vào bối cảnh: `apiscan`
+đứng ở đâu so với MobSF và mobsfscan, công cụ bỏ sót những lỗ hổng nào, cải tiến luật theo các ca bỏ sót có đứng vững trên
+dữ liệu mới không, và bản đồ endpoint tĩnh giúp được gì cho quét động.
 
 ## 3.2. Cài đặt công cụ apiscan
 
@@ -59,7 +62,7 @@ Nguyên tắc thiết kế xuyên suốt là **chỉ đọc**: công cụ không
 nào tới máy chủ của ứng dụng. Điều này cho phép áp dụng hợp pháp lên ứng dụng của bên thứ ba ở dạng phân tích tĩnh,
 phù hợp với ràng buộc NFR-01 (Bảng 2.3). Phần quét tĩnh nằm ở hai mô-đun `apiscan.py` (giao diện dòng lệnh) và
 `static_scan.py` (bộ luật và phân tích); các mô-đun còn lại của Bảng 2.11 phục vụ cấu hình, quét động và giao diện. Mã
-nguồn có bộ kiểm thử hồi quy 76 ca trong `04_code/tests/`.
+nguồn có bộ kiểm thử hồi quy 80 ca trong `04_code/tests/`.
 
 ### 3.2.2. Bộ luật và ánh xạ OWASP
 
@@ -320,7 +323,7 @@ holdout (RQ2, mục 3.4.2 và 3.4.3) và hiệu quả của điểm tin cậy (R
 (3.4.5), các phát hiện bảo mật trên ứng dụng thật (3.4.6) và tốc độ (3.4.7); mục 3.4.8 đo đóng góp của từng kỹ thuật giảm
 báo nhầm bằng ablation.
 
-### 3.4.1. Recall trên InsecureBankv2 (RQ1)
+### 3.4.1. Recall trên lỗ hổng đã biết (RQ1)
 
 Công cụ phát hiện đủ **6/6 mục tĩnh** ở mọi phiên bản luật trong quá trình phát triển, với 24 cảnh báo đều là TP (precision
 24/24) và bản đồ 6 endpoint (`/login`, `/devlogin`, `/getaccounts`, `/dotransfer`, `/changepassword`, `/Statements_`).
@@ -329,10 +332,15 @@ Công cụ còn phát hiện thêm V04 (SharedPreferences ở chế độ world-
 vẫn là 6/6; chỉ giữ tầng high thì còn 2/6, nên ngưỡng khuyến nghị cho báo cáo là ≥ medium. Lỗ hổng V03 (thiếu certificate
 pinning) không phát hiện được vì là lỗi "vắng mặt một cơ chế", nằm ngoài khả năng của luật dựa trên dấu hiệu.
 
-Như vậy, với RQ1: các kỹ thuật giảm báo nhầm ở mục 3.2.3 giữ được recall trên bộ đáp án. Mọi thay đổi luật đều được kiểm
-tra tự động bằng bộ kiểm thử hồi quy, gồm cả ca tích hợp kiểm tra recall và đối chiếu mọi cảnh báo của InsecureBankv2 với
-nhãn TP. Tuy nhiên InsecureBankv2 cũng là ràng buộc khi thiết kế luật, nên 6/6 là recall trên dữ liệu phát triển. Recall
-trên ứng dụng chưa dùng để chỉnh luật thấp hơn: 18/29 mục trong phạm vi (62,1%), trình bày ở mục 3.6.4.
+Mọi thay đổi luật đều được kiểm tra tự động bằng bộ kiểm thử hồi quy, gồm cả ca tích hợp kiểm tra recall và đối chiếu mọi
+cảnh báo của InsecureBankv2 với nhãn TP. Nhưng InsecureBankv2 cũng là ràng buộc khi thiết kế luật, nên 6/6 là recall trên
+dữ liệu phát triển. Trên ứng dụng chưa dùng để chỉnh luật — hai ứng dụng có lỗ hổng cố ý và bộ chuẩn Ghera, 111 lỗ hổng do
+tác giả công bố — công cụ phát hiện đúng cơ chế 18/29 lỗ hổng có luật tương ứng (62,1%; 44,8% ở ngưỡng ≥ medium), và chỉ
+29/111 lỗ hổng (26%) nằm trong phạm vi luật (mục 3.6.4). Phép ablation ở mục 3.4.8 cho thấy bốn trong bảy kỹ thuật giảm báo
+nhầm không làm mất lỗ hổng đã biết nào, còn ba kỹ thuật mỗi kỹ thuật làm mất một.
+
+Như vậy, với RQ1: recall 6/6 trên InsecureBankv2 không lặp lại trên ứng dụng mới; trong phạm vi luật, recall khái quát một
+phần (62,1%), còn phạm vi luật mới là giới hạn chính.
 
 ### 3.4.2. Precision trên tập phát triển (RQ2)
 
@@ -595,7 +603,7 @@ MobSF. Phép đối chứng có ba hạn chế:
 Chi tiết số liệu và nhãn có lý do nằm ở `03_benchmark/ket-qua-test/doi_chung_mobsf.md` và
 `03_benchmark/ground-truth/mobsf_sample_labels.json`.
 
-## 3.6. Recall trên lỗ hổng đã công bố
+## 3.6. Recall trên lỗ hổng đã biết và thử nghiệm cải tiến luật
 
 Mục này đo phần mà nhãn ở mục 3.4 không đo được — số lỗ hổng thật bị bỏ sót — trên một tập lỗ hổng đã công bố (3.6.1,
 3.6.2), rồi dùng các trường hợp bỏ sót để thử một bộ luật cải tiến theo giao thức holdout (3.6.3). Cuối cùng, mục 3.6.4
@@ -620,21 +628,10 @@ và tiêu chí chấm được ghi lại trước khi quét. Mỗi lỗ hổng �
   mô tả nguyên nhân;
 - **bỏ sót**.
 
-Có một sai lệch so với tiêu chí ghi trước. Manifest của Nextcloud 3.18.0 cho thấy CVE-2021-41166 đã được sửa ở bản này,
-nên lỗ hổng được chấm trên bản 3.17.0 mà advisory nêu.
-
-Sai lệch thứ hai được phát hiện khi đối chiếu lại sau đó: bản OsmAnd 5.3.10 dùng để đo đã chứa bản sửa của cả ba lỗ hổng
-OsmAnd. So với mã ở commit mà advisory kiểm (bản 5.3.3), mã dịch ngược của 5.3.10 cho thấy ba thay đổi: `isAppEnabled` đăng
-ký ứng dụng gọi lạ với `enabled = false` thay vì `true` (CVE-2026-65995); tham số `name` của deep link `open-gpx` được lọc
-bằng `Algorithms.getFileWithoutDirs` (CVE-2026-65996); các extra nhập cấu hình chỉ được dùng khi có mã xác thực
-`OsmandAidlApi.hasAuthToken` (CVE-2026-65997). Ngày nhà phát triển xác nhận bản sửa (2026-06-28) không phải ngày phát hành
-bản sửa, nên tiêu chí "chọn bản phát hành trước ngày bản sửa được xác nhận" đã không bảo đảm bản được chọn còn lỗi. Ba lỗ
-hổng này vì vậy bị loại khỏi phép đo, và tập hợp lệ còn 7 lỗ hổng trên 4 ứng dụng. Bảy lỗ hổng còn lại được kiểm theo cùng
-cách và đều còn trong bản được đo: provider của Nextcloud 3.18.0 và ownCloud 2.21.1 exported không permission; provider
-ảnh của Nextcloud 3.17.0 chỉ có `readPermission`; ownCloud 2.21.1 ghép tên tệp do người dùng nhập vào thư mục cache không
-lọc; `SettingsActivity` của Nextcloud News 0.9.9.62 trả nguyên intent nhận được qua `setResult` (bản 0.9.9.63 đã sửa);
-Wikipedia r/50575 kiểm tra host bằng `endsWith("wikipedia.org")` không có dấu chấm ranh giới và chuyển nguyên URI của
-trang cảm ơn quyên góp sang màn hình khác mà không kiểm domain.
+Có hai sai lệch so với tiêu chí ghi trước (chi tiết và bằng chứng mã ở Phụ lục F). CVE-2021-41166 được chấm trên bản
+Nextcloud 3.17.0 mà advisory nêu, vì bản 3.18.0 đã sửa. Ba lỗ hổng của OsmAnd bị loại, vì đối chiếu mã dịch ngược với mã
+trong advisory cho thấy bản 5.3.10 được đo đã chứa bản sửa của cả ba: ngày nhà phát triển xác nhận bản sửa không phải ngày
+phát hành bản sửa. Tập hợp lệ còn 7 lỗ hổng trên 4 ứng dụng, và cả bảy được kiểm lại là còn tồn tại trong bản được đo.
 
 ### 3.6.2. Kết quả
 
@@ -704,7 +701,7 @@ triển và tập lỗ hổng đã công bố (chỉ để tham khảo, vì đâ
 Holdout đợt 11 lặp lại phép đo trên sáu ứng dụng mới, chọn theo tiêu chí ưu tiên ứng dụng có tích hợp với ứng dụng hoặc
 thiết bị khác để có nhiều thành phần exported hơn. Đợt này đo thêm bộ luật v3: giống v2, nhưng không coi action thuộc
 namespace của thư viện (`androidx.`, `org.unifiedpush.`, `com.google.android.gms.`, `com.google.firebase.`) là action tuỳ
-biến. Tiêu chí kết luận cho hai thay đổi của v2 được ghi trước là gộp đợt 10 và đợt 11.
+biến. Tiêu chí kết luận cho hai thay đổi của v2 được ghi trước là gộp đợt 10 và đợt 11. Kết quả gộp ở Bảng 3.13.
 
 *Bảng 3.13. Hai thay đổi của v2 trên holdout đợt 10 và 11 (10 ứng dụng mới)*
 
@@ -736,13 +733,13 @@ và `m3_holdout11/`.
 Kết quả 6/6 ở mục 3.4.1 đo trên InsecureBankv2, ứng dụng đã được dùng làm ràng buộc khi thiết kế luật. Để đo recall trên
 ứng dụng chưa từng dùng để chỉnh luật, đồ án chạy bộ luật v1 đóng băng trên hai ứng dụng có lỗ hổng cố ý có danh sách lỗ
 hổng do chính tác giả công bố — AndroGoat 2.0.1 [36] (33 mục) và OVAA 1.0.0 [37] (18 mục) — và trên bộ chuẩn Ghera [18]
-mà Ranganath và Mitra đã dùng [19], bản ở kho chính thức gồm 60 benchmark có APK bản lỗi và 59 bản đã sửa. InjuredAndroid
-được tải nhưng không dùng vì chỉ có thử thách dạng CTF, không có danh sách lỗ hổng; DIVA không có APK phát hành chính thức.
+mà Ranganath và Mitra đã dùng [19], bản ở kho chính thức gồm 60 benchmark có APK bản lỗi và 59 bản đã sửa. Lý do không
+dùng InjuredAndroid và DIVA ghi ở Phụ lục F.
 
 Trước khi quét, mỗi lỗ hổng được xếp vào luật của apiscan chỉ dựa trên mô tả công khai và định nghĩa luật (Bảng 3.1): luật
 mô tả đúng cơ chế, luật chỉ nêu điều kiện tiếp cận, hoặc ngoài phạm vi nếu không có luật nào. Tệp đáp án và tiêu chí được
 khoá bằng mã băm trước khi quét. Cách chấm ba mức giống mục 3.6.1; ở Ghera, bản đã sửa còn cho biết công cụ có phân biệt được
-bản an toàn hay không.
+bản an toàn hay không. Kết quả ở Bảng 3.14.
 
 *Bảng 3.14. Recall trên ứng dụng có lỗ hổng cố ý và Ghera (bộ luật v1 đóng băng)*
 
@@ -771,9 +768,7 @@ Phân tích chín ca bỏ sót (sau khi chấm, không dùng để sửa luật)
   rõ ECB.
 - Phân tích theo từng dòng và theo tên biến: mật khẩu được ghép vào biến `logMessage` ở dòng trước khi ghi log; hằng
   `promoCode` không chứa từ khoá; tệp tạm ở bộ nhớ ngoài tạo bằng `File.createTempFile`.
-- Đáp án ghi trước xếp sai luật ở ba mục: hai bài SharedPreferences của AndroGoat dùng chế độ private (lỗi thật là lưu dạng
-  rõ, không có luật tương ứng), và ở benchmark ExposedCredentials của Ghera, STO-EXT thực ra chỉ đúng dòng ghi kho khoá ra bộ
-  nhớ ngoài. Cách chấm được giữ nguyên theo đáp án ghi trước.
+- Đáp án ghi trước xếp sai luật ở ba mục; cách chấm được giữ nguyên theo đáp án ghi trước, chi tiết ở Phụ lục F.
 
 Để có một mốc so sánh công bằng hơn mục 3.5, đồ án chạy mobsfscan 1.2.0 — phần phân tích mã tĩnh tách riêng của MobSF —
 trên cùng ba tập, cùng phạm vi mã. Trước khi chạy, mỗi lỗ hổng được ánh xạ sang các luật của mobsfscan chỉ dựa trên mã luật
@@ -807,7 +802,7 @@ nhận ra tệp tạm tạo ở bộ nhớ ngoài (TMP). Như ở mục 3.6.3, t
 vẫn 6/6 và bộ kiểm thử qua, (b) recall trên một tập kiểm tra chưa từng thấy không giảm, và (c) các cảnh báo mới nó sinh ra trên
 28 ứng dụng thật có precision không thấp hơn 22,2% (precision ≥ medium của v1 trên holdout đợt 10–11); thay đổi sinh ít hơn
 3 cảnh báo thì (c) chưa kết luận. Tập kiểm tra chưa thấy gồm InsecureShop [38] và Damn Vulnerable Bank [39], với đáp án lấy
-từ danh sách lỗ hổng của tác giả; trong lúc phát triển v2, mã của hai ứng dụng này không được mở.
+từ danh sách lỗ hổng của tác giả; trong lúc phát triển v2, mã của hai ứng dụng này không được mở. Kết quả ở Bảng 3.16.
 
 *Bảng 3.16. Bộ luật v2 so với v1 theo tiêu chí ghi trước*
 
@@ -944,21 +939,27 @@ triển được thông báo theo quy trình công bố có trách nhiệm.
 
 ## 3.9. Kết luận chương 3
 
-Chương 3 đã cài đặt và đánh giá công cụ `apiscan`. Công cụ cho đầu ra dùng được bằng một lệnh: tự giải nén, tự suy phạm
-vi mã, áp dụng 20 luật với bảy kỹ thuật giảm báo nhầm theo ngữ cảnh, chấm độ tin cậy cho từng cảnh báo và xuất báo cáo
-gắn nhãn OWASP trong khoảng một giây phân tích cho mỗi ứng dụng. Về ba câu hỏi nghiên cứu:
+Chương 3 đã cài đặt `apiscan` và đánh giá công cụ bằng các phép đo ghi tiêu chí trước. Kết quả gom lại thành ba thông điệp.
 
-- **RQ1:** các kỹ thuật giảm báo nhầm giữ được recall 6/6 trên các lỗ hổng tĩnh của InsecureBankv2, kể cả ở ngưỡng tin
-  cậy ≥ medium; nhưng trên ứng dụng có lỗ hổng cố ý và Ghera chưa dùng để chỉnh luật, recall chỉ là 18/29 mục trong phạm vi
-  (62,1%; 44,8% ở ngưỡng ≥ medium), và chỉ 29/111 lỗ hổng được công bố có luật tương ứng (mục 3.6.4).
-- **RQ2:** precision trên tập phát triển (39–63% ở ngưỡng ≥ medium) không phản ánh precision trên ứng dụng mới; qua mười
-  một đợt holdout, precision dao động 2,8–40% và không có xu hướng tăng (Spearman −0,14, p = 0,48). Mục tiêu ≥ 50% trên
-  ứng dụng mới không đạt.
-- **RQ3:** lọc ở ngưỡng ≥ medium bỏ 58,3% số cảnh báo và 69,3% số báo nhầm mà chỉ mất 3/57 lỗ hổng thật. Precision
-  tương đương việc tắt hẳn các luật precision thấp nhưng mất ít lỗ hổng thật hơn (0 so với 1 TP trên holdout đợt 10–11),
-  và không đạt mức mục tiêu.
+**Thứ nhất, công cụ dùng được và các kỹ thuật lọc có tác dụng đo được.** Một lệnh cho báo cáo gắn nhãn OWASP, bản đồ
+endpoint và độ tin cậy cho từng cảnh báo, trong khoảng một giây phân tích cho mỗi ứng dụng. Trên 111 lỗ hổng đã biết chưa
+dùng để chỉnh luật, recall trong phạm vi luật của `apiscan` (18/29, 62,1%) tương đương mobsfscan (23/35), nhưng trên bản đã
+sửa của Ghera, `apiscan` chỉ còn cảnh báo ở 1/7 benchmark so với 10/13 của mobsfscan. Ablation cho thấy bốn trong bảy kỹ
+thuật giảm báo nhầm chặn được báo nhầm mà không làm mất lỗ hổng đã biết nào (riêng việc phân biệt tên khoá và bí mật chặn
+hơn 1.000 cảnh báo trên 28 ứng dụng thật). So với MobSF trên 19 ứng dụng, precision cao hơn 5,0–28,3 điểm % với số cảnh báo
+ít hơn khoảng 3,6 lần. Lọc ở ngưỡng tin cậy ≥ medium bỏ 58,3% số cảnh báo, 69,3% số báo nhầm, chỉ mất 3/57 lỗ hổng thật
+(RQ3).
 
-Ba đánh giá bổ sung cho thấy: so với MobSF, `apiscan` tìm được số lỗ hổng thật tương đương với ít cảnh báo hơn khoảng
-3,6 lần, và precision cao hơn 5,0–28,3 điểm % (khoảng tin cậy 95% theo ứng dụng) (mục 3.5); trên 7 lỗ hổng đã công bố còn tồn tại trong bản được đo, công cụ đúng cơ chế 3/7 và chỉ trỏ tới thành phần
-cho 4/7 còn lại (mục 3.6), và bộ luật v2 rút ra từ các ca bỏ sót không thêm lỗ hổng nào trên tập kiểm tra chưa thấy mà chỉ sinh 9 báo nhầm trên 28 ứng dụng thật (mục 3.6.5); và bản đồ endpoint tĩnh là điều kiện để ZAP quét được API của InsecureBankv2 (mục 3.7). Các kết quả này cùng
-hạn chế ở mục 3.8 được tổng kết trong phần Kết luận và hướng phát triển.
+**Thứ hai, precision trên ứng dụng mới thấp và không cải thiện được bằng cách thêm mẫu.** Precision đo trên tập phát triển
+(39–63% ở ngưỡng ≥ medium) không phản ánh precision trên ứng dụng mới: qua mười một đợt holdout, precision dao động 2,8–40%
+và không có xu hướng tăng (RQ2). Hai lần cải tiến luật theo các ca bỏ sót — CFG-EXPORT v2/v3 (mục 3.6.3) và bộ luật v2 (mục
+3.6.5) — đều trông tốt trên dữ liệu dùng để thiết kế nhưng không thêm được lỗ hổng nào trên dữ liệu mới và chỉ sinh báo
+nhầm. Mục tiêu precision ≥ 50% trên ứng dụng mới không đạt.
+
+**Thứ ba, phạm vi của phân tích tĩnh dựa trên luật là giới hạn chính.** Recall 6/6 trên InsecureBankv2 không lặp lại trên
+ứng dụng mới (RQ1): chỉ 26% lỗ hổng được công bố có luật tương ứng trong `apiscan`, và gộp cả `apiscan` với mobsfscan cũng
+chỉ phát hiện 32%. Trên 7 lỗ hổng đã công bố còn tồn tại trong bản được đo, công cụ đúng cơ chế 3/7 và chỉ trỏ tới thành
+phần cho 4/7 còn lại (lỗi logic ở bề mặt tiếp nhận intent). Ở tầng API, bản đồ endpoint tĩnh là điều kiện để ZAP quét được
+API của InsecureBankv2, nhưng lỗi phân quyền và lỗi luồng xác thực vẫn phải kiểm chứng thủ công (mục 3.7).
+
+Các hạn chế ở mục 3.8 và hướng phát triển được tổng kết trong phần Kết luận.

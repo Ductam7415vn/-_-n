@@ -148,8 +148,10 @@ LOI_NOI_DAU = [
     "phát hiện, hàm độ tin cậy, cơ chế bỏ qua cảnh báo) và thiết kế hệ thống của công cụ apiscan bằng UML.",
     "Chương 3 trình bày cài đặt công cụ apiscan, các kỹ thuật giảm báo nhầm theo ngữ cảnh, điểm tin cậy "
     "theo từng cảnh báo; đánh giá công cụ trên InsecureBankv2 và 29 ứng dụng mã nguồn mở theo giao thức holdout nhiều "
-    "đợt, đối chứng với MobSF và thảo luận các hạn chế. Phụ lục E mô tả chi tiết các công cụ được khảo sát, ứng dụng "
-    "đích InsecureBankv2, môi trường thực nghiệm và khung đánh giá.",
+    "đợt, đo recall trên 111 lỗ hổng đã biết của AndroGoat, OVAA và bộ chuẩn Ghera, đo đóng góp của từng kỹ thuật giảm "
+    "báo nhầm, đối chứng với MobSF và mobsfscan, và thảo luận các hạn chế. Phụ lục E mô tả các công cụ được khảo sát, "
+    "ứng dụng đích InsecureBankv2 và khung đánh giá ban đầu; Phụ lục F ghi giao thức ghi trước và các sai lệch của "
+    "từng thực nghiệm.",
     "Mọi thực nghiệm trong đồ án chỉ dùng ứng dụng có lỗ hổng có chủ đích và ứng dụng mã nguồn mở, chỉ phân tích tĩnh "
     "tệp APK, không gửi yêu cầu tới máy chủ của bên thứ ba. Mọi con số đều từ lần chạy thật và có tệp minh chứng đi kèm "
     "mã nguồn của công cụ. Do thời gian thực hiện có hạn và lĩnh vực an toàn ứng dụng di động thay đổi rất nhanh, đồ án "
@@ -840,6 +842,7 @@ def main():
         composer.append(build_refs(d1))
         composer.append(build_appendix(d2))
         composer.append(build_phu_luc_e(d2))
+        composer.append(from_markdown(os.path.join(HERE, "PhuLucF.md"), tmp))
         to_a4(composer.doc)
         phan_trang_theo_mau(composer.doc)
         tieu_de_chuong_theo_mau(composer.doc)

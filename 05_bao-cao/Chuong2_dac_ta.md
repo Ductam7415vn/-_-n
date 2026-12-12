@@ -219,7 +219,7 @@ I_J(a) = { (r, owasp(r), sev(r), path(f):j, lⱼ, κ_r(lⱼ, f), ·) :
            f ∈ J_S(a), lⱼ ∈ f, r ∈ R_J, match_r(lⱼ) ∧ ctx_r(lⱼ, f) }
 ```
 
-Riêng tệp `BuildConfig.java` chỉ áp luật CRY-KEYLIT. Điều kiện ngữ cảnh của các luật chính:
+Riêng tệp `BuildConfig.java` chỉ áp luật CRY-KEYLIT. Điều kiện ngữ cảnh của các luật chính được liệt kê ở Bảng 2.8.
 
 *Bảng 2.8. Điều kiện ngữ cảnh của các luật mã nguồn chính*
 
