@@ -47,7 +47,7 @@ logic (kiểm tra host deep link bằng `endsWith`, URI lạ vào WebView, path 
 công cụ chỉ dẫn người rà soát tới đúng thành phần trong mục "bề mặt tiếp nhận intent". Em không dùng 2 phát hiện của chính
 apiscan để tránh thiên lệch. Có một sai lệch so với tiêu chí ghi trước (CVE-2021-41166 chấm trên Nextcloud 3.17.0 vì bản
 3.18.0 đã sửa), và việc loại 3 lỗ hổng OsmAnd (so mã dịch ngược 5.3.10 với mã lỗi trích trong advisory), đều đã ghi rõ.
-*Minh chứng:* Bảng 3.11, `03_benchmark/recall_cve/TIEU_CHI.md`, `KET_QUA.md` (mục đính chính).
+*Minh chứng:* Bảng 3.12, `03_benchmark/recall_cve/TIEU_CHI.md`, `KET_QUA.md` (mục đính chính).
 
 **Nếu hỏi "đã sửa luật để bắt 2 CVE bị lọt chưa?":** Em cài 2 quy tắc rút ra từ phép đo này thành bộ luật v2 (tuỳ chọn,
 không đổi mặc định) và đo bằng holdout đợt 10 trên 4 app mới, tiêu chí kết luận ghi trước. Trên 4 app đó, quy tắc 1 không
@@ -58,7 +58,7 @@ provider/service có xác thực bên gọi đúng (Tasks.org, VLC, OpenKeychain
 "có gọi API kiểm tra" hay "service nhận action tuỳ biến" không phân biệt được API có xác thực đúng với API thiếu xác thực;
 trên dữ liệu cũ hai quy tắc trông như cải tiến (recall 3/10 → 4/10), chỉ holdout mới cho thấy không phải — và CVE tạo nên
 "cải tiến" đó (OsmAnd AIDL) hoá ra đã được sửa trong bản em đo. Em giữ v1 làm
-mặc định. *Minh chứng:* Bảng 3.12, `03_benchmark/ket-qua-test/m3_holdout11/KET_QUA.md`.
+mặc định. *Minh chứng:* Bảng 3.13, `03_benchmark/ket-qua-test/m3_holdout11/KET_QUA.md`.
 
 ---
 
@@ -84,7 +84,7 @@ khoảng chạm nhau ở biên (apiscan 9,1–34,7%, MobSF 1,0–9,2%).
 
 **Bổ sung:** Số TP tương đương (MobSF ước lượng ~59, KTC 26–132; apiscan 57) — khác biệt là chi phí kiểm tra. Trên
 InsecureBankv2 MobSF mặc định chỉ 2/6 vì `SKIP_CLASS_PATH` chứa `com/android/` trùng package của app; chỉnh lại thì 3/6 +
-1 một phần. MobSF cũng bắt được 1 TP mà apiscan bỏ sót (mã bị R8 dời sang `defpackage`). *Minh chứng:* Bảng 3.10,
+1 một phần. MobSF cũng bắt được 1 TP mà apiscan bỏ sót (mã bị R8 dời sang `defpackage`). *Minh chứng:* Bảng 3.11,
 `03_benchmark/ket-qua-test/doi_chung_mobsf.md`.
 
 ### 7. InsecureBankv2 là app cố ý có lỗi — đo recall trên đó có ý nghĩa gì?
@@ -146,7 +146,7 @@ phản xạ ở `/login` và `/devlogin` — ngoài đáp án, đã xác minh ta
 **Bổ sung:** V07, V08 (BOLA), V09, V12 ZAP không tự phát hiện; em kiểm chứng thủ công bằng yêu cầu có chủ đích dựa trên bản
 đồ endpoint, chỉ trên container cục bộ. Kết luận: lỗi phân quyền — trọng tâm của OWASP API Top 10 — cần yêu cầu có chủ
 đích mà phân tích tĩnh giúp xác định. Hạn chế: một app, ZAP cấu hình mặc định; giá trị tham số (kể cả mật khẩu hợp lệ) không trích được
-từ mã tĩnh; bộ trích hỗ trợ HttpClient, Retrofit, OkHttp nhưng chưa đọc được mã bị R8 làm rối (Tusky) và URL chỉ biết lúc chạy. *Minh chứng:* Bảng 3.16, `03_benchmark/ket-qua-test/dynamic_ib/KET_QUA.md`.
+từ mã tĩnh; bộ trích hỗ trợ HttpClient, Retrofit, OkHttp nhưng chưa đọc được mã bị R8 làm rối (Tusky) và URL chỉ biết lúc chạy. *Minh chứng:* Bảng 3.17, `03_benchmark/ket-qua-test/dynamic_ib/KET_QUA.md`.
 
 ### 14. Sao benchmark 7 công cụ ở Phụ lục E chưa chạy đủ?
 

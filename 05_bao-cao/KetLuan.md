@@ -63,6 +63,9 @@ chế bỏ qua cảnh báo — cùng bốn tính chất suy ra từ đặc tả,
   provider exported thiếu permission) và trỏ đúng thành phần cho 4/7 còn lại (lỗi logic ở deep link, WebView, intent) qua
   danh sách bề mặt tiếp nhận intent dài 6–10 mục mỗi ứng dụng. Ba lỗ hổng khác của OsmAnd bị loại vì bản được đo đã chứa
   bản sửa.
+- Ablation cho thấy bốn trong bảy kỹ thuật giảm báo nhầm chặn được báo nhầm mà không làm mất lỗ hổng đã biết nào — riêng
+  việc phân biệt tên khoá và bí mật chặn hơn 1.000 cảnh báo trên 28 ứng dụng — còn ba kỹ thuật mỗi kỹ thuật kìm một lỗ hổng
+  đã biết để đổi lấy hàng chục đến hàng trăm báo nhầm ít hơn.
 - Tầng tin cậy low hoạt động như một bộ lọc nhiễu: bỏ tầng này giảm 58,3% số cảnh báo, trong khi chỉ mất 3/57 lỗ hổng
   thật. So với việc tắt hẳn các luật precision thấp, precision tương đương nhưng mất ít lỗ hổng thật hơn.
 - Đối chứng với MobSF trên cùng tập ứng dụng và cùng định nghĩa nhãn:

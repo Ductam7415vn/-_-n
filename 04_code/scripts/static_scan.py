@@ -212,7 +212,8 @@ EXPORT_RULES = ("v1", "v2", "v3")
 LIBRARY_ACTION_PREFIXES = ("androidx.", "org.unifiedpush.", "com.google.android.gms.", "com.google.firebase.")
 
 
-def classify_exported(xml: str, target_sdk: int | None, sent_actions: set[str], export_rules: str = "v1"):
+def classify_exported(xml: str, target_sdk: int | None, sent_actions: set[str], export_rules: str = "v1",
+                      ablate: frozenset = frozenset()):
     """Tách thành phần exported thành (cảnh báo, bề mặt tiếp nhận intent).
 
     Cảnh báo: exported không có permission mà không có intent-filter (không có lý do để mở),
@@ -264,7 +265,7 @@ def classify_exported(xml: str, target_sdk: int | None, sent_actions: set[str], 
     for tag, name, how, actions, categories in found:
         internal = [a for a in actions if a in sent_actions and not a.startswith("android.")]
         custom = [a for a in actions if not a.startswith("android.")]
-        if not actions or internal:
+        if not actions or internal or "export-surface" in ablate:
             launcher = "android.intent.action.MAIN" in actions and bool(categories & LAUNCHER_CATEGORIES)
             issues.append((tag, name, how, internal, launcher, []))
             continue
@@ -284,7 +285,7 @@ def classify_exported(xml: str, target_sdk: int | None, sent_actions: set[str], 
 
 
 def scan_manifest(apktool_dir: str, sent_actions: set[str] | None = None,
-                  export_rules: str = "v1") -> tuple[list[Issue], list[dict]]:
+                  export_rules: str = "v1", ablate: frozenset = frozenset()) -> tuple[list[Issue], list[dict]]:
     issues: list[Issue] = []
     mpath = os.path.join(apktool_dir, "AndroidManifest.xml")
     xml = read(mpath)
@@ -329,7 +330,7 @@ def scan_manifest(apktool_dir: str, sent_actions: set[str] | None = None,
                             "medium", "apktool.yml", f"targetSdkVersion={target_sdk}",
                             "Từ Android 9 (SDK 28) cleartext mới bị chặn mặc định."))
 
-    exported, surface = classify_exported(xml, target_sdk, sent_actions or set(), export_rules)
+    exported, surface = classify_exported(xml, target_sdk, sent_actions or set(), export_rules, ablate)
     for tag, comp, how, internal, launcher, third_party in exported:
         line = line_of(f'android:name="{re.escape(comp)}"')
         if third_party:
@@ -376,7 +377,7 @@ def _trusts_user_ca(cfg) -> bool:
     return any(c.get("src") == "user" for c in cfg.findall("trust-anchors/certificates"))
 
 
-def scan_nsc(apktool_dir: str) -> list[Issue]:
+def scan_nsc(apktool_dir: str, ablate: frozenset = frozenset()) -> list[Issue]:
     """Phân tích network_security_config theo từng phạm vi.
 
     base-config cho phép cleartext / tin CA người dùng → áp cho mọi kết nối (high). domain-config chỉ áp cho
@@ -392,6 +393,15 @@ def scan_nsc(apktool_dir: str) -> list[Issue]:
     except ET.ParseError:
         return issues
     loc = rel(path, apktool_dir)
+    if "nsc-scope" in ablate:
+        for cfg in root.iter():
+            if cfg.get("cleartextTrafficPermitted") == "true":
+                issues.append(Issue("NET-NSC", "M5", "network_security_config cho phép cleartext", "medium", loc,
+                                    f'cleartextTrafficPermitted="true" ({cfg.tag})', "Ablation: không xét phạm vi."))
+            if cfg.tag in ("base-config", "domain-config", "debug-overrides") and _trusts_user_ca(cfg):
+                issues.append(Issue("NET-TRUST", "M5", "Tin cậy CA do người dùng cài (user trust anchor)", "medium",
+                                    loc, f"user certificates trusted ({cfg.tag})", "Ablation: không xét phạm vi."))
+        return issues
     base = root.find("base-config")
     if base is not None and base.get("cleartextTrafficPermitted") == "true":
         issues.append(Issue("NET-NSC", "M5", "network_security_config cho phép cleartext", "medium", loc,
@@ -745,7 +755,7 @@ def has_cleartext_http(line: str) -> bool:
 
 
 def scan_code(jadx_dir: str, app_pkg: str | None,
-              requests: list[dict] | None = None) -> tuple[list[Issue], list[str]]:
+              requests: list[dict] | None = None, ablate: frozenset = frozenset()) -> tuple[list[Issue], list[str]]:
     """requests (nếu truyền vào) nhận thêm các yêu cầu HTTP trích từ mã, xem request_extract."""
     issues: list[Issue] = []
     endpoints: set[str] = set()
@@ -776,15 +786,15 @@ def scan_code(jadx_dir: str, app_pkg: str | None,
                 if build_config and rid != "CRY-KEYLIT":
                     continue
                 if rx.search(ln):
-                    if rid == "NET-HTTP" and not has_cleartext_http(ln):
+                    if rid == "NET-HTTP" and "net-http-ctx" not in ablate and not has_cleartext_http(ln):
                         continue
-                    if rid == "LOG-SENS" and not logs_sensitive_value(ln):
+                    if rid == "LOG-SENS" and "log-value" not in ablate and not logs_sensitive_value(ln):
                         continue
-                    if rid == "STO-EXT" and not builds_external_file_path(ln):
+                    if rid == "STO-EXT" and "sto-path" not in ablate and not builds_external_file_path(ln):
                         continue
-                    if rid == "CRY-KEYLIT" and not is_hardcoded_secret(ln):
+                    if rid == "CRY-KEYLIT" and "keylit-name" not in ablate and not is_hardcoded_secret(ln):
                         continue
-                    if rid == "CRY-KEYHARD" and i not in key_hits:
+                    if rid == "CRY-KEYHARD" and "keyhard-flow" not in ablate and i not in key_hits:
                         continue
                     issues.append(Issue(rid, owasp, title, sev, f"{loc}:{i}",
                                         ln.strip()[:160], note, code_alert_confidence(rid, ln, text)))
@@ -809,6 +819,7 @@ def scan_code(jadx_dir: str, app_pkg: str | None,
 
 
 CODE_RULE_SETS = ("v1", "v2")
+ABLATIONS = ("net-http-ctx", "export-surface", "log-value", "sto-path", "keylit-name", "keyhard-flow", "nsc-scope")
 V2_ECB = re.compile(r'Cipher\.getInstance\(\s*"AES"\s*\)')
 V2_TMP = re.compile(rf'File\.createTempFile\([^;]*{EXT_DIR}')
 RES_LOOKUP = re.compile(r'getString\(\s*R\.string\.([\w$]+)\s*\)')
@@ -1113,7 +1124,8 @@ Công cụ không thực hiện tấn công và không gửi yêu cầu mạng t
 
 def analyze(apktool_dir: str, jadx_dir: str, app_pkgs: list[str] | None = None,
             min_confidence: str = "low", disable: set[str] | None = None,
-            suppress: list[dict] | None = None, export_rules: str = "v1", rules: str = "v1") -> dict:
+            suppress: list[dict] | None = None, export_rules: str = "v1", rules: str = "v1",
+            ablate: frozenset = frozenset()) -> dict:
     """Chạy toàn bộ phân tích trên APK đã giải nén. app_pkgs rỗng → tự suy phạm vi mã từ Manifest.
 
     disable: mã luật bị tắt hẳn. suppress: các mục bỏ qua đã kiểm tra bằng apiscan_config.parse_config;
@@ -1121,17 +1133,21 @@ def analyze(apktool_dir: str, jadx_dir: str, app_pkgs: list[str] | None = None,
     export_rules: "v2" = bộ luật CFG-EXPORT thử nghiệm (holdout đợt 10): không hạ low chỉ vì mã có gọi API kiểm tra
     bên gọi (CVE-2021-43863 có gọi nhưng kiểm tra sai), và service nhận action tuỳ biến là cảnh báo. "v3" = v2 nhưng
     action thuộc namespace thư viện không tính là tuỳ biến (holdout đợt 11).
+    ablate: tên các kỹ thuật giảm báo nhầm (ABLATIONS) bị tắt — chỉ dùng cho thực nghiệm ablation.
     rules: "v2" = thêm cảnh báo của scan_v2_extras (tài nguyên strings.xml, ECB ngầm định, log qua biến trung gian,
     tệp tạm ở bộ nhớ ngoài); "v1" giữ nguyên bộ luật dùng trong đánh giá Chương 3.
     """
     import datetime
+    unknown = set(ablate) - set(ABLATIONS)
+    if unknown:
+        raise ValueError(f"kỹ thuật ablation không tồn tại: {', '.join(sorted(unknown))}")
     manifest_pkg = guess_app_pkg(apktool_dir)
     scope = app_pkgs or infer_app_packages(apktool_dir, jadx_dir) or ([manifest_pkg] if manifest_pkg else [])
     scan_scope = scope[0] if len(scope) == 1 else scope
-    man_issues, surface = scan_manifest(apktool_dir, collect_sent_actions(jadx_dir, scan_scope), export_rules)
-    nsc_issues = scan_nsc(apktool_dir)
+    man_issues, surface = scan_manifest(apktool_dir, collect_sent_actions(jadx_dir, scan_scope), export_rules, ablate)
+    nsc_issues = scan_nsc(apktool_dir, ablate)
     raw_requests: list[dict] = []
-    code_issues, endpoints = scan_code(jadx_dir, scan_scope, raw_requests)
+    code_issues, endpoints = scan_code(jadx_dir, scan_scope, raw_requests, ablate)
     if rules == "v2":
         seen = {(i.rule_id, i.location) for i in code_issues}
         code_issues += [i for i in scan_v2_extras(apktool_dir, jadx_dir, scan_scope)
@@ -1154,6 +1170,8 @@ def analyze(apktool_dir: str, jadx_dir: str, app_pkgs: list[str] | None = None,
         meta["export_rules"] = export_rules
     if rules != "v1":
         meta["rules"] = rules
+    if ablate:
+        meta["ablate"] = sorted(ablate)
     return {"meta": meta, "issues": shown, "hidden": len(issues) - len(shown),
             "suppressed": suppressed, "disabled": len(disabled), "unmatched_suppressions": unmatched,
             "attack_surface": surface, "endpoints": endpoints,

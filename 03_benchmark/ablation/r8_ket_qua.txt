@@ -1,0 +1,36 @@
+App                                       trong   ngoài  A tệp  A cb  B tệp  B cb
+app.organicmaps                             503    3021      8     0      0     0
+at.bitfire.davdroid                         617    6147      0     0      0     0
+com.beemdevelopment.aegis                   277    2798    189     0      0     0
+com.fsck.k9                                2121    6408    277     0      0     0
+com.keylesspalace.tusky                     227    7267      0     0    408     1
+com.kunzisoft.keepass.libre                 576    7601      0     0      0     0
+com.money.manager.ex                        175    4439     24     0      0     0
+com.nextcloud.client                       2280   22235      0     0      0     0
+com.nononsenseapps.feeder                   889    8881     82     0      0     0
+com.termux                                  147    1234      0     0      0     0
+de.danoeh.antennapod                        749    4248     12     0      0     0
+de.dennisguse.opentracks                    285    5608     20     0      0     0
+de.markusfisch.android.binaryeye             20    2875      0     0      0     0
+dev.patrickgold.florisboard                 559    4147     77     0      0     0
+eu.siacs.conversations                      668    4275    178     4      0     0
+me.hackerchick.catima                       114    3176      0     0      0     0
+nodomain.freeyourgadget.gadgetbridge       4918    4422      1     1      0     0
+org.breezyweather                           238    7623    264     0      0     0
+org.briarproject.briar.android              696    4769     17     0      0     0
+org.jellyfin.mobile                         228    6873    152     1      0     0
+org.kde.kdeconnect_tp                       435    5734      0     0      0     0
+org.quantumbadger.redreader                 485    4923    199     0      0     0
+org.schabi.newpipe                          855    6240    199     2      0     0
+org.sufficientlysecure.keychain             580    4659     31     0      0     0
+org.tasks                                  3635   11977    213     0      0     0
+org.videolan.vlc                           1741   13557      0     0      0     0
+org.wikipedia                              1762    5737    270     3      0     0
+ws.xsoh.etar                                227    4562     16     0      0     0
+owasp.sat.agoat                              65    3238     20     0      0     0
+oversecured.ovaa                             22    3441      9     0      0     0
+com.insecureshop                             51    2128     30     0      0     0
+com.app.damnvulnerablebank                   18    1147     11     0     31     0
+
+Tổng: A 2299 tệp / 11 cảnh báo; B 439 tệp / 1 cảnh báo; app có B > 0: 2/32
+  [com.keylesspalace.tusky] CRY-HASH ha/g.java:593 | MessageDigest messageDigest = MessageDigest.getInstance("MD5");

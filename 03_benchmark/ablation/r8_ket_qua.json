@@ -1,0 +1,324 @@
+[
+ {
+  "app": "app.organicmaps",
+  "trong_pham_vi": 503,
+  "ngoai_pham_vi": 3021,
+  "A_tep": 8,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "at.bitfire.davdroid",
+  "trong_pham_vi": 617,
+  "ngoai_pham_vi": 6147,
+  "A_tep": 0,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "com.beemdevelopment.aegis",
+  "trong_pham_vi": 277,
+  "ngoai_pham_vi": 2798,
+  "A_tep": 189,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "com.fsck.k9",
+  "trong_pham_vi": 2121,
+  "ngoai_pham_vi": 6408,
+  "A_tep": 277,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "com.keylesspalace.tusky",
+  "trong_pham_vi": 227,
+  "ngoai_pham_vi": 7267,
+  "A_tep": 0,
+  "A_canh_bao": 0,
+  "B_tep": 408,
+  "B_canh_bao": 1,
+  "B_vi_du": [
+   "CRY-HASH ha/g.java:593 | MessageDigest messageDigest = MessageDigest.getInstance(\"MD5\");"
+  ]
+ },
+ {
+  "app": "com.kunzisoft.keepass.libre",
+  "trong_pham_vi": 576,
+  "ngoai_pham_vi": 7601,
+  "A_tep": 0,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "com.money.manager.ex",
+  "trong_pham_vi": 175,
+  "ngoai_pham_vi": 4439,
+  "A_tep": 24,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "com.nextcloud.client",
+  "trong_pham_vi": 2280,
+  "ngoai_pham_vi": 22235,
+  "A_tep": 0,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "com.nononsenseapps.feeder",
+  "trong_pham_vi": 889,
+  "ngoai_pham_vi": 8881,
+  "A_tep": 82,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "com.termux",
+  "trong_pham_vi": 147,
+  "ngoai_pham_vi": 1234,
+  "A_tep": 0,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "de.danoeh.antennapod",
+  "trong_pham_vi": 749,
+  "ngoai_pham_vi": 4248,
+  "A_tep": 12,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "de.dennisguse.opentracks",
+  "trong_pham_vi": 285,
+  "ngoai_pham_vi": 5608,
+  "A_tep": 20,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "de.markusfisch.android.binaryeye",
+  "trong_pham_vi": 20,
+  "ngoai_pham_vi": 2875,
+  "A_tep": 0,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "dev.patrickgold.florisboard",
+  "trong_pham_vi": 559,
+  "ngoai_pham_vi": 4147,
+  "A_tep": 77,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "eu.siacs.conversations",
+  "trong_pham_vi": 668,
+  "ngoai_pham_vi": 4275,
+  "A_tep": 178,
+  "A_canh_bao": 4,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "me.hackerchick.catima",
+  "trong_pham_vi": 114,
+  "ngoai_pham_vi": 3176,
+  "A_tep": 0,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "nodomain.freeyourgadget.gadgetbridge",
+  "trong_pham_vi": 4918,
+  "ngoai_pham_vi": 4422,
+  "A_tep": 1,
+  "A_canh_bao": 1,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "org.breezyweather",
+  "trong_pham_vi": 238,
+  "ngoai_pham_vi": 7623,
+  "A_tep": 264,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "org.briarproject.briar.android",
+  "trong_pham_vi": 696,
+  "ngoai_pham_vi": 4769,
+  "A_tep": 17,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "org.jellyfin.mobile",
+  "trong_pham_vi": 228,
+  "ngoai_pham_vi": 6873,
+  "A_tep": 152,
+  "A_canh_bao": 1,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "org.kde.kdeconnect_tp",
+  "trong_pham_vi": 435,
+  "ngoai_pham_vi": 5734,
+  "A_tep": 0,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "org.quantumbadger.redreader",
+  "trong_pham_vi": 485,
+  "ngoai_pham_vi": 4923,
+  "A_tep": 199,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "org.schabi.newpipe",
+  "trong_pham_vi": 855,
+  "ngoai_pham_vi": 6240,
+  "A_tep": 199,
+  "A_canh_bao": 2,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "org.sufficientlysecure.keychain",
+  "trong_pham_vi": 580,
+  "ngoai_pham_vi": 4659,
+  "A_tep": 31,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "org.tasks",
+  "trong_pham_vi": 3635,
+  "ngoai_pham_vi": 11977,
+  "A_tep": 213,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "org.videolan.vlc",
+  "trong_pham_vi": 1741,
+  "ngoai_pham_vi": 13557,
+  "A_tep": 0,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "org.wikipedia",
+  "trong_pham_vi": 1762,
+  "ngoai_pham_vi": 5737,
+  "A_tep": 270,
+  "A_canh_bao": 3,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "ws.xsoh.etar",
+  "trong_pham_vi": 227,
+  "ngoai_pham_vi": 4562,
+  "A_tep": 16,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "owasp.sat.agoat",
+  "trong_pham_vi": 65,
+  "ngoai_pham_vi": 3238,
+  "A_tep": 20,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "oversecured.ovaa",
+  "trong_pham_vi": 22,
+  "ngoai_pham_vi": 3441,
+  "A_tep": 9,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "com.insecureshop",
+  "trong_pham_vi": 51,
+  "ngoai_pham_vi": 2128,
+  "A_tep": 30,
+  "A_canh_bao": 0,
+  "B_tep": 0,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ },
+ {
+  "app": "com.app.damnvulnerablebank",
+  "trong_pham_vi": 18,
+  "ngoai_pham_vi": 1147,
+  "A_tep": 11,
+  "A_canh_bao": 0,
+  "B_tep": 31,
+  "B_canh_bao": 0,
+  "B_vi_du": []
+ }
+]

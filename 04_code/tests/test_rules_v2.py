@@ -100,5 +100,22 @@ class TestRulesV2(unittest.TestCase):
         self.assertEqual(v2["meta"]["rules"], "v2")
 
 
+class TestAblation(unittest.TestCase):
+    def test_each_ablation_only_adds_alerts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            apk, jadx, _ = _scan(tmp)
+            base = {(i.rule_id, i.location) for i in ss.analyze(apk, jadx, ["com.demo"])["issues"]}
+            for name in ss.ABLATIONS:
+                got = {(i.rule_id, i.location) for i in ss.analyze(apk, jadx, ["com.demo"],
+                                                                     ablate=frozenset({name}))["issues"]}
+                self.assertTrue(base <= got, name)
+
+    def test_unknown_ablation_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            apk, jadx, _ = _scan(tmp)
+            with self.assertRaises(ValueError):
+                ss.analyze(apk, jadx, ["com.demo"], ablate=frozenset({"khong-co"}))
+
+
 if __name__ == "__main__":
     unittest.main()

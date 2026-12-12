@@ -468,6 +468,14 @@
   - Luận văn: mục 3.6.4 thêm Bảng 3.14 (mobsfscan), mục 3.6.5 + Bảng 3.15 (v2), bảng ZAP thành 3.16; 3.5, 3.9, Kết luận;
     TLTK [38] InsecureShop, [39] DVBA.
 
+- **2026-12-12 — ablation, điểm tin cậy trên lỗ hổng đã biết, phạm vi R8**
+  - `--ablate` (7 kỹ thuật) trong `static_scan.analyze` / CLI; 80/80 ca kiểm thử. Tiêu chí khoá trước.
+  - Ablation: 4 kỹ thuật có tác dụng (keylit-name chặn 1.034 cảnh báo / 141 FP đã nhãn; net-http-ctx 170; keyhard-flow 64;
+    nsc-scope 3), 3 đánh đổi (export-surface kìm AG14 nhưng chặn 69 cảnh báo trên Ghera Secure; log-value kìm DV02; sto-path
+    kìm AG07). Sửa cách đếm nsc-scope (trùng cảnh báo base-config). Điểm tin cậy: 16/21 phát hiện đúng ở ≥ medium.
+  - R8: dấu hiệu "tham chiếu R" ghi trước không dùng được (mã thư viện cũng tham chiếu R của app); dấu hiệu thăm dò: 2/32 app.
+  - Luận văn: mục 3.4.8 + Bảng 3.10 mới (các bảng sau +1, bảng ZAP thành 3.17), 3.4.4, 3.8, Kết luận. → `03_benchmark/ablation/`.
+
 ## Việc tiếp theo (chi tiết ở ROADMAP_TOOL.md)
 
 - [x] Trao đổi GVHD — thầy Phạm Duy Trung đã cho phép đổi trọng tâm sang xây công cụ `apiscan` (sinh viên xác nhận ngày 2026-10-04).

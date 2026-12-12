@@ -1,0 +1,14 @@
+Kỹ thuật tắt       IB  đã biết  +lỗ hổng  +Secure  +28 app   TP   FP  chưa nhãn
+v1                  6       21         0        0        0    0    0          0  
+net-http-ctx        6       21         0        2      170    0   54        116  
+export-surface      6       22         1       69      216    0   12        204  AG14
+log-value           6       22         1       15       42    0   10         32  DV02
+sto-path            6       22         1        1      218    0    6        212  AG07
+keylit-name         6       21         0        2     1034    0  141        893  
+keyhard-flow        6       21         0        6       64    0   14         50  
+nsc-scope           6       21         0        0       20   17    3          0  
+
+Điểm tin cậy (v1): tầng của phát hiện đúng trên lỗ hổng đã biết / của cảnh báo luật cơ chế trên Ghera Secure
+  high      7 /   0
+  medium    9 /   0
+  low       5 /   1

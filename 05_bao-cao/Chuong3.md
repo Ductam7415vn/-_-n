@@ -317,7 +317,8 @@ Cụ thể, các chỉ số được báo cáo là:
 
 Mục này trả lời ba câu hỏi nghiên cứu: recall trên bộ đáp án (RQ1, mục 3.4.1), precision trên tập phát triển so với
 holdout (RQ2, mục 3.4.2 và 3.4.3) và hiệu quả của điểm tin cậy (RQ3, mục 3.4.4). Ba mục cuối phân tích báo nhầm theo luật
-(3.4.5), các phát hiện bảo mật trên ứng dụng thật (3.4.6) và tốc độ (3.4.7).
+(3.4.5), các phát hiện bảo mật trên ứng dụng thật (3.4.6) và tốc độ (3.4.7); mục 3.4.8 đo đóng góp của từng kỹ thuật giảm
+báo nhầm bằng ablation.
 
 ### 3.4.1. Recall trên InsecureBankv2 (RQ1)
 
@@ -438,6 +439,12 @@ lỗ hổng thật. Precision đạt được tương đương việc tắt hẳ
 tin cậy không nâng precision ở ngưỡng ≥ medium lên 50% trên ứng dụng mới. Khoảng tin cậy 95% theo ứng dụng của precision
 39,1% ở ngưỡng ≥ medium là 23,0–61,3%, tức là dữ liệu trên 19 ứng dụng không đủ để khẳng định hay loại trừ mức 50%.
 
+Điểm tin cậy còn được kiểm trên lỗ hổng đã biết, nơi không cần gán nhãn: trong 21 phát hiện đúng cơ chế trên AndroGoat, OVAA,
+InsecureShop, DVBA và Ghera (mục 3.6.4, 3.6.5), 7 ở tầng high, 9 ở tầng medium và 5 ở tầng low, tức là 16/21 (76%) nằm ở
+ngưỡng khuyến nghị. Trên 59 bản đã sửa của Ghera, luật cơ chế chỉ còn đúng một cảnh báo, và cảnh báo đó ở tầng low. Mẫu báo
+nhầm này quá nhỏ để kết luận, nhưng cùng chiều với kết quả trên nhãn gán tay: tầng low chứa phần lớn báo nhầm, và lọc ở
+≥ medium mất khoảng một phần tư số phát hiện đúng trên ứng dụng có lỗ hổng cố ý.
+
 ### 3.4.5. Phân tích báo nhầm theo luật và theo miền ứng dụng
 
 Bảng 3.8 cho thấy precision rất khác nhau giữa các luật. Luật cấu hình mạng và sao lưu có precision cao; luật dựa trên từ
@@ -491,6 +498,35 @@ Lệnh `batch` chạy lại trên toàn bộ 20 tệp APK (19 ứng dụng thậ
 dụng như phiên bản công cụ cuối (tổng 331 cảnh báo trên 19 ứng dụng thật), kể cả với bốn ứng dụng được giải nén và dịch
 ngược lại từ đầu. Kết quả nằm ở `03_benchmark/ket-qua-test/batch_20apk/`.
 
+### 3.4.8. Đóng góp của từng kỹ thuật giảm báo nhầm (ablation)
+
+Để biết kỹ thuật nào ở mục 3.2.3 thật sự có tác dụng, đồ án tắt lần lượt từng kỹ thuật (tuỳ chọn `--ablate`) và đo ba
+đại lượng so với bộ luật đầy đủ: số lỗ hổng đã biết được phát hiện thêm (InsecureBankv2 và 25 mục trong phạm vi của AndroGoat,
+OVAA, InsecureShop, DVBA, cùng 10 benchmark Ghera); số cảnh báo thêm trên 59 bản đã sửa của Ghera — mã an toàn nên mọi cảnh
+báo thêm là báo nhầm, không cần gán nhãn; và số cảnh báo thêm trên 28 ứng dụng thật, đối chiếu với các nhãn đã có từ những
+phiên bản luật trước. Cách đo được ghi trước khi chạy. Kết quả ở Bảng 3.10.
+
+*Bảng 3.10. Tác động khi tắt từng kỹ thuật giảm báo nhầm (so với bộ luật v1 đầy đủ)*
+
+| Kỹ thuật bị tắt | Lỗ hổng đã biết bắt thêm | Cảnh báo thêm trên bản đã sửa (Ghera) | Cảnh báo thêm trên 28 ứng dụng thật | Trong đó đã có nhãn: TP / FP |
+|---|---|---|---|---|
+| NET-HTTP theo ngữ cảnh | 0 | 2 | 170 | 0 / 54 |
+| Tách bề mặt tiếp nhận (CFG-EXPORT) | 1 | 69 | 216 | 0 / 12 |
+| LOG-SENS chỉ khi ghi giá trị | 1 | 15 | 42 | 0 / 10 |
+| STO-EXT chỉ khi tạo đường dẫn tệp | 1 | 1 | 218 | 0 / 6 |
+| Phân biệt tên khoá và bí mật (CRY-KEYLIT) | 0 | 2 | 1.034 | 0 / 141 |
+| Luồng dữ liệu của khoá (CRY-KEYHARD) | 0 | 6 | 64 | 0 / 14 |
+| NSC theo phạm vi cấu hình | 0 | 0 | 3 | 0 / 3 |
+
+Không kỹ thuật nào làm mất mục nào của InsecureBankv2. Bốn kỹ thuật chặn được báo nhầm mà không kìm lỗ hổng nào: phân biệt
+tên khoá và bí mật là kỹ thuật có tác dụng lớn nhất (1.034 cảnh báo trên 28 ứng dụng, trong đó 141 đã có nhãn đều là FP),
+tiếp theo là NET-HTTP theo ngữ cảnh và luồng dữ liệu của khoá; NSC theo phạm vi tác động nhỏ. Ba kỹ thuật còn lại là đánh
+đổi: mỗi kỹ thuật kìm đúng một lỗ hổng đã biết — bài Unprotected Activity của AndroGoat (activity nhận intent VIEW bị xếp vào
+bề mặt tiếp nhận), log `accesstoken` của DVBA và tệp tạm ở bộ nhớ ngoài của AndroGoat — để đổi lấy hàng chục đến hàng trăm báo
+nhầm ít hơn; riêng việc tách bề mặt tiếp nhận chặn 69 cảnh báo trên mã đã sửa của Ghera. Phần lớn cảnh báo thêm trên 28 ứng
+dụng thật chưa có nhãn, nên số FP ở cột cuối là cận dưới. Cộng tác động đo riêng của bảy kỹ thuật, các kỹ thuật này chặn
+khoảng 1.750 cảnh báo trên 28 ứng dụng thật, so với 331 cảnh báo còn lại. Dữ liệu ở `03_benchmark/ablation/`.
+
 ## 3.5. Đối chứng với công cụ sẵn có
 
 Trên InsecureBankv2, JADX 1.5.0 làm lộ bằng chứng cho 6/12 lỗ hổng (thêm 2 ở mức gợi ý) trong 22,9 giây mỗi lượt, apktool
@@ -504,9 +540,9 @@ phân tích tĩnh) trên đúng 20 tệp APK đã dùng và chấm bằng cùng 
 sách "secrets" không được tính. Vì MobSF đưa ra quá nhiều cảnh báo để gán nhãn hết, precision của MobSF được ước lượng
 từ 100 cảnh báo lấy ngẫu nhiên (seed cố định), kèm khoảng tin cậy 95% theo phương pháp Wilson [27] và theo bootstrap
 theo ứng dụng [33]. Khi một cảnh báo trùng
-thành phần hoặc tệp đã gán nhãn cho `apiscan`, nhãn cũ được dùng lại để giữ nhất quán. Kết quả ở Bảng 3.10.
+thành phần hoặc tệp đã gán nhãn cho `apiscan`, nhãn cũ được dùng lại để giữ nhất quán. Kết quả ở Bảng 3.11.
 
-*Bảng 3.10. Đối chứng apiscan với MobSF trên cùng tập ứng dụng và cùng định nghĩa nhãn*
+*Bảng 3.11. Đối chứng apiscan với MobSF trên cùng tập ứng dụng và cùng định nghĩa nhãn*
 
 | Chỉ số | apiscan | MobSF 4.5.4 |
 |---|---|---|
@@ -602,9 +638,9 @@ trang cảm ơn quyên góp sang màn hình khác mà không kiểm domain.
 
 ### 3.6.2. Kết quả
 
-Bảng 3.11 trình bày kết quả theo ba mức.
+Bảng 3.12 trình bày kết quả theo ba mức.
 
-*Bảng 3.11. Recall của apiscan trên 7 lỗ hổng đã công bố còn tồn tại trong bản được đo*
+*Bảng 3.12. Recall của apiscan trên 7 lỗ hổng đã công bố còn tồn tại trong bản được đo*
 
 | Mức | Số lỗ hổng | Lỗ hổng |
 |---|---|---|
@@ -670,7 +706,7 @@ thiết bị khác để có nhiều thành phần exported hơn. Đợt này đ
 namespace của thư viện (`androidx.`, `org.unifiedpush.`, `com.google.android.gms.`, `com.google.firebase.`) là action tuỳ
 biến. Tiêu chí kết luận cho hai thay đổi của v2 được ghi trước là gộp đợt 10 và đợt 11.
 
-*Bảng 3.12. Hai thay đổi của v2 trên holdout đợt 10 và 11 (10 ứng dụng mới)*
+*Bảng 3.13. Hai thay đổi của v2 trên holdout đợt 10 và 11 (10 ứng dụng mới)*
 
 | Thay đổi | Cảnh báo bị tác động | TP | Precision ≥ medium của v1 trên cùng 10 ứng dụng | Kết luận |
 |---|---|---|---|---|
@@ -708,7 +744,7 @@ mô tả đúng cơ chế, luật chỉ nêu điều kiện tiếp cận, hoặc
 khoá bằng mã băm trước khi quét. Cách chấm ba mức giống mục 3.6.1; ở Ghera, bản đã sửa còn cho biết công cụ có phân biệt được
 bản an toàn hay không.
 
-*Bảng 3.13. Recall trên ứng dụng có lỗ hổng cố ý và Ghera (bộ luật v1 đóng băng)*
+*Bảng 3.14. Recall trên ứng dụng có lỗ hổng cố ý và Ghera (bộ luật v1 đóng băng)*
 
 | Tập | Mục trong phạm vi / tổng | Đúng cơ chế | Ở ngưỡng ≥ medium | Bỏ sót |
 |---|---|---|---|---|
@@ -742,9 +778,9 @@ Phân tích chín ca bỏ sót (sau khi chấm, không dùng để sửa luật)
 Để có một mốc so sánh công bằng hơn mục 3.5, đồ án chạy mobsfscan 1.2.0 — phần phân tích mã tĩnh tách riêng của MobSF —
 trên cùng ba tập, cùng phạm vi mã. Trước khi chạy, mỗi lỗ hổng được ánh xạ sang các luật của mobsfscan chỉ dựa trên mã luật
 và mô tả lỗ hổng, rồi khoá bằng mã băm. mobsfscan chỉ quét mã nguồn, không đọc Manifest hay network security config, nên các
-lỗi cấu hình nằm ngoài phạm vi của nó. Kết quả ở Bảng 3.14.
+lỗi cấu hình nằm ngoài phạm vi của nó. Kết quả ở Bảng 3.15.
 
-*Bảng 3.14. Recall của apiscan v1 và mobsfscan trên cùng 111 lỗ hổng*
+*Bảng 3.15. Recall của apiscan v1 và mobsfscan trên cùng 111 lỗ hổng*
 
 | Tập | mobsfscan: phát hiện / trong phạm vi | apiscan: phát hiện / trong phạm vi | Ít nhất một công cụ | Cả hai |
 |---|---|---|---|---|
@@ -773,7 +809,7 @@ vẫn 6/6 và bộ kiểm thử qua, (b) recall trên một tập kiểm tra ch�
 3 cảnh báo thì (c) chưa kết luận. Tập kiểm tra chưa thấy gồm InsecureShop [38] và Damn Vulnerable Bank [39], với đáp án lấy
 từ danh sách lỗ hổng của tác giả; trong lúc phát triển v2, mã của hai ứng dụng này không được mở.
 
-*Bảng 3.15. Bộ luật v2 so với v1 theo tiêu chí ghi trước*
+*Bảng 3.16. Bộ luật v2 so với v1 theo tiêu chí ghi trước*
 
 | Phép đo | v1 | v2 |
 |---|---|---|
@@ -801,9 +837,9 @@ Kết quả củng cố bài học của RQ2: mỗi ca bỏ sót có nguyên nh�
 Phần này kiểm tra lệnh `dynamic` (mục 3.2.6) trên backend của InsecureBankv2. Backend chạy trong container chỉ lắng nghe ở
 127.0.0.1, và OWASP ZAP 2.17.0 dùng chung network namespace với nó. Để đo phân tích tĩnh giúp quét động được bao nhiêu,
 ZAP được chạy với bốn cấu hình. Mỗi cấu hình dùng một cặp container mới để cơ sở dữ liệu luôn ở trạng thái sạch. Kết quả ở
-Bảng 3.16.
+Bảng 3.17.
 
-*Bảng 3.16. Kết quả ZAP trên backend InsecureBankv2 theo đầu vào dẫn đường*
+*Bảng 3.17. Kết quả ZAP trên backend InsecureBankv2 theo đầu vào dẫn đường*
 
 | Cấu hình | Đầu vào cho ZAP | Cảnh báo | Mức high | Endpoint API được quét |
 |---|---|---|---|---|
@@ -868,6 +904,10 @@ viết tay. Nhãn API Top 10 vì vậy chỉ xuất hiện trong báo cáo của
 
 **Giới hạn kỹ thuật của công cụ.**
 
+- *Mã bị R8 dời ra ngoài phạm vi*: trên 28 ứng dụng thật và 4 ứng dụng có lỗ hổng cố ý, chỉ 2 ứng dụng (Tusky, DVBA) có
+  package bị làm rối mà mã của ứng dụng import trực tiếp, và các tệp đó chỉ sinh 1 cảnh báo; khi xảy ra, nó che đúng mã
+  nhạy cảm (khoá XOR của DVBA, mục 3.6.5). Dấu hiệu "tham chiếu lớp R của ứng dụng" được ghi trước để đo việc này không dùng
+  được, vì sau khi dựng, mã thư viện cũng tham chiếu lớp R của ứng dụng.
 - *Phạm vi mã*: namespace không có thành phần nào khai báo trong Manifest (mã lõi của Briar và Conversations) không được
   tự suy và cần chỉ định bằng `--app-pkg`. Trước khi có bộ suy phạm vi, precision của Nextcloud bị thổi phồng (44,4% với
   một phần ba mã so với 13,0% khi quét đủ phạm vi).

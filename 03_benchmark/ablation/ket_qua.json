@@ -1,0 +1,462 @@
+{
+ "known": {
+  "v1": {
+   "AG03": 0,
+   "AG04": 0,
+   "AG07": 0,
+   "AG09": 0,
+   "AG14": 0,
+   "AG15": 2,
+   "AG16": 2,
+   "AG17": 2,
+   "AG19": 0,
+   "AG20": 1,
+   "AG21": 3,
+   "AG22": 2,
+   "AG26": 3,
+   "AG27": 3,
+   "AG28": 3,
+   "AG30": 1,
+   "OV13": 0,
+   "OV14": 3,
+   "OV17": 0,
+   "IS01": 0,
+   "IS15": 2,
+   "IS19": 3,
+   "DV01": 0,
+   "DV02": 0,
+   "DV03": 2,
+   "Crypto/BlockCipher-ECB-InformationExposure-Lean": 0,
+   "Crypto/BlockCipher-NonRandomIV-InformationExposure-Lean": 0,
+   "Crypto/ConstantKey-ForgeryAttack-Lean": 3,
+   "Crypto/ExposedCredentials-InformationExposure-Lean": 0,
+   "ICC/UnprotectedBroadcastRecv-PrivEscalation-Lean": 2,
+   "Storage/ExternalStorage-DataInjection-Lean": 2,
+   "Storage/ExternalStorage-InformationLeak-Lean": 1,
+   "Storage/InternalToExternalStorage-InformationLeak-Lean": 1,
+   "Web/HttpConnection-MITM-Lean": 2,
+   "Web/JavaScriptExecution-CodeInjection-Lean": 1
+  },
+  "net-http-ctx": {
+   "AG03": 0,
+   "AG04": 0,
+   "AG07": 0,
+   "AG09": 0,
+   "AG14": 0,
+   "AG15": 2,
+   "AG16": 2,
+   "AG17": 2,
+   "AG19": 0,
+   "AG20": 1,
+   "AG21": 3,
+   "AG22": 2,
+   "AG26": 3,
+   "AG27": 3,
+   "AG28": 3,
+   "AG30": 1,
+   "OV13": 0,
+   "OV14": 3,
+   "OV17": 0,
+   "IS01": 0,
+   "IS15": 2,
+   "IS19": 3,
+   "DV01": 0,
+   "DV02": 0,
+   "DV03": 2,
+   "Crypto/BlockCipher-ECB-InformationExposure-Lean": 0,
+   "Crypto/BlockCipher-NonRandomIV-InformationExposure-Lean": 0,
+   "Crypto/ConstantKey-ForgeryAttack-Lean": 3,
+   "Crypto/ExposedCredentials-InformationExposure-Lean": 0,
+   "ICC/UnprotectedBroadcastRecv-PrivEscalation-Lean": 2,
+   "Storage/ExternalStorage-DataInjection-Lean": 2,
+   "Storage/ExternalStorage-InformationLeak-Lean": 1,
+   "Storage/InternalToExternalStorage-InformationLeak-Lean": 1,
+   "Web/HttpConnection-MITM-Lean": 2,
+   "Web/JavaScriptExecution-CodeInjection-Lean": 1
+  },
+  "export-surface": {
+   "AG03": 0,
+   "AG04": 0,
+   "AG07": 0,
+   "AG09": 0,
+   "AG14": 2,
+   "AG15": 2,
+   "AG16": 2,
+   "AG17": 2,
+   "AG19": 0,
+   "AG20": 1,
+   "AG21": 3,
+   "AG22": 2,
+   "AG26": 3,
+   "AG27": 3,
+   "AG28": 3,
+   "AG30": 1,
+   "OV13": 0,
+   "OV14": 3,
+   "OV17": 0,
+   "IS01": 0,
+   "IS15": 2,
+   "IS19": 3,
+   "DV01": 0,
+   "DV02": 0,
+   "DV03": 2,
+   "Crypto/BlockCipher-ECB-InformationExposure-Lean": 0,
+   "Crypto/BlockCipher-NonRandomIV-InformationExposure-Lean": 0,
+   "Crypto/ConstantKey-ForgeryAttack-Lean": 3,
+   "Crypto/ExposedCredentials-InformationExposure-Lean": 0,
+   "ICC/UnprotectedBroadcastRecv-PrivEscalation-Lean": 2,
+   "Storage/ExternalStorage-DataInjection-Lean": 2,
+   "Storage/ExternalStorage-InformationLeak-Lean": 1,
+   "Storage/InternalToExternalStorage-InformationLeak-Lean": 1,
+   "Web/HttpConnection-MITM-Lean": 2,
+   "Web/JavaScriptExecution-CodeInjection-Lean": 1
+  },
+  "log-value": {
+   "AG03": 0,
+   "AG04": 0,
+   "AG07": 0,
+   "AG09": 0,
+   "AG14": 0,
+   "AG15": 2,
+   "AG16": 2,
+   "AG17": 2,
+   "AG19": 0,
+   "AG20": 1,
+   "AG21": 3,
+   "AG22": 2,
+   "AG26": 3,
+   "AG27": 3,
+   "AG28": 3,
+   "AG30": 1,
+   "OV13": 0,
+   "OV14": 3,
+   "OV17": 0,
+   "IS01": 0,
+   "IS15": 2,
+   "IS19": 3,
+   "DV01": 0,
+   "DV02": 1,
+   "DV03": 2,
+   "Crypto/BlockCipher-ECB-InformationExposure-Lean": 0,
+   "Crypto/BlockCipher-NonRandomIV-InformationExposure-Lean": 0,
+   "Crypto/ConstantKey-ForgeryAttack-Lean": 3,
+   "Crypto/ExposedCredentials-InformationExposure-Lean": 0,
+   "ICC/UnprotectedBroadcastRecv-PrivEscalation-Lean": 2,
+   "Storage/ExternalStorage-DataInjection-Lean": 2,
+   "Storage/ExternalStorage-InformationLeak-Lean": 1,
+   "Storage/InternalToExternalStorage-InformationLeak-Lean": 1,
+   "Web/HttpConnection-MITM-Lean": 2,
+   "Web/JavaScriptExecution-CodeInjection-Lean": 1
+  },
+  "sto-path": {
+   "AG03": 0,
+   "AG04": 0,
+   "AG07": 1,
+   "AG09": 0,
+   "AG14": 0,
+   "AG15": 2,
+   "AG16": 2,
+   "AG17": 2,
+   "AG19": 0,
+   "AG20": 1,
+   "AG21": 3,
+   "AG22": 2,
+   "AG26": 3,
+   "AG27": 3,
+   "AG28": 3,
+   "AG30": 1,
+   "OV13": 0,
+   "OV14": 3,
+   "OV17": 0,
+   "IS01": 0,
+   "IS15": 2,
+   "IS19": 3,
+   "DV01": 0,
+   "DV02": 0,
+   "DV03": 2,
+   "Crypto/BlockCipher-ECB-InformationExposure-Lean": 0,
+   "Crypto/BlockCipher-NonRandomIV-InformationExposure-Lean": 0,
+   "Crypto/ConstantKey-ForgeryAttack-Lean": 3,
+   "Crypto/ExposedCredentials-InformationExposure-Lean": 0,
+   "ICC/UnprotectedBroadcastRecv-PrivEscalation-Lean": 2,
+   "Storage/ExternalStorage-DataInjection-Lean": 2,
+   "Storage/ExternalStorage-InformationLeak-Lean": 1,
+   "Storage/InternalToExternalStorage-InformationLeak-Lean": 1,
+   "Web/HttpConnection-MITM-Lean": 2,
+   "Web/JavaScriptExecution-CodeInjection-Lean": 1
+  },
+  "keylit-name": {
+   "AG03": 0,
+   "AG04": 0,
+   "AG07": 0,
+   "AG09": 0,
+   "AG14": 0,
+   "AG15": 2,
+   "AG16": 2,
+   "AG17": 2,
+   "AG19": 0,
+   "AG20": 1,
+   "AG21": 3,
+   "AG22": 2,
+   "AG26": 3,
+   "AG27": 3,
+   "AG28": 3,
+   "AG30": 1,
+   "OV13": 0,
+   "OV14": 3,
+   "OV17": 0,
+   "IS01": 0,
+   "IS15": 2,
+   "IS19": 3,
+   "DV01": 0,
+   "DV02": 0,
+   "DV03": 2,
+   "Crypto/BlockCipher-ECB-InformationExposure-Lean": 0,
+   "Crypto/BlockCipher-NonRandomIV-InformationExposure-Lean": 0,
+   "Crypto/ConstantKey-ForgeryAttack-Lean": 3,
+   "Crypto/ExposedCredentials-InformationExposure-Lean": 0,
+   "ICC/UnprotectedBroadcastRecv-PrivEscalation-Lean": 2,
+   "Storage/ExternalStorage-DataInjection-Lean": 2,
+   "Storage/ExternalStorage-InformationLeak-Lean": 1,
+   "Storage/InternalToExternalStorage-InformationLeak-Lean": 1,
+   "Web/HttpConnection-MITM-Lean": 2,
+   "Web/JavaScriptExecution-CodeInjection-Lean": 1
+  },
+  "keyhard-flow": {
+   "AG03": 0,
+   "AG04": 0,
+   "AG07": 0,
+   "AG09": 0,
+   "AG14": 0,
+   "AG15": 2,
+   "AG16": 2,
+   "AG17": 2,
+   "AG19": 0,
+   "AG20": 1,
+   "AG21": 3,
+   "AG22": 2,
+   "AG26": 3,
+   "AG27": 3,
+   "AG28": 3,
+   "AG30": 1,
+   "OV13": 0,
+   "OV14": 3,
+   "OV17": 0,
+   "IS01": 0,
+   "IS15": 2,
+   "IS19": 3,
+   "DV01": 0,
+   "DV02": 0,
+   "DV03": 2,
+   "Crypto/BlockCipher-ECB-InformationExposure-Lean": 0,
+   "Crypto/BlockCipher-NonRandomIV-InformationExposure-Lean": 0,
+   "Crypto/ConstantKey-ForgeryAttack-Lean": 3,
+   "Crypto/ExposedCredentials-InformationExposure-Lean": 0,
+   "ICC/UnprotectedBroadcastRecv-PrivEscalation-Lean": 2,
+   "Storage/ExternalStorage-DataInjection-Lean": 2,
+   "Storage/ExternalStorage-InformationLeak-Lean": 1,
+   "Storage/InternalToExternalStorage-InformationLeak-Lean": 1,
+   "Web/HttpConnection-MITM-Lean": 2,
+   "Web/JavaScriptExecution-CodeInjection-Lean": 1
+  },
+  "nsc-scope": {
+   "AG03": 0,
+   "AG04": 0,
+   "AG07": 0,
+   "AG09": 0,
+   "AG14": 0,
+   "AG15": 2,
+   "AG16": 2,
+   "AG17": 2,
+   "AG19": 0,
+   "AG20": 1,
+   "AG21": 3,
+   "AG22": 2,
+   "AG26": 3,
+   "AG27": 3,
+   "AG28": 3,
+   "AG30": 1,
+   "OV13": 0,
+   "OV14": 3,
+   "OV17": 0,
+   "IS01": 0,
+   "IS15": 2,
+   "IS19": 3,
+   "DV01": 0,
+   "DV02": 0,
+   "DV03": 2,
+   "Crypto/BlockCipher-ECB-InformationExposure-Lean": 0,
+   "Crypto/BlockCipher-NonRandomIV-InformationExposure-Lean": 0,
+   "Crypto/ConstantKey-ForgeryAttack-Lean": 3,
+   "Crypto/ExposedCredentials-InformationExposure-Lean": 0,
+   "ICC/UnprotectedBroadcastRecv-PrivEscalation-Lean": 2,
+   "Storage/ExternalStorage-DataInjection-Lean": 2,
+   "Storage/ExternalStorage-InformationLeak-Lean": 1,
+   "Storage/InternalToExternalStorage-InformationLeak-Lean": 1,
+   "Web/HttpConnection-MITM-Lean": 2,
+   "Web/JavaScriptExecution-CodeInjection-Lean": 1
+  }
+ },
+ "ib": {
+  "v1": 6,
+  "net-http-ctx": 6,
+  "export-surface": 6,
+  "log-value": 6,
+  "sto-path": 6,
+  "keylit-name": 6,
+  "keyhard-flow": 6,
+  "nsc-scope": 6
+ },
+ "secure": {
+  "v1": 0,
+  "net-http-ctx": 2,
+  "export-surface": 69,
+  "log-value": 15,
+  "sto-path": 1,
+  "keylit-name": 2,
+  "keyhard-flow": 6,
+  "nsc-scope": 0
+ },
+ "real": {
+  "v1": {
+   "them": 0,
+   "TP": 0,
+   "FP": 0,
+   "chua_nhan": 0
+  },
+  "net-http-ctx": {
+   "them": 170,
+   "TP": 0,
+   "FP": 54,
+   "chua_nhan": 116
+  },
+  "export-surface": {
+   "them": 216,
+   "TP": 0,
+   "FP": 12,
+   "chua_nhan": 204
+  },
+  "log-value": {
+   "them": 42,
+   "TP": 0,
+   "FP": 10,
+   "chua_nhan": 32
+  },
+  "sto-path": {
+   "them": 218,
+   "TP": 0,
+   "FP": 6,
+   "chua_nhan": 212
+  },
+  "keylit-name": {
+   "them": 1034,
+   "TP": 0,
+   "FP": 141,
+   "chua_nhan": 893
+  },
+  "keyhard-flow": {
+   "them": 64,
+   "TP": 0,
+   "FP": 14,
+   "chua_nhan": 50
+  },
+  "nsc-scope": {
+   "them": 20,
+   "TP": 17,
+   "FP": 3,
+   "chua_nhan": 0
+  }
+ },
+ "conf_tp": [
+  [
+   "AG15",
+   2
+  ],
+  [
+   "AG16",
+   2
+  ],
+  [
+   "AG17",
+   2
+  ],
+  [
+   "AG20",
+   1
+  ],
+  [
+   "AG21",
+   3
+  ],
+  [
+   "AG22",
+   2
+  ],
+  [
+   "AG26",
+   3
+  ],
+  [
+   "AG27",
+   3
+  ],
+  [
+   "AG28",
+   3
+  ],
+  [
+   "AG30",
+   1
+  ],
+  [
+   "OV14",
+   3
+  ],
+  [
+   "IS15",
+   2
+  ],
+  [
+   "IS19",
+   3
+  ],
+  [
+   "DV03",
+   2
+  ],
+  [
+   "Crypto/ConstantKey-ForgeryAttack-Lean",
+   3
+  ],
+  [
+   "ICC/UnprotectedBroadcastRecv-PrivEscalation-Lean",
+   2
+  ],
+  [
+   "Storage/ExternalStorage-DataInjection-Lean",
+   2
+  ],
+  [
+   "Storage/ExternalStorage-InformationLeak-Lean",
+   1
+  ],
+  [
+   "Storage/InternalToExternalStorage-InformationLeak-Lean",
+   1
+  ],
+  [
+   "Web/HttpConnection-MITM-Lean",
+   2
+  ],
+  [
+   "Web/JavaScriptExecution-CodeInjection-Lean",
+   1
+  ]
+ ],
+ "conf_secure_fp": [
+  [
+   "Storage/InternalToExternalStorage-InformationLeak-Lean",
+   1
+  ]
+ ]
+}
