@@ -536,4 +536,11 @@ function bang(s, rows, x, y, colW, o = {}) {
   s.slideNumber = PAGE_NO;
 }
 
+const kichBan = require("fs").readFileSync(path.join(__dirname, "KICH_BAN_THUYET_TRINH.md"), "utf8");
+for (const part of kichBan.split(/^## Slide /m).slice(1)) {
+  const n = parseInt(part, 10);
+  const loi = part.split("\n").filter((l) => l.startsWith(">")).map((l) => l.replace(/^> ?/, "")).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  if (loi && pres.slides[n - 1]) pres.slides[n - 1].addNotes(loi);
+}
+
 pres.writeFile({ fileName: OUT }).then((f) => console.log(f));

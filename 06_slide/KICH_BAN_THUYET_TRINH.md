@@ -1,0 +1,324 @@
+# Kịch bản thuyết trình bảo vệ đồ án
+
+Đi kèm `BaoVe_apiscan_NguyenDucTam.pptx` (27 slide). Lời nói của từng slide nằm trong khối trích dẫn (`>`). `tao_slide.js`
+chép các khối này vào ghi chú người nói của PPTX: mở Presenter View là thấy lời nói của slide đang chiếu.
+
+Số liệu khớp `05_bao-cao/Chuong3.md` và `KetLuan.md`. Câu hỏi dễ gặp trỏ tới số câu trong `HOI_DAP.md`.
+
+## Thời lượng
+
+| Phần | Slide | Thời gian |
+|---|---|---|
+| Mở đầu, đặt vấn đề, đóng góp | 1–5 | 3 phút |
+| Chương 1 | 6–10 | 3 phút |
+| Chương 2 | 11–13 | 2 phút |
+| Chương 3: cài đặt, phương pháp | 14–18 | 4 phút |
+| Chương 3: kết quả | 19–24 | 6 phút |
+| Kết luận | 25–27 | 2 phút |
+| **Tổng** | | **khoảng 20 phút** |
+| Demo (nếu hội đồng cho) | sau slide 17 | 3 phút |
+
+**Nếu chỉ được 15 phút:** nói lướt slide 7, 9, 13 (mỗi slide một câu), bỏ chi tiết bảy kỹ thuật ở slide 16 (chỉ đọc câu
+ràng buộc và ablation), không demo. Không cắt slide 19–22: đó là phần hội đồng chấm.
+
+**Nguyên tắc khi nói:**
+- Mỗi slide một thông điệp, nói câu thông điệp trước rồi mới giải thích số.
+- Chỉ tay vào con số khi đọc nó. Không đọc nguyên văn chữ trên slide.
+- Số holdout (ứng dụng mới) luôn nói trước số tập phát triển.
+- Nói "precision" là "tỉ lệ cảnh báo đúng" ở lần đầu, sau đó dùng "precision".
+
+---
+
+## Slide 1 — Bìa (20 giây)
+
+> Em chào các thầy cô trong hội đồng. Em là Nguyễn Đức Tâm, lớp AT19A. Em xin trình bày đồ án tốt nghiệp với đề tài
+> "Nghiên cứu công cụ tự động phát hiện lỗ hổng bảo mật API của ứng dụng Android", dưới sự hướng dẫn của thầy ThS. Trần
+> Quang Kỳ.
+
+## Slide 2 — Nội dung (15 giây)
+
+> Bài trình bày gồm năm phần: đặt vấn đề, ba chương theo cấu trúc luận văn — tổng quan, phân tích thiết kế, cài đặt và
+> đánh giá — và cuối cùng là kết luận.
+
+## Slide 3 — Đặt vấn đề: bối cảnh (50 giây)
+
+> Ứng dụng Android hầu như đều giao tiếp với máy chủ qua API, và phần lớn rủi ro bảo mật nằm ở lớp giao tiếp đó: thông tin
+> xác thực lưu và truyền không an toàn, kết nối không mã hoá, thành phần mở cho ứng dụng khác gọi tới mà không kiểm soát.
+>
+> Các nhóm lỗ hổng này đã được OWASP hệ thống hoá trong hai bộ Mobile Top 10 năm 2024 và API Security Top 10 năm 2023, và
+> đã có nhiều công cụ hỗ trợ như MobSF, Burp Suite, ZAP, Frida.
+>
+> Vấn đề là các công cụ phân tích tĩnh thường chỉ được kiểm chứng trên ứng dụng cố ý có lỗi. Trên ứng dụng thật, chúng sinh
+> rất nhiều cảnh báo nhưng ít cảnh báo đúng, và người kiểm thử phải tự rà lại.
+>
+> Đồ án ban đầu định hướng so sánh bảy công cụ. Một quan sát trong quá trình làm đã đổi trọng tâm, em xin trình bày ở slide
+> sau.
+
+Chuyển tiếp: chỉ vào ô cuối "Hướng đồ án".
+
+## Slide 4 — Đặt vấn đề: quan sát (60 giây)
+
+> Em chạy cùng một bộ luật phân tích tĩnh trên hai ứng dụng. Trên InsecureBankv2 — ứng dụng ngân hàng cố ý có lỗi — công
+> cụ đưa ra 24 cảnh báo, cả 24 đều đúng. Trên NewPipe — một ứng dụng mã nguồn mở thật — công cụ đưa ra 19 cảnh báo nhưng chỉ
+> 1 cảnh báo đúng, tức tỉ lệ cảnh báo đúng, hay precision, chỉ 5,3%.
+>
+> Các cảnh báo sai rất điển hình: đoạn mã nâng cấp http lên https bị coi là kết nối không mã hoá, namespace XML bị coi là
+> URL, thành phần bắt buộc phải mở bị coi là lỗ hổng.
+>
+> Một báo cáo có 18 trên 19 cảnh báo sai thì người kiểm thử sẽ không dùng. Vì vậy, với sự đồng ý của thầy hướng dẫn, đồ án
+> chuyển sang xây dựng công cụ apiscan và đánh giá nó một cách trung thực trên ứng dụng mới.
+
+## Slide 5 — Đóng góp chính (50 giây)
+
+> Đồ án có ba đóng góp.
+>
+> Thứ nhất là công cụ apiscan: một lệnh từ tệp APK ra báo cáo gắn nhãn OWASP, bản đồ endpoint và độ tin cậy cho từng cảnh
+> báo, với bảy kỹ thuật giảm báo nhầm.
+>
+> Thứ hai là giao thức đánh giá: mười một đợt holdout, luật được đóng băng và tiêu chí được ghi trước khi gặp ứng dụng mới,
+> cùng 695 nhãn đúng sai có ghi lý do.
+>
+> Thứ ba là một kết quả âm được đo cẩn thận: precision đo trên ứng dụng đã dùng để chỉnh luật không phản ánh precision trên
+> ứng dụng mới.
+>
+> Em cũng xin nói rõ ngay từ đầu: ở tầng API, công cụ đóng vai trò dẫn đường cho công cụ quét động, không tự phát hiện lỗi
+> phía máy chủ.
+
+Nhấn mạnh câu cuối: trả lời trước câu hỏi "chữ API trong tên đề tài" (HOI_DAP 13).
+
+## Slide 6 — 1.1. Bề mặt tấn công ba tầng (40 giây)
+
+> Chương 1 trình bày cơ sở lý thuyết. Bề mặt tấn công API của ứng dụng Android chia thành ba tầng.
+>
+> Tầng một là ứng dụng trên thiết bị: APK dịch ngược được, nên khoá và bí mật nhúng trong mã đều có thể bị lấy ra. Tầng hai
+> là kênh truyền. Tầng ba là điểm cuối API trên máy chủ — nguy hiểm nhất, nhưng không để lại dấu vết trong APK.
+>
+> Hệ quả: tầng một và một phần tầng hai phát hiện được bằng phân tích tĩnh; tầng ba chỉ phát hiện được bằng kiểm thử động.
+
+## Slide 7 — 1.2. Hai bộ chuẩn OWASP (30 giây)
+
+> Hai bộ chuẩn OWASP nhìn cùng một hệ thống từ hai phía. Mobile Top 10 nhìn từ phía ứng dụng, API Security Top 10 nhìn từ
+> phía máy chủ. Bộ luật tĩnh của apiscan nhắm sáu nhóm M1, M4, M5, M8, M9, M10; nhãn API Security chỉ gắn cho kết quả của
+> lệnh quét động.
+
+## Slide 8 — 1.3. Ba phương pháp kiểm tra (40 giây)
+
+> Bảng này so sánh ba phương pháp: phân tích tĩnh, kiểm thử động qua máy chủ uỷ nhiệm và can thiệp thời gian chạy. Cột phân
+> tích tĩnh mạnh ở các lỗ hổng phía ứng dụng — khoá nhúng, cấu hình sai, mật mã yếu — nhưng không phát hiện được lỗi phân
+> quyền phía máy chủ.
+>
+> Không phương pháp nào phủ hết. Hướng của đồ án là phân tích tĩnh trước, vừa để khoanh vùng lỗ hổng vừa để lập bản đồ
+> endpoint, rồi dùng bản đồ đó dẫn đường cho kiểm thử động.
+
+## Slide 9 — 1.4. Các công cụ (30 giây)
+
+> Em khảo sát bảy công cụ tiêu biểu theo bốn nhóm. Khi đo thật trên InsecureBankv2: JADX làm lộ bằng chứng cho 6 trên 12
+> lỗ hổng, apktool 2 trên 12, nhưng hai công cụ này chỉ dịch ngược, người kiểm thử phải tự đọc mã. MobSF ở cấu hình mặc
+> định chỉ báo được 2 trên 6 lỗ hổng tĩnh. apiscan tự động hoá chính bước "tìm" trên đầu ra của JADX và apktool.
+
+## Slide 10 — 1.5. Khoảng trống nghiên cứu (50 giây)
+
+> Từ tổng quan, em xác định ba khoảng trống.
+>
+> Một: độ chính xác trên ứng dụng thật. Các nghiên cứu đo trên tập chuẩn có lỗ hổng biết trước; số cảnh báo sai trên ứng
+> dụng chưa dùng để chỉnh luật ít được báo cáo. Ngay cả trên tập chuẩn Ghera, Ranganath và Mitra ghi nhận gộp 14 công cụ cũng
+> chỉ phát hiện 30 trên 42 lỗ hổng.
+>
+> Hai: danh sách endpoint có trong mã chưa được dùng để dẫn đường cho công cụ kiểm thử động.
+>
+> Ba: các công cụ xếp cảnh báo theo mức nghiêm trọng; CodeQL có gắn precision nhưng cho cả luật, không cho từng cảnh báo.
+>
+> Ba khoảng trống này định hướng yêu cầu của công cụ ở Chương 2.
+
+## Slide 11 — 2.1–2.2. Yêu cầu và ca sử dụng (40 giây)
+
+> Chương 2 phân tích và thiết kế công cụ. Em xác định 15 yêu cầu chức năng, 8 yêu cầu phi chức năng và 6 ca sử dụng, với ba
+> tác nhân: người kiểm thử, lập trình viên và hệ thống CI.
+>
+> Ràng buộc quan trọng nhất là NFR-01, chỉ đọc: công cụ không cài, không chạy ứng dụng và không gửi yêu cầu tới máy chủ của
+> bên thứ ba. Nhờ vậy công cụ được dùng hợp pháp trên ứng dụng của người khác ở dạng phân tích tĩnh.
+
+## Slide 12 — 2.3. Đặc tả hình thức (50 giây)
+
+> Trước khi cài đặt, em đặc tả hình thức phần lõi phân tích. Cảnh báo là một bộ bảy có ràng buộc, luôn kèm bằng chứng tệp
+> và dòng. Phạm vi mã là hàm của Manifest, để tách mã ứng dụng khỏi thư viện. Mỗi luật là mẫu cú pháp kết hợp điều kiện ngữ
+> cảnh. Hàm độ tin cậy có hai tầng, cho ra high, medium hoặc low.
+>
+> Từ đặc tả, em rút ra bốn tính chất và kiểm từng tính chất bằng ca kiểm thử. Tính chất P3 có hệ quả thực tế: lọc ngữ cảnh
+> luôn thu hẹp tập cảnh báo, nên mỗi lần sửa luật phải kiểm lại recall — tức tỉ lệ lỗ hổng bắt được.
+
+## Slide 13 — 2.4. Kiến trúc thành phần (30 giây)
+
+> Kiến trúc gồm giao diện dòng lệnh apiscan.py với bốn lệnh scan, batch, baseline, dynamic; mô-đun static_scan chứa bộ luật
+> và phân tích; mô-đun quét động dẫn đường cho OWASP ZAP; mô-đun cấu hình YAML; và giao diện web cục bộ cùng ứng dụng macOS.
+> apktool và JADX là công cụ bên ngoài dùng để giải nén và dịch ngược.
+
+## Slide 14 — 3.1. Câu hỏi nghiên cứu (30 giây)
+
+> Chương 3 cài đặt và đánh giá công cụ theo ba câu hỏi nghiên cứu.
+>
+> RQ1: công cụ phát hiện được bao nhiêu lỗ hổng đã biết, và các kỹ thuật giảm báo nhầm có làm mất lỗ hổng nào không.
+> RQ2: precision đo trên tập phát triển phản ánh precision trên ứng dụng mới đến mức nào. RQ3: điểm tin cậy có giúp lọc báo
+> nhầm mà không mất lỗ hổng thật không.
+
+## Slide 15 — 3.2. Luồng xử lý và bộ luật (45 giây)
+
+> Người dùng chỉ chạy một lệnh. Công cụ tính SHA-256 của APK, giải nén bằng apktool, dịch ngược bằng JADX, tự suy ra phạm vi
+> mã của ứng dụng, chạy ba nhóm luật, trích bản đồ endpoint, chấm độ tin cậy rồi xuất báo cáo. Thời gian phân tích trung vị
+> là 0,82 giây mỗi ứng dụng.
+>
+> Bộ luật có 20 luật, mỗi luật gắn một nhóm OWASP Mobile Top 10 năm 2024, như hàng dưới cùng.
+
+## Slide 16 — 3.2.3. Bảy kỹ thuật giảm báo nhầm (60 giây)
+
+> Đây là phần cốt lõi của công cụ. Mỗi kỹ thuật xuất phát từ một lớp báo nhầm em quan sát được trên ứng dụng thật. Em lấy ba
+> ví dụ.
+>
+> Kỹ thuật 1: chuỗi http chỉ là lỗ hổng khi được dùng làm địa chỉ kết nối; bỏ qua namespace, phép so sánh, mã chuẩn hoá
+> scheme. Trên Conversations, kỹ thuật này loại 42 trên 42 báo nhầm.
+>
+> Kỹ thuật 5: phân biệt tên khoá với bí mật — các hằng như KEY_TITLE là tên cột cơ sở dữ liệu, không phải khoá mã hoá.
+>
+> Kỹ thuật 6: chỉ cảnh báo SecretKeySpec khi byte khoá truy ngược được về một hằng, bằng phân tích luồng dữ liệu trong tệp.
+>
+> Ràng buộc chung: mọi kỹ thuật phải giữ đủ 6 trên 6 lỗ hổng tĩnh của InsecureBankv2. Phép đo ablation cho thấy 4 trên 7 kỹ
+> thuật chặn được báo nhầm mà không mất lỗ hổng đã biết nào.
+
+Nếu thiếu thời gian: chỉ nói đoạn đầu và đoạn cuối.
+
+## Slide 17 — 3.2.5–3.2.6. Điểm tin cậy và đầu ra (45 giây)
+
+> Công cụ tách hai khái niệm. Mức nghiêm trọng là hậu quả nếu cảnh báo đúng. Độ tin cậy là khả năng cảnh báo đó đúng. Một
+> cảnh báo có thể nghiêm trọng nhưng ít chắc chắn, và người kiểm thử cần biết điều đó để đọc cảnh báo nào trước.
+>
+> Đầu ra gồm HTML, JSON và SARIF để đưa vào GitHub Code Scanning. Tham số fail-on biến công cụ thành một bước kiểm tra trong
+> CI: trên InsecureBankv2, fail-on high chặn bản build vì còn 8 cảnh báo tin cậy high.
+
+Demo (nếu được): chạy theo `06_slide/demo/DEMO.md`, bước 1–4, khoảng 3 phút. Chạy `demo.sh` một lần trước giờ bảo vệ để
+có cache.
+
+## Slide 18 — 3.3. Phương pháp đánh giá (50 giây)
+
+> Để đánh giá trung thực, em dùng bốn nguồn dữ liệu: 695 nhãn đúng sai có ghi lý do, 19 ứng dụng thật trong tập phát triển,
+> mười một đợt holdout trên 28 ứng dụng mới, và 111 lỗ hổng đã công bố để đo recall.
+>
+> Giao thức holdout như hàng giữa: đóng băng luật, quét ứng dụng mới, gán nhãn, tính precision, rồi mới được sửa luật cho
+> đợt sau. Số liệu của mỗi đợt vì vậy là số đo trên ứng dụng công cụ chưa từng gặp.
+>
+> Bộ đáp án InsecureBankv2 cũng được hiệu chỉnh trước khi dùng: ví dụ V05 ghi là DES nhưng mã thật là AES/CBC với khoá cứng
+> và IV tĩnh.
+
+## Slide 19 — RQ1. Recall (60 giây)
+
+> Kết quả cho RQ1. Trên InsecureBankv2 — dữ liệu đã dùng khi phát triển luật — công cụ giữ đủ 6 trên 6 lỗ hổng tĩnh ở mọi
+> phiên bản luật, kể cả khi lọc ở ngưỡng medium.
+>
+> Trên ứng dụng chưa dùng để chỉnh luật — AndroGoat, OVAA và bộ chuẩn Ghera — công cụ phát hiện 18 trên 29 lỗ hổng trong
+> phạm vi luật, tức 62,1%. Trên 7 CVE còn tồn tại trong bản được đo, công cụ đúng cơ chế 3 trên 7, và trỏ đúng thành phần
+> cho 4 trường hợp còn lại qua danh sách bề mặt tiếp nhận 6 đến 10 mục mỗi ứng dụng.
+>
+> Giới hạn chính em xin nói thẳng: chỉ 29 trên 111 lỗ hổng đã công bố có luật tương ứng. Gộp cả mobsfscan cũng chỉ phát
+> hiện được 36 trên 111. Đây là giới hạn của phân tích tĩnh dựa trên luật.
+
+Câu hỏi dễ gặp: HOI_DAP 4, 7, 8.
+
+## Slide 20 — 3.5. Đối chứng với công cụ sẵn có (60 giây)
+
+> Trước khi xem precision trên ứng dụng mới, em xin đặt mốc so sánh. Em chạy MobSF — công cụ phân tích tĩnh phổ biến nhất —
+> trên cùng tập ứng dụng và chấm bằng cùng định nghĩa nhãn.
+>
+> MobSF ở cấu hình mặc định bắt 2 trên 6 lỗ hổng tĩnh của InsecureBankv2, apiscan bắt 6 trên 6. Trên 19 ứng dụng thật,
+> precision của MobSF là 5,0%, của apiscan là 17,2%. Hiệu số 12,2 điểm phần trăm, khoảng tin cậy 95% theo ứng dụng từ 5,0
+> đến 28,3, tức là khác biệt có ý nghĩa. apiscan đưa ra ít cảnh báo hơn khoảng 3,6 lần.
+>
+> So với mobsfscan trên 111 lỗ hổng: recall tương đương, nhưng hai công cụ chỉ trùng 5 lỗ hổng. Trên bản đã sửa của Ghera,
+> mobsfscan vẫn cảnh báo ở 10 trên 13 benchmark, apiscan chỉ 1 trên 7.
+
+Câu hỏi dễ gặp: HOI_DAP 6.
+
+## Slide 21 — RQ2. Precision trên holdout (70 giây)
+
+> Đây là kết quả quan trọng nhất. Đường xanh là precision trên tập phát triển tại thời điểm đóng băng, đường cam là precision
+> trên ứng dụng mới của từng đợt.
+>
+> Trên ứng dụng mới, precision dao động từ 2,8% đến 40% theo đợt; ở ngưỡng medium, hai đợt cuối đạt 22,2%. Trong khi đó, trên
+> tập phát triển, precision ở ngưỡng medium là 39,1%.
+>
+> Quan trọng hơn, đường cam không có xu hướng tăng qua mười một đợt, dù luật được cải tiến sau mỗi đợt: tương quan Spearman
+> âm 0,14, p bằng 0,48. Mỗi miền ứng dụng mới sinh ra một lớp báo nhầm mà luật chưa gặp.
+>
+> Vì vậy mục tiêu precision 50% trên ứng dụng mới không đạt. Em coi đây là một phát hiện về phương pháp: precision đo trên
+> tập phát triển không thể dùng để dự đoán precision trên ứng dụng mới.
+
+Câu hỏi dễ gặp: HOI_DAP 1, 2, 20. Nói chậm, chỉ vào khoảng cách hai đường.
+
+## Slide 22 — RQ3. Điểm tin cậy (60 giây)
+
+> Với RQ3, đóng góp thực tế nhất của điểm tin cậy là tầng low hoạt động như bộ lọc nhiễu: trên 19 ứng dụng, chỉ 3 trên 193
+> cảnh báo tầng low là đúng; trên các đợt holdout, tầng low không chứa cảnh báo đúng nào.
+>
+> Lọc ở ngưỡng medium bỏ 58,3% số cảnh báo nhưng chỉ mất 3 trên 57 lỗ hổng thật — người kiểm thử chỉ phải đọc khoảng 40% số
+> cảnh báo.
+>
+> Em cũng so với cách đơn giản hơn là tắt hẳn 8 luật kém: precision tương đương, nhưng cách tắt luật mất lỗ hổng thật.
+>
+> Một lưu ý: tầng high đạt 80,6%, nhưng con số này phụ thuộc quy ước gán nhãn. Nếu coi cấu hình mạng và backup là hành vi có
+> chủ đích, nó giảm còn 9,7%. Cả hai con số đều được báo cáo trong luận văn.
+
+Câu hỏi dễ gặp: HOI_DAP 3, 10.
+
+## Slide 23 — 3.7. Quét động có dẫn đường (50 giây)
+
+> Ở tầng API, em đo vai trò dẫn đường của bản đồ endpoint với OWASP ZAP trên backend InsecureBankv2, chạy cục bộ.
+>
+> Chỉ có URL gốc, ZAP không tìm được endpoint API nào. Thêm bản đồ endpoint, ZAP quét được cả 6. Thêm các yêu cầu POST do công
+> cụ tự trích từ mã, ZAP tìm ra hai lỗi XSS phản xạ ở login và devlogin — hai lỗi không có trong đáp án.
+>
+> Lỗi phân quyền và lỗi nghiệp vụ, như V08, V09, em kiểm chứng thủ công dựa trên bản đồ này. Công cụ có cổng an toàn: chỉ
+> quét máy chủ cục bộ, mạng riêng hoặc có văn bản cho phép.
+
+## Slide 24 — 3.4.6. Phát hiện trên ứng dụng thật (45 giây)
+
+> Khi rà soát cảnh báo trên ứng dụng thật, em ghi nhận một số phát hiện bảo mật, trong đó có hai lỗ hổng mức cao ở thành phần
+> exported không được bảo vệ. Em báo cho nhà phát triển trước khi công khai chi tiết, nên trên slide không nêu tên.
+>
+> Từ kết quả, em đề xuất quy trình ba bước: sàng lọc tĩnh bằng apiscan ở ngưỡng medium, chuyên gia rà soát tầng high trước,
+> và kiểm thử động chỉ khi có văn bản cho phép của chủ ứng dụng.
+
+Trước buổi bảo vệ: kiểm lại đã gửi báo cáo cho nhà phát triển chưa, ngày gửi, để trả lời HOI_DAP 16.
+
+## Slide 25 — Kết luận: ba thông điệp (60 giây)
+
+> Em xin tóm tắt kết quả bằng ba thông điệp.
+>
+> Một: công cụ dùng được và các kỹ thuật lọc có tác dụng đo được — recall tương đương mobsfscan, phân biệt bản đã sửa tốt
+> hơn, precision cao hơn MobSF với ít cảnh báo hơn 3,6 lần.
+>
+> Hai: precision trên ứng dụng mới thấp, từ 2,8 đến 40%, không có xu hướng tăng, và việc thêm mẫu theo ca bỏ sót không cải
+> thiện được trên dữ liệu mới.
+>
+> Ba: phạm vi của phân tích tĩnh dựa trên luật là giới hạn chính — chỉ 26% lỗ hổng có luật tương ứng.
+
+## Slide 26 — Hạn chế và hướng phát triển (45 giây)
+
+> Về hạn chế: mục tiêu precision 50% chưa đạt; nhãn do một người gán — em đã có một mốc tạm bằng mô hình ngôn ngữ gán mù với
+> kappa 0,61, nhưng chưa thay được người gán thứ hai; phạm vi luật hẹp; và chưa chạy Burp Suite, Frida.
+>
+> Hướng phát triển ưu tiên là phân tích luồng dữ liệu xuyên lớp thay cho so khớp mẫu, mời người gán nhãn độc lập và mở rộng
+> holdout sang các miền như ngân hàng, thương mại điện tử khi được phép.
+
+Câu hỏi dễ gặp: HOI_DAP 5, 26.
+
+## Slide 27 — Cảm ơn (15 giây)
+
+> Em xin chân thành cảm ơn các thầy cô đã lắng nghe. Em rất mong nhận được câu hỏi và góp ý của hội đồng.
+
+---
+
+## Khi trả lời câu hỏi
+
+- Nghe hết câu hỏi, nhắc lại ý chính bằng một câu, rồi trả lời con số trước, giải thích sau.
+- Câu hỏi về hạn chế: thừa nhận ngay, nêu con số, rồi nói đã đo hoặc đã ghi nhận ở mục nào. Không phòng thủ.
+- Không biết thì nói "em chưa đo điều này", không ước lượng.
+- Ba câu trả lời cho ba điểm yếu chính (phạm vi luật, một người gán nhãn, chữ "API") xem `HOI_DAP.md`; câu chốt ở cuối tệp
+  đó.
