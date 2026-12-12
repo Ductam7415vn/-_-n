@@ -12,11 +12,13 @@ recall trên lỗ hổng đã biết và hai lần thử cải tiến luật (3.
 
 ## 3.1. Bối cảnh và câu hỏi nghiên cứu
 
-Khi chạy thử một bộ luật phân tích tĩnh đơn giản ở giai đoạn đầu, đồ án ghi nhận một khoảng cách lớn giữa hai môi
-trường. Trên ứng dụng có lỗ hổng có chủ đích InsecureBankv2, mọi cảnh báo đều chỉ đúng một điểm yếu có thật (precision
-24/24). Nhưng trên ứng dụng mã nguồn mở thực tế NewPipe, chỉ 1 trong 19 cảnh báo là lỗ hổng thật (precision 5,3%) —
-phần còn lại là mã nâng cấp http→https, URI namespace XML, thành phần buộc phải exported, hay một dòng log có chữ
-"secret" trong lời chào. Một báo cáo mà 18/19 cảnh báo là nhầm sẽ không được người kiểm thử sử dụng.
+Công cụ phân tích tĩnh phổ biến nhất cho Android là MobSF. Chạy MobSF 4.5.4 ở cấu hình mặc định trên 19 ứng dụng mã
+nguồn mở thật, đồ án thu được 1.182 cảnh báo mức high/warning. Trong mẫu ngẫu nhiên 100 cảnh báo được gán nhãn tay, chỉ 5
+cảnh báo là lỗ hổng thật (precision 5,0%, khoảng tin cậy 95% 2,2–11,2%); riêng phần mã nguồn chỉ 1/75. Các báo nhầm lặp
+lại theo khuôn: tên khoá preference bị coi là mật khẩu cứng, số phiên bản bị coi là địa chỉ IP, truy vấn hằng số bị coi
+là SQL injection. Cùng lúc, trên ứng dụng có lỗ hổng có chủ đích InsecureBankv2, MobSF chỉ báo được 2/6 lỗ hổng tĩnh, vì
+cấu hình mặc định bỏ qua mọi lớp dưới `com/android/` — trùng package của ứng dụng. Người kiểm thử vì vậy vừa phải tự loại
+khoảng 95/100 cảnh báo, vừa không chắc lỗ hổng thật đã được báo. Thiết lập và kết quả đầy đủ của phép đo này ở mục 3.5.
 
 Từ quan sát đó, đồ án đặt ra ba mục tiêu đo được cho công cụ: (1) giữ recall 100% trên các lỗ hổng tĩnh của
 InsecureBankv2; (2) đạt precision từ 50% trở lên trên ứng dụng thật chưa từng dùng để chỉnh luật; (3) cho đầu ra dùng

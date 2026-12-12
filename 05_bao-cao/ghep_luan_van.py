@@ -136,12 +136,12 @@ LOI_NOI_DAU = [
     "lớp giao tiếp đó: lưu và truyền thông tin xác thực không an toàn, cấu hình mạng cho phép kết nối không mã hoá, "
     "thành phần được mở cho ứng dụng khác gọi tới mà không có kiểm soát. Hai bộ tiêu chuẩn OWASP Mobile Top 10 (2024) "
     "và OWASP API Security Top 10 (2023) đã hệ thống hoá các nhóm lỗ hổng này, và nhiều công cụ tự động đã ra đời để "
-    "phát hiện chúng. Tuy nhiên, các công cụ phân tích tĩnh thường được kiểm chứng trên ứng dụng có lỗ hổng có chủ "
-    "đích; khi áp dụng lên ứng dụng thực tế, chúng sinh nhiều cảnh báo nhưng tỉ lệ cảnh báo đúng thấp, buộc người kiểm "
-    "thử phải rà soát thủ công.",
+    "phát hiện chúng. Tuy nhiên, khi áp dụng lên ứng dụng thực tế, công cụ phân tích tĩnh sinh hàng chục cảnh báo cho "
+    "mỗi ứng dụng, phần lớn là báo nhầm, buộc người kiểm thử phải rà soát thủ công.",
     "Đồ án ban đầu được định hướng như một nghiên cứu so sánh bảy công cụ tự động trên ứng dụng mẫu InsecureBankv2. "
-    "Trong quá trình thực nghiệm, một quan sát đã làm thay đổi trọng tâm: cùng một bộ luật phân tích tĩnh cho mọi cảnh "
-    "báo đúng trên InsecureBankv2 nhưng chỉ 1/19 cảnh báo đúng trên ứng dụng mã nguồn mở NewPipe. Với sự đồng ý của "
+    "Trong quá trình thực nghiệm, một quan sát đã làm thay đổi trọng tâm: MobSF, công cụ phân tích tĩnh phổ biến nhất, "
+    "ở cấu hình mặc định đưa ra 1.182 cảnh báo trên 19 ứng dụng mã nguồn mở nhưng chỉ khoảng 5 trên 100 cảnh báo là lỗ "
+    "hổng thật, đồng thời chỉ báo được 2/6 lỗ hổng tĩnh của InsecureBankv2. Với sự đồng ý của "
     "giáo viên hướng dẫn, đồ án chuyển sang xây dựng một công cụ phân tích tĩnh có đầu ra dùng được — công cụ apiscan — "
     "và một phương pháp đánh giá công cụ trung thực trên ứng dụng thực tế; phần khảo sát và benchmark công cụ được giữ "
     "lại làm cơ sở lựa chọn kỹ thuật và đối chứng.",
@@ -234,8 +234,9 @@ DE_DOA_SACH_MOI = ("Trước mỗi lượt: cài lại ứng dụng từ tệp A
 
 KET_LUAN_CH2_CU = "Với thiết kế đã hoàn tất và được mô tả đủ chi tiết để tái lập, Chương 3 sẽ tiến hành thực nghiệm"
 KET_LUAN_CH2_MOI = (
-    "Khi bắt đầu thực nghiệm, một quan sát đã làm thay đổi trọng tâm của đồ án: cùng một bộ luật phân tích tĩnh cho mọi "
-    "cảnh báo đúng trên InsecureBankv2 nhưng chỉ 1/19 cảnh báo đúng trên ứng dụng mã nguồn mở NewPipe. Vì vậy, với sự "
+    "Khi bắt đầu thực nghiệm, một quan sát đã làm thay đổi trọng tâm của đồ án: MobSF ở cấu hình mặc định chỉ có khoảng "
+    "5 trên 100 cảnh báo đúng trên ứng dụng mã nguồn mở và bỏ sót 4/6 lỗ hổng tĩnh của InsecureBankv2 (mục 3.1, 3.5). "
+    "Vì vậy, với sự "
     "đồng ý của giáo viên hướng dẫn, Chương 3 không thực hiện toàn bộ ma trận ba mươi tư trường hợp mà tập trung xây dựng "
     "và đánh giá công cụ phân tích tĩnh apiscan. Các kết quả của chương này được sử dụng tiếp như sau: bộ đáp án mười "
     "hai lỗ hổng, sau khi được hiệu chỉnh ở mục 3.3.1, dùng để đo recall của công cụ; quy ước gán nhãn ở mục 2.5.2 được "

@@ -48,25 +48,31 @@ ràng buộc và ablation), ở slide 24 chỉ nói câu cuối (hai lỗ hổng
 > Các nhóm lỗ hổng này đã được OWASP hệ thống hoá trong hai bộ Mobile Top 10 năm 2024 và API Security Top 10 năm 2023, và
 > đã có nhiều công cụ hỗ trợ như MobSF, Burp Suite, ZAP, Frida.
 >
-> Vấn đề là các công cụ phân tích tĩnh thường chỉ được kiểm chứng trên ứng dụng cố ý có lỗi. Trên ứng dụng thật, chúng sinh
-> rất nhiều cảnh báo nhưng ít cảnh báo đúng, và người kiểm thử phải tự rà lại.
+> Vấn đề là trên ứng dụng thật, công cụ phân tích tĩnh sinh hàng chục cảnh báo cho mỗi ứng dụng, phần lớn là báo nhầm, và
+> người kiểm thử phải tự rà lại từng cảnh báo.
 >
-> Đồ án ban đầu định hướng so sánh bảy công cụ. Một quan sát trong quá trình làm đã đổi trọng tâm, em xin trình bày ở slide
-> sau.
+> Đồ án ban đầu định hướng so sánh bảy công cụ. Khi đo thật công cụ phổ biến nhất, em thấy vấn đề này rõ đến mức đổi trọng
+> tâm đồ án, em xin trình bày ở slide sau.
 
 Chuyển tiếp: chỉ vào ô cuối "Hướng đồ án".
 
 ## Slide 4 — Đặt vấn đề: quan sát (60 giây)
 
-> Em chạy cùng một bộ luật phân tích tĩnh trên hai ứng dụng. Trên InsecureBankv2 — ứng dụng ngân hàng cố ý có lỗi — công
-> cụ đưa ra 24 cảnh báo, cả 24 đều đúng. Trên NewPipe — một ứng dụng mã nguồn mở thật — công cụ đưa ra 19 cảnh báo nhưng chỉ
-> 1 cảnh báo đúng, tức tỉ lệ cảnh báo đúng, hay precision, chỉ 5,3%.
+> Em chạy MobSF — công cụ phân tích tĩnh phổ biến nhất — ở cấu hình mặc định trên 19 ứng dụng Android mã nguồn mở. MobSF
+> đưa ra 1.182 cảnh báo mức high và warning. Em lấy ngẫu nhiên 100 cảnh báo và gán nhãn tay: chỉ 5 cảnh báo là lỗ hổng
+> thật. Riêng phần mã nguồn, 75 cảnh báo chỉ có 1 cảnh báo đúng. Tên khoá preference bị coi là mật khẩu cứng, số phiên bản
+> bị coi là địa chỉ IP, truy vấn hằng số bị coi là SQL injection.
 >
-> Các cảnh báo sai rất điển hình: đoạn mã nâng cấp http lên https bị coi là kết nối không mã hoá, namespace XML bị coi là
-> URL, thành phần bắt buộc phải mở bị coi là lỗ hổng.
+> Ngược lại, trên InsecureBankv2 — ứng dụng ngân hàng cố ý có lỗi — MobSF chỉ báo được 2 trên 6 lỗ hổng tĩnh. Lý do là cấu
+> hình mặc định bỏ qua mọi lớp dưới com/android, trùng đúng package của ứng dụng, nên toàn bộ mã của ứng dụng không được
+> quét.
 >
-> Một báo cáo có 18 trên 19 cảnh báo sai thì người kiểm thử sẽ không dùng. Vì vậy, với sự đồng ý của thầy hướng dẫn, đồ án
-> chuyển sang xây dựng công cụ apiscan và đánh giá nó một cách trung thực trên ứng dụng mới.
+> Như vậy người kiểm thử vừa phải loại khoảng 95 trên 100 cảnh báo, vừa không chắc lỗ hổng thật đã được báo. Vì vậy, với sự
+> đồng ý của thầy hướng dẫn, đồ án chuyển sang xây dựng công cụ apiscan: giảm báo nhầm mà không bỏ sót, và đánh giá trung
+> thực trên ứng dụng mới. Phép đối chứng đầy đủ với MobSF em trình bày ở slide 20.
+
+Câu hỏi dễ gặp: precision 5,0% là ước lượng từ mẫu 100 (khoảng tin cậy 95% từ 2,2 đến 11,2%), cùng một người gán nhãn cho cả
+hai công cụ — xem HOI_DAP 6.
 
 ## Slide 5 — Đóng góp chính (50 giây)
 

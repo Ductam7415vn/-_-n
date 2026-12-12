@@ -202,7 +202,7 @@ pres.addSection({ title: PH.mo });
   const cols = [
     ["Rủi ro nằm ở lớp giao tiếp API", "Ứng dụng Android gọi API của máy chủ; thông tin xác thực lưu và truyền không an toàn, kết nối không mã hoá, thành phần mở cho ứng dụng khác gọi tới không kiểm soát.", P.mist],
     ["Đã có chuẩn và công cụ", "OWASP Mobile Top 10 (2024), API Security Top 10 (2023) hệ thống hoá lỗ hổng; MobSF, Burp Suite, OWASP ZAP, Frida, JADX, apktool hỗ trợ kiểm tra.", P.mist],
-    ["Nhưng khó dùng trên ứng dụng thật", "Công cụ tĩnh thường chỉ được kiểm chứng trên ứng dụng có lỗ hổng cố ý; trên ứng dụng thật sinh nhiều cảnh báo, tỉ lệ đúng thấp, người kiểm thử phải rà soát thủ công.", P.ice],
+    ["Nhưng khó dùng trên ứng dụng thật", "Trên ứng dụng thật, công cụ tĩnh sinh hàng chục cảnh báo mỗi ứng dụng, phần lớn là báo nhầm; người kiểm thử phải rà soát thủ công từng cảnh báo.", P.ice],
   ];
   const w = (CW - 2 * 0.3) / 3;
   cols.forEach(([t, b, f], i) => {
@@ -217,11 +217,11 @@ pres.addSection({ title: PH.mo });
 
 // 4. Đặt vấn đề – quan sát
 {
-  const s = trang("Đặt vấn đề", "Cùng một bộ luật, hai kết quả rất khác nhau", PH.mo);
+  const s = trang("Đặt vấn đề", "Công cụ phổ biến trên ứng dụng thật: báo nhầm nhiều mà vẫn bỏ sót", PH.mo);
   const w = (CW - 0.3) / 2;
   const panel = [
-    ["Ứng dụng có lỗ hổng cố ý", "InsecureBankv2", "100%", "24/24 cảnh báo đúng", "Mỗi cảnh báo chỉ đúng một điểm yếu có thật", P.blue],
-    ["Ứng dụng thật", "NewPipe 0.29.1", "5,3%", "1/19 cảnh báo đúng", "Báo nhầm: mã nâng cấp http→https, namespace XML, thành phần buộc phải exported, log có chữ “secret”", P.red],
+    ["Báo nhầm – 19 ứng dụng mã nguồn mở", "MobSF 4.5.4, cấu hình mặc định", "5/100", "cảnh báo đúng trong mẫu ngẫu nhiên\n**từ 1.182 cảnh báo high/warning**", "Phần mã nguồn chỉ 1/75 đúng: tên khoá preference bị coi là mật khẩu cứng, số phiên bản bị coi là địa chỉ IP, truy vấn hằng số bị coi là SQL injection", P.red],
+    ["Bỏ sót – ứng dụng có lỗ hổng cố ý", "MobSF trên InsecureBankv2", "2/6", "lỗ hổng tĩnh được báo\n**mã của ứng dụng bị bỏ qua**", "Cấu hình mặc định bỏ qua mọi lớp dưới com/android/, trùng package của ứng dụng; khoá AES cứng, IV tĩnh, URL http, cửa hậu /devlogin đều không được báo", P.red],
   ];
   panel.forEach(([k, app, n, sub, note, nc], i) => {
     const x = M + i * (w + 0.3);
@@ -229,12 +229,12 @@ pres.addSection({ title: PH.mo });
     chu(s, x + 0.3, Y0 + 0.25, w - 0.6, 0.3, k.toUpperCase(), { fs: 11, bold: true, color: P.grey, cs: 1 });
     chu(s, x + 0.3, Y0 + 0.55, w - 0.6, 0.45, app, { fs: 20, bold: true, head: true, color: P.navy });
     chu(s, x + 0.3, Y0 + 1.05, 2.9, 1.1, n, { fs: 54, bold: true, head: true, color: nc, valign: "middle" });
-    chu(s, x + 3.3, Y0 + 1.25, w - 3.6, 0.8, `precision\n**${sub}**`, { fs: 14, color: P.grey, valign: "middle" });
+    chu(s, x + 3.3, Y0 + 1.25, w - 3.6, 0.8, sub, { fs: 14, color: P.grey, valign: "middle" });
     chu(s, x + 0.3, Y0 + 2.35, w - 0.6, 1.05, note, { fs: 13.5 });
   });
-  the(s, M, 5.3, w - 0.3, 1.5, { fill: P.rose, fs: 14, title: "Vấn đề", tc: P.red, body: "Công cụ tĩnh bắt được lỗ hổng trên tập chuẩn nhưng báo nhầm quá nhiều trên ứng dụng thật; người kiểm thử không dùng được báo cáo." });
+  the(s, M, 5.3, w - 0.3, 1.5, { fill: P.rose, fs: 14, title: "Vấn đề", tc: P.red, body: "Người kiểm thử phải tự loại khoảng 95 trên 100 cảnh báo, trong khi lỗ hổng thật vẫn có thể lọt; báo cáo không dùng trực tiếp được." });
   muiTen(s, M + w - 0.22, 6.05, 0.45);
-  the(s, M + w + 0.3, 5.3, w, 1.5, { fill: P.ice, fs: 14, title: "Mục tiêu", body: "Xây dựng **apiscan** – một lệnh từ tệp APK ra báo cáo gắn nhãn OWASP, bản đồ endpoint và điểm tin cậy; đánh giá trung thực trên ứng dụng mới." });
+  the(s, M + w + 0.3, 5.3, w, 1.5, { fill: P.ice, fs: 14, title: "Mục tiêu", body: "Xây dựng **apiscan** – một lệnh từ tệp APK ra báo cáo gắn nhãn OWASP, bản đồ endpoint và điểm tin cậy; giảm báo nhầm mà không bỏ sót, đánh giá trung thực trên ứng dụng mới." });
 }
 
 // 5. Đóng góp chính
