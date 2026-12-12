@@ -192,6 +192,9 @@ Nếu thiếu thời gian: chỉ nói câu ràng buộc và đoạn ablation.
 >
 > Đầu ra gồm HTML, JSON và SARIF để đưa vào GitHub Code Scanning. Tham số fail-on biến công cụ thành một bước kiểm tra trong
 > CI: trên InsecureBankv2, fail-on high chặn bản build vì còn 8 cảnh báo tin cậy high.
+>
+> Khác với CodeQL hay Semgrep, vốn gắn độ chính xác hoặc độ tin cậy cho cả một luật, apiscan chấm độ tin cậy cho từng cảnh
+> báo theo tín hiệu ngữ cảnh của chính cảnh báo đó, nên hai cảnh báo của cùng một luật có thể ở hai tầng khác nhau.
 
 Demo (nếu được): chạy theo `06_slide/demo/DEMO.md`, bước 1–4, khoảng 3 phút. Chạy `demo.sh` một lần trước giờ bảo vệ để
 có cache.
@@ -206,6 +209,9 @@ có cache.
 >
 > Bộ đáp án InsecureBankv2 cũng được hiệu chỉnh trước khi dùng: ví dụ V05 ghi là DES nhưng mã thật là AES/CBC với khoá cứng
 > và IV tĩnh.
+>
+> Em xin nói trước một hạn chế: nhãn do chính em, tác giả công cụ, gán. Mỗi nhãn có ghi lý do, quy ước gán được công bố, và
+> bộ phiếu 80 mục cùng script tính kappa đã sẵn sàng cho người gán thứ hai.
 
 ## Slide 19 — RQ1. Recall (60 giây)
 
@@ -214,7 +220,9 @@ có cache.
 >
 > Trên ứng dụng chưa dùng để chỉnh luật — AndroGoat, OVAA và bộ chuẩn Ghera — công cụ phát hiện 18 trên 29 lỗ hổng trong
 > phạm vi luật, tức 62,1%. Trên 7 CVE còn tồn tại trong bản được đo, công cụ đúng cơ chế 3 trên 7, và trỏ đúng thành phần
-> cho 4 trường hợp còn lại qua danh sách bề mặt tiếp nhận 6 đến 10 mục mỗi ứng dụng.
+> cho 4 trường hợp còn lại qua danh sách bề mặt tiếp nhận 6 đến 10 mục mỗi ứng dụng. Ba CVE của OsmAnd em loại vì bản được
+> đo đã chứa bản sửa. Với hai CVE tiêm SQL, luật nêu điều kiện tiếp cận — provider exported không có permission — chứ không
+> nêu chính lỗi tiêm SQL. Mã advisory của năm CVE năm 2026 là GHSL-2026-101, 103, 106, 108 và 109, ghi ở Phụ lục F.
 >
 > Giới hạn chính em xin nói thẳng: chỉ 29 trên 111 lỗ hổng đã công bố có luật tương ứng. Gộp cả mobsfscan cũng chỉ phát
 > hiện được 36 trên 111. Đây là giới hạn của phân tích tĩnh dựa trên luật.
@@ -235,16 +243,17 @@ Câu hỏi dễ gặp: HOI_DAP 4, 7, 8.
 
 Câu hỏi dễ gặp: HOI_DAP 6.
 
-## Slide 21 — RQ2. Precision trên holdout (70 giây)
+## Slide 21 — RQ2. Precision trên ứng dụng mới và tập phát triển (70 giây)
 
 > Đây là kết quả quan trọng nhất. Đường xanh là precision trên tập phát triển tại thời điểm đóng băng, đường cam là precision
 > trên ứng dụng mới của từng đợt.
 >
 > Trên ứng dụng mới, precision dao động từ 2,8% đến 40% theo đợt; ở ngưỡng medium, hai đợt cuối đạt 22,2%. Trong khi đó, trên
-> tập phát triển, precision ở ngưỡng medium là 39,1%.
+> tập phát triển, precision ở ngưỡng medium là 39,1%, khoảng tin cậy 95% theo ứng dụng từ 23,0 đến 61,3%.
 >
 > Quan trọng hơn, đường cam không có xu hướng tăng qua mười một đợt, dù luật được cải tiến sau mỗi đợt: tương quan Spearman
-> âm 0,14, p bằng 0,48. Mỗi miền ứng dụng mới sinh ra một lớp báo nhầm mà luật chưa gặp.
+> âm 0,14, p bằng 0,48; nửa sau không cao hơn nửa đầu, chênh âm 4,9 điểm phần trăm, khoảng tin cậy từ âm 23,7 đến 5,5.
+> Mỗi miền ứng dụng mới sinh ra một lớp báo nhầm mà luật chưa gặp.
 >
 > Vì vậy mục tiêu precision 50% trên ứng dụng mới không đạt. Em coi đây là một phát hiện về phương pháp: precision đo trên
 > tập phát triển không thể dùng để dự đoán precision trên ứng dụng mới.
@@ -259,7 +268,8 @@ Câu hỏi dễ gặp: HOI_DAP 1, 2, 20. Nói chậm, chỉ vào khoảng cách 
 > Lọc ở ngưỡng medium bỏ 58,3% số cảnh báo nhưng chỉ mất 3 trên 57 lỗ hổng thật — người kiểm thử chỉ phải đọc khoảng 40% số
 > cảnh báo.
 >
-> Em cũng so với cách đơn giản hơn là tắt hẳn 8 luật kém: precision tương đương, nhưng cách tắt luật mất lỗ hổng thật.
+> Em cũng so với cách đơn giản hơn là tắt hẳn 8 luật kém: precision tương đương, 22,2% so với 23,2% trên holdout đợt 10
+> và 11, nhưng lọc theo độ tin cậy không mất lỗ hổng thật nào, còn tắt luật mất 1.
 >
 > Một lưu ý: tầng high đạt 80,6%, nhưng con số này phụ thuộc quy ước gán nhãn. Nếu coi cấu hình mạng và backup là hành vi có
 > chủ đích, nó giảm còn 9,7%. Cả hai con số đều được báo cáo trong luận văn.

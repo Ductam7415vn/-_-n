@@ -509,7 +509,7 @@
 - [x] M4: chạy `apiscan dynamic` với ZAP thật trên backend InsecureBankv2 (2026-11-08).
 - [x] Tự trích phương thức + tham số endpoint từ mã (HttpClient, Retrofit) → yêu cầu mẫu cho ZAP (2026-11-08). OkHttp ✅ 2026-11-11. Còn: Burp/Frida.
 - [ ] Tìm người gán nhãn thứ hai → `dong_thuan.py score`.
-- [ ] Sửa slide theo `06_slide/CAP_NHAT_2026-12-10.md`.
+- [x] Sửa slide theo `06_slide/CAP_NHAT_2026-12-10.md` (2026-12-12, PPTX + Artifact mới).
 - [ ] Sửa Docker → xuất PDF (Gotenberg) + `dien_muc_luc.py`; chạy MobSF trên 10 app holdout 10–11 (đối chứng công bằng).
 - [ ] Kiểm nội dung [20] (Janus, SQLi, phát hiện root) qua thư viện trường.
 - [x] Holdout đợt 10 đo 2 quy tắc CFG-EXPORT rút ra từ phép đo recall (2026-11-10): chưa kết luận được (< 3 cảnh báo bị tác động), giữ v1 mặc định.

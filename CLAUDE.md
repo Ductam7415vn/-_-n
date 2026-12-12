@@ -55,7 +55,7 @@ OUTPUT dùng được**:
 | Bộ đo đồng thuận gán nhãn (phiếu 80 mục + kappa) | 🔶 sẵn sàng, chưa có người gán 2 | `03_benchmark/ground-truth/dong_thuan/`, `dong_thuan.py` |
 | Quét động (Burp/ZAP/Frida) | ❌ cần máy Mac + emulator | — |
 | Luận văn hoàn chỉnh (bìa → Chương 1–3 → Kết luận → TLTK → Phụ lục) | ✅ bản ghép 2026-10-04 — mở Word cập nhật mục lục | `05_bao-cao/ghep_luan_van.py` → `DoAnTotNghiep_NguyenDucTam.docx`, `KetLuan.md` |
-| Slide bảo vệ | 🔶 22 slide, Artifact Slides — cần sửa theo `06_slide/CAP_NHAT_2026-12-10.md` | `06_slide/README.md` (link) |
+| Slide bảo vệ | ✅ 28 slide, khung mẫu KMA, đã sửa theo `CAP_NHAT_2026-12-10.md` (2026-12-12); PPTX + Artifact | `06_slide/README.md` (link) |
 
 ## Môi trường lab (máy Mac — Apple Silicon)
 
