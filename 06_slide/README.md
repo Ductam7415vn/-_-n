@@ -2,7 +2,7 @@
 
 ## Bản PPTX theo mẫu slide của Học viện (2026-12-12)
 
-`BaoVe_apiscan_NguyenDucTam.pptx` — 25 slide, khung theo mẫu `DID_Registration_slide.pptx` (logo KMA, Times New Roman,
+`BaoVe_apiscan_NguyenDucTam.pptx` — 27 slide, khung theo mẫu `DID_Registration_slide.pptx` (logo KMA, Times New Roman,
 thẻ bo góc xanh). Sinh lại bằng:
 
 ```bash

@@ -136,6 +136,23 @@ function bang(s, rows, x, y, colW, o = {}) {
   }
 }
 
+// 3a. Đặt vấn đề – bối cảnh
+{
+  const s = noiDung("ĐẶT VẤN ĐỀ", "Bối cảnh và tính cấp thiết");
+  chu(s, 0.6, 3.6, 3.8, 2.0, "Vì sao cần\ncông cụ mới?", { fs: 32, bold: true, align: "center", valign: "middle" });
+  const rows = [
+    ["Rủi ro nằm ở lớp giao tiếp API:** ứng dụng Android gọi API của máy chủ; thông tin xác thực lưu và truyền không an toàn, kết nối không mã hoá, thành phần mở cho ứng dụng khác gọi tới không kiểm soát.", 4.6, C.light],
+    ["Đã có chuẩn và công cụ:** OWASP Mobile Top 10 (2024), API Security Top 10 (2023) hệ thống hoá lỗ hổng; MobSF, Burp Suite, OWASP ZAP, Frida, JADX, apktool hỗ trợ kiểm tra.", 5.2, C.light],
+    ["Nhưng công cụ tĩnh khó dùng trên ứng dụng thật:** thường chỉ được kiểm chứng trên ứng dụng có lỗ hổng cố ý; trên ứng dụng thật sinh nhiều cảnh báo, tỉ lệ đúng thấp, người kiểm thử phải rà soát thủ công.", 4.6, C.mid],
+  ];
+  rows.forEach(([t, x, f], i) => {
+    const y = 1.85 + i * 2.35;
+    so(s, x, y + 0.4, `0${i + 1}`);
+    the(s, x + 1.55, y, 19.3 - x - 1.55, 2.0, f, "**" + t);
+  });
+  the(s, 0.9, 8.95, 18.4, 1.2, C.pale, "**Hướng đồ án:** ban đầu so sánh 7 công cụ trên InsecureBankv2 → chuyển sang xây công cụ **apiscan** (giáo viên hướng dẫn đồng ý); phần benchmark giữ lại để chọn kỹ thuật và đối chứng.", { fs: 21 });
+}
+
 // 3. Đặt vấn đề
 {
   const s = noiDung("ĐẶT VẤN ĐỀ");
@@ -147,6 +164,22 @@ function bang(s, rows, x, y, colW, o = {}) {
   the(s, 0.9, 7.6, 8.9, 2.45, C.pink, "**Vấn đề:** công cụ tĩnh bắt được lỗ hổng trên tập chuẩn nhưng báo nhầm quá nhiều trên ứng dụng thật, người kiểm thử không dùng được báo cáo.");
   muiTen(s, 9.9, 8.82, 0.4);
   the(s, 10.4, 7.6, 8.9, 2.45, C.mid, "**Mục tiêu:** xây dựng công cụ **apiscan** – một lệnh từ tệp APK ra báo cáo gắn nhãn OWASP, bản đồ endpoint và điểm tin cậy; đánh giá trung thực trên ứng dụng mới.");
+}
+
+// 3b. Đóng góp chính
+{
+  const s = noiDung("ĐÓNG GÓP CHÍNH");
+  const items = [
+    ["Công cụ apiscan", "- Một lệnh từ tệp APK ra báo cáo gắn nhãn OWASP, bản đồ endpoint, độ tin cậy cho từng cảnh báo\n- 7 kỹ thuật giảm báo nhầm theo ngữ cảnh\n- Bản đồ endpoint dẫn đường cho OWASP ZAP", C.mid, C.black],
+    ["Giao thức đánh giá và dữ liệu", "- 11 đợt holdout, luật đóng băng, tiêu chí ghi trước\n- 695 nhãn có lý do trên InsecureBankv2 và 28 ứng dụng thật\n- Tái lập được để đánh giá công cụ khác", C.mid, C.black],
+    ["Kết quả âm được đo cẩn thận", "- Precision tập phát triển (39–63% ở ≥ medium) không phản ánh ứng dụng mới (2,8–40%)\n- Thêm mẫu theo ca bỏ sót không cải thiện trên dữ liệu mới", C.dark, C.white],
+  ];
+  items.forEach(([h, b, f, c], i) => {
+    const x = 0.9 + i * 6.2;
+    nhan(s, x, 1.9, 5.85, 0.95, h, { fill: f, color: c, fs: 24 });
+    the(s, x, 3.05, 5.85, 4.95, C.light, b, { fs: 21, valign: "top", gap: 12 });
+  });
+  the(s, 0.9, 8.25, 18.4, 1.8, C.pale, "Ở tầng API, apiscan **dẫn đường, không tự phát hiện**: bản đồ endpoint và tham số tự trích giúp ZAP quét được API; lỗi phân quyền, lỗi nghiệp vụ vẫn kiểm chứng thủ công.");
 }
 
 // 4. Chương 1 – bề mặt tấn công
@@ -373,8 +406,8 @@ function bang(s, rows, x, y, colW, o = {}) {
 {
   const s = noiDung("CHƯƠNG 3. CÀI ĐẶT VÀ ĐÁNH GIÁ CÔNG CỤ APISCAN", "3.4.1, 3.6. Recall trên bộ đáp án và lỗ hổng đã công bố (RQ1)");
   const st = [
-    ["6/6", "lỗ hổng tĩnh InsecureBankv2", "Ở mọi phiên bản luật, kể cả khi lọc ≥ medium"],
-    ["18/29", "AndroGoat, OVAA, Ghera (62,1%)", "Trong phạm vi luật; ≥ medium 44,8%; chưa dùng để chỉnh luật"],
+    ["6/6", "lỗ hổng tĩnh InsecureBankv2", "Dữ liệu dùng khi phát triển luật; giữ ở mọi phiên bản, kể cả ≥ medium"],
+    ["18/29", "AndroGoat, OVAA, Ghera (62,1%)", "Ứng dụng chưa dùng để chỉnh luật, trong phạm vi luật; ≥ medium 44,8%"],
     ["3/7", "CVE đúng cơ chế", "4/7 còn lại được trỏ đúng thành phần qua danh sách bề mặt 6–10 mục; bỏ sót 0"],
   ];
   st.forEach(([n, a, b], i) => {
@@ -384,7 +417,24 @@ function bang(s, rows, x, y, colW, o = {}) {
     chu(s, x + 0.3, 3.85, 5.3, 0.9, a, { fs: 24, bold: true, align: "center" });
     chu(s, x + 0.3, 4.85, 5.3, 2.1, b, { fs: 21, align: "center" });
   });
-  the(s, 0.9, 7.5, 18.4, 2.55, C.pink, "**Giới hạn:** chỉ 29/111 lỗ hổng đã công bố nằm trong phạm vi luật. SQL injection, kiểm tra chứng chỉ tự viết, lỗi logic giữa các thành phần, lỗi phía máy chủ (V08, V09, V12) và lỗi “vắng mặt” như thiếu Certificate Pinning (V03) nằm ngoài khả năng của công cụ.");
+  the(s, 0.9, 7.5, 18.4, 2.55, C.pink, "**Giới hạn chính:** recall 6/6 không lặp lại trên ứng dụng mới – chỉ 29/111 lỗ hổng (26%) có luật; gộp cả mobsfscan cũng chỉ 36/111 (32%). SQL injection, kiểm tra chứng chỉ tự viết, lỗi logic giữa thành phần, lỗi phía máy chủ và thiếu Certificate Pinning (V03) nằm ngoài khả năng.");
+}
+
+// 20. Đối chứng
+{
+  const s = noiDung("CHƯƠNG 3. CÀI ĐẶT VÀ ĐÁNH GIÁ CÔNG CỤ APISCAN", "3.5. Đối chứng với công cụ sẵn có");
+  bang(s, [
+    ["Chỉ số (cùng định nghĩa nhãn)", "apiscan", "MobSF 4.5.4"],
+    ["Recall tĩnh InsecureBankv2", "6/6", "2/6"],
+    ["Số cảnh báo trên 19 ứng dụng", "331", "1.182"],
+    ["Precision mọi cảnh báo", "17,2%", "5,0% (mẫu 100)"],
+    ["Hiệu precision (KTC 95% theo ứng dụng)", "+12,2 điểm %", "(+5,0 … +28,3)"],
+    ["Thời gian mỗi ứng dụng (trung vị)", "0,82 s", "84 s"],
+  ], 0.9, 1.95, [5.7, 2.6, 2.9], { hl: 1, rowH: 0.78 });
+  nhan(s, 12.6, 1.95, 6.7, 0.85, "So với mobsfscan (111 lỗ hổng)", { fill: C.dark, color: C.white, fs: 23 });
+  the(s, 12.6, 2.95, 6.7, 3.05, C.light, "- mobsfscan 23/35 (65,7%), apiscan 18/29 (62,1%) trong phạm vi luật\n- Chỉ trùng 5 lỗ hổng; gộp 36/111\n- Bản đã sửa của Ghera: mobsfscan còn cảnh báo 10/13, apiscan 1/7", { fs: 20, valign: "top", gap: 6 });
+  the(s, 12.6, 6.2, 6.7, 3.85, C.mid, "**Bộ luật v2** sửa 4 nguyên nhân bỏ sót, tiêu chí ghi trước:\n- Tập kiểm tra mới: 3/6, bằng v1\n- 9 cảnh báo mới trên 28 ứng dụng: 0 đúng\n→ giữ v1 mặc định", { fs: 20, valign: "top", gap: 6 });
+  the(s, 0.9, 7.0, 11.2, 3.05, C.pale, "**Nhận xét:** số lỗ hổng thật hai công cụ tìm được tương đương, nhưng apiscan đưa ra ít cảnh báo hơn khoảng 3,6 lần. MobSF mặc định bỏ qua mã của InsecureBankv2 do danh sách SKIP_CLASS_PATH.", { fs: 21 });
 }
 
 // 18. RQ2
@@ -413,23 +463,6 @@ function bang(s, rows, x, y, colW, o = {}) {
   the(s, 12.0, 8.15, 7.3, 1.9, C.pink, "**Tầng high phụ thuộc quy ước nhãn:** coi cấu hình mạng, backup là FP thì 80,6% → 9,7%", { fs: 21 });
 }
 
-// 20. Đối chứng
-{
-  const s = noiDung("CHƯƠNG 3. CÀI ĐẶT VÀ ĐÁNH GIÁ CÔNG CỤ APISCAN", "3.5. Đối chứng với công cụ sẵn có");
-  bang(s, [
-    ["Chỉ số (cùng định nghĩa nhãn)", "apiscan", "MobSF 4.5.4"],
-    ["Recall tĩnh InsecureBankv2", "6/6", "2/6"],
-    ["Số cảnh báo trên 19 ứng dụng", "331", "1.182"],
-    ["Precision mọi cảnh báo", "17,2%", "5,0% (mẫu 100)"],
-    ["Hiệu precision (KTC 95% theo ứng dụng)", "+12,2 điểm %", "(+5,0 … +28,3)"],
-    ["Thời gian mỗi ứng dụng (trung vị)", "0,82 s", "84 s"],
-  ], 0.9, 1.95, [5.7, 2.6, 2.9], { hl: 1, rowH: 0.78 });
-  nhan(s, 12.6, 1.95, 6.7, 0.85, "So với mobsfscan (111 lỗ hổng)", { fill: C.dark, color: C.white, fs: 23 });
-  the(s, 12.6, 2.95, 6.7, 3.05, C.light, "- mobsfscan 23/35 (65,7%), apiscan 18/29 (62,1%) trong phạm vi luật\n- Chỉ trùng 5 lỗ hổng; gộp 36/111\n- Bản đã sửa của Ghera: mobsfscan còn cảnh báo 10/13, apiscan 1/7", { fs: 20, valign: "top", gap: 6 });
-  the(s, 12.6, 6.2, 6.7, 3.85, C.mid, "**Bộ luật v2** sửa 4 nguyên nhân bỏ sót, tiêu chí ghi trước:\n- Tập kiểm tra mới: 3/6, bằng v1\n- 9 cảnh báo mới trên 28 ứng dụng: 0 đúng\n→ giữ v1 mặc định", { fs: 20, valign: "top", gap: 6 });
-  the(s, 0.9, 7.0, 11.2, 3.05, C.pale, "**Nhận xét:** số lỗ hổng thật hai công cụ tìm được tương đương, nhưng apiscan đưa ra ít cảnh báo hơn khoảng 3,6 lần. MobSF mặc định bỏ qua mã của InsecureBankv2 do danh sách SKIP_CLASS_PATH.", { fs: 21 });
-}
-
 // 21. Quét động
 {
   const s = noiDung("CHƯƠNG 3. CÀI ĐẶT VÀ ĐÁNH GIÁ CÔNG CỤ APISCAN", "3.7. Quét động có dẫn đường trên backend InsecureBankv2");
@@ -440,7 +473,7 @@ function bang(s, rows, x, y, colW, o = {}) {
     ["C", "B + 5 POST viết tay, tài khoản hợp lệ", "27", "2", "6/6"],
     ["D", "B + 5 POST tự trích từ mã, giá trị giả", "26", "2", "6/6"],
   ], 0.9, 1.95, [2.2, 8.6, 2.6, 2.0, 3.0], { rowH: 0.85, fs: 21 });
-  the(s, 0.9, 6.55, 5.9, 3.5, C.light, "**Không có bản đồ endpoint:** spider của ZAP không tìm được API nào (0/6)", { fs: 21 });
+  the(s, 0.9, 6.55, 5.9, 3.5, C.light, "**Dẫn đường, không phát hiện:** không có bản đồ endpoint, spider của ZAP không tìm được API nào (0/6)", { fs: 21 });
   the(s, 7.15, 6.55, 5.9, 3.5, C.mid, "**Cấu hình D:** tự trích đủ 5 POST khớp tên tham số; ZAP tìm ra **XSS phản xạ** ở /login, /devlogin – ngoài đáp án", { fs: 21 });
   the(s, 13.4, 6.55, 5.9, 3.5, C.pink, "**Cổng an toàn:** chỉ quét máy chủ cục bộ, mạng riêng hoặc có văn bản cho phép. V07, V08, V09, V12 kiểm chứng thủ công", { fs: 21 });
 }
@@ -449,7 +482,7 @@ function bang(s, rows, x, y, colW, o = {}) {
 {
   const s = noiDung("CHƯƠNG 3. CÀI ĐẶT VÀ ĐÁNH GIÁ CÔNG CỤ APISCAN", "3.4.6. Phát hiện trên ứng dụng thật và quy trình sử dụng đề xuất");
   const f = [
-    ["2 lỗ hổng mức cao", "Thành phần exported không được bảo vệ; đang công bố có trách nhiệm cho nhà phát triển", C.pink],
+    ["2 lỗ hổng mức cao", "Thành phần exported không được bảo vệ; báo cho nhà phát triển trước khi công khai chi tiết", C.pink],
     ["Activity bị exported", "Activity của thư viện cắt ảnh mở ra cho ứng dụng khác", C.light],
     ["Công cụ debug", "Công cụ debug lọt vào bản phát hành", C.light],
     ["Khoá API nhúng cứng", "Bắt được nhờ quét thêm BuildConfig.java", C.light],
@@ -469,18 +502,18 @@ function bang(s, rows, x, y, colW, o = {}) {
   });
 }
 
-// 23. Kết luận – kết quả
+// 23. Kết luận – ba thông điệp
 {
-  const s = noiDung("KẾT LUẬN", "Kết quả đạt được");
+  const s = noiDung("KẾT LUẬN", "Kết quả đạt được: ba thông điệp chính");
   const cols = [
-    ["Chương 1", "- Ba tầng bề mặt tấn công API\n- OWASP Mobile 2024, API Security 2023\n- Ba phương pháp, bảy công cụ\n- Ba khoảng trống nghiên cứu"],
-    ["Chương 2", "- 15 yêu cầu chức năng, 8 phi chức năng, 6 ca sử dụng\n- Đặc tả hình thức phần lõi, 4 tính chất có ca kiểm thử\n- Kiến trúc thành phần, mô hình dữ liệu báo cáo"],
-    ["Chương 3", "- apiscan: 20 luật, 7 kỹ thuật giảm báo nhầm, điểm tin cậy\n- Recall 6/6 InsecureBankv2; 18/29 trên app có lỗ hổng cố ý\n- 11 đợt holdout, 695 nhãn\n- Ít cảnh báo hơn MobSF 3,6 lần"],
+    ["Công cụ dùng được", C.mid, C.black, C.light, "- Một lệnh, khoảng 1 giây phân tích / ứng dụng\n- Recall 18/29 tương đương mobsfscan 23/35; bản đã sửa: 1/7 so với 10/13\n- 4/7 kỹ thuật lọc không mất lỗ hổng đã biết\n- Hơn MobSF 5,0–28,3 điểm % precision, ít cảnh báo hơn 3,6 lần"],
+    ["Precision trên ứng dụng mới thấp", C.dark, C.white, C.light, "- Tập phát triển 39–63% (≥ medium), holdout 2,8–40%\n- Không có xu hướng tăng qua 11 đợt\n- Hai lần cải tiến theo ca bỏ sót: 0 lỗ hổng mới trên dữ liệu mới\n- Mục tiêu ≥ 50% không đạt"],
+    ["Phạm vi luật là giới hạn chính", C.dark, C.white, C.pink, "- 6/6 InsecureBankv2 không lặp lại trên ứng dụng mới\n- 26% lỗ hổng có luật; gộp với mobsfscan 32%\n- CVE: đúng cơ chế 3/7, chỉ trỏ thành phần 4/7\n- Tầng API: bản đồ endpoint là điều kiện để ZAP quét; lỗi phân quyền kiểm thủ công"],
   ];
-  cols.forEach(([h, b], i) => {
+  cols.forEach(([h, hf, hc, bf, b], i) => {
     const x = 0.9 + i * 6.2;
-    nhan(s, x, 2.0, 5.85, 0.95, h, { fill: C.mid, fs: 27 });
-    the(s, x, 3.2, 5.85, 6.85, C.light, b, { fs: 22, valign: "top", gap: 12 });
+    nhan(s, x, 2.0, 5.85, 0.95, h, { fill: hf, color: hc, fs: 24 });
+    the(s, x, 3.2, 5.85, 6.85, bf, b, { fs: 21, valign: "top", gap: 12 });
   });
 }
 
@@ -488,7 +521,7 @@ function bang(s, rows, x, y, colW, o = {}) {
 {
   const s = noiDung("KẾT LUẬN");
   nhan(s, 1.3, 2.45, 4.0, 0.95, "Hạn chế", { fs: 26 });
-  the(s, 6.2, 1.3, 13.1, 4.4, C.light, "- Precision ≥ 50% trên ứng dụng mới chưa đạt (holdout 2,8–40%)\n- Một người gán nhãn, chưa đo độ đồng thuận\n- Phạm vi luật hẹp: 29/111 lỗ hổng có luật; luồng dữ liệu chỉ trong một tệp\n- Chưa chạy Burp Suite, Frida; quét động mới trên InsecureBankv2", { fs: 22, gap: 8 });
+  the(s, 6.2, 1.3, 13.1, 4.4, C.light, "- Precision ≥ 50% trên ứng dụng mới chưa đạt (holdout 2,8–40%)\n- Một người gán nhãn (cả ánh xạ luật mobsfscan); mốc tạm: mô hình ngôn ngữ gán mù, kappa 0,61 – chưa thay người gán thứ hai\n- Phạm vi luật hẹp: 29/111 lỗ hổng có luật; luồng dữ liệu chỉ trong một tệp\n- Chưa chạy Burp Suite, Frida; quét động mới trên InsecureBankv2", { fs: 22, gap: 8 });
   nhan(s, 1.3, 7.45, 4.0, 0.95, "Hướng phát triển", { fs: 26 });
   the(s, 6.2, 6.0, 13.1, 4.1, C.mid, "- Phân tích luồng dữ liệu xuyên lớp thay cho so khớp mẫu\n- Phạm vi mã chịu được việc R8 dời lớp\n- Thêm người gán nhãn độc lập; mở rộng holdout sang miền ngân hàng, thương mại điện tử (khi được phép)\n- Đưa Burp Suite, Frida vào quy trình kiểm thử động", { fs: 22, gap: 8 });
 }
