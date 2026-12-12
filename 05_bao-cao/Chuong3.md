@@ -512,7 +512,8 @@ ngược lại từ đầu. Kết quả nằm ở `03_benchmark/ket-qua-test/bat
 đại lượng so với bộ luật đầy đủ: số lỗ hổng đã biết được phát hiện thêm (InsecureBankv2 và 25 mục trong phạm vi của AndroGoat,
 OVAA, InsecureShop, DVBA, cùng 10 benchmark Ghera); số cảnh báo thêm trên 59 bản đã sửa của Ghera — mã an toàn nên mọi cảnh
 báo thêm là báo nhầm, không cần gán nhãn; và số cảnh báo thêm trên 28 ứng dụng thật, đối chiếu với các nhãn đã có từ những
-phiên bản luật trước. Cách đo được ghi trước khi chạy. Kết quả ở Bảng 3.10.
+phiên bản luật trước. Cách đo được ghi trước khi chạy. Kết quả ở Bảng 3.10; Hình 3.5 biểu diễn cột cảnh báo thêm trên 28
+ứng dụng thật.
 
 *Bảng 3.10. Tác động khi tắt từng kỹ thuật giảm báo nhầm (so với bộ luật v1 đầy đủ)*
 
@@ -525,6 +526,10 @@ phiên bản luật trước. Cách đo được ghi trước khi chạy. Kết 
 | Phân biệt tên khoá và bí mật (CRY-KEYLIT) | 0 | 2 | 1.034 | 0 / 141 |
 | Luồng dữ liệu của khoá (CRY-KEYHARD) | 0 | 6 | 64 | 0 / 14 |
 | NSC theo phạm vi cấu hình | 0 | 0 | 3 | 0 / 3 |
+
+![Hình 3.5. Số cảnh báo thêm trên 28 ứng dụng thật khi tắt từng kỹ thuật giảm báo nhầm](hinh/hinh3_5_ablation.png)
+
+*Hình 3.5. Số cảnh báo thêm trên 28 ứng dụng thật khi tắt từng kỹ thuật giảm báo nhầm*
 
 Không kỹ thuật nào làm mất mục nào của InsecureBankv2. Bốn kỹ thuật chặn được báo nhầm mà không kìm lỗ hổng nào: phân biệt
 tên khoá và bí mật là kỹ thuật có tác dụng lớn nhất (1.034 cảnh báo trên 28 ứng dụng, trong đó 141 đã có nhãn đều là FP),
