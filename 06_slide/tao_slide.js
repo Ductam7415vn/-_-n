@@ -385,7 +385,7 @@ pres.addSection({ title: PH.c2 });
     const x = M + (i % 3) * (w + 0.3), y = Y0 + Math.floor(i / 3) * 1.9;
     the(s, x, y, w, 1.7, { fill: i === 3 ? P.navy : P.mist, shadow: i !== 3, title: k, tfs: 16, body: v, fs: 14 });
   });
-  the(s, M, 5.45, CW, 1.35, { fill: P.ice, valign: "middle", fs: 14.5, body: "**Bốn tính chất** suy ra từ đặc tả, mỗi tính chất có ca kiểm thử hồi quy trên mã cài đặt. **(P3)** lọc ngữ cảnh luôn thu hẹp tập cảnh báo → recall phải được kiểm lại sau mỗi lần sửa luật." });
+  the(s, M, 5.45, CW, 1.35, { fill: P.ice, valign: "middle", fs: 14.5, body: "**Bốn tính chất** suy ra từ đặc tả, được kiểm bằng ca kiểm thử hồi quy trên mã cài đặt, không chứng minh hình thức trên mã. **(P3)** lọc ngữ cảnh luôn thu hẹp tập cảnh báo → recall phải được kiểm lại sau mỗi lần sửa luật." });
 }
 
 // 13. Chương 2 – kiến trúc
@@ -519,7 +519,7 @@ pres.addSection({ title: PH.c3 });
 
 // 20. Đối chứng
 {
-  const s = trang("Chương 3 · Kết quả", "3.5. Đối chứng với công cụ sẵn có", PH.c3);
+  const s = trang("Chương 3 · Kết quả", "3.5, 3.6.4–3.6.5. Đối chứng với công cụ sẵn có", PH.c3);
   bang(s, [
     ["Chỉ số (cùng định nghĩa nhãn)", "apiscan", "MobSF 4.5.4"],
     ["Recall tĩnh InsecureBankv2", "6/6", "2/6"],
@@ -599,7 +599,7 @@ pres.addSection({ title: PH.c3 });
   ], M, Y0, [1.4, 5.0, 2.1, 1.75, 1.883], { hl: 4, rowH: 0.52, fs: 13.5 });
   const w = (CW - 0.6) / 3;
   const c = [
-    [P.mist, "Bản đồ từ APK", "11/11 đường dẫn khớp OpenAPI nhưng chỉ phủ **11/314** API máy chủ, vì ứng dụng phần lớn là WebView (tuỳ chọn v2, tập phát triển)"],
+    [P.mist, "Bản đồ từ APK", "11/11 đường dẫn khớp OpenAPI nhưng chỉ phủ **11–22/314** (3,5–7,0%) API máy chủ, vì ứng dụng phần lớn là WebView (tuỳ chọn v2, tập phát triển)"],
     [P.navy, "Thiếu id thật", "Bản đồ tăng API được gửi 4 → 17 nhưng 2xx chỉ **4 → 5**. Không có high; 2 medium là thiếu header ở /web/"],
     [P.rose, "Phân quyền, 17 ca thủ công", "13 an toàn; 2 lỗ hổng đã biết (issue #5415): người dùng thường đọc chính sách quyền của mọi tài khoản. **ZAP không thấy**"],
   ];
@@ -649,7 +649,7 @@ pres.addSection({ title: PH.kl });
 {
   const s = trang("Kết luận", "Hạn chế và hướng phát triển", PH.kl);
   const w = (CW - 0.3) / 2;
-  the(s, M, Y0, w, 5.25, { fill: P.rose, tc: P.red, title: "Hạn chế", tfs: 21, fs: 17, gap: 14, m: [18, 18, 16, 18], body: "- Precision ≥ 50% trên ứng dụng mới chưa đạt (holdout 2,8–40%)\n- Một người gán nhãn (cả ánh xạ luật mobsfscan); mốc tạm: mô hình ngôn ngữ gán mù, kappa 0,61 – chưa thay người gán thứ hai\n- Phạm vi luật hẹp: 29/111 lỗ hổng có luật; luồng dữ liệu chỉ trong một tệp\n- Quét động mới trên 2 máy chủ cục bộ (InsecureBankv2, Jellyfin); chưa chạy Burp Suite, Frida" });
+  the(s, M, Y0, w, 5.25, { fill: P.rose, tc: P.red, title: "Hạn chế", tfs: 21, fs: 17, gap: 14, m: [18, 18, 16, 18], body: "- Precision ≥ 50% trên ứng dụng mới chưa đạt (holdout 2,8–40%)\n- Một người gán nhãn (cả ánh xạ luật mobsfscan); mốc tạm: mô hình ngôn ngữ gán mù, kappa 0,608 – chưa thay người gán thứ hai\n- Phạm vi luật hẹp: 29/111 lỗ hổng có luật; luồng dữ liệu chỉ trong một tệp\n- Quét động mới trên 2 máy chủ cục bộ (InsecureBankv2, Jellyfin); chưa chạy Burp Suite, Frida" });
   the(s, M + w + 0.3, Y0, w, 5.25, { fill: P.ice, title: "Hướng phát triển", tfs: 21, fs: 17, gap: 14, m: [18, 18, 16, 18], body: "- Phân tích luồng dữ liệu xuyên lớp thay cho so khớp mẫu\n- Phạm vi mã chịu được việc R8 dời lớp\n- Thêm người gán nhãn độc lập; mở rộng holdout sang miền ngân hàng, thương mại điện tử (khi được phép)\n- Quét động: lấy id thật cho ZAP, sinh ca kiểm thử phân quyền từ bản đồ; thêm Burp Suite, Frida" });
 }
 

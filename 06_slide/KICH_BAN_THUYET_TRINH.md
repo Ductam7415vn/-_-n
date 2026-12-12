@@ -150,7 +150,7 @@ Nhấn mạnh câu cuối: trả lời trước câu hỏi "chữ API trong tên
 > và dòng. Phạm vi mã là hàm của Manifest, để tách mã ứng dụng khỏi thư viện. Mỗi luật là mẫu cú pháp kết hợp điều kiện ngữ
 > cảnh. Hàm độ tin cậy có hai tầng, cho ra high, medium hoặc low.
 >
-> Từ đặc tả, em rút ra bốn tính chất và kiểm từng tính chất bằng ca kiểm thử. Tính chất P3 có hệ quả thực tế: lọc ngữ cảnh
+> Từ đặc tả, em rút ra bốn tính chất và kiểm từng tính chất bằng ca kiểm thử, chứ không chứng minh hình thức trên mã. Tính chất P3 có hệ quả thực tế: lọc ngữ cảnh
 > luôn thu hẹp tập cảnh báo, nên mỗi lần sửa luật phải kiểm lại recall — tức tỉ lệ lỗ hổng bắt được.
 
 ## Slide 13 — 2.4. Kiến trúc thành phần (30 giây)
@@ -235,7 +235,7 @@ có cache.
 
 Câu hỏi dễ gặp: HOI_DAP 4, 7, 8.
 
-## Slide 20 — 3.5. Đối chứng với công cụ sẵn có (60 giây)
+## Slide 20 — 3.5, 3.6.4–3.6.5. Đối chứng với công cụ sẵn có (60 giây)
 
 > Trước khi xem precision trên ứng dụng mới, em xin đặt mốc so sánh. Em chạy MobSF — công cụ phân tích tĩnh phổ biến nhất —
 > trên cùng tập ứng dụng và chấm bằng cùng định nghĩa nhãn.
@@ -298,7 +298,7 @@ Câu hỏi dễ gặp: HOI_DAP 3, 10.
 > 10.11.11, máy chủ media mã nguồn mở, do em tự dựng trên máy mình với dữ liệu giả và hai tài khoản thử. Tiêu chí đo được
 > khoá trước khi khởi động máy chủ.
 >
-> Bản đồ endpoint từ APK khớp 11 trên 11 đường dẫn của OpenAPI, nhưng chỉ phủ 11 trên 314 API của máy chủ, vì ứng dụng chủ
+> Bản đồ endpoint từ APK khớp 11 trên 11 đường dẫn của OpenAPI, nhưng chỉ phủ 11 đến 22 trên 314 API của máy chủ, tức 3,5 đến 7%, vì ứng dụng chủ
 > yếu là WebView. Với ZAP, bản đồ tăng số đường dẫn API được gửi từ 4 lên 17, nhưng số phản hồi hợp lệ chỉ từ 4 lên 5: tham
 > số được điền giá trị giả, không phải id thật. Trên máy chủ thật, nút thắt chuyển từ biết endpoint sang có giá trị tham số
 > hợp lệ.
@@ -335,7 +335,7 @@ Trước buổi bảo vệ: kiểm lại đã gửi báo cáo cho nhà phát tri
 ## Slide 27 — Hạn chế và hướng phát triển (45 giây)
 
 > Về hạn chế: mục tiêu precision 50% chưa đạt; nhãn do một người gán — em đã có một mốc tạm bằng mô hình ngôn ngữ gán mù với
-> kappa 0,61, nhưng chưa thay được người gán thứ hai; phạm vi luật hẹp; quét động mới chạy trên hai máy chủ cục bộ và chưa
+> kappa 0,608, nhưng chưa thay được người gán thứ hai; phạm vi luật hẹp; quét động mới chạy trên hai máy chủ cục bộ và chưa
 > chạy Burp Suite, Frida.
 >
 > Hướng phát triển ưu tiên là phân tích luồng dữ liệu xuyên lớp thay cho so khớp mẫu, mời người gán nhãn độc lập và mở rộng
