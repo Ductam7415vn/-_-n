@@ -349,23 +349,22 @@ function bang(s, rows, x, y, colW, o = {}) {
 
 // 14. Chương 3 – bảy kỹ thuật
 {
-  const s = noiDung("CHƯƠNG 3. CÀI ĐẶT VÀ ĐÁNH GIÁ CÔNG CỤ APISCAN", "3.2.3. Bảy kỹ thuật giảm báo nhầm theo ngữ cảnh");
+  const s = noiDung("CHƯƠNG 3. CÀI ĐẶT VÀ ĐÁNH GIÁ CÔNG CỤ APISCAN", "3.2.3, 3.4.8. Bảy kỹ thuật giảm báo nhầm và ablation");
   const k = [
-    ["NET-HTTP theo ngữ cảnh chuỗi", "Bỏ namespace, phép so sánh, mã chuẩn hoá scheme: loại 42/42 báo nhầm XMPP"],
-    ["CFG-EXPORT tách bề mặt tiếp nhận", "LAUNCHER, VIEW, MEDIA_BUTTON chuyển sang danh sách rà soát"],
-    ["LOG-SENS chỉ khi ghi giá trị", "Bỏ thông điệp cố định: loại 9/9 báo nhầm ở K-9 Mail"],
-    ["STO-EXT chỉ khi tạo tệp", "Bỏ việc chỉ lấy thư mục làm gốc cho bộ chọn tệp"],
-    ["CRY-KEYLIT: tên khoá ≠ bí mật", "KEY_*, PREF_*, tên cột: 141 báo nhầm ở AntennaPod, Nextcloud"],
-    ["CRY-KEYHARD: luồng dữ liệu", "Chỉ cảnh báo khi byte khoá truy về hằng: loại 14/14 báo nhầm"],
-    ["NET-NSC, NET-TRUST theo phạm vi", "base-config, domain-config công khai; bỏ debug-overrides"],
+    ["NET-HTTP theo ngữ cảnh chuỗi", "loại 42/42 báo nhầm namespace XMPP", false],
+    ["CFG-EXPORT tách bề mặt tiếp nhận", "LAUNCHER, VIEW chuyển sang danh sách rà soát", true],
+    ["LOG-SENS chỉ khi ghi giá trị", "loại 9/9 báo nhầm ở K-9 Mail", true],
+    ["STO-EXT chỉ khi tạo tệp", "bỏ thư mục gốc của bộ chọn tệp", true],
+    ["CRY-KEYLIT: tên khoá ≠ bí mật", "KEY_*, PREF_*, tên cột cơ sở dữ liệu", false],
+    ["CRY-KEYHARD: luồng dữ liệu trong tệp", "loại 14/14 báo nhầm", false],
+    ["NET-NSC, NET-TRUST theo phạm vi", "bỏ debug-overrides, domain nội bộ", false],
   ];
-  k.forEach(([a, b], i) => {
-    const col = i % 4, row = Math.floor(i / 4);
-    const x = 0.9 + col * 4.65, y = 1.95 + row * 3.0;
-    the(s, x, y, 4.45, 2.75, row === 0 ? C.light : C.pale, `**(${i + 1}) ${a}**\n${b}`, { fs: 19, valign: "top", gap: 8, m: [10, 12, 10, 12] });
+  k.forEach(([a, b, doi], i) => {
+    the(s, 0.9, 1.95 + i * 1.17, 7.6, 1.05, doi ? C.pink : C.light, `**(${i + 1}) ${a}**\n${b}`, { fs: 17, gap: 2, m: [4, 12, 4, 12] });
   });
-  the(s, 14.85, 4.95, 4.45, 2.75, C.mid, "**Ràng buộc:** mọi kỹ thuật phải giữ đủ 6/6 lỗ hổng tĩnh của InsecureBankv2", { fs: 19, m: [10, 12, 10, 12] });
-  the(s, 0.9, 8.15, 18.4, 1.9, C.pale, "**Ablation:** 4/7 kỹ thuật chặn báo nhầm mà không mất lỗ hổng đã biết; riêng (5) chặn hơn 1.000 cảnh báo trên 28 ứng dụng. 3 kỹ thuật còn lại mỗi kỹ thuật đổi một lỗ hổng đã biết lấy hàng chục đến hàng trăm báo nhầm ít hơn.", { fs: 21 });
+  hinh(s, "hinh3_5_ablation.png", 8.9, 1.95, 10.4, 4.55, "Cảnh báo thêm trên 28 ứng dụng khi tắt từng kỹ thuật");
+  the(s, 8.9, 7.2, 10.4, 1.25, C.mid, "**Ràng buộc:** mọi kỹ thuật phải giữ đủ 6/6 lỗ hổng tĩnh của InsecureBankv2", { fs: 20 });
+  the(s, 8.9, 8.65, 10.4, 1.5, C.pale, "**Ablation:** 4/7 kỹ thuật (xanh) không mất lỗ hổng đã biết; 3 kỹ thuật (cam, ô hồng bên trái) mỗi kỹ thuật đổi 1 lỗ hổng lấy 42–218 báo nhầm ít hơn", { fs: 19 });
 }
 
 // 15. Chương 3 – điểm tin cậy và đầu ra

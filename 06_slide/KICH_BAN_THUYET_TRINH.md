@@ -169,22 +169,21 @@ Nhấn mạnh câu cuối: trả lời trước câu hỏi "chữ API trong tên
 >
 > Bộ luật có 20 luật, mỗi luật gắn một nhóm OWASP Mobile Top 10 năm 2024, như hàng dưới cùng.
 
-## Slide 16 — 3.2.3. Bảy kỹ thuật giảm báo nhầm (60 giây)
+## Slide 16 — 3.2.3, 3.4.8. Bảy kỹ thuật giảm báo nhầm và ablation (70 giây)
 
-> Đây là phần cốt lõi của công cụ. Mỗi kỹ thuật xuất phát từ một lớp báo nhầm em quan sát được trên ứng dụng thật. Em lấy ba
-> ví dụ.
+> Đây là phần cốt lõi của công cụ. Bên trái là bảy kỹ thuật giảm báo nhầm; mỗi kỹ thuật xuất phát từ một lớp báo nhầm em
+> quan sát được trên ứng dụng thật. Ví dụ kỹ thuật 1: chuỗi http chỉ là lỗ hổng khi được dùng làm địa chỉ kết nối, nên
+> namespace và mã chuẩn hoá scheme bị bỏ qua — trên Conversations, kỹ thuật này loại 42 trên 42 báo nhầm. Kỹ thuật 5 phân
+> biệt tên khoá như KEY_TITLE với bí mật thật.
 >
-> Kỹ thuật 1: chuỗi http chỉ là lỗ hổng khi được dùng làm địa chỉ kết nối; bỏ qua namespace, phép so sánh, mã chuẩn hoá
-> scheme. Trên Conversations, kỹ thuật này loại 42 trên 42 báo nhầm.
+> Ràng buộc chung: mọi kỹ thuật phải giữ đủ 6 trên 6 lỗ hổng tĩnh của InsecureBankv2.
 >
-> Kỹ thuật 5: phân biệt tên khoá với bí mật — các hằng như KEY_TITLE là tên cột cơ sở dữ liệu, không phải khoá mã hoá.
->
-> Kỹ thuật 6: chỉ cảnh báo SecretKeySpec khi byte khoá truy ngược được về một hằng, bằng phân tích luồng dữ liệu trong tệp.
->
-> Ràng buộc chung: mọi kỹ thuật phải giữ đủ 6 trên 6 lỗ hổng tĩnh của InsecureBankv2. Phép đo ablation cho thấy 4 trên 7 kỹ
-> thuật chặn được báo nhầm mà không mất lỗ hổng đã biết nào.
+> Hình bên phải là phép đo ablation: tắt từng kỹ thuật và đếm số cảnh báo tăng thêm trên 28 ứng dụng thật. Bốn kỹ thuật màu
+> xanh chặn báo nhầm mà không mất lỗ hổng đã biết nào; riêng phân biệt tên khoá và bí mật chặn 1.034 cảnh báo. Ba kỹ thuật màu
+> cam là đánh đổi: mỗi kỹ thuật làm mất một lỗ hổng đã biết để bớt từ 42 đến 218 báo nhầm. Em giữ cả ba vì báo cáo ít nhiễu
+> hơn, và ghi rõ sự đánh đổi này trong luận văn.
 
-Nếu thiếu thời gian: chỉ nói đoạn đầu và đoạn cuối.
+Nếu thiếu thời gian: chỉ nói câu ràng buộc và đoạn ablation.
 
 ## Slide 17 — 3.2.5–3.2.6. Điểm tin cậy và đầu ra (45 giây)
 
