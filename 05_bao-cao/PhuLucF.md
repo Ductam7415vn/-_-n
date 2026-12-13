@@ -1,9 +1,9 @@
-## Phụ lục F. Giao thức ghi trước và nhật ký sai lệch của các thực nghiệm
+# PHỤ LỤC. GIAO THỨC GHI TRƯỚC VÀ NHẬT KÝ SAI LỆCH CỦA CÁC THỰC NGHIỆM
 
 Phụ lục này ghi lại cách các thực nghiệm ở Chương 3 được ghi tiêu chí trước, và mọi sai lệch so với tiêu chí đã ghi. Mục
 đích là để người đọc kiểm được rằng các con số trong Chương 3 không được điều chỉnh sau khi xem kết quả.
 
-### F.1. Nguyên tắc
+## PL.1. Nguyên tắc
 
 Với mỗi thực nghiệm có kết luận phụ thuộc vào dữ liệu mới, đồ án thực hiện bốn bước theo thứ tự:
 
@@ -19,7 +19,7 @@ cố ý và Ghera (mục 3.7.2, `03_benchmark/recall_vuln/`), đối chứng mob
 v2 (mục 3.8.3, `recall_vuln/v2/`), ablation (mục 3.6.2, `03_benchmark/ablation/`) và quét động trên máy chủ Jellyfin
 (mục 3.9.2, `03_benchmark/dynamic_jellyfin/`, tệp khoá `KHOA_TRUOC_DO.txt`).
 
-### F.2. Nhật ký sai lệch
+## PL.2. Nhật ký sai lệch
 
 **Recall trên lỗ hổng đã công bố (mục 3.7.1).** (1) Manifest của Nextcloud 3.18.0 cho thấy CVE-2021-41166 đã được sửa ở bản
 này, nên lỗ hổng được chấm trên bản 3.17.0 mà advisory nêu. (2) Khi đối chiếu lại sau đó, bản OsmAnd 5.3.10 dùng để đo hoá

@@ -16,7 +16,7 @@ precision 17,2% so với 5,0%, tức là người kiểm thử đọc ít hơn k
 
 **Bổ sung:** Lọc ≥ medium: 331 → 138 cảnh báo (−58,3%), chỉ mất 3/57 TP. Kết quả "không đạt" cũng là một phát hiện: nó
 cho thấy precision báo trên tập phát triển (39–63% ở ≥ medium) là con số lạc quan giả.
-*Minh chứng:* Bảng 3.12, 3.7; `03_benchmark/ket-qua-test/final/summary.txt`.
+*Minh chứng:* Bảng 3.12, Bảng 3.7; `03_benchmark/ket-qua-test/final/summary.txt`.
 
 ### 2. Tại sao precision trên tập phát triển cao mà holdout lại thấp?
 
@@ -58,7 +58,7 @@ provider/service có xác thực bên gọi đúng (Tasks.org, VLC, OpenKeychain
 "có gọi API kiểm tra" hay "service nhận action tuỳ biến" không phân biệt được API có xác thực đúng với API thiếu xác thực;
 trên dữ liệu cũ hai quy tắc trông như cải tiến (recall 3/10 → 4/10), chỉ holdout mới cho thấy không phải — và CVE tạo nên
 "cải tiến" đó (OsmAnd AIDL) hoá ra đã được sửa trong bản em đo. Em giữ v1 làm
-mặc định. *Minh chứng:* Bảng 3.13, `03_benchmark/ket-qua-test/m3_holdout11/KET_QUA.md`.
+mặc định. *Minh chứng:* mục 3.8.2, `03_benchmark/ket-qua-test/m3_holdout11/KET_QUA.md`.
 
 ---
 
@@ -100,7 +100,7 @@ hồi quy (37 ca). Ràng buộc này từng bắt được một quy tắc sai: 
 ≥ medium tụt còn 5/6 (mất `DoTransfer`), nên quy tắc bị loại.
 
 **Bổ sung:** Em còn phát hiện chính đáp án có sai: V05 mô tả là "DES 56 bit" nhưng mã thật là AES/CBC khoá cứng + IV toàn
-số 0; V04, V08, V09 và Bảng 2.7 cũng được hiệu chỉnh theo mã nguồn máy chủ. *Minh chứng:* Bảng 3.3.
+số 0; V04, V08, V09 và danh sách điểm cuối cũng được hiệu chỉnh theo mã nguồn máy chủ. *Minh chứng:* Bảng 3.3.
 
 ### 8. Vì sao V03 (thiếu certificate pinning) không phát hiện được?
 
@@ -152,17 +152,17 @@ phản xạ ở `/login` và `/devlogin` — ngoài đáp án, đã xác minh ta
 **Bổ sung:** V07, V08 (BOLA), V09, V12 ZAP không tự phát hiện; em kiểm chứng thủ công bằng yêu cầu có chủ đích dựa trên bản
 đồ endpoint, chỉ trên container cục bộ. Kết luận: lỗi phân quyền — trọng tâm của OWASP API Top 10 — cần yêu cầu có chủ
 đích mà phân tích tĩnh giúp xác định. Hạn chế: một app, ZAP cấu hình mặc định; giá trị tham số (kể cả mật khẩu hợp lệ) không trích được
-từ mã tĩnh; bộ trích hỗ trợ HttpClient, Retrofit, OkHttp nhưng chưa đọc được mã bị R8 làm rối (Tusky) và URL chỉ biết lúc chạy. *Minh chứng:* Bảng 3.15, `03_benchmark/ket-qua-test/dynamic_ib/KET_QUA.md`.
+từ mã tĩnh; bộ trích hỗ trợ HttpClient, Retrofit, OkHttp nhưng chưa đọc được mã bị R8 làm rối (Tusky) và URL chỉ biết lúc chạy. *Minh chứng:* Bảng 3.13, `03_benchmark/ket-qua-test/dynamic_ib/KET_QUA.md`.
 
 **Trên máy chủ thật (Jellyfin 10.11.11, tự dựng):** bản đồ tăng đường dẫn API ZAP gửi từ 4 lên 17 nhưng phản hồi 2xx chỉ 4 lên
 5, vì thiếu id thật; không có cảnh báo high. Hai lỗi phân quyền chỉ lộ ra khi kiểm thủ công bằng hai tài khoản (câu 30).
-*Minh chứng:* Bảng 3.16, 3.17, `03_benchmark/dynamic_jellyfin/KET_QUA.md`.
+*Minh chứng:* Bảng 3.14, mục 3.9.2, `03_benchmark/dynamic_jellyfin/KET_QUA.md`.
 
-### 14. Sao benchmark 7 công cụ ở Phụ lục 5 chưa chạy đủ?
+### 14. Sao Burp Suite và Frida chưa được chạy?
 
-**Ngắn:** Trọng tâm đồ án đã chuyển sang xây công cụ (được thầy hướng dẫn đồng ý ngày 2026-10-04); benchmark giữ vai trò
-đối chứng. Đã có số chạy thật cho JADX, apktool, MobSF và ZAP; Burp Suite và Frida cần emulator và chưa chạy.
-*Minh chứng:* `03_benchmark/so-sanh-tool/test_case_matrix_da_dien.xlsx` (sheet "Tiêu chí đánh giá").
+**Ngắn:** Đồ án tập trung vào phân tích tĩnh và việc dẫn đường cho quét động. Trong bảy công cụ khảo sát, em đã chạy thật
+JADX, apktool, MobSF và OWASP ZAP; Burp Suite và Frida cần máy ảo có quyền root và cài chứng chỉ, và không làm thay đổi kết
+luận về phần phân tích tĩnh. Em ghi rõ việc này ở phần hạn chế và hướng phát triển.
 
 ---
 
@@ -295,7 +295,7 @@ luật vẫn đi qua giao thức holdout như các đợt trước.
 
 **Ngắn:** Để nói chính xác công cụ đảm bảo điều gì, và kiểm được điều đó. Phần lõi (cảnh báo, phạm vi mã, luật, độ tin
 cậy, bỏ qua cảnh báo, mã thoát) được viết bằng tập hợp và vị từ; từ đó rút ra bốn tính chất P1–P4, và mỗi tính chất có ca
-kiểm thử hồi quy tương ứng (Bảng 2.10).
+kiểm thử hồi quy tương ứng (Bảng 2.7).
 
 **Bổ sung:** Phần giao diện và quét động chỉ đặc tả bằng UML, vì ở đó không có tính chất nào cần lập luận chặt. Em chọn
 đặc tả hình thức đúng chỗ đóng góp chính của đồ án là giảm báo nhầm mà không mất lỗ hổng.
@@ -325,7 +325,7 @@ làm lệnh trả mã 3. Dấu vân tay không chứa số dòng (tính chất P
 2025 với lý do trùng lặp); em tái lập được trên bản 10.11.11. Vì đã công khai nên không cần công bố có trách nhiệm riêng.
 
 **Bổ sung:** Ý nghĩa của kết quả này nằm ở phép so sánh: ZAP ở cả bốn cấu hình, kể cả khi có token và bản đồ endpoint, không
-phát hiện được nó. Ba ca ghi (đánh dấu đã xem, yêu thích, nâng quyền quản trị) đều bị chặn 403. *Minh chứng:* Bảng 3.17,
+phát hiện được nó. Ba ca ghi (đánh dấu đã xem, yêu thích, nâng quyền quản trị) đều bị chặn 403. *Minh chứng:* mục 3.9.2,
 `03_benchmark/dynamic_jellyfin/e3/cham_tay.md`.
 
 ## Câu chốt khi bị dồn về hạn chế

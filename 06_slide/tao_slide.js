@@ -514,7 +514,7 @@ pres.addSection({ title: PH.c3 });
   ];
   const w = (CW - 0.6) / 3;
   st.forEach(([n, t], i) => chiSo(s, M + i * (w + 0.3), Y0, w, 3.45, n, t, { fill: i === 0 ? P.navy : P.mist, shadow: i !== 0, nfs: 50, nh: 1.15, fs: 13.5 }));
-  chu(s, M, 5.06, CW, 0.26, "2 CVE năm 2026 còn tồn tại trong bản được đo: GHSL-2026-101, -103 (Phụ lục 6)", { fs: 10.5, italic: true, color: P.grey, align: "right" });
+  chu(s, M, 5.06, CW, 0.26, "2 CVE năm 2026 còn tồn tại trong bản được đo: GHSL-2026-101, -103 (Phụ lục)", { fs: 10.5, italic: true, color: P.grey, align: "right" });
   the(s, M, 5.37, CW, 1.45, { fill: P.rose, fs: 14.5, title: "Giới hạn chính", tc: P.red, body: "Recall 6/6 không lặp lại trên ứng dụng mới: chỉ **29/111** lỗ hổng (26%) có luật; gộp cả mobsfscan cũng chỉ **36/111** (32%). SQL injection, kiểm tra chứng chỉ tự viết, lỗi logic giữa thành phần, lỗi phía máy chủ và thiếu Certificate Pinning (V03) nằm ngoài khả năng.", em: P.red });
 }
 

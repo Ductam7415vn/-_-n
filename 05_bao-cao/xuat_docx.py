@@ -130,7 +130,8 @@ def postprocess(docx: str) -> None:
         t = t.replace('<w:tr><w:trPr>', '<w:tr><w:trPr><w:cantSplit/>')
         t = re.sub(r'<w:tr>(?!<w:trPr>)', '<w:tr><w:trPr><w:cantSplit/></w:trPr>', t)
         t = re.sub(r'<w:pPr><w:pStyle w:val="Compact" ?/>(<w:spacing [^>]*/>)?',
-                   '<w:pPr><w:pStyle w:val="Compact"/><w:spacing w:after="40" w:line="240" w:lineRule="auto"/>', t)
+                   '<w:pPr><w:pStyle w:val="Compact"/><w:spacing w:after="40" w:line="240" w:lineRule="auto"/>'
+                   '<w:ind w:firstLine="0"/><w:jc w:val="left"/>', t)
         return re.sub(r'<w:r>(<w:rPr>)?', lambda r: '<w:r><w:rPr><w:sz w:val="22"/><w:szCs w:val="22"/>'
                       if r.group(1) else '<w:r><w:rPr><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr>', t)
     doc = re.sub(r'<w:tbl>.*?</w:tbl>', shrink, doc, flags=re.S)

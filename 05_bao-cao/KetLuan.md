@@ -9,14 +9,13 @@ tích tĩnh có đầu ra dùng được và một phương pháp đánh giá c�
 1. Công cụ `apiscan`: phân tích tĩnh tệp APK bằng một lệnh, giảm báo nhầm theo ngữ cảnh, chấm độ tin cậy cho từng cảnh
    báo, xuất bản đồ endpoint và dùng bản đồ này để dẫn đường cho quét động.
 2. Một giao thức đánh giá và bộ dữ liệu để tái lập: mười một đợt holdout với luật đóng băng, các thực nghiệm có tiêu chí
-   ghi trước (Phụ lục F), cùng 695 nhãn có lý do trên InsecureBankv2 và 28 ứng dụng thật.
+   ghi trước (Phụ lục), cùng 695 nhãn có lý do trên InsecureBankv2 và 28 ứng dụng thật.
 3. Một kết quả âm được đo cẩn thận: ở cùng ngưỡng ≥ medium, precision đo trên ứng dụng đã dùng để chỉnh luật (39–63%)
    không phản ánh precision trên ứng dụng mới (gộp 15,5% ở các đợt 6–11; theo đợt, không thấy xu hướng tăng), và cải tiến luật theo các ca bỏ sót không
    đứng vững trên dữ liệu mới.
 
 **Đối chiếu với mục tiêu.** So với năm kết quả cam kết trong đề cương:
-1. *Tổng quan công cụ, môi trường thực nghiệm và bộ đáp án InsecureBankv2* — đạt một phần: Chương 1 và Phụ lục E khảo sát
-   bảy công cụ, dựng môi trường lab và bộ đáp án (đã hiệu chỉnh bốn mục, Bảng 3.3); trong ma trận benchmark, JADX, apktool,
+1. *Tổng quan công cụ, môi trường thực nghiệm và bộ đáp án InsecureBankv2* — đạt một phần: Chương 1 khảo sát bảy công cụ, mục 3.3 mô tả môi trường lab và bộ đáp án (đã hiệu chỉnh bốn mục, Bảng 3.3); trong ma trận benchmark, JADX, apktool,
    MobSF và OWASP ZAP đã chạy thật, Burp Suite và Frida chưa chạy.
 2. *Công cụ apiscan* — đạt: một lệnh từ tệp APK tới báo cáo HTML/JSON/SARIF có bằng chứng `tệp:dòng`, nhãn OWASP Mobile
    Top 10, độ tin cậy cho từng cảnh báo, bản đồ điểm cuối API và bề mặt tiếp nhận intent; nhãn OWASP API Security Top 10
@@ -74,7 +73,7 @@ Các hạn chế được phân tích kèm số liệu ở mục 3.11; phần n�
   phạm vi mã không nhận ra mã bị R8 dời ra ngoài package (2/32 ứng dụng đã đo, nhưng che đúng mã nhạy cảm).
 - **Dữ liệu**: chỉ ứng dụng mã nguồn mở và ứng dụng có lỗ hổng cố ý, chưa có ứng dụng thương mại; phần quét động mới chạy
   trên hai máy chủ chạy cục bộ (backend có chủ đích InsecureBankv2 và Jellyfin tự dựng), bản đồ endpoint từ APK chỉ phủ
-  một phần nhỏ API máy chủ khi ứng dụng là WebView; phần Burp Suite và Frida của ma trận ở Phụ lục E chưa được chạy.
+  một phần nhỏ API máy chủ khi ứng dụng là WebView; Burp Suite và Frida chưa được chạy.
 
 ## Hướng phát triển
 

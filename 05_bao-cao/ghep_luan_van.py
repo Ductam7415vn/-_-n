@@ -5,10 +5,7 @@ Ghép luận văn hoàn chỉnh từ các phần đã viết:
   bìa + phần đầu + Chương 1   ← Báo cáo đợt 1.docx
   Chương 2                    ← Chuong2_dac_ta.md (qua xuat_docx.py)
   Chương 3                    ← Chuong3.md (qua xuat_docx.py)
-  Phụ lục A–D                 ← Báo cáo đợt 2.docx
-  Phụ lục E                   ← Chương 2 của Báo cáo đợt 2.docx, rút gọn và đánh số lại E.x
-  Phụ lục F                   ← PhuLucF.md (giao thức ghi trước, nhật ký sai lệch)
-                                (trích dẫn được đánh số lại theo danh mục hợp nhất)
+  Phụ lục (không đánh số)     ← PhuLucF.md (giao thức ghi trước, nhật ký sai lệch)
   Kết luận và hướng phát triển ← KetLuan.md (qua xuat_docx.py)
   Tài liệu tham khảo hợp nhất ← danh mục của Báo cáo đợt 1 + REFS_MOI
 
@@ -168,9 +165,8 @@ LOI_NOI_DAU = [
     "Chương 3 trình bày cài đặt công cụ apiscan, các kỹ thuật giảm báo nhầm theo ngữ cảnh, điểm tin cậy "
     "theo từng cảnh báo; đánh giá công cụ trên InsecureBankv2 và 29 ứng dụng mã nguồn mở theo giao thức holdout nhiều "
     "đợt, đo recall trên 111 lỗ hổng đã biết của AndroGoat, OVAA và bộ chuẩn Ghera, đo đóng góp của từng kỹ thuật giảm "
-    "báo nhầm, đối chứng với MobSF và mobsfscan, và thảo luận các hạn chế. Phụ lục E mô tả các công cụ được khảo sát, "
-    "ứng dụng đích InsecureBankv2 và khung đánh giá bảy công cụ; Phụ lục F ghi giao thức ghi trước và các sai lệch của "
-    "từng thực nghiệm.",
+    "báo nhầm, đối chứng với MobSF và mobsfscan, và thảo luận các hạn chế. Phụ lục ghi giao thức ghi trước và các sai lệch của từng "
+    "thực nghiệm.",
     "Công cụ được đánh giá trên hai nhóm ứng dụng: ứng dụng có lỗ hổng có chủ đích (InsecureBankv2, AndroGoat, OVAA, "
     "bộ chuẩn Ghera) để đo khả năng phát hiện trên đáp án biết trước, và 29 ứng dụng mã nguồn mở đang được phát hành "
     "thật trên F-Droid để đo độ chính xác trong điều kiện thực tế. Với ứng dụng của bên thứ ba, đồ án chỉ phân tích "
@@ -282,34 +278,10 @@ def remove_range(doc, i, j):
 
 
 THAY_CAU = [
-    ("Ô để trống nghĩa là công cụ về nguyên tắc không thể phát hiện lỗ hổng đó.",
-     "Ô để trống nghĩa là công cụ về nguyên tắc không thể phát hiện lỗ hổng đó. Ma trận đầy đủ ở Bảng E.8."),
-    ("kèm biện pháp giảm thiểu đã áp dụng trong thiết kế.",
-     "kèm biện pháp giảm thiểu đã áp dụng trong thiết kế (Bảng E.9)."),
-    ("mà không cần hỏi lại người thực hiện.", "mà không cần hỏi lại người thực hiện. Mẫu phiếu được trình bày ở Bảng D.1."),
     ("cùng các nhà phát triển của 19 ứng dụng mã nguồn mở", "cùng các nhà phát triển của 29 ứng dụng mã nguồn mở"),
-    ("khi thiết kế các trường hợp kiểm thử ở chương sau.", "khi thiết kế các trường hợp kiểm thử ở Phụ lục E."),
+    ("khi thiết kế các trường hợp kiểm thử ở chương sau.", "khi thiết kế phép đánh giá ở Chương 3."),
     ("để giải thích kết quả benchmark ở chương sau:", "để giải thích kết quả thực nghiệm ở Chương 3:"),
-    ("một giả thuyết sẽ được kiểm chứng bằng số liệu ở chương sau;",
-     "một giả thuyết mà ma trận được thiết kế để kiểm chứng; phần đã đo ở mục 3.9 (ZAP chỉ tự phát hiện lỗi chèn mã và lỗi "
-     "cấu hình, lỗi phân quyền phải kiểm thử thủ công) phù hợp với giả thuyết này;"),
-    ("Nếu thực nghiệm ở chương sau cho ra một con số vượt các cận này, điều đó có nghĩa là hoặc việc gán nhãn đã sai, hoặc "
-     "phân loại trong Bảng E.4 cần xem lại — nói cách khác, dự đoán này đồng thời đóng vai trò một phép kiểm tra tính nhất "
-     "quán cho chính quy trình đo.",
-     "Thực nghiệm ở Chương 3 vượt cận của công cụ tĩnh: apiscan còn thấy dấu hiệu của V04 (SharedPreferences ở chế độ "
-     "world-readable) và V10 (ghi log tên đăng nhập và mật khẩu), vốn được xếp vào nhóm động, vì chính mã nguồn đã để lộ "
-     "dấu hiệu (mục 3.4). Phân loại trong Bảng E.4 vì vậy phản ánh cách lỗ hổng được khai thác, không phải giới hạn tuyệt "
-     "đối của phân tích tĩnh; recall ở Chương 3 vẫn tính trên sáu mục tĩnh để giữ nguyên tiêu chí đã đặt trước."),
-    ("Kết quả gắn với một ứng dụng đích duy nhất",
-     "Ma trận benchmark gắn với một ứng dụng đích duy nhất; Chương 3 mở rộng sang 29 ứng dụng mã nguồn mở, AndroGoat, OVAA "
-     "và Ghera"),
-    ("Kết quả thu được gắn với một ứng dụng đích duy nhất, nên chỉ có thể kết luận về năng lực của công cụ trên chính ứng "
-     "dụng đó, chứ chưa thể suy rộng thành năng lực chung. Việc mở rộng tập ứng dụng đích sang một vài ứng dụng có lỗ hổng "
-     "có chủ đích khác là hướng cải thiện trực tiếp nhất cho tính hợp lệ ngoại tại, và được ghi lại trong phần kết luận như "
-     "một hướng phát triển của đề tài.",
-     "Ma trận benchmark gắn với một ứng dụng đích duy nhất, nên chỉ cho phép kết luận về năng lực của công cụ trên chính "
-     "ứng dụng đó. Chương 3 đã mở rộng phép đo sang 29 ứng dụng mã nguồn mở, hai ứng dụng có lỗ hổng cố ý (AndroGoat, OVAA) "
-     "và bộ chuẩn Ghera; các mối đe doạ còn lại tới tính hợp lệ ngoại tại được nêu ở mục 3.11."),
+
 ]
 
 
@@ -408,7 +380,7 @@ CH1_THAY = [
     ("Trong phạm vi thực nghiệm, đồ án không đặt mục tiêu",
      "Đồ án không đặt mục tiêu bao phủ toàn bộ hai mươi rủi ro của hai danh sách. Bộ luật tĩnh của công cụ apiscan hướng "
      "tới các rủi ro để lại dấu vết trong tệp APK, gồm M1, M4, M5, M8, M9 và M10 (Bảng 3.1). Phép đo trên ứng dụng đích "
-     "InsecureBankv2 dùng bộ đáp án mười hai lỗ hổng (Phụ lục E): các mục thuộc phạm vi phân tích tĩnh dùng để đo recall, "
+     "InsecureBankv2 dùng bộ đáp án mười hai lỗ hổng (Bảng 3.3): các mục thuộc phạm vi phân tích tĩnh dùng để đo recall, "
      "còn các mục phía máy chủ được kiểm chứng bằng quét động có dẫn đường trong môi trường lab. Các rủi ro còn lại — đặc "
      "biệt là M2, M6 và API6 — mang tính quy trình hoặc tính nghiệp vụ, khó đánh giá khách quan trong môi trường phòng thí "
      "nghiệm và do đó chỉ được đề cập ở mức lý thuyết."),
@@ -472,8 +444,7 @@ CH1_THAY = [
      "Khảo sát bảy công cụ tự động và các công trình liên quan chỉ ra ba khoảng trống: độ chính xác của công cụ trên ứng "
      "dụng thật, liên kết giữa phân tích tĩnh và kiểm thử tầng API, và mức chắc chắn của từng cảnh báo. Trên cơ sở đó, "
      "Chương 2 phân tích và thiết kế công cụ apiscan, Chương 3 trình bày cài đặt và đánh giá công cụ trên ứng dụng có lỗ "
-     "hổng có chủ đích InsecureBankv2 [17] và các ứng dụng mã nguồn mở. Phân tích chi tiết bảy công cụ, môi trường thực "
-     "nghiệm và ma trận kiểm thử được trình bày ở Phụ lục E."),
+     "hổng có chủ đích InsecureBankv2 [17] và các ứng dụng mã nguồn mở."),
 ]
 
 CH1_RUT = [
@@ -541,6 +512,45 @@ CH1_RUT = [
      "dùng nó để lập bản đồ điểm cuối API, tìm khoá và mật khẩu cố định, và đọc logic xác thực, dù kết quả có thể sai với "
      "mã bị làm rối. apktool giải nén APK thành mã smali cùng tài nguyên và tệp kê khai dạng XML [16]: khó đọc hơn nhưng "
      "phản ánh chính xác tệp nhị phân và cho phép đóng gói lại. Hai công cụ thường được dùng bổ trợ cho nhau."),
+    ("Vòng đời của một yêu cầu API điển hình gồm bốn bước.",
+     "Một yêu cầu API đi qua bốn bước: ứng dụng tạo yêu cầu HTTP gồm phương thức, điểm cuối, tiêu đề xác thực "
+     "(Authorization: Bearer kèm mã thông báo) và thân dữ liệu; yêu cầu được mã hoá bằng TLS và truyền đi; máy chủ xác thực "
+     "bên gọi, kiểm tra quyền với tài nguyên và thực thi nghiệp vụ; cuối cùng máy chủ trả phản hồi để ứng dụng cập nhật "
+     "giao diện."),
+    ("Điểm cần nhấn mạnh về mặt an toàn thông tin là sự bất đối xứng",
+     "Về an toàn thông tin, hai phía bất đối xứng: toàn bộ phần bên trái của Hình 1.1 — mã ứng dụng, dữ liệu trên thiết bị, "
+     "cấu hình mạng — nằm trong tầm kiểm soát của người giữ thiết bị, người có thể dịch ngược và đóng gói lại ứng dụng, cài "
+     "chứng chỉ riêng hay can thiệp tiến trình đang chạy. Vì vậy mọi kiểm tra chỉ đặt ở phía client không có giá trị an "
+     "toàn, và đây là lý do nhóm lỗ hổng nguy hiểm nhất của OWASP API Security Top 10 là lỗi phân quyền ở phía máy chủ."),
+    ("Tầng thứ nhất là bản thân ứng dụng trên thiết bị.",
+     "Tầng thứ nhất là ứng dụng trên thiết bị. Vì tệp APK dịch ngược được, mọi bí mật nhúng trong mã hoặc tài nguyên — "
+     "thông tin xác thực, khoá API, khoá mã hoá, điểm cuối nội bộ — đều có thể bị trích xuất; dữ liệu lưu dạng rõ trong "
+     "SharedPreferences hay SQLite có thể bị đọc trên thiết bị đã root hoặc qua sao lưu khi bật allowBackup [7]; còn thành "
+     "phần exported không đặt quyền cho phép ứng dụng khác gọi vào chức năng nội bộ."),
+    ("Tầng thứ ba, và cũng là tầng nguy hiểm nhất",
+     "Tầng thứ ba, nguy hiểm nhất, là các điểm cuối API trên máy chủ. Lỗ hổng ở tầng này không nằm trong mã ứng dụng nên "
+     "không thể phát hiện bằng phân tích tệp APK; chúng chỉ lộ ra khi người kiểm thử gửi yêu cầu đã sửa đổi — đổi định danh "
+     "để truy cập dữ liệu người khác, dùng lại mã thông báo hết hạn, gọi điểm cuối quản trị bằng tài khoản thường — và quan "
+     "sát phản hồi. Vì vậy phân tích tĩnh không thể thay thế kiểm thử động trong bài toán bảo mật API."),
+    ("So với phiên bản 2016, ba thay đổi đáng chú ý nhất như sau.",
+     "So với phiên bản 2016, M1 đổi thành “Improper Credential Usage” vì phần lớn sự cố thực tế đến từ lộ thông tin xác "
+     "thực; M2 “Inadequate Supply Chain Security” là mục mới; còn M9 và M10 bị đẩy xuống cuối danh sách vì nền tảng hiện "
+     "đại đã có sẵn nhiều cơ chế bảo vệ mặc định [1]."),
+    ("Ba mục hoàn toàn mới trong phiên bản 2023 là API6, API7 và API10.",
+     "Ba mục mới của phiên bản 2023 là API6 (luồng nghiệp vụ nhạy cảm bị khai thác tự động), API7 (SSRF, khi API tự truy "
+     "cập URL do người dùng cung cấp) và API10 (tin tưởng quá mức vào API bên thứ ba) [2]."),
+    ("Một điểm đáng lưu ý là API1 giữ nguyên vị trí",
+     "API1 giữ vị trí đầu danh sách trong cả hai phiên bản 2019 và 2023 vì đây là sai sót logic nghiệp vụ, không phải mẫu "
+     "mã nhận diện được: máy chủ trả lời đúng yêu cầu nhưng cho người không có quyền hỏi. Không công cụ phân tích tĩnh nào "
+     "biết bản ghi nào thuộc về ai, nên phát hiện API1 bắt buộc phải kiểm thử động với ít nhất hai tài khoản."),
+    ("Hai bộ tiêu chuẩn nêu trên không thay thế mà bổ sung cho nhau",
+     "Hai bộ tiêu chuẩn bổ sung cho nhau: Mobile Top 10 mô tả phần bên trái của Hình 1.1, API Security Top 10 mô tả phần "
+     "bên phải, và một số rủi ro nằm ở vùng giao nhau, như M3 và M5 với API2."),
+    ("Sự phân đôi này có hệ quả trực tiếp tới việc lựa chọn công cụ.",
+     "Rủi ro thuần phía ứng dụng để lại dấu vết trong mã và cấu hình nên phát hiện được bằng phân tích tĩnh; rủi ro phía máy "
+     "chủ (API1, API3, API4, API5) không để lại dấu vết trong APK và chỉ lộ ra khi tương tác thật với máy chủ; nhóm kênh "
+     "truyền (M5, API8) nằm ở giữa. Vì vậy apiscan lấy phân tích tĩnh làm phần lõi và dùng danh sách điểm cuối trích từ mã để "
+     "dẫn đường cho công cụ quét động."),
 ]
 CH1_BO_RUT = [
     "Hạn chế của phương pháp này cũng bắt nguồn từ chính bản chất",
@@ -625,29 +635,12 @@ def _doi_chu(text):
 
 def chuan_hoa_cau_truc(doc):
     """Đưa quyển về đúng mẫu trình bày của trường: phụ lục đánh số 1–6 (hình, bảng, mục thành PLn.x), tiêu đề cấp 1
-    viết hoa đều, một thuật ngữ cho mỗi khái niệm (ca sử dụng, điểm cuối, máy chủ), và bỏ mục con đơn lẻ E.1.1."""
+    viết hoa đều và một thuật ngữ cho mỗi khái niệm (ca sử dụng, điểm cuối, máy chủ)."""
     from docx.text.paragraph import Paragraph
     body = doc.element.body
-    tieu_de = [p for p in body.iter(qn("w:p")) if "".join(t.text or "" for t in p.iter(qn("w:t"))).startswith("E.3.1. ")]
-    if len(tieu_de) != 1:
-        raise LookupError("không thấy tiêu đề E.3.1")
-    mau = tieu_de[0].getprevious()
-    while mau is not None and not (mau.tag == qn("w:p") and mau.find(qn("w:pPr") + "/" + qn("w:pStyle")) is None
-                                   and "".join(t.text or "" for t in mau.iter(qn("w:t"))).strip()):
-        mau = mau.getprevious()
-    cau = copy.deepcopy(mau)
-    set_text(cau, "Bảng E.5 tóm tắt cấu hình phần cứng và phần mềm của môi trường thực nghiệm cùng ràng buộc của từng thành phần.")
-    tieu_de[0].addnext(cau)
-    for p in body.iter(qn("w:p")):
-        if "".join(t.text or "" for t in p.iter(qn("w:t"))).startswith("E.1.1. "):
-            st = p.find(qn("w:pPr") + "/" + qn("w:pStyle"))
-            if st is not None:
-                st.getparent().remove(st)
-            set_text(p, "So sánh tổng hợp và cơ sở phân công vai trò")
-            Paragraph(p, doc._body).runs[0].bold = True
     for t in body.iter(qn("w:t")):
         if t.text:
-            t.text = _doi_chu(t.text).replace("mục PL5.1.1", "mục PL5.1")
+            t.text = _doi_chu(t.text)
     for p in body.iter(qn("w:p")):
         text = "".join(t.text or "" for t in p.iter(qn("w:t")))
         st = p.find(qn("w:pPr") + "/" + qn("w:pStyle"))
@@ -750,7 +743,7 @@ def build_front_and_ch1(path):
     ch3_md = open(os.path.join(HERE, "Chuong3.md"), encoding="utf-8").read()
     bang_ch3 = re.findall(r"^\*(Bảng 3\.\d+\..*)\*$", ch3_md, re.M)
     hinh_ch3 = re.findall(r"^\*(Hình 3\.\d+\..*)\*$", ch3_md, re.M)
-    for prefix, extra in (("Hình 1.", hinh_ch2 + hinh_ch3 + hinh_e), ("Bảng 1.", bang_ch2 + bang_ch3 + ["Bảng D.1. Mẫu phiếu ghi kết quả một ca kiểm thử"] + bang_e)):
+    for prefix, extra in (("Hình 1.", hinh_ch2 + hinh_ch3), ("Bảng 1.", bang_ch2 + bang_ch3)):
         els = body_elements(doc)
         last = max(i for i, el in enumerate(els[:80]) if text_of(el).strip().startswith(prefix))
         anchor = els[last]
@@ -1073,6 +1066,7 @@ def phan_trang_theo_mau(doc):
     if not (is_page_break_only(els[muc_luc - 1]) and is_page_break_only(els[ch1 - 1])):
         raise LookupError("không thấy ngắt trang trước MỤC LỤC hoặc trước Chương 1")
     section_break(els[muc_luc - 1], roman=False)
+    cuoi_phan_dau = els[ch1 - 1].getprevious()
     section_break(els[ch1 - 1], roman=True)
     pg = OxmlElement("w:pgNumType")
     pg.set(qn("w:start"), "1")
@@ -1083,6 +1077,15 @@ def phan_trang_theo_mau(doc):
         if is_page_break_only(el) and els[i + 1].tag == qn("w:p"):
             page_break_before(els[i + 1])
             el.getparent().remove(el)
+
+    for pbb in cuoi_phan_dau.iter(qn("w:pageBreakBefore")):
+        pbb.getparent().remove(pbb)
+    p = cuoi_phan_dau.getprevious()
+    while (p is not None and p.tag == qn("w:p") and not text_of(p).strip()
+           and next(p.iter(qn("w:drawing")), None) is None):
+        truoc = p.getprevious()
+        p.getparent().remove(p)
+        p = truoc
 
 
 def tieu_de_chuong_theo_mau(doc):
@@ -1133,8 +1136,6 @@ def main():
         composer.append(from_markdown(os.path.join(HERE, "Chuong3.md"), tmp))
         composer.append(from_markdown(os.path.join(HERE, "KetLuan.md"), tmp))
         composer.append(build_refs(d1))
-        composer.append(build_appendix(d2))
-        composer.append(build_phu_luc_e(d2))
         composer.append(from_markdown(os.path.join(HERE, "PhuLucF.md"), tmp))
         thay_cau(composer.doc)
         to_a4(composer.doc)

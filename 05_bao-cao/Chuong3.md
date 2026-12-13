@@ -2,7 +2,7 @@
 
 Chương 2 đã đặc tả yêu cầu, phần lõi phân tích và thiết kế của công cụ `apiscan`. Chương 3 trình bày cách cài đặt các
 đặc tả đó và đánh giá công cụ trên ứng dụng có chủ đích InsecureBankv2 cùng các ứng dụng mã nguồn mở; môi trường thực
-nghiệm, ứng dụng đích và ma trận kiểm thử được mô tả chi tiết ở Phụ lục E. `apiscan` là một công cụ phân tích tĩnh tệp
+nghiệm được mô tả ở mục 3.3. `apiscan` là một công cụ phân tích tĩnh tệp
 APK nhằm phát hiện dấu hiệu lỗ hổng, gắn nhãn OWASP Mobile Top 10 (2024) [1] cho cảnh báo tĩnh, giảm báo nhầm theo ngữ
 cảnh và chấm điểm tin cậy cho từng cảnh báo; nhãn OWASP API Security Top 10 (2023) [2] chỉ được gắn cho cảnh báo của
 lệnh quét động.
@@ -55,7 +55,7 @@ dụng thật: luồng xử lý (3.2.1), bộ luật (3.2.2), các kỹ thuật 
 
 ### 3.2.1. Luồng xử lý tổng thể
 
-Các mô-đun và trách nhiệm của chúng đã được thiết kế ở mục 2.4.1 (Bảng 2.11); Hình 3.1 mô tả luồng xử lý của công cụ khi
+Các mô-đun và trách nhiệm của chúng đã được thiết kế ở mục 2.4.1 (Bảng 2.8); Hình 3.1 mô tả luồng xử lý của công cụ khi
 chạy thật. Người dùng chỉ chạy một lệnh:
 
 ```
@@ -75,7 +75,7 @@ SARIF.
 Nguyên tắc thiết kế xuyên suốt là **chỉ đọc**: công cụ không cài đặt, không chạy ứng dụng và không gửi bất kỳ yêu cầu
 nào tới máy chủ của ứng dụng. Điều này cho phép áp dụng hợp pháp lên ứng dụng của bên thứ ba ở dạng phân tích tĩnh,
 phù hợp với ràng buộc NFR-01 (Bảng 2.3). Phần quét tĩnh nằm ở hai mô-đun `apiscan.py` (giao diện dòng lệnh) và
-`static_scan.py` (bộ luật và phân tích); các mô-đun còn lại của Bảng 2.11 phục vụ cấu hình, quét động và giao diện. Mã
+`static_scan.py` (bộ luật và phân tích); các mô-đun còn lại của Bảng 2.8 phục vụ cấu hình, quét động và giao diện. Mã
 nguồn có bộ kiểm thử hồi quy 80 ca trong `04_code/tests/`.
 
 ### 3.2.2. Bộ luật và ánh xạ OWASP
@@ -159,7 +159,7 @@ tự suy cho 50 cảnh báo; với Nextcloud, phạm vi mở rộng thêm `com.o
 
 Công cụ tách hai khái niệm: **mức nghiêm trọng** (hậu quả nếu cảnh báo đúng) và **độ tin cậy** (khả năng cảnh báo đúng).
 Hàm `conf` (mục 2.3.5) được cài đặt bằng `code_alert_confidence` và `refine_export_confidence` cho tầng tín hiệu riêng,
-`RULE_CONFIDENCE` cho tầng mặc định (ý nghĩa ba tầng ở Bảng 2.9); các quy tắc được đặt ra trước khi đo (Bảng 3.2).
+`RULE_CONFIDENCE` cho tầng mặc định (ý nghĩa ba tầng ở Bảng 2.6); các quy tắc được đặt ra trước khi đo (Bảng 3.2).
 
 *Bảng 3.2. Một số quy tắc chấm độ tin cậy theo tín hiệu của cảnh báo*
 
@@ -196,7 +196,7 @@ Ngoài lệnh `scan`, công cụ có ba lệnh phục vụ sử dụng thực t�
   kèm lý do; mục bỏ qua không khớp cảnh báo nào được báo ra để phát hiện mục lỗi thời. Lệnh **`baseline`** sinh tệp cấu hình bỏ qua mọi cảnh báo hiện có, để các lần quét sau
   chỉ hiện cảnh báo mới.
 - **`dynamic`** dùng bản đồ endpoint tĩnh làm điểm khởi đầu cho OWASP ZAP (spider rồi active scan), gắn nhãn OWASP API
-  Security Top 10 – 2023 theo CWE và gộp với báo cáo tĩnh. Lệnh có cổng an toàn theo điều kiện `Allowed` (mục 2.3.9) và
+  Security Top 10 – 2023 theo CWE và gộp với báo cáo tĩnh. Lệnh có cổng an toàn theo điều kiện `Allowed` (mục 2.3.8) và
   loại các điểm cuối thuộc host khác. Bước phân tích tĩnh còn trích phương thức và tên tham số của từng yêu cầu HTTP từ mã
   dịch ngược (Apache HttpClient, Retrofit, OkHttp) để tự sinh yêu cầu mẫu với giá trị giả; người dùng có thể thay bằng yêu
   cầu viết tay, và tuỳ chọn `--header` gắn token của tài khoản thử vào mọi yêu cầu. Tuỳ chọn thử nghiệm
@@ -212,7 +212,7 @@ Lệnh `batch` chạy lại trên toàn bộ 20 tệp APK (19 ứng dụng thậ
 dụng như phiên bản công cụ cuối (tổng 331 cảnh báo trên 19 ứng dụng thật), kể cả với bốn ứng dụng được giải nén và dịch
 ngược lại từ đầu. Kết quả nằm ở `03_benchmark/ket-qua-test/batch_20apk/`.
 
-![Hình 3.2. Một phần báo cáo HTML của apiscan trên InsecureBankv2](hinh/hinh3_2_bao_cao_ib.png)
+![Hình 3.2. Một phần báo cáo HTML của apiscan trên InsecureBankv2](hinh/hinh3_2_bao_cao_ib.png){width=62%}
 
 *Hình 3.2. Một phần báo cáo HTML của apiscan trên InsecureBankv2*
 
@@ -220,34 +220,40 @@ ngược lại từ đầu. Kết quả nằm ở `03_benchmark/ket-qua-test/bat
 
 Công cụ được đánh giá trên hai loại dữ liệu bổ sung cho nhau: bộ đáp án InsecureBankv2 để đo recall (3.3.1) và tập ứng
 dụng mã nguồn mở thật để đo precision (3.3.2). Precision dựa trên nhãn gán tay theo quy trình ở mục 3.3.3, đo theo giao
-thức holdout ở mục 3.3.4 với các chỉ số ở mục 3.3.5. Môi trường thực nghiệm, ứng dụng đích InsecureBankv2 và ma trận kiểm
-thử bảy công cụ được mô tả ở Phụ lục E; các lệnh dựng môi trường lab ở Phụ lục B, cấu trúc thư mục lưu kết quả ở Phụ lục C và
-mẫu phiếu ghi kết quả một ca kiểm thử ở Phụ lục D; kịch bản Frida vô hiệu hoá ghim chứng chỉ, chuẩn bị cho phần kiểm thử
-động với Frida chưa được chạy, ở Phụ lục A. Giao thức ghi trước và nhật ký sai lệch của từng thực nghiệm ở Phụ lục F.
+thức holdout ở mục 3.3.4 với các chỉ số ở mục 3.3.5. Thực nghiệm chạy trên một máy Apple Silicon (ARM64) chạy macOS với 16 GB bộ nhớ: máy ảo
+Android tạo bằng Android Studio [22], MobSF và OWASP ZAP chạy trong Docker [23], và máy chủ của InsecureBankv2 viết bằng
+Flask [24] chạy cục bộ ở cổng 8888. Giao thức ghi trước và nhật ký sai lệch của từng thực nghiệm được ghi ở Phụ lục.
 
 ### 3.3.1. Bộ đáp án InsecureBankv2 và hiệu chỉnh đáp án
 
-Recall được đo trên sáu lỗ hổng thuộc phạm vi phân tích tĩnh của đáp án V01–V12 (Bảng E.4): V01 (khoá viết cứng), V02
-(HTTP không mã hoá), V05 (mật mã yếu), V06 (thành phần exported), V07 (cửa hậu `/devlogin`) và V11 (allowBackup). Điều
-kiện chấm được đặt chặt: V06 chỉ đạt khi phát hiện đủ cả sáu thành phần exported; V02 đạt khi phát hiện cả cấu hình
-targetSdk lẫn chuỗi `http://` ở ba tệp gọi mạng. Tệp APK có SHA-256 `b18af2a0…94a4`.
+Bộ đáp án của InsecureBankv2 gồm mười hai lỗ hổng V01–V12 (Bảng 3.3). Recall được đo trên sáu lỗ hổng thuộc phạm vi phân
+tích tĩnh: V01 (khoá viết cứng), V02 (HTTP không mã hoá), V05 (mật mã yếu), V06 (thành phần exported), V07 (cửa hậu
+`/devlogin`) và V11 (allowBackup). Điều kiện chấm được đặt chặt: V06 chỉ đạt khi phát hiện đủ cả sáu thành phần exported;
+V02 đạt khi phát hiện cả cấu hình targetSdk lẫn chuỗi `http://` ở ba tệp gọi mạng. Tệp APK có SHA-256 `b18af2a0…94a4`.
 
-Trước khi dùng đáp án để chấm công cụ, đáp án được đối chiếu lại với hai nguồn sự thật: mã dịch ngược của ứng dụng và mã
-nguồn công khai của máy chủ đi kèm (`AndroLabServer/app.py`). Việc đối chiếu cho thấy mô tả của bốn mục và một phần Bảng
-E.3 không khớp với mã thật (Bảng 3.3); các mục này đã được hiệu chỉnh trong Phụ lục E. Nhóm OWASP của cả bốn mục giữ
-nguyên. Trong sáu mục tĩnh dùng để đo recall, chỉ V05 thay đổi mô tả và vẫn thuộc M10, vẫn phát hiện được bằng phân tích
-tĩnh; V04, V08, V09 thuộc nhánh động, không tham gia phép đo. Vì vậy kết quả recall không bị ảnh hưởng. Sai sót trong
-chính tài liệu đáp án cho thấy đáp án cũng cần được kiểm chứng bằng mã nguồn trước khi dùng để chấm công cụ.
+Trước khi dùng đáp án để chấm công cụ, đáp án được đối chiếu lại với mã dịch ngược của ứng dụng và mã nguồn công khai của
+máy chủ đi kèm (`AndroLabServer/app.py`). Mô tả của bốn mục không khớp với mã thật và đã được hiệu chỉnh (cột cuối của Bảng
+3.3); danh sách điểm cuối trong tài liệu gốc cũng sai: máy chủ không có `/getusers`, và `/getaccounts` chỉ trả số tài
+khoản. Nhóm OWASP của cả bốn mục giữ nguyên, và trong sáu mục tĩnh chỉ V05 đổi mô tả mà vẫn thuộc M10, nên kết quả recall
+không bị ảnh hưởng. Sai sót trong chính tài liệu đáp án cho thấy đáp án cũng cần được kiểm chứng bằng mã nguồn trước khi dùng
+để chấm công cụ.
 
-*Bảng 3.3. Hiệu chỉnh đáp án InsecureBankv2 sau khi đối chiếu mã nguồn*
+*Bảng 3.3. Bộ đáp án InsecureBankv2 sau khi đối chiếu mã nguồn*
 
-| Mục | Mô tả ban đầu | Mô tả sau đối chiếu | Bằng chứng |
-|---|---|---|---|
-| V04 (M9) | Tên đăng nhập và mật khẩu lưu dạng rõ trong SharedPreferences | Tên đăng nhập mã hoá Base64, mật khẩu mã hoá AES bằng khoá viết cứng — giải mã ngược được | `DoLogin.java:144-148` |
-| V05 (M10) | Dùng DES khoá 56 bit | AES/CBC với khoá viết cứng và IV tĩnh toàn số 0 | `CryptoClass.java:22-23` |
-| V08 (API1) | Đổi tham số định danh để xem giao dịch của người khác | `/dotransfer` nhận tài khoản nguồn tuỳ ý → chuyển tiền từ tài khoản của người khác | `app.py`, hàm `dotransfer` |
-| V09 (M3, API2) | Mã thông báo không được kiểm tra, phiên không hết hạn | Không có cơ chế phiên; `/changepassword` không xác thực; phản hồi `/login` cho phép dò tên người dùng | `app.py`, hàm `login`, `changepassword` |
-| Bảng E.3 | Có điểm cuối `/getusers`; `/getaccounts` lộ dữ liệu thừa | Máy chủ chỉ có 5 điểm cuối; `/getaccounts` chỉ trả số tài khoản — rủi ro thật là gửi lại thông tin đăng nhập ở mọi yêu cầu | `app.py` |
+| Mục | Lỗ hổng | OWASP | Nhóm | Hiệu chỉnh so với mô tả gốc |
+|---|---|---|---|---|
+| V01 | Khoá bí mật dùng để mã hoá viết cố định trong mã nguồn | M1 | Tĩnh | — |
+| V02 | Một số điểm cuối dùng HTTP thay vì HTTPS | M5 | Cả hai | — |
+| V03 | Không có Certificate Pinning | M5 | Động | — |
+| V04 | Tên đăng nhập (Base64) và mật khẩu (AES khoá cứng) lưu trong SharedPreferences, giải mã ngược được | M9 | Động | Gốc ghi "lưu dạng rõ" (`DoLogin.java:144-148`) |
+| V05 | AES/CBC với khoá viết cứng và IV tĩnh toàn số 0 | M10 | Tĩnh | Gốc ghi "DES khoá 56 bit" (`CryptoClass.java:22-23`) |
+| V06 | Nhiều Activity exported mà không yêu cầu quyền | M8 | Tĩnh | — |
+| V07 | Điểm cuối `/devlogin` bỏ qua xác thực thông thường | API9 | Cả hai | — |
+| V08 | `/dotransfer` nhận tài khoản nguồn tuỳ ý, chuyển được tiền từ tài khoản người khác | API1 | Động | Gốc ghi "đổi định danh để xem giao dịch" (`app.py`) |
+| V09 | Không có cơ chế phiên; `/changepassword` không xác thực; `/login` cho phép dò tên người dùng | M3, API2 | Động | Gốc ghi "token không được kiểm tra, phiên không hết hạn" (`app.py`) |
+| V10 | Thông tin nhạy cảm ghi vào nhật ký hệ thống | M9 | Động | — |
+| V11 | allowBackup đặt bằng true trong tệp kê khai | M8 | Tĩnh | — |
+| V12 | Độ phức tạp mật khẩu chỉ kiểm tra phía client, không giới hạn số lần đăng nhập | M3 | Động | — |
 
 ### 3.3.2. Tập ứng dụng thật
 
@@ -459,7 +465,7 @@ Tính trong phạm vi của từng công cụ, tỉ lệ phát hiện gần nhau
 hiện nhiều hơn (23 so với 18), và phạm vi hai công cụ gần như không giao nhau: chỉ 5 lỗ hổng được cả hai phát hiện. mobsfscan bắt được kiểm tra chứng chỉ TLS tự viết, cài đặt WebView, PendingIntent, chuyển hướng intent và SQL
 injection; apiscan bắt được cấu hình Manifest và network security config, ghi ra bộ nhớ ngoài, URL http:// và cầu nối
 JavaScript. Khác biệt rõ nhất nằm ở bản đã sửa của Ghera: trong các benchmark mỗi công cụ phát hiện, mobsfscan vẫn cảnh báo
-cùng luật ở 10/13 bản đã sửa, apiscan chỉ 1/7 (tính trên 10 benchmark trong phạm vi luật là 1/10, Bảng 3.14). Nghĩa là các kỹ thuật lọc theo ngữ cảnh giúp apiscan phân biệt được mã đã sửa,
+cùng luật ở 10/13 bản đã sửa, apiscan chỉ 1/7 (tính trên 10 benchmark trong phạm vi luật là 1/10, mục 3.8.3). Nghĩa là các kỹ thuật lọc theo ngữ cảnh giúp apiscan phân biệt được mã đã sửa,
 còn mobsfscan báo theo sự xuất hiện của API. Gộp cả hai công cụ cũng chỉ phát hiện 36/111 lỗ hổng (32%), nên phân tích tĩnh
 dựa trên luật, dù của công cụ nào, vẫn bỏ sót phần lớn lỗ hổng mà các ứng dụng này minh hoạ. Số liệu ở
 `03_benchmark/recall_vuln/mobsfscan/`.
@@ -612,7 +618,7 @@ và tiêu chí chấm được ghi lại trước khi quét. Mỗi lỗ hổng �
   mô tả nguyên nhân;
 - **bỏ sót**.
 
-Có hai sai lệch so với tiêu chí ghi trước (chi tiết và bằng chứng mã ở Phụ lục F). CVE-2021-41166 được chấm trên bản
+Có hai sai lệch so với tiêu chí ghi trước (chi tiết và bằng chứng mã ở Phụ lục). CVE-2021-41166 được chấm trên bản
 Nextcloud 3.17.0 mà advisory nêu, vì bản 3.18.0 đã sửa. Ba lỗ hổng của OsmAnd bị loại, vì đối chiếu mã dịch ngược với mã
 trong advisory cho thấy bản 5.3.10 được đo đã chứa bản sửa của cả ba: ngày nhà phát triển xác nhận bản sửa không phải ngày
 phát hành bản sửa. Tập hợp lệ còn 7 lỗ hổng trên 4 ứng dụng, và cả bảy được kiểm lại là còn tồn tại trong bản được đo.
@@ -649,7 +655,7 @@ Kết quả 6/6 ở mục 3.4 đo trên InsecureBankv2, ứng dụng đã đư�
 ứng dụng chưa từng dùng để chỉnh luật, đồ án chạy bộ luật v1 đóng băng trên hai ứng dụng có lỗ hổng cố ý có danh sách lỗ
 hổng do chính tác giả công bố — AndroGoat 2.0.1 [36] (33 mục) và OVAA 1.0.0 [37] (18 mục) — và trên bộ chuẩn Ghera [18]
 mà Ranganath và Mitra đã dùng [19], bản ở kho chính thức gồm 60 benchmark có APK bản lỗi và 59 bản đã sửa. Lý do không
-dùng InjuredAndroid và DIVA ghi ở Phụ lục F.
+dùng InjuredAndroid và DIVA ghi ở Phụ lục.
 
 Trước khi quét, mỗi lỗ hổng được xếp vào luật của apiscan chỉ dựa trên mô tả công khai và định nghĩa luật (Bảng 3.1): luật
 mô tả đúng cơ chế, luật chỉ nêu điều kiện tiếp cận, hoặc ngoài phạm vi nếu không có luật nào. Tệp đáp án và tiêu chí được
@@ -683,7 +689,7 @@ Phân tích chín ca bỏ sót (sau khi chấm, không dùng để sửa luật)
   rõ ECB.
 - Phân tích theo từng dòng và theo tên biến: mật khẩu được ghép vào biến `logMessage` ở dòng trước khi ghi log; hằng
   `promoCode` không chứa từ khoá; tệp tạm ở bộ nhớ ngoài tạo bằng `File.createTempFile`.
-- Đáp án ghi trước xếp sai luật ở ba mục; cách chấm được giữ nguyên theo đáp án ghi trước, chi tiết ở Phụ lục F.
+- Đáp án ghi trước xếp sai luật ở ba mục; cách chấm được giữ nguyên theo đáp án ghi trước, chi tiết ở Phụ lục.
 
 So sánh với mobsfscan trên cùng 111 lỗ hổng đã trình bày ở mục 3.5.2.
 
@@ -751,20 +757,14 @@ Phân tích sau khi xem kết quả ở mục 3.7.1 gợi ý hai thay đổi cho
 vì mã có gọi API kiểm tra ứng dụng gọi (CVE-2021-43863 có lời gọi này nhưng kiểm tra sai); (2) coi dịch vụ exported không
 permission nhận action tuỳ biến là cảnh báo (dạng của CVE-2026-65995). Hai thay đổi được cài thành bộ luật thử nghiệm v2 và
 đo trên holdout đợt 10 và 11 (10 ứng dụng mới), với tiêu chí ghi trước: giữ một thay đổi nếu nhóm cảnh báo bị nó tác động có
-precision không thấp hơn precision ≥ medium của v1 trên cùng các ứng dụng; đợt 11 đo thêm biến thể v3. Kết quả ở Bảng 3.13.
+precision không thấp hơn precision ≥ medium của v1 trên cùng các ứng dụng; đợt 11 đo thêm biến thể v3.
 
-*Bảng 3.13. Hai thay đổi của v2 trên holdout đợt 10 và 11 (10 ứng dụng mới)*
-
-| Thay đổi | Cảnh báo bị tác động | TP | Precision ≥ medium của v1 trên cùng 10 ứng dụng | Kết luận |
-|---|---|---|---|---|
-| (1) Không hạ low khi mã có gọi API kiểm tra bên gọi | 3 | 0 | 22,2% (14/63) | Bỏ |
-| (2) Service nhận action tuỳ biến, không permission → cảnh báo | 5 | 0 | 22,2% (14/63) | Bỏ |
-
-Theo tiêu chí ghi trước, **cả hai thay đổi bị bỏ**: trên 10 ứng dụng mới chúng không thêm được TP nào (0/8); cả tám cảnh
+Theo tiêu chí ghi trước, **cả hai thay đổi bị bỏ**: trên 10 ứng dụng mới, thay đổi (1) tác động 3 cảnh báo và thay đổi (2)
+tác động 5 cảnh báo, không cảnh báo nào là TP (0/8), trong khi precision ≥ medium của v1 trên cùng các ứng dụng là 22,2% (14/63); cả tám cảnh
 báo bị tác động đều là provider hoặc dịch vụ có kiểm tra bên gọi đúng, và v3 không bỏ được cảnh báo nào trong số đó. Muốn bắt
 lớp lỗi này cần phân tích nội dung của bước kiểm tra, không chỉ sự có mặt của nó. Trên tập lỗ hổng đã công bố, hai thay đổi
 trông như cải tiến (recall 3/10 → 4/10), nhưng chính trường hợp tạo nên "cải tiến" đó hoá ra đã được sửa trong bản được đo.
-Bộ luật mặc định vẫn là v1; chi tiết từng đợt ở Phụ lục F.
+Bộ luật mặc định vẫn là v1; chi tiết từng đợt ở Phụ lục.
 
 ### 3.8.3. Thử nghiệm bộ luật v2 rút ra từ các ca bỏ sót
 
@@ -772,20 +772,12 @@ Bốn nguyên nhân bỏ sót ở mục 3.7.2 được cài thành bộ luật t
 tài nguyên `strings.xml` (RES); coi `Cipher.getInstance("AES")` là ECB (ECB); theo dõi biến gán từ giá trị nhạy cảm rồi ghi
 log trong cùng hàm (MULTI); nhận ra tệp tạm ở bộ nhớ ngoài (TMP). Tiêu chí ghi trước: giữ một thay đổi nếu InsecureBankv2
 vẫn 6/6, recall trên một tập kiểm tra chưa từng thấy (InsecureShop [38], Damn Vulnerable Bank [39]) không giảm, và cảnh báo
-mới trên 28 ứng dụng thật có precision không thấp hơn 22,2%. Kết quả ở Bảng 3.14.
+mới trên 28 ứng dụng thật có precision không thấp hơn 22,2%.
 
-*Bảng 3.14. Bộ luật v2 so với v1 theo tiêu chí ghi trước*
-
-| Phép đo | v1 | v2 |
-|---|---|---|
-| InsecureBankv2 (mục tĩnh) | 6/6 | 6/6 |
-| Tập kiểm tra chưa thấy (InsecureShop, DVBA), mục trong phạm vi | 3/6 | 3/6 |
-| Cảnh báo mới trên 28 ứng dụng thật (TP / tổng) | — | 0/9 (RES 0/4, MULTI 0/4, TMP 0/1, ECB 0/0) |
-| Tham khảo: Ghera bản lỗi, trong phạm vi | 7/10 | 9/10 |
-| Tham khảo: Ghera bản đã sửa còn cảnh báo | 1/10 | 3/10 |
-
-Theo tiêu chí ghi trước, RES và MULTI bị bỏ (0/4 TP mỗi thay đổi), TMP và ECB chưa đủ dữ liệu để kết luận, và bộ luật mặc
-định vẫn là v1. Trên dữ liệu dùng để rút ra các thay đổi, v2 trông như cải tiến rõ, nhưng trên tập kiểm tra chưa thấy nó
+Kết quả: v2 vẫn giữ 6/6 trên InsecureBankv2 và đạt 3/6 trên tập kiểm tra chưa thấy, bằng v1; 9 cảnh báo mới trên 28 ứng dụng
+thật đều sai (RES 0/4, MULTI 0/4, TMP 0/1, ECB 0/0); để tham khảo, trên Ghera v2 bắt 9/10 so với 7/10 của v1 nhưng bản đã
+sửa còn cảnh báo 3/10 so với 1/10. Theo tiêu chí ghi trước, RES và MULTI bị bỏ, TMP và ECB chưa đủ dữ liệu để kết luận, và
+bộ luật mặc định vẫn là v1. Trên dữ liệu dùng để rút ra các thay đổi, v2 trông như cải tiến rõ, nhưng trên tập kiểm tra chưa thấy nó
 không thêm được lỗ hổng nào, và cả 9 cảnh báo mới trên 28 ứng dụng thật đều là báo nhầm (ví dụ RES coi tên khoá cài đặt
 `encryption_algorithm_key` là khoá mã hoá). Đây là lần thứ hai một cải tiến trông tốt trên dữ liệu dùng để thiết kế nó không
 đứng vững trên dữ liệu mới: một luật dựa trên dấu hiệu viết để bắt đúng một ca bỏ sót dễ khớp với mẫu vô hại ở ứng dụng
@@ -807,9 +799,9 @@ trên máy của sinh viên.
 Phần này kiểm tra lệnh `dynamic` trên backend của InsecureBankv2. Backend chạy trong container chỉ lắng nghe ở
 127.0.0.1, và OWASP ZAP 2.17.0 dùng chung network namespace với nó. Để đo phân tích tĩnh giúp quét động được bao nhiêu,
 ZAP được chạy với bốn cấu hình. Mỗi cấu hình dùng một cặp container mới để cơ sở dữ liệu luôn ở trạng thái sạch. Kết quả ở
-Bảng 3.15.
+Bảng 3.13.
 
-*Bảng 3.15. Kết quả ZAP trên backend InsecureBankv2 theo đầu vào dẫn đường*
+*Bảng 3.13. Kết quả ZAP trên backend InsecureBankv2 theo đầu vào dẫn đường*
 
 | Cấu hình | Đầu vào cho ZAP | Cảnh báo | Mức high | Endpoint API được quét |
 |---|---|---|---|---|
@@ -841,7 +833,7 @@ từng mục bằng các yêu cầu có chủ đích, và xác nhận được c
 Như vậy, quét tự động theo chữ ký chỉ phát hiện lỗi chèn mã và lỗi cấu hình. Lỗi phân quyền và lỗi luồng xác thực, vốn là
 trọng tâm của OWASP API Top 10, cần yêu cầu có chủ đích mà phân tích tĩnh giúp xác định. Thực nghiệm này chỉ dùng một ứng
 dụng có chủ đích với ZAP ở cấu hình mặc định; mục 3.9.2 lặp lại phép đo trên phần mềm máy chủ thật. Burp Suite và Frida
-trong ma trận ở Phụ lục E vẫn chưa được chạy. Dữ liệu nằm ở `03_benchmark/ket-qua-test/dynamic_ib/`.
+chưa được chạy. Dữ liệu nằm ở `03_benchmark/ket-qua-test/dynamic_ib/`.
 
 ### 3.9.2. Máy chủ thật tự dựng: Jellyfin
 
@@ -849,7 +841,7 @@ InsecureBankv2 là backend nhỏ viết ra để có lỗi. Để biết pipelin
 chạy cùng quy trình trên Jellyfin Server 10.11.11 [40], máy chủ media mã nguồn mở mà ứng dụng Jellyfin Android 2.7.3 (holdout
 đợt 3, Bảng 3.4) kết nối tới. Máy chủ là bản cài của sinh viên, chạy trong container chỉ lắng nghe ở 127.0.0.1, với dữ liệu
 giả: hai thư viện ảnh `ThuVienA`, `ThuVienB` và ba tài khoản thử (một quản trị; `userA` chỉ được xem `ThuVienA`, `userB` chỉ
-được xem `ThuVienB`). Tiêu chí đo được ghi và khoá bằng mã băm trước khi khởi động máy chủ (Phụ lục F). Đáp án cho bản đồ
+được xem `ThuVienB`). Tiêu chí đo được ghi và khoá bằng mã băm trước khi khởi động máy chủ (Phụ lục). Đáp án cho bản đồ
 endpoint là tệp OpenAPI do chính máy chủ công bố, gồm 314 đường dẫn sau khi chuẩn hoá. Thực nghiệm có ba phần.
 
 **E1 — bản đồ endpoint.** Bản đồ của bộ luật đóng băng có 0 điểm cuối: ứng dụng gọi API qua SDK Kotlin sinh từ OpenAPI,
@@ -860,9 +852,9 @@ vì phần lớn ứng dụng là WebView tải giao diện web từ máy chủ.
 
 **E2 — ZAP có và không có bản đồ, có và không có xác thực.** ZAP chạy bốn cấu hình, mỗi cấu hình trên cặp container mới với
 dữ liệu khôi phục từ cùng một ảnh chụp. Cấu hình có xác thực gắn header chứa token của `userB` vào mọi yêu cầu (tuỳ chọn
-`--header` của lệnh `dynamic`). Kết quả ở Bảng 3.16.
+`--header` của lệnh `dynamic`). Kết quả ở Bảng 3.14.
 
-*Bảng 3.16. Kết quả ZAP trên máy chủ Jellyfin 10.11.11 theo đầu vào dẫn đường*
+*Bảng 3.14. Kết quả ZAP trên máy chủ Jellyfin 10.11.11 theo đầu vào dẫn đường*
 
 | Cấu hình | Đầu vào cho ZAP | Thời gian | Cảnh báo (medium/low/info) | Đường dẫn API đã gửi | Đường dẫn API nhận 2xx |
 |---|---|---|---|---|---|
@@ -881,15 +873,10 @@ chủ thật, giới hạn của pipeline chuyển từ việc biết endpoint s
 
 **E3 — kiểm thử phân quyền thủ công.** Mười bảy yêu cầu thuộc OWASP API1, API3 và API5 được liệt kê trước. Mỗi ca gửi yêu
 cầu bằng token của `userB` tới đối tượng của `userA` (mục, playlist, tuỳ chọn hiển thị, hồ sơ người dùng) hoặc tới chức năng
-quản trị, và so với yêu cầu hợp lệ của chủ đối tượng. Kết quả ở Bảng 3.17.
-
-*Bảng 3.17. Kết quả kiểm thử phân quyền trên Jellyfin 10.11.11 (token của `userB`)*
-
-| Kết luận | Số ca | Ghi chú |
-|---|---|---|
-| An toàn | 13 | Gồm cả ba ca ghi: đánh dấu đã xem, đánh dấu yêu thích và nâng quyền quản trị cho `userA` đều bị từ chối (403), trạng thái của `userA` không đổi |
-| Lỗ hổng (đã biết công khai) | 2 | `GET /Users/{userA}` và `GET /Users` trả hồ sơ cùng toàn bộ chính sách quyền của mọi người dùng, kể cả quản trị (API3) |
-| Mơ hồ | 2 | `/System/Info` lộ đường dẫn hệ thống cho người dùng thường; `DELETE /Videos/ActiveEncodings` trả 204 nhưng không có phiên nào để quan sát tác dụng |
+quản trị, và so với yêu cầu hợp lệ của chủ đối tượng. Kết quả: 13 ca an toàn, kể cả ba ca ghi (đánh dấu đã xem, đánh dấu yêu
+thích, nâng quyền quản trị cho `userA`) đều bị từ chối 403; 2 ca là lỗ hổng đã biết công khai — `GET /Users/{userA}` và
+`GET /Users` trả hồ sơ cùng toàn bộ chính sách quyền của mọi người dùng (API3); 2 ca mơ hồ (`/System/Info` lộ đường dẫn hệ
+thống; `DELETE /Videos/ActiveEncodings` trả 204 nhưng không có phiên nào để quan sát tác dụng).
 
 Ở hai ca lỗ hổng, người dùng thường đọc được 42 trường chính sách của mọi tài khoản (quyền quản trị, thư viện được phép,
 số lần đăng nhập sai và ngưỡng khoá tài khoản), trong khi danh sách người dùng công khai không cần đăng nhập trả về rỗng,
@@ -902,9 +889,9 @@ lỗi phân quyền, còn bản đồ endpoint chỉ giúp xác định nơi c�
 ## 3.10. Các phát hiện trên ứng dụng thật và quy trình đề xuất
 
 Ngoài các phép đo, công cụ đã dẫn tới một số phát hiện có giá trị khi người kiểm thử rà soát cảnh báo (Bảng
-3.18). Mọi phát hiện đều từ phân tích tĩnh và cần kiểm chứng động — chỉ được thực hiện khi có sự cho phép của chủ ứng dụng.
+3.15). Mọi phát hiện đều từ phân tích tĩnh và cần kiểm chứng động — chỉ được thực hiện khi có sự cho phép của chủ ứng dụng.
 
-*Bảng 3.18. Một số phát hiện bảo mật đáng chú ý*
+*Bảng 3.15. Một số phát hiện bảo mật đáng chú ý*
 
 | Lớp phát hiện | Ứng dụng | Ghi chú |
 |---|---|---|
