@@ -1,20 +1,20 @@
 # Chuẩn bị hỏi–đáp bảo vệ đồ án
 
-Mọi số liệu dưới đây lấy từ Chương 3 (`05_bao-cao/Chuong3.md`) và các tệp minh chứng ghi ở từng câu. Không thêm số nào
-chưa có trong luận văn. Mỗi câu: **trả lời ngắn (≈ 30 giây)** trước, sau đó là ý bổ sung nếu hội đồng hỏi sâu.
+Mọi số liệu dưới đây lấy từ Chương 3 (`05_bao-cao/Chuong3.md`) và các tệp minh chứng ghi ở từng câu. Số nằm ngoài luận
+văn (ngày kiểm tra, số liệu phụ) đều ghi tệp minh chứng. Mỗi câu: **trả lời ngắn (≈ 30 giây)** trước, sau đó là ý bổ sung nếu hội đồng hỏi sâu.
 
 ---
 
 ## A. Về kết quả chính
 
-### 1. Mục tiêu precision ≥ 50% không đạt — vậy công cụ có giá trị gì?
+### 1. Precision trên ứng dụng mới chỉ 2,8–40% — vậy công cụ có giá trị gì?
 
-**Ngắn:** Đúng, trên ứng dụng mới precision chỉ 2,8–40% qua 11 đợt holdout, em ghi rõ là không đạt. Giá trị của công cụ
+**Ngắn:** Đúng, trên ứng dụng mới precision chỉ 2,8–40% qua 11 đợt holdout, em báo cáo đúng như vậy. Giá trị của công cụ
 nằm ở ba điểm: (1) recall 6/6 trên bộ đáp án ở ngưỡng khuyến nghị; (2) tầng tin cậy low lọc được khoảng 58% cảnh báo mà
 gần như không mất lỗ hổng thật — trên holdout đợt 7–9 tầng low không có TP nào (0/71), đợt 10 và 11 cũng vậy (0/4 và 0/34); (3) so với MobSF trên cùng nhãn,
-precision 17,2% so với 5,0%, tức là người kiểm thử đọc ít hơn khoảng 3,6 lần số cảnh báo để có cùng số lỗ hổng thật.
+precision 17,2% so với 5,0%, tức là người kiểm thử đọc ít hơn khoảng 3,6 lần số cảnh báo, trong khi số lỗ hổng thật tìm được không phân biệt được.
 
-**Bổ sung:** Lọc ≥ medium: 331 → 138 cảnh báo (−58,3%), chỉ mất 3/57 TP. Kết quả "không đạt" cũng là một phát hiện: nó
+**Bổ sung:** Lọc ≥ medium: 331 → 138 cảnh báo (−58,3%), chỉ mất 3/57 TP. Con số thấp này cũng là một phát hiện: nó
 cho thấy precision báo trên tập phát triển (39–63% ở ≥ medium) là con số lạc quan giả.
 *Minh chứng:* Bảng 3.12, Bảng 3.7; `03_benchmark/ket-qua-test/final/summary.txt`.
 
@@ -26,7 +26,7 @@ XMPP, đợt 6 là ứng dụng quản lý mật khẩu có từ vựng trùng �
 
 **Bổ sung:** Giao thức holdout: đóng băng luật (ghi mã commit) → chạy trên 2 app mới → gán nhãn → đo → chỉ sau đó mới sửa
 luật. Đây là đóng góp về phương pháp mà em đề xuất cho việc đánh giá công cụ phân tích tĩnh. *Minh chứng:* mục 3.3.4,
-Hình 3.3.
+Bảng 3.12, Hình 3.5.
 
 ### 3. Precision tầng high 80,6% có phải là con số đẹp quá không?
 
@@ -49,7 +49,7 @@ apiscan để tránh thiên lệch. Có một sai lệch so với tiêu chí ghi
 3.18.0 đã sửa), và việc loại 3 lỗ hổng OsmAnd (so mã dịch ngược 5.3.10 với mã lỗi trích trong advisory), đều đã ghi rõ.
 *Minh chứng:* Bảng 3.10, `03_benchmark/recall_cve/TIEU_CHI.md`, `KET_QUA.md` (mục đính chính).
 
-**Nếu hỏi "đã sửa luật để bắt 2 CVE bị lọt chưa?":** Em cài 2 quy tắc rút ra từ phép đo này thành bộ luật v2 (tuỳ chọn,
+**Nếu hỏi "đã sửa luật để bắt 2 CVE bị lọt chưa?":** Em cài 2 quy tắc rút ra từ phép đo này thành biến thể CFG-EXPORT v2 (tuỳ chọn,
 không đổi mặc định) và đo bằng holdout đợt 10 trên 4 app mới, tiêu chí kết luận ghi trước. Trên 4 app đó, quy tắc 1 không
 chạm cảnh báo nào, quy tắc 2 thêm 2 cảnh báo đều là FP — dưới ngưỡng 3 cảnh báo nên chưa kết luận được. Em đo tiếp holdout
 đợt 11 trên 6 app mới. Gộp hai đợt (10 app): quy tắc 1 tác động 3 cảnh báo, quy tắc 2 thêm 5 cảnh báo, **không cảnh báo nào
@@ -70,7 +70,9 @@ mặc định. *Minh chứng:* mục 3.8.2, `03_benchmark/ket-qua-test/m3_holdou
 được công bố rõ, các mục có thể tranh luận gắn nhãn *borderline* và báo thêm precision "chặt" khi coi chúng là FP.
 
 **Bổ sung:** Em đã chuẩn bị bộ đo đồng thuận: phiếu 80 cảnh báo lấy mẫu phân tầng (30 TP + 50 FP, seed 42), ẩn nhãn gốc,
-có hướng dẫn gán và script tính Cohen's kappa kèm bootstrap — chỉ còn thiếu người gán thứ hai.
+có hướng dẫn gán và script tính Cohen's kappa kèm bootstrap — chỉ còn thiếu người gán thứ hai. Để kiểm tra nhất quán, em
+cho một mô hình ngôn ngữ gán nhãn mù trên phiếu này: đồng ý 65/80 (81,2%), kappa 0,608 (KTC 0,424–0,772), 12/15 mục bất
+đồng do quy ước chưa ghi vào hướng dẫn hoặc phiếu thiếu ngữ cảnh. Phép này không thay được người gán thứ hai (mục 3.11).
 *Minh chứng:* `03_benchmark/ground-truth/dong_thuan/`, `04_code/scripts/dong_thuan.py`.
 *(Nếu đã có người gán 2 trước buổi bảo vệ: thay bằng số kappa thật.)*
 
@@ -96,7 +98,7 @@ InsecureBankv2 MobSF mặc định chỉ 2/6 vì `SKIP_CLASS_PATH` chứa `com/a
 ### 7. InsecureBankv2 là app cố ý có lỗi — đo recall trên đó có ý nghĩa gì?
 
 **Ngắn:** Nó đóng vai ràng buộc: mọi kỹ thuật giảm báo nhầm phải giữ được 6/6 mục tĩnh, được kiểm tra tự động bằng bộ test
-hồi quy (37 ca). Ràng buộc này từng bắt được một quy tắc sai: "thành phần không đọc intent thì xếp low" làm recall ở
+hồi quy (80 ca trong `04_code/tests/`). Ràng buộc này từng bắt được một quy tắc sai: "thành phần không đọc intent thì xếp low" làm recall ở
 ≥ medium tụt còn 5/6 (mất `DoTransfer`), nên quy tắc bị loại.
 
 **Bổ sung:** Em còn phát hiện chính đáp án có sai: V05 mô tả là "DES 56 bit" nhưng mã thật là AES/CBC khoá cứng + IV toàn
@@ -128,7 +130,7 @@ high là bằng chứng trực tiếp, medium là dấu hiệu mạnh nhưng có
 rủi ro chưa phải lỗ hổng. Tách riêng với mức nghiêm trọng (hậu quả nếu đúng).
 
 **Bổ sung (nếu hỏi "sao không dùng ML"):** Tập nhãn chỉ 695 dòng trên 28 app, quá nhỏ để huấn luyện mà không overfit —
-chính bài học của RQ2. Quy tắc giải thích được cho người kiểm thử vì sao cảnh báo bị hạ tầng.
+chính bài học của RQ4. Quy tắc giải thích được cho người kiểm thử vì sao cảnh báo bị hạ tầng.
 
 ### 11. Mã bị làm rối (R8/ProGuard) thì sao?
 
@@ -178,11 +180,9 @@ lệnh `dynamic` có cổng an toàn: chỉ cho phép loopback/mạng riêng, ho
 
 ### 16. Hai lỗ hổng nghiêm trọng em tìm được đã xử lý thế nào?
 
-**Ngắn:** Em ẩn danh trong luận văn và báo riêng cho nhà phát triển theo quy trình công bố có trách nhiệm.
-**Bổ sung:** Kiểm tra lại ngày 10/11/2026 trên bản mới nhất ở F-Droid (phân tích tĩnh): cả hai vẫn chưa được sửa. Ở bản
-4.5.21-ose của ứng dụng thứ nhất, activity xử lý chứng chỉ vẫn exported và vẫn ghi quyết định tin cậy theo extra của intent.
-Ở bản 5.5.15 của ứng dụng thứ hai, content provider vẫn exported, không permission và không kiểm tra bên gọi. Vì vậy em
-tiếp tục ẩn danh trong luận văn và slide.
+**Ngắn:** Em ẩn danh trong luận văn và báo riêng cho nhà phát triển theo quy trình công bố có trách nhiệm (điền đúng tình trạng: đã gửi ngày …, hoặc sẽ gửi).
+**Bổ sung:** Kiểm tra lại ngày 10/11/2026 trên bản mới nhất ở F-Droid (phân tích tĩnh): cả hai vẫn chưa được sửa, nên em
+tiếp tục ẩn danh trong luận văn và slide. Khi trả lời không nêu số phiên bản hay cơ chế cụ thể, vì chúng đủ để nhận ra ứng dụng.
 *(Còn phải tự điền trước buổi bảo vệ: ngày gửi báo cáo và kênh gửi, nhà phát triển đã phản hồi chưa.)*
 
 ---
@@ -205,17 +205,12 @@ có cache giải nén. Mỗi APK có SHA-256 ghi trong `04_code/target-app/APK_S
 tụt recall thì test hỏng. Hai, `test_groundtruth.py` so với 695 nhãn và báo riêng nếu một TP đã gán nhãn biến mất.
 
 **Bổ sung:** Ở ngưỡng khuyến nghị ≥ medium, công cụ mất 3/57 TP trên 19 app, và em công bố con số này chứ không giấu. Ràng
-buộc này đã từng loại một quy tắc làm recall ở ≥ medium tụt còn 5/6 (câu 7). *Minh chứng:* `04_code/tests/`, Bảng 3.12.
+buộc này đã từng loại một quy tắc làm recall ở ≥ medium tụt còn 5/6 (câu 7). *Minh chứng:* `04_code/tests/`, Bảng 3.7, mục 3.6.1.
 
 ### 19. 19 app đều là mã nguồn mở trên F-Droid, có đại diện cho app thương mại không?
 
 **Ngắn:** Chưa đại diện đầy đủ, em ghi trong hạn chế. App F-Droid gần như không có SDK quảng cáo, trong khi app thương mại
 có rất nhiều. Em chọn F-Droid vì có mã nguồn để kiểm chứng nhãn và được phép phân tích.
-
-**Bổ sung:** Em có thử 2 app thương mại có SDK quảng cáo, kết quả không đưa vào luận văn vì chưa có văn bản cho phép. Lần
-thử cho thấy bộ suy phạm vi coi mã SDK là mã app (khoảng 2/3 cảnh báo nằm trong mã SDK). Em đã thêm danh sách 30 SDK quảng
-cáo, đo lường vào bộ loại trừ, hai app giảm từ 109 xuống 45 và từ 110 xuống 34 cảnh báo. Em chạy lại 35 APK cũ thì kết quả
-giống hệt, nên số liệu Chương 3 không đổi. *Minh chứng:* `docs/PROGRESS.md` (2026-11-11).
 
 ### 20. Holdout dao động 2,8–40%, có phải do em chọn app tuỳ tiện không?
 
@@ -259,7 +254,7 @@ API của InsecureBankv2 (câu 13). Ngược lại, lỗi phía máy chủ như 
 có tiêu chí ghi trước, thay vì báo precision trên chính tập dùng để chỉnh luật. Một bộ 695 nhãn có lý do, tái lập được để
 đánh giá công cụ khác.
 
-**Bổ sung:** MobSF em đã so trực tiếp bằng số (câu 6). FlowDroid theo dõi luồng dữ liệu giữa các hàm, là hướng em chưa làm:
+**Bổ sung:** MobSF em đã so trực tiếp bằng số (câu 6). FlowDroid (nhận xét ngoài luận văn) theo dõi luồng dữ liệu giữa các hàm, là hướng em chưa làm:
 apiscan chỉ theo dõi trong một tệp. Ở tầng API, Extractocol [43] và WARDroid [42] đã dùng phân tích tĩnh để dựng yêu
 cầu và đối chiếu với máy chủ; phần mới của em hẹp hơn: đưa bản đồ endpoint vào ZAP sẵn có và đo nó chạm tới bao nhiêu API
 (InsecureBankv2 0/6 → 6/6; Jellyfin chỉ 11–22/314 đường dẫn, phản hồi hợp lệ 4 → 5). Em không tự nhận là tốt hơn mọi công cụ, mà nói rõ phạm vi đã đo.
@@ -289,7 +284,7 @@ luật vẫn đi qua giao thức holdout như các đợt trước.
 
 ---
 
-## E. Đặc tả và thiết kế (Chương 2)
+## F. Đặc tả và thiết kế (Chương 2)
 
 ### 27. Đặc tả hình thức trong Chương 2 để làm gì, khi công cụ đã chạy được?
 
@@ -318,6 +313,8 @@ làm lệnh trả mã 3. Dấu vân tay không chứa số dòng (tính chất P
 
 ---
 
+## G. Quét động
+
 ### 30. Hai lỗ hổng phân quyền trên Jellyfin có phải phát hiện của em không?
 
 **Ngắn:** Không. Người dùng thường đọc được hồ sơ và 42 trường chính sách quyền của mọi tài khoản, kể cả quản trị, qua
@@ -330,6 +327,6 @@ phát hiện được nó. Ba ca ghi (đánh dấu đã xem, yêu thích, nâng 
 
 ## Câu chốt khi bị dồn về hạn chế
 
-"Em không đạt mục tiêu precision 50% trên ứng dụng mới, và em báo cáo đúng như vậy. Đóng góp của đồ án là một công cụ chạy
+"Precision trên ứng dụng mới thấp (gộp 15,5% ở ≥ medium), và em báo cáo đúng như vậy. Đóng góp của đồ án là một công cụ chạy
 được một lệnh, giữ recall trên bộ đáp án, đọc ít cảnh báo hơn MobSF khoảng 3,6 lần, cùng với một giao thức đánh giá
 holdout cho thấy vì sao các con số precision báo trên tập phát triển không đáng tin."

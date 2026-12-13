@@ -58,7 +58,7 @@ TABLE_BORDERS = ('<w:tblBorders>' + "".join(f'<w:{s} w:val="single" w:sz="4" w:s
 
 def preprocess(md: str) -> str:
     """Chuyển chú thích bảng/hình sang cú pháp pandoc."""
-    md = re.sub(r'(!\[(Hình [^\]]+)\]\([^)]+\))\n\n\*Hình [^\n]*\*\n', r'\1\n', md)
+    md = re.sub(r'(!\[(Hình [^\]]+)\]\([^)]+\)(?:\{[^}\n]*\})?)\n\n\*Hình [^\n]*\*\n', r'\1\n', md)
     lines, out, i = md.split("\n"), [], 0
     while i < len(lines):
         m = re.fullmatch(r'\*(Bảng \d+\.\d+\..*)\*', lines[i].strip())

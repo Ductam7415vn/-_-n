@@ -91,7 +91,7 @@ intra-rater) được chuẩn bị ở `dong_thuan/tu_gan_lai/`.
 
 **Quét động trên máy chủ Jellyfin (mục 3.9.2).** (1) Lượt chạy E2 đầu tiên hỏng ở cả bốn cấu hình và không cho số liệu:
 ảnh chụp máy chủ tạo bằng `docker commit` không chứa volume `/config` nên máy chủ khởi động không có dữ liệu; cổng 8090 trên
-máy bị một tiến trình không liên quan chiếm nên mọi lệnh gửi "ZAP" nhận 404; script chạy lỗi khi danh sách header rỗng. Sau
+máy bị một tiến trình không liên quan chiếm nên mọi lệnh gửi tới ZAP đều nhận 404; script chạy lỗi khi danh sách header rỗng. Sau
 khi sửa (ảnh chụp `/config` dạng tệp nén khôi phục vào volume mới cho mỗi cấu hình, đổi cổng), cả bốn cấu hình được chạy lại
 từ đầu. (2) Lệnh `dynamic` lúc đó coi việc chạm giới hạn thời gian là lỗi và bỏ toàn bộ cảnh báo; công cụ được sửa để dừng
 quét và giữ kết quả. Trong lượt đo, không cấu hình nào chạm giới hạn. (3) Script đếm độ phủ ban đầu đếm 315 đường dẫn

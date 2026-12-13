@@ -102,7 +102,7 @@ KY_HIEU_MOI = [
     ("FP", "False Positive"),
     ("HTML", "HyperText Markup Language"),
     ("IV", "Initialization Vector"),
-    ("KTC", "Confidence Interval (khoảng tin cậy)"),
+    ("KTC", "Khoảng tin cậy (Confidence Interval)"),
     ("RQ", "Research Question (câu hỏi nghiên cứu)"),
     ("CLI", "Command Line Interface"),
     ("TN", "True Negative"),
@@ -122,7 +122,7 @@ NGUOI_HUONG_DAN_CU = "TS. Phạm Duy Trung"
 NGUOI_HUONG_DAN_MOI = "ThS. Trần Quang Kỳ"
 
 LOI_CAM_ON = [
-    "Em xin bày tỏ lòng biết ơn sâu sắc tới Ban Giám đốc Học viện Kỹ thuật mật mã và các thầy cô trong Khoa An toàn "
+    "Em xin bày tỏ lòng biết ơn sâu sắc tới Ban Giám đốc Học viện Kỹ thuật Mật mã và các thầy cô trong Khoa An toàn "
     "thông tin đã tận tình giảng dạy, trang bị cho em nền tảng kiến thức chuyên ngành trong suốt những năm học vừa qua.",
     "Em xin gửi lời cảm ơn chân thành và sâu sắc nhất tới ThS. Trần Quang Kỳ — người hướng dẫn đồ án — đã tận tình "
     "chỉ bảo và góp ý cho em trong suốt quá trình thực hiện và hoàn thiện đồ án.",
@@ -279,7 +279,6 @@ def remove_range(doc, i, j):
 THAY_CAU = [
     ("cùng các nhà phát triển của 19 ứng dụng mã nguồn mở", "cùng các nhà phát triển của 29 ứng dụng mã nguồn mở"),
     ("khi thiết kế các trường hợp kiểm thử ở chương sau.", "khi thiết kế phép đánh giá ở Chương 3."),
-    ("để giải thích kết quả benchmark ở chương sau:", "để giải thích kết quả thực nghiệm ở Chương 3:"),
 
 ]
 
@@ -504,7 +503,7 @@ CH1_RUT = [
      "Android cần chạy frida-server với quyền quản trị, điều máy ảo Android Studio đáp ứng qua adb root."),
     ("Ứng dụng quan trọng nhất của Frida trong đề tài",
      "Ứng dụng chính của Frida trong kiểm thử API là vô hiệu hoá Certificate Pinning bằng cách móc vào lớp quản lý tin cậy "
-     "hoặc CertificatePinner của OkHttp; trong bốn nhóm kỹ thuật vượt qua kiểm tra chứng chỉ, nhóm can thiệp thời gian chạy "
+     "hoặc CertificatePinner của OkHttp; trong các nhóm kỹ thuật vượt qua kiểm tra chứng chỉ được hệ thống hoá ở [21], nhóm can thiệp thời gian chạy "
      "linh hoạt nhất vì không phải sửa và ký lại APK [21]. objection đóng gói kỹ thuật này thành một lệnh [14]."),
     ("JADX là công cụ dịch ngược chuyển bytecode Dalvik",
      "JADX dịch bytecode Dalvik sang mã Java hoặc Kotlin đọc được, có giao diện đồ hoạ và dòng lệnh [15]; người kiểm thử "
@@ -544,12 +543,18 @@ CH1_RUT = [
      "biết bản ghi nào thuộc về ai, nên phát hiện API1 bắt buộc phải kiểm thử động với ít nhất hai tài khoản."),
     ("Hai bộ tiêu chuẩn nêu trên không thay thế mà bổ sung cho nhau",
      "Hai bộ tiêu chuẩn bổ sung cho nhau: Mobile Top 10 mô tả phần bên trái của Hình 1.1, API Security Top 10 mô tả phần "
-     "bên phải, và một số rủi ro nằm ở vùng giao nhau, như M3 và M5 với API2."),
+     "bên phải, và một số rủi ro nằm ở vùng giao nhau, như M3 với API2 và M5 với API8."),
     ("Sự phân đôi này có hệ quả trực tiếp tới việc lựa chọn công cụ.",
      "Rủi ro thuần phía ứng dụng để lại dấu vết trong mã và cấu hình nên phát hiện được bằng phân tích tĩnh; rủi ro phía máy "
      "chủ (API1, API3, API4, API5) không để lại dấu vết trong APK và chỉ lộ ra khi tương tác thật với máy chủ; nhóm kênh "
      "truyền (M5, API8) nằm ở giữa. Vì vậy apiscan lấy phân tích tĩnh làm phần lõi và dùng danh sách điểm cuối trích từ mã để "
      "dẫn đường cho công cụ quét động."),
+    ("Việc kiểm tra bảo mật một ứng dụng Android có thể được tiến hành theo ba hướng tiếp cận",
+     "Việc kiểm tra bảo mật một ứng dụng Android dựa trên ba phương pháp: phân tích tĩnh, phân tích động qua máy chủ uỷ "
+     "nhiệm và phân tích động bằng can thiệp thời gian chạy; phân tích kết hợp là cách dùng đồng thời các phương pháp này. "
+     "Chúng khác nhau ở chỗ ứng dụng có được thực thi hay không, nên khác nhau về loại thông tin người kiểm thử quan sát "
+     "được. Hiểu ranh giới năng lực của từng phương pháp là điều kiện để giải thích kết quả ở Chương 3: một công cụ bỏ sót "
+     "lỗ hổng có thể vì công cụ yếu, nhưng cũng có thể vì phương pháp của nó về nguyên tắc không nhìn thấy lỗ hổng đó."),
 ]
 CH1_BO_RUT = [
     "Hạn chế của phương pháp này cũng bắt nguồn từ chính bản chất",
@@ -1111,6 +1116,27 @@ def phan_trang_theo_mau(doc):
         p = truoc
 
 
+def sua_bo_cuc(doc):
+    """Bảng 1.2 của báo cáo đợt 1 thiếu dấu "Mới" ở API7 (SSRF là mục mới của bản 2023 [2]); Chương 3 ghép sau Chương 2 qua
+    docxcompose không tự sang trang như các chương khác."""
+    for tbl in doc.tables:
+        rows = {r.cells[0].text.strip(): r for r in tbl.rows}
+        if "API6" in rows and "API7" in rows:
+            mau = rows["API6"].cells[-1]._tc
+            dich = rows["API7"].cells[-1]._tc
+            for p_el in dich.findall(qn("w:p")):
+                dich.remove(p_el)
+            for p_el in mau.findall(qn("w:p")):
+                dich.append(copy.deepcopy(p_el))
+            break
+    else:
+        raise LookupError("không thấy Bảng 1.2 có dòng API6/API7")
+    els = body_elements(doc)
+    i = next(n for n, el in enumerate(els) if text_of(el).strip().startswith("Chương 3. "))
+    if not is_page_break_only(els[i - 1]) and els[i].find(qn("w:pPr")).find(qn("w:pageBreakBefore")) is None:
+        page_break_before(els[i])
+
+
 def tieu_de_chuong_theo_mau(doc):
     """Mẫu ghi tiêu đề chương là "Chương N. TÊN IN HOA" (mục lục giữ nguyên dạng này, thân bài hiển thị in hoa toàn bộ);
     chương 1–2 lấy từ báo cáo đợt viết thường, chương 3 từ Markdown viết hoa toàn bộ."""
@@ -1165,6 +1191,7 @@ def main():
         phan_trang_theo_mau(composer.doc)
         tieu_de_chuong_theo_mau(composer.doc)
         chuan_hoa_cau_truc(composer.doc)
+        sua_bo_cuc(composer.doc)
         ask_update_fields(composer.doc)
         composer.save(OUT)
     sua_ooxml.normalize(OUT)

@@ -256,7 +256,7 @@ pres.addSection({ title: PH.mo });
 // 6. Chương 1 – bề mặt tấn công
 pres.addSection({ title: PH.c1 });
 {
-  const s = trang("Chương 1 · Tổng quan", "1.1. Bề mặt tấn công API theo ba tầng", PH.c1);
+  const s = trang("Chương 1 · Tổng quan", "1.1.3. Bề mặt tấn công API theo ba tầng", PH.c1);
   const rows = [
     ["Tầng 1", "Ứng dụng trên thiết bị", "APK dịch ngược được → khoá API, khoá mã hoá, thông tin xác thực nhúng cứng, endpoint nội bộ, dữ liệu lưu dạng rõ trong SharedPreferences, SQLite", "Tĩnh"],
     ["Tầng 2", "Kênh truyền", "HTTP thay vì HTTPS; TLS chấp nhận chứng chỉ tự ký; thiếu Certificate Pinning; mã thông báo đặt trên URL", "Tĩnh + động"],
@@ -280,7 +280,7 @@ pres.addSection({ title: PH.c1 });
   const w = (CW - 0.3) / 2;
   const cols = [
     ["OWASP Mobile Top 10 – 2024", "Nhìn từ **phía ứng dụng** trên thiết bị: thông tin xác thực, giao tiếp, cấu hình, lưu trữ, mật mã. Rủi ro để lại dấu vết trong mã và Manifest.", ["M1", "M4", "M5", "M8", "M9", "M10"], "Bộ luật tĩnh của apiscan nhắm tới"],
-    ["OWASP API Security Top 10 – 2023", "Nhìn từ **phía máy chủ**: phân quyền đối tượng, xác thực, phân quyền thuộc tính, tài nguyên, cấu hình. Không có dấu vết trong APK.", ["API1", "API2", "API3", "API4", "API8"], "Chỉ kiểm chứng được bằng quét động"],
+    ["OWASP API Security Top 10 – 2023", "Nhìn từ **phía máy chủ**: phân quyền đối tượng, xác thực, phân quyền thuộc tính, tài nguyên, phân quyền chức năng. Không có dấu vết trong APK.", ["API1", "API2", "API3", "API4", "API5"], "Chỉ kiểm chứng được bằng quét động"],
   ];
   cols.forEach(([h, b, codes, cap], i) => {
     const x = M + i * (w + 0.3);
@@ -358,7 +358,7 @@ pres.addSection({ title: PH.c2 });
 {
   const s = trang("Chương 2 · Phân tích và thiết kế", "2.1–2.2. Yêu cầu và mô hình ca sử dụng", PH.c2);
   const end = hinh(s, "hinh2_1_use_case.png", 1.836, M, Y0, 7.7, 4.3, "Sơ đồ ca sử dụng của apiscan");
-  chu(s, M, end + 0.45, 7.7, 0.55, "Tác nhân: người kiểm thử, lập trình viên, hệ thống CI · Hệ thống ngoài: apktool, JADX, OWASP ZAP", { fs: 12.5, color: P.grey });
+  chu(s, M, end + 0.45, 7.7, 0.55, "Tác nhân: người kiểm thử, lập trình viên, hệ thống CI · Hệ thống ngoài: apktool, JADX, OWASP ZAP, MobSF (đối chứng)", { fs: 12.5, color: P.grey });
   const x = M + 8.0, w = W - M - x;
   [["15", "yêu cầu chức năng"], ["8", "yêu cầu phi chức năng"], ["6", "ca sử dụng"]].forEach(([n, t], i) => {
     const y = Y0 + i * 1.12;
@@ -393,7 +393,7 @@ pres.addSection({ title: PH.c2 });
   const s = trang("Chương 2 · Phân tích và thiết kế", "2.4. Kiến trúc thành phần", PH.c2);
   hinh(s, "hinh2_2_thanh_phan.png", 1.315, M, Y0, 6.2, 4.95, "Sơ đồ thành phần của apiscan");
   const mods = [
-    ["apiscan.py", "CLI: scan, batch, baseline, dynamic"],
+    ["apiscan.py", "CLI: scan, batch, baseline, dynamic, ui"],
     ["static_scan.py", "Bộ luật, phạm vi mã, bản đồ endpoint, điểm tin cậy"],
     ["dynamic_scan.py", "Dẫn đường OWASP ZAP, gộp tĩnh + động"],
     ["request_extract.py", "Trích phương thức, tham số HttpClient, Retrofit, OkHttp"],
@@ -510,7 +510,7 @@ pres.addSection({ title: PH.c3 });
   const st = [
     ["6/6", "**Lỗ hổng tĩnh InsecureBankv2**\nDữ liệu dùng khi phát triển luật; giữ ở mọi phiên bản, kể cả ≥ medium"],
     ["18/29", "**AndroGoat, OVAA, Ghera (62,1%)**\nỨng dụng chưa dùng để chỉnh luật, trong phạm vi luật; ≥ medium 44,8%"],
-    ["3/7", "**CVE đúng cơ chế**\n7 CVE còn tồn tại trong bản được đo; 2/3 là tiêm SQL, luật chỉ nêu điều kiện tiếp cận; 4/7 còn lại chỉ được trỏ tới qua danh sách bề mặt"],
+    ["3/7", "**Lỗ hổng đã công bố, đúng cơ chế**\n7 lỗ hổng còn tồn tại trong bản được đo; 2/3 là tiêm SQL, luật chỉ nêu điều kiện tiếp cận; 4/7 còn lại chỉ được trỏ tới qua danh sách bề mặt"],
   ];
   const w = (CW - 0.6) / 3;
   st.forEach(([n, t], i) => chiSo(s, M + i * (w + 0.3), Y0, w, 3.45, n, t, { fill: i === 0 ? P.navy : P.mist, shadow: i !== 0, nfs: 50, nh: 1.15, fs: 13.5 }));
@@ -634,8 +634,8 @@ pres.addSection({ title: PH.kl });
 {
   const s = trang("Kết luận", "Bốn câu trả lời", PH.kl);
   const cols = [
-    ["RQ1 · Đúng đắn", "- 6/6 InsecureBankv2; MobSF mặc định 2/6\n- Ngoài bộ đáp án: 18/29 trong phạm vi luật\n- Chỉ 29/111 lỗ hổng có luật (26%)\n- CVE: đúng cơ chế 3/7, trỏ thành phần 4/7", P.mist],
-    ["RQ2 · So với công cụ", "- Trên tập chỉnh luật: precision hơn MobSF +12,2 điểm % (KTC +5,0 … +28,3)\n- Ít cảnh báo hơn 3,6 lần\n- mobsfscan tìm nhiều hơn (23 so với 18), chỉ trùng 5: bổ sung cho nhau", P.navy],
+    ["RQ1 · Đúng đắn", "- 6/6 InsecureBankv2; MobSF mặc định 2/6\n- Ngoài bộ đáp án: 18/29 trong phạm vi luật\n- Chỉ 29/111 lỗ hổng có luật (26%)\n- Lỗ hổng đã công bố: đúng cơ chế 3/7, trỏ thành phần 4/7", P.mist],
+    ["RQ2 · So với công cụ", "- Trên tập chỉnh luật: precision cao hơn MobSF 12,2 điểm % (KTC +5,0 … +28,3)\n- Ít cảnh báo hơn 3,6 lần\n- mobsfscan tìm nhiều hơn (23 so với 18), chỉ trùng 5: bổ sung cho nhau", P.navy],
     ["RQ3 · Cơ chế", "- ≥ medium bỏ 58,3% cảnh báo; mất 3/57 TP trên nhãn, 5/21 trên app cố ý\n- Tầng low gần như không có TP ở mọi đợt\n- 4/7 kỹ thuật lọc không mất lỗ hổng đã biết", P.mist],
     ["RQ4 · Độ bền", "- ≥ medium: tập phát triển 39–63% → holdout gộp 15,5%\n- Mọi cảnh báo: holdout 2,8–40% theo đợt\n- Không thấy xu hướng tăng qua 11 đợt\n- Cải tiến theo ca bỏ sót: 0 lỗ hổng mới", P.ice],
   ];

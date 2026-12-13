@@ -89,7 +89,7 @@ Câu hỏi dễ gặp: vì sao không chỉ dùng MobSF — xem HOI_DAP 6 và 9.
 
 Nhấn mạnh câu cuối: trả lời trước câu hỏi "chữ API trong tên đề tài" (HOI_DAP 13).
 
-## Slide 6 — 1.1. Bề mặt tấn công ba tầng (40 giây)
+## Slide 6 — 1.1.3. Bề mặt tấn công ba tầng (40 giây)
 
 > Chương 1 trình bày cơ sở lý thuyết. Bề mặt tấn công API của ứng dụng Android chia thành ba tầng.
 >
@@ -154,7 +154,7 @@ Nhấn mạnh câu cuối: trả lời trước câu hỏi "chữ API trong tên
 
 ## Slide 13 — 2.4. Kiến trúc thành phần (30 giây)
 
-> Kiến trúc gồm giao diện dòng lệnh apiscan.py với bốn lệnh scan, batch, baseline, dynamic; mô-đun static_scan chứa bộ luật
+> Kiến trúc gồm giao diện dòng lệnh apiscan.py với các lệnh scan, batch, baseline, dynamic và ui; mô-đun static_scan chứa bộ luật
 > và phân tích; mô-đun quét động dẫn đường cho OWASP ZAP; mô-đun cấu hình YAML; và giao diện web cục bộ cùng ứng dụng macOS.
 > apktool và JADX là công cụ bên ngoài dùng để giải nén và dịch ngược.
 
@@ -200,7 +200,7 @@ Nếu thiếu thời gian: chỉ nói câu ràng buộc và đoạn ablation.
 > Đầu ra gồm HTML, JSON và SARIF để đưa vào GitHub Code Scanning. Tham số fail-on biến công cụ thành một bước kiểm tra trong
 > CI: trên InsecureBankv2, fail-on high chặn bản build vì còn 8 cảnh báo tin cậy high.
 >
-> Khác với CodeQL hay Semgrep, vốn gắn độ chính xác hoặc độ tin cậy cho cả một luật, apiscan chấm độ tin cậy cho từng cảnh
+> Khác với CodeQL, vốn gắn độ chính xác hoặc độ tin cậy cho cả một luật, apiscan chấm độ tin cậy cho từng cảnh
 > báo theo tín hiệu ngữ cảnh của chính cảnh báo đó, nên hai cảnh báo của cùng một luật có thể ở hai tầng khác nhau.
 
 Demo (nếu được): chạy theo `06_slide/demo/DEMO.md`, bước 1–4, khoảng 3 phút. Chạy `demo.sh` một lần trước giờ bảo vệ để
@@ -226,9 +226,9 @@ có cache.
 > giữ đủ 6 trên 6 lỗ hổng tĩnh ở mọi phiên bản luật, kể cả khi lọc ở ngưỡng medium; MobSF mặc định chỉ được 2 trên 6.
 >
 > Trên ứng dụng chưa dùng để chỉnh luật — AndroGoat, OVAA và bộ chuẩn Ghera — công cụ phát hiện 18 trên 29 lỗ hổng trong
-> phạm vi luật, tức 62,1%. Trên 7 CVE còn tồn tại trong bản được đo, công cụ đúng cơ chế 3 trên 7, và trỏ đúng thành phần
-> cho 4 trường hợp còn lại qua danh sách bề mặt tiếp nhận 6 đến 10 mục mỗi ứng dụng. Ba CVE của OsmAnd em loại vì bản được
-> đo đã chứa bản sửa. Với hai CVE tiêm SQL, luật nêu điều kiện tiếp cận — provider exported không có permission — chứ không
+> phạm vi luật, tức 62,1%. Trên 7 lỗ hổng đã công bố còn tồn tại trong bản được đo, công cụ đúng cơ chế 3 trên 7, và trỏ đúng thành phần
+> cho 4 trường hợp còn lại qua danh sách bề mặt tiếp nhận 6 đến 10 mục mỗi ứng dụng. Ba lỗ hổng của OsmAnd em loại vì bản được
+> đo đã chứa bản sửa. Với hai lỗ hổng tiêm SQL, luật nêu điều kiện tiếp cận — provider exported không có permission — chứ không
 > nêu chính lỗi tiêm SQL. Hai CVE năm 2026 còn tồn tại trong bản được đo có mã advisory GHSL-2026-101 và 103, ghi ở Phụ lục.
 >
 > Giới hạn chính em xin nói thẳng: chỉ 29 trên 111 lỗ hổng đã biết có luật tương ứng. Gộp cả mobsfscan cũng chỉ phát
@@ -304,7 +304,7 @@ Câu hỏi dễ gặp: HOI_DAP 1, 2, 20. Nói chậm, chỉ vào khoảng cách 
 ## Slide 24 — 3.9.2. Quét động trên máy chủ thật Jellyfin (50 giây)
 
 > InsecureBankv2 là backend nhỏ viết ra để có lỗi, nên em chạy lại cùng quy trình trên phần mềm máy chủ thật: Jellyfin
-> 10.11.11, máy chủ media mã nguồn mở, do em tự dựng trên máy mình với dữ liệu giả và hai tài khoản thử. Tiêu chí đo được
+> 10.11.11, máy chủ media mã nguồn mở, do em tự dựng trên máy mình với dữ liệu giả và ba tài khoản thử: một quản trị và hai người dùng thường. Tiêu chí đo được
 > khoá trước khi khởi động máy chủ.
 >
 > Bản đồ endpoint từ APK khớp 11 trên 11 đường dẫn của OpenAPI, nhưng chỉ phủ 11 đến 22 trên 314 API của máy chủ, tức 3,5 đến 7%, vì ứng dụng chủ
