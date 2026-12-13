@@ -284,6 +284,11 @@ def remove_range(doc, i, j):
 
 
 THAY_CAU = [
+    ("Ô để trống nghĩa là công cụ về nguyên tắc không thể phát hiện lỗ hổng đó.",
+     "Ô để trống nghĩa là công cụ về nguyên tắc không thể phát hiện lỗ hổng đó. Ma trận đầy đủ ở Bảng E.8."),
+    ("kèm biện pháp giảm thiểu đã áp dụng trong thiết kế.",
+     "kèm biện pháp giảm thiểu đã áp dụng trong thiết kế (Bảng E.9)."),
+    ("mà không cần hỏi lại người thực hiện.", "mà không cần hỏi lại người thực hiện. Mẫu phiếu được trình bày ở Bảng D.1."),
     ("cùng các nhà phát triển của 19 ứng dụng mã nguồn mở", "cùng các nhà phát triển của 29 ứng dụng mã nguồn mở"),
     ("Quan hệ bổ trợ giữa hai nhóm công cụ này là một trong những nội dung sẽ được đo lường trong phần thực nghiệm của đồ án.",
      "Trong phần thực nghiệm, đồ án mới chạy nhóm công cụ uỷ nhiệm với OWASP ZAP (mục 3.9); Frida và objection chưa được "
@@ -531,6 +536,67 @@ def sua_chuong_1(doc):
 
 
 
+
+PHU_LUC_SO = {"A": "1", "B": "2", "C": "3", "D": "4", "E": "5", "F": "6"}
+TIEU_DE_DOI = {
+    "1.1. Tổng quan về ứng dụng Android và cơ chế giao tiếp API": "1.1. Ứng dụng Android và cơ chế giao tiếp API",
+    "DANH MỤC KÍ HIỆU VÀ VIẾT TẮT": "DANH MỤC KÝ HIỆU VÀ VIẾT TẮT",
+    "Kí hiệu": "Ký hiệu",
+}
+TIEU_DE_HOA = {"Tài liệu tham khảo": "TÀI LIỆU THAM KHẢO", "Phụ lục": "PHỤ LỤC"}
+
+
+def _doi_chu(text):
+    text = re.sub(r"Phụ lục ([A-F])\b", lambda m: "Phụ lục " + PHU_LUC_SO[m.group(1)], text)
+    text = re.sub(r"(?<![\w.])([D-F])\.(\d+(?:\.\d+)*)", lambda m: f"PL{PHU_LUC_SO[m.group(1)]}.{m.group(2)}", text)
+    text = re.sub(r"(?<![\w(-])use case", "ca sử dụng", text)
+    text = re.sub(r"(?<!bản đồ )(?<![\w`-])endpoint(?![\w`-])", "điểm cuối", text)
+    text = re.sub(r"(?<![\w`-])Endpoint(?![\w`-])", "Điểm cuối", text)
+    text = re.sub(r"(?<![\w`-])backend(?![\w`-])", "máy chủ", text)
+    return re.sub(r"(?<![\w`-])Backend(?![\w`-])", "Máy chủ", text)
+
+
+def chuan_hoa_cau_truc(doc):
+    """Đưa quyển về đúng mẫu trình bày của trường: phụ lục đánh số 1–6 (hình, bảng, mục thành PLn.x), tiêu đề cấp 1
+    viết hoa đều, một thuật ngữ cho mỗi khái niệm (ca sử dụng, điểm cuối, máy chủ), và bỏ mục con đơn lẻ E.1.1."""
+    from docx.text.paragraph import Paragraph
+    body = doc.element.body
+    tieu_de = [p for p in body.iter(qn("w:p")) if "".join(t.text or "" for t in p.iter(qn("w:t"))).startswith("E.3.1. ")]
+    if len(tieu_de) != 1:
+        raise LookupError("không thấy tiêu đề E.3.1")
+    mau = tieu_de[0].getprevious()
+    while mau is not None and not (mau.tag == qn("w:p") and mau.find(qn("w:pPr") + "/" + qn("w:pStyle")) is None
+                                   and "".join(t.text or "" for t in mau.iter(qn("w:t"))).strip()):
+        mau = mau.getprevious()
+    cau = copy.deepcopy(mau)
+    set_text(cau, "Bảng E.5 tóm tắt cấu hình phần cứng và phần mềm của môi trường thực nghiệm cùng ràng buộc của từng thành phần.")
+    tieu_de[0].addnext(cau)
+    for p in body.iter(qn("w:p")):
+        if "".join(t.text or "" for t in p.iter(qn("w:t"))).startswith("E.1.1. "):
+            st = p.find(qn("w:pPr") + "/" + qn("w:pStyle"))
+            if st is not None:
+                st.getparent().remove(st)
+            set_text(p, "So sánh tổng hợp và cơ sở phân công vai trò")
+            Paragraph(p, doc._body).runs[0].bold = True
+    for t in body.iter(qn("w:t")):
+        if t.text:
+            t.text = _doi_chu(t.text).replace("mục PL5.1.1", "mục PL5.1")
+    for p in body.iter(qn("w:p")):
+        text = "".join(t.text or "" for t in p.iter(qn("w:t")))
+        st = p.find(qn("w:pPr") + "/" + qn("w:pStyle"))
+        if text in TIEU_DE_DOI:
+            set_text(p, TIEU_DE_DOI[text])
+        elif text in TIEU_DE_HOA and st is not None and st.get(qn("w:val")).lower().startswith("heading"):
+            set_text(p, TIEU_DE_HOA[text])
+        sot = _doi_chu(text)
+        if sot != text or re.search(r"Phụ lục [A-F]\b|(?<![\w.])[D-F]\.\d", text):
+            set_text(p, sot)
+    con = [("".join(t.text or "" for t in p.iter(qn("w:t")))) for p in body.iter(qn("w:p"))]
+    sot = [c for c in con if re.search(r"Phụ lục [A-F]\b|(?<![\w.])[D-F]\.\d|(?<![\w(-])use case", c)]
+    if sot:
+        raise LookupError("còn tham chiếu cũ: " + " | ".join(c[:80] for c in sot[:5]))
+
+
 def chen_logo_bia(doc):
     from docx.enum.text import WD_ALIGN_PARAGRAPH
     from docx.text.paragraph import Paragraph
@@ -600,7 +666,7 @@ def build_front_and_ch1(path):
     ch3_md = open(os.path.join(HERE, "Chuong3.md"), encoding="utf-8").read()
     bang_ch3 = re.findall(r"^\*(Bảng 3\.\d+\..*)\*$", ch3_md, re.M)
     hinh_ch3 = re.findall(r"^\*(Hình 3\.\d+\..*)\*$", ch3_md, re.M)
-    for prefix, extra in (("Hình 1.", hinh_ch2 + hinh_ch3 + hinh_e), ("Bảng 1.", bang_ch2 + bang_ch3 + bang_e)):
+    for prefix, extra in (("Hình 1.", hinh_ch2 + hinh_ch3 + hinh_e), ("Bảng 1.", bang_ch2 + bang_ch3 + ["Bảng D.1. Mẫu phiếu ghi kết quả một ca kiểm thử"] + bang_e)):
         els = body_elements(doc)
         last = max(i for i, el in enumerate(els[:80]) if text_of(el).strip().startswith(prefix))
         anchor = els[last]
@@ -989,6 +1055,7 @@ def main():
         to_a4(composer.doc)
         phan_trang_theo_mau(composer.doc)
         tieu_de_chuong_theo_mau(composer.doc)
+        chuan_hoa_cau_truc(composer.doc)
         ask_update_fields(composer.doc)
         composer.save(OUT)
     sua_ooxml.normalize(OUT)

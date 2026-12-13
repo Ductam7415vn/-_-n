@@ -31,7 +31,10 @@ thử động; (2) không làm mất lỗ hổng tĩnh nào của
 bộ đáp án InsecureBankv2 khi thêm kỹ thuật giảm báo nhầm; (3) đánh giá trung thực trên ứng dụng thật — so với công cụ đang
 được dùng trên cùng ứng dụng và cùng định nghĩa nhãn, và đo theo giao thức holdout với luật đóng băng trước khi gặp ứng
 dụng mới. Mục tiêu (3) không đặt trước một ngưỡng precision: mục đích là biết công cụ thực sự đứng ở đâu, kể cả khi con số
-thấp. Bốn câu hỏi nghiên cứu tương ứng là:
+thấp. Chương dùng ba thuật ngữ đánh giá theo nghĩa sau: độ chính xác (precision) là tỉ lệ cảnh báo
+đúng trong các cảnh báo công cụ đưa ra; độ phủ (recall) là tỉ lệ lỗ hổng đã biết mà công cụ phát hiện được; kiểm tra độc lập
+(holdout) là đo trên ứng dụng chưa từng dùng để chỉnh luật, với luật đã đóng băng trước khi gặp ứng dụng đó. Các tên tiếng
+Anh được giữ trong phần còn lại của chương cho ngắn gọn. Bốn câu hỏi nghiên cứu tương ứng là:
 
 - **RQ1 – Đúng đắn.** Công cụ phát hiện được bao nhiêu lỗ hổng đã biết, trên bộ đáp án dùng khi phát triển và trên ứng
   dụng chưa dùng để chỉnh luật, và các kỹ thuật giảm báo nhầm có làm mất lỗ hổng nào không?
@@ -228,7 +231,10 @@ ngược lại từ đầu. Kết quả nằm ở `03_benchmark/ket-qua-test/bat
 
 Công cụ được đánh giá trên hai loại dữ liệu bổ sung cho nhau: bộ đáp án InsecureBankv2 để đo recall (3.3.1) và tập ứng
 dụng mã nguồn mở thật để đo precision (3.3.2). Precision dựa trên nhãn gán tay theo quy trình ở mục 3.3.3, đo theo giao
-thức holdout ở mục 3.3.4 với các chỉ số ở mục 3.3.5.
+thức holdout ở mục 3.3.4 với các chỉ số ở mục 3.3.5. Môi trường thực nghiệm, ứng dụng đích InsecureBankv2 và ma trận kiểm
+thử ban đầu được mô tả ở Phụ lục E; các lệnh dựng môi trường lab ở Phụ lục B, cấu trúc thư mục lưu kết quả ở Phụ lục C và
+mẫu phiếu ghi kết quả một ca kiểm thử ở Phụ lục D; kịch bản Frida vô hiệu hoá ghim chứng chỉ, chuẩn bị cho phần kiểm thử
+động với Frida chưa được chạy, ở Phụ lục A. Giao thức ghi trước và nhật ký sai lệch của từng thực nghiệm ở Phụ lục F.
 
 ### 3.3.1. Bộ đáp án InsecureBankv2 và hiệu chỉnh đáp án
 
@@ -298,7 +304,7 @@ Tổng cộng có 695 dòng nhãn trên InsecureBankv2 và 28 ứng dụng thậ
 InsecureBankv2, 565 dòng trên 19 ứng dụng của tập đánh giá chính, 19 dòng của holdout đợt 10 và 87 dòng của holdout đợt 11. Các lỗ hổng mà công cụ bỏ sót nhưng phát hiện được
 khi rà soát được ghi riêng ở trường `known_false_negatives`.
 
-### 3.3.4. Giao thức đánh giá holdout
+### 3.3.4. Giao thức kiểm tra độc lập (holdout)
 
 Khi một luật được chỉnh để loại các báo nhầm quan sát được trên một ứng dụng, precision trên chính ứng dụng đó tăng lên
 — nhưng không cho biết công cụ hoạt động thế nào trên ứng dụng mới. Để đo trung thực, đồ án dùng giao thức **holdout
@@ -448,7 +454,7 @@ so với 331 cảnh báo, người kiểm thử dùng MobSF phải đọc nhiề
 Chi tiết số liệu và nhãn có lý do nằm ở `03_benchmark/ket-qua-test/doi_chung_mobsf.md` và
 `03_benchmark/ground-truth/mobsf_sample_labels.json`.
 
-### 3.5.2. mobsfscan trên 111 lỗ hổng đã biết
+### 3.5.2. Đối chứng với mobsfscan trên 111 lỗ hổng đã biết
 
 Tập 111 lỗ hổng của AndroGoat, OVAA và Ghera, cùng cách xếp từng lỗ hổng vào luật của `apiscan` trước khi quét, được mô
 tả ở mục 3.7.2.
@@ -606,7 +612,7 @@ Như vậy, với RQ3: lọc ở ngưỡng ≥ medium bỏ 58,3% số cảnh bá
 holdout; về precision, điểm tin cậy chỉ ngang việc tắt hẳn các luật kém. Bốn trong bảy kỹ thuật giảm
 báo nhầm không làm mất lỗ hổng đã biết nào; ba kỹ thuật còn lại mỗi kỹ thuật đổi một lỗ hổng lấy 42–218 cảnh báo ít hơn.
 
-## 3.7. Recall trên lỗ hổng đã biết ngoài bộ đáp án (RQ1)
+## 3.7. Độ phủ trên lỗ hổng đã biết ngoài bộ đáp án (RQ1)
 
 Nhãn ở các mục 3.5–3.6 chỉ gán cho cảnh báo mà công cụ đưa ra, nên chưa cho biết công cụ bỏ sót bao nhiêu. Mục này đo phần
 đó trên hai nguồn chưa dùng để chỉnh luật: lỗ hổng đã công bố trên ứng dụng thật (3.7.1), và ứng dụng có lỗ hổng cố ý
@@ -723,7 +729,7 @@ Các mục 3.5–3.6 đo precision trên 19 ứng dụng đã dùng để chỉn
 mới: so sánh tập phát triển với mười một đợt holdout (3.8.1), rồi thử hai lần cải tiến luật theo các ca bỏ sót với tiêu chí
 ghi trước (3.8.2, 3.8.3).
 
-### 3.8.1. Tập phát triển và holdout
+### 3.8.1. Tập phát triển và tập kiểm tra độc lập
 
 Trên chính ứng dụng dùng để phát triển ban đầu, precision tăng rõ qua từng kỹ thuật: NewPipe đi từ 5,3% (1/19 cảnh báo)
 lên 33,3% (1/3) sau bốn kỹ thuật NET-HTTP, CFG-EXPORT, LOG-SENS và STO-EXT ở mục 3.2.3. Trên toàn tập phát triển tại thời điểm đóng băng mỗi đợt, precision gộp dao động 14–42% với mọi cảnh báo và 39–63% ở

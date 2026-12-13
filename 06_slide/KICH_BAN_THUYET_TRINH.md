@@ -230,7 +230,7 @@ có cache.
 > phạm vi luật, tức 62,1%. Trên 7 CVE còn tồn tại trong bản được đo, công cụ đúng cơ chế 3 trên 7, và trỏ đúng thành phần
 > cho 4 trường hợp còn lại qua danh sách bề mặt tiếp nhận 6 đến 10 mục mỗi ứng dụng. Ba CVE của OsmAnd em loại vì bản được
 > đo đã chứa bản sửa. Với hai CVE tiêm SQL, luật nêu điều kiện tiếp cận — provider exported không có permission — chứ không
-> nêu chính lỗi tiêm SQL. Hai CVE năm 2026 còn tồn tại trong bản được đo có mã advisory GHSL-2026-101 và 103, ghi ở Phụ lục F.
+> nêu chính lỗi tiêm SQL. Hai CVE năm 2026 còn tồn tại trong bản được đo có mã advisory GHSL-2026-101 và 103, ghi ở Phụ lục 6.
 >
 > Giới hạn chính em xin nói thẳng: chỉ 29 trên 111 lỗ hổng đã biết có luật tương ứng. Gộp cả mobsfscan cũng chỉ phát
 > hiện được 36 trên 111. Đây là giới hạn của phân tích tĩnh dựa trên luật.

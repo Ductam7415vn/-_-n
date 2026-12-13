@@ -158,7 +158,7 @@ từ mã tĩnh; bộ trích hỗ trợ HttpClient, Retrofit, OkHttp nhưng chưa
 5, vì thiếu id thật; không có cảnh báo high. Hai lỗi phân quyền chỉ lộ ra khi kiểm thủ công bằng hai tài khoản (câu 30).
 *Minh chứng:* Bảng 3.16, 3.17, `03_benchmark/dynamic_jellyfin/KET_QUA.md`.
 
-### 14. Sao benchmark 7 công cụ ở Phụ lục E chưa chạy đủ?
+### 14. Sao benchmark 7 công cụ ở Phụ lục 5 chưa chạy đủ?
 
 **Ngắn:** Trọng tâm đồ án đã chuyển sang xây công cụ (được thầy hướng dẫn đồng ý ngày 2026-10-04); benchmark giữ vai trò
 đối chứng. Đã có số chạy thật cho JADX, apktool, MobSF và ZAP; Burp Suite và Frida cần emulator và chưa chạy.
