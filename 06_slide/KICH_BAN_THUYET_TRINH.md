@@ -49,9 +49,8 @@ ràng buộc và ablation), ở slide 24 chỉ nói câu cuối (hai lỗ hổng
 > lỗi nào. Đầu kia là ZAP, Burp: quét được máy chủ nhưng không biết ứng dụng gọi những API nào. Phần ở giữa — đọc mã để chỉ
 > ra chỗ cần xem, biết cảnh báo nào đáng tin, và đưa danh sách API cho công cụ quét động — vẫn làm tay.
 >
-> Đồ án ban đầu định hướng so sánh bảy công cụ. Khi em chạy thử một bộ luật tĩnh đơn giản cho phần ở giữa, nó bắt đúng lỗi
-> của ứng dụng cố ý có lỗi nhưng trên ứng dụng thật phần lớn cảnh báo là nhầm. Em đổi trọng tâm sang xây công cụ, thầy
-> hướng dẫn đồng ý.
+> Đồ án xây dựng công cụ apiscan cho phần ở giữa này. Khó khăn chính là báo nhầm: một bộ luật tĩnh đơn giản bắt đúng lỗi
+> của ứng dụng cố ý có lỗi, nhưng trên ứng dụng thật phần lớn cảnh báo là nhầm.
 
 Chuyển tiếp: chỉ vào ô cuối "Hướng đồ án".
 

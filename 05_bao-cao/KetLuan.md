@@ -2,8 +2,8 @@
 
 ## Kết quả đạt được
 
-Đồ án bắt đầu từ việc khảo sát các công cụ tự động phát hiện lỗ hổng bảo mật API của ứng dụng Android, và kết thúc với
-một công cụ phân tích tĩnh có đầu ra dùng được cùng một phương pháp đánh giá công cụ trung thực.
+Đồ án đã khảo sát các công cụ tự động phát hiện lỗ hổng bảo mật API của ứng dụng Android, xây dựng một công cụ phân
+tích tĩnh có đầu ra dùng được và một phương pháp đánh giá công cụ trung thực.
 
 **Đóng góp chính.** Đồ án có ba đóng góp:
 1. Công cụ `apiscan`: phân tích tĩnh tệp APK bằng một lệnh, giảm báo nhầm theo ngữ cảnh, chấm độ tin cậy cho từng cảnh
@@ -30,38 +30,24 @@ Ba mục tiêu cụ thể nêu ở Lời nói đầu cũng đạt, với giới 
 cuối của backend InsecureBankv2 thay vì 0/6; không kỹ thuật lọc nào làm mất lỗ hổng của bộ đáp án, nhưng ngoài bộ đáp án ba
 trong bảy kỹ thuật là đánh đổi có đo; tính dùng được mới được suy ra từ số cảnh báo, chưa đo với người kiểm thử.
 
-**Về tổng quan và đặc tả.** Chương 1 hệ thống hoá cơ chế giao tiếp API của ứng dụng Android, hai bộ tiêu chuẩn OWASP
-Mobile Top 10 (2024) và API Security Top 10 (2023), ba phương pháp kiểm tra bảo mật và bảy công cụ tự động tiêu biểu.
-Chương 2 đặc tả công cụ trước khi cài đặt: mười lăm yêu cầu chức năng, tám yêu cầu phi chức năng, sáu use case và đặc tả
-hình thức phần lõi phân tích, cùng bốn tính chất được kiểm trên mã cài đặt bằng ca kiểm thử hồi quy. Khi đối chiếu bộ đáp
-án InsecureBankv2 với mã nguồn thật, đồ án phát hiện bốn mục mô tả sai (trong đó V05 là AES/CBC với khoá cứng và IV tĩnh,
-không phải DES) và hiệu chỉnh trước khi dùng để chấm công cụ.
+**Về tổng quan, đặc tả và công cụ.** Chương 1 hệ thống hoá cơ chế giao tiếp API của ứng dụng Android, hai bộ tiêu chuẩn
+OWASP, ba phương pháp kiểm tra và bảy công cụ tiêu biểu. Chương 2 đặc tả công cụ trước khi cài đặt: mười lăm yêu cầu chức
+năng, tám yêu cầu phi chức năng, sáu ca sử dụng và đặc tả hình thức phần lõi, cùng bốn tính chất được kiểm bằng ca kiểm thử
+hồi quy; bộ đáp án InsecureBankv2 được hiệu chỉnh bốn mục sau khi đối chiếu mã nguồn. `apiscan` đi từ một tệp APK tới báo
+cáo HTML, JSON và SARIF bằng một lệnh, với 20 luật gắn nhãn OWASP, bảy kỹ thuật giảm báo nhầm, độ tin cậy cho từng cảnh báo,
+bản đồ endpoint và bề mặt tiếp nhận intent; công cụ chỉ đọc tệp APK, và lệnh quét động dẫn đường cho OWASP ZAP có cổng an
+toàn chỉ cho phép quét máy chủ cục bộ hoặc có văn bản cho phép.
 
-**Về công cụ.** `apiscan` đi từ một tệp APK tới báo cáo HTML, JSON và SARIF bằng một lệnh: tự giải nén, tự suy phạm vi mã
-của ứng dụng, áp dụng 20 luật gắn nhãn OWASP với bảy kỹ thuật giảm báo nhầm theo ngữ cảnh, kèm bằng chứng `tệp:dòng`, mức
-nghiêm trọng, độ tin cậy, bản đồ endpoint và danh sách bề mặt tiếp nhận intent, với phần phân tích mất khoảng một giây
-mỗi ứng dụng (cả quy trình kể cả giải nén mất 14 giây trên InsecureBankv2). Công cụ chỉ đọc tệp APK. Các lệnh phụ trợ gồm quét hàng loạt, cấu hình YAML và danh sách bỏ qua, và quét động
-dẫn đường cho OWASP ZAP bằng bản đồ endpoint cùng tham số tự trích từ mã, có cổng an toàn chỉ cho phép quét máy chủ cục bộ
-hoặc có văn bản cho phép.
-
-**Về kết quả đánh giá.** Kết quả trả lời bốn câu hỏi nghiên cứu (mục 3.12):
-- *Đúng đắn (RQ1).* Công cụ giữ đủ 6/6 lỗ hổng tĩnh của InsecureBankv2 ở mọi phiên bản luật, trong khi MobSF mặc định chỉ
-  báo 2/6. Ngoài bộ đáp án, recall trong phạm vi luật là 62,1% (18/29), nhưng chỉ 26% lỗ hổng được công bố có luật tương
-  ứng; trên 7 lỗ hổng đã công bố còn tồn tại trong bản được đo, công cụ đúng cơ chế 3/7 và chỉ trỏ tới thành phần cho 4/7.
-- *So với công cụ sẵn có (RQ2).* Trên 19 ứng dụng thật, cũng là tập đã dùng để chỉnh luật của `apiscan`, precision cao hơn MobSF 12,2 điểm % (khoảng tin cậy 95% +5,0 …
-  +28,3) với số cảnh báo phải đọc ít hơn khoảng 3,6 lần; chỉ tính các nhóm luật hai công cụ cùng có, chênh lệch nhỏ hơn
-  (18,3% so với 7,5%, hai khoảng tin cậy chạm nhau). So với mobsfscan, `apiscan` phát hiện ít hơn (18 so với 23 trên
-  111 lỗ hổng) nhưng hai công cụ chỉ trùng 5 lỗ hổng, và trên bản đã sửa của Ghera, `apiscan` còn cảnh báo ở 1/7
-  benchmark so với 10/13 của mobsfscan.
-- *Cơ chế (RQ3).* Lọc ở ngưỡng ≥ medium bỏ 69,3% số báo nhầm, mất 3/57 lỗ hổng thật trên nhãn gán tay nhưng 5/21 phát
-  hiện đúng trên ứng dụng có lỗ hổng cố ý; trong các cảnh báo được gán nhãn, tầng low gần như không chứa lỗ hổng thật. Bốn trong bảy kỹ thuật giảm báo nhầm không làm mất lỗ hổng đã biết nào.
-- *Độ bền (RQ4).* Precision đo trên tập phát triển (39–63% ở ngưỡng ≥ medium) không giữ được trên ứng dụng mới: trên
-  holdout, precision là 2,8–40% theo đợt với mọi cảnh báo và gộp 15,5% ở ngưỡng ≥ medium (đợt 6–11), không thấy xu hướng
-  tăng; hai lần cải tiến luật theo ca bỏ sót không thêm lỗ hổng nào trên dữ liệu mới.
-- *Tầng API.* Bản đồ endpoint tĩnh là điều kiện để ZAP quét được API của InsecureBankv2, nhưng lỗi phân quyền và lỗi luồng
-  xác thực vẫn phải kiểm chứng thủ công. Trên máy chủ thật Jellyfin, bản đồ tăng số đường dẫn API được quét từ 4 lên 17
-  nhưng gần như không tăng phản hồi hợp lệ vì thiếu mã định danh thật; hai lỗ hổng phân quyền (đã biết công khai) chỉ lộ ra
-  khi kiểm thử thủ công bằng hai tài khoản.
+**Về kết quả đánh giá.** Kết quả trả lời bốn câu hỏi nghiên cứu (chi tiết ở mục 3.12):
+- *Đúng đắn (RQ1):* 6/6 lỗ hổng tĩnh của InsecureBankv2 ở mọi phiên bản luật; ngoài bộ đáp án, recall trong phạm vi luật
+  62,1% nhưng chỉ 26% lỗ hổng có luật tương ứng.
+- *So với công cụ sẵn có (RQ2):* trên tập đã dùng để chỉnh luật, precision cao hơn MobSF 12,2 điểm % và ít cảnh báo hơn
+  khoảng 3,6 lần, chênh lệch nhỏ hơn khi chỉ tính nhóm luật chung; apiscan và mobsfscan bổ sung cho nhau.
+- *Cơ chế (RQ3):* lọc ở ngưỡng ≥ medium bỏ 69,3% số báo nhầm, mất 3/57 lỗ hổng thật trên nhãn gán tay nhưng 5/21 phát
+  hiện đúng trên ứng dụng có lỗ hổng cố ý.
+- *Độ bền (RQ4):* ở cùng ngưỡng ≥ medium, precision từ 39–63% trên tập phát triển giảm còn 15,5% trên ứng dụng mới, không
+  thấy xu hướng tăng.
+- *Tầng API:* bản đồ endpoint giúp ZAP quét được API, nhưng lỗi phân quyền vẫn phải kiểm chứng thủ công.
 
 **Về giá trị thực tế.** Khi rà soát cảnh báo trên ứng dụng thật, đồ án ghi nhận hai lỗ hổng mức nghiêm trọng cao ở thành
 phần exported không được bảo vệ (được ẩn danh và sẽ báo riêng cho nhà phát triển trước khi công khai), activity của thư viện cắt ảnh bị

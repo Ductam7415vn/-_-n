@@ -212,7 +212,7 @@ pres.addSection({ title: PH.mo });
     chu(s, x + 0.25, Y0 + 0.95, w - 0.5, 0.75, t, { fs: 17, bold: true, head: true, color: P.navy });
     chu(s, x + 0.25, Y0 + 1.7, w - 0.5, 1.75, b, { fs: 14 });
   });
-  the(s, M, 5.4, CW, 1.4, { fill: P.navy, valign: "middle", fs: 15, title: "Hướng đồ án", body: "Ban đầu so sánh 7 công cụ. Bộ luật tĩnh thử nghiệm cho phần ở giữa bắt đúng lỗi của ứng dụng cố ý có lỗi nhưng báo nhầm phần lớn trên ứng dụng thật → chuyển sang xây công cụ **apiscan** (giáo viên hướng dẫn đồng ý); benchmark giữ lại để chọn kỹ thuật và đối chứng." });
+  the(s, M, 5.4, CW, 1.4, { fill: P.navy, valign: "middle", fs: 15, title: "Hướng đồ án", body: "Xây dựng công cụ **apiscan** cho phần ở giữa: đọc mã dịch ngược, chỉ ra chỗ cần xem kèm độ tin cậy, đưa bản đồ API cho ZAP. Khó khăn chính là báo nhầm: bộ luật tĩnh đơn giản bắt đúng lỗi của ứng dụng cố ý có lỗi nhưng báo nhầm phần lớn trên ứng dụng thật." });
 }
 
 // 4. Đặt vấn đề – quan sát

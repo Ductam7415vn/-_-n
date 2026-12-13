@@ -149,12 +149,10 @@ LOI_NOI_DAU = [
     "báo nào đáng tin hơn, và chuyển danh sách API có trong mã thành đầu vào cho công cụ kiểm thử động — vẫn do người "
     "kiểm thử làm tay. Trên ứng dụng mẫu InsecureBankv2, JADX làm lộ bằng chứng cho 6 trong 12 lỗ hổng nhưng người kiểm "
     "thử phải tự đọc mã mới thấy, còn OWASP ZAP khi chỉ có địa chỉ máy chủ không quét được điểm cuối API nào (0/6).",
-    "Đồ án ban đầu được định hướng như một nghiên cứu so sánh bảy công cụ tự động trên ứng dụng mẫu InsecureBankv2. "
-    "Khi chạy thử một bộ luật phân tích tĩnh đơn giản cho phần ở giữa này, đồ án ghi nhận thêm một khó khăn: bộ luật "
-    "bắt đúng các lỗ hổng của ứng dụng có lỗ hổng cố ý, nhưng trên một ứng dụng mã nguồn mở thật, phần lớn cảnh báo là "
-    "báo nhầm. Từ đó, với sự đồng ý của giáo viên hướng dẫn, đồ án chuyển trọng tâm sang xây dựng một công cụ phân tích "
-    "tĩnh có đầu ra dùng được — công cụ apiscan — cùng một phương pháp đánh giá công cụ trung thực trên ứng dụng thực tế; "
-    "phần khảo sát và benchmark công cụ được giữ lại làm cơ sở lựa chọn kỹ thuật và đối chứng.",
+    "Phần ở giữa còn một khó khăn riêng là báo nhầm: một bộ luật phân tích tĩnh đơn giản bắt đúng các lỗ hổng của ứng "
+    "dụng có lỗ hổng cố ý, nhưng trên ứng dụng mã nguồn mở thật, phần lớn cảnh báo của nó là báo nhầm. Vì vậy đồ án xây "
+    "dựng một công cụ phân tích tĩnh có đầu ra dùng được — công cụ apiscan — cùng một phương pháp đánh giá công cụ trung "
+    "thực trên ứng dụng thực tế; phần khảo sát bảy công cụ tự động là cơ sở lựa chọn kỹ thuật và đối chứng.",
     "Mục tiêu đặt ra khi thực hiện đồ án là:",
     "– Xây dựng công cụ apiscan: một lệnh từ tệp APK tới báo cáo gắn nhãn OWASP, có độ tin cậy cho từng cảnh báo và "
     "bản đồ điểm cuối API dùng được để dẫn đường cho công cụ kiểm thử động.",
@@ -171,7 +169,7 @@ LOI_NOI_DAU = [
     "theo từng cảnh báo; đánh giá công cụ trên InsecureBankv2 và 29 ứng dụng mã nguồn mở theo giao thức holdout nhiều "
     "đợt, đo recall trên 111 lỗ hổng đã biết của AndroGoat, OVAA và bộ chuẩn Ghera, đo đóng góp của từng kỹ thuật giảm "
     "báo nhầm, đối chứng với MobSF và mobsfscan, và thảo luận các hạn chế. Phụ lục E mô tả các công cụ được khảo sát, "
-    "ứng dụng đích InsecureBankv2 và khung đánh giá ban đầu; Phụ lục F ghi giao thức ghi trước và các sai lệch của "
+    "ứng dụng đích InsecureBankv2 và khung đánh giá bảy công cụ; Phụ lục F ghi giao thức ghi trước và các sai lệch của "
     "từng thực nghiệm.",
     "Công cụ được đánh giá trên hai nhóm ứng dụng: ứng dụng có lỗ hổng có chủ đích (InsecureBankv2, AndroGoat, OVAA, "
     "bộ chuẩn Ghera) để đo khả năng phát hiện trên đáp án biết trước, và 29 ứng dụng mã nguồn mở đang được phát hành "
@@ -189,7 +187,7 @@ E1_MO_DAU_CU = "Chương 1 đã giới thiệu tổng quan bảy công cụ và 
 E1_MO_DAU_MOI = (
     "Chương 1 đã giới thiệu tổng quan bảy công cụ và phân loại chúng theo ba phương pháp phân tích. Mục này tóm tắt đặc "
     "trưng kỹ thuật của chúng (Bảng E.1) và so sánh theo năm chiều có ảnh hưởng tới thiết kế thực nghiệm (mục E.1.1). Phân "
-    "tích chi tiết từng công cụ của giai đoạn benchmark ban đầu được lược bỏ vì Chương 3 không dùng tới.")
+    "tích chi tiết từng công cụ được lược bỏ vì Chương 3 không dùng tới.")
 E1_BO = "Nội dung cuối cùng là quan trọng nhất đối với chất lượng của phép đo"
 E16_CU = "Từ phân tích ở năm tiểu mục trên"
 E16_MOI = ("Bảng E.2 tổng hợp bảy công cụ theo năm chiều có ảnh hưởng trực tiếp tới thiết kế thực nghiệm: mức độ tự động "
@@ -290,15 +288,8 @@ THAY_CAU = [
      "kèm biện pháp giảm thiểu đã áp dụng trong thiết kế (Bảng E.9)."),
     ("mà không cần hỏi lại người thực hiện.", "mà không cần hỏi lại người thực hiện. Mẫu phiếu được trình bày ở Bảng D.1."),
     ("cùng các nhà phát triển của 19 ứng dụng mã nguồn mở", "cùng các nhà phát triển của 29 ứng dụng mã nguồn mở"),
-    ("Quan hệ bổ trợ giữa hai nhóm công cụ này là một trong những nội dung sẽ được đo lường trong phần thực nghiệm của đồ án.",
-     "Trong phần thực nghiệm, đồ án mới chạy nhóm công cụ uỷ nhiệm với OWASP ZAP (mục 3.9); Frida và objection chưa được "
-     "chạy, nên quan hệ bổ trợ giữa hai nhóm này chưa được đo."),
     ("khi thiết kế các trường hợp kiểm thử ở chương sau.", "khi thiết kế các trường hợp kiểm thử ở Phụ lục E."),
     ("để giải thích kết quả benchmark ở chương sau:", "để giải thích kết quả thực nghiệm ở Chương 3:"),
-    ("Hai đặc điểm này khiến ZAP trở thành công cụ động phù hợp nhất để ghép nối với MobSF trong một quy trình tự động hoá "
-     "thống nhất.",
-     "Hai đặc điểm này khiến ZAP phù hợp để điều khiển tự động và nhận danh sách điểm cuối từ phân tích tĩnh, đúng cách đồ "
-     "án sử dụng ở mục 3.9."),
     ("một giả thuyết sẽ được kiểm chứng bằng số liệu ở chương sau;",
      "một giả thuyết mà ma trận được thiết kế để kiểm chứng; phần đã đo ở mục 3.9 (ZAP chỉ tự phát hiện lỗi chèn mã và lỗi "
      "cấu hình, lỗi phân quyền phải kiểm thử thủ công) phù hợp với giả thuyết này;"),
@@ -485,6 +476,77 @@ CH1_THAY = [
      "nghiệm và ma trận kiểm thử được trình bày ở Phụ lục E."),
 ]
 
+CH1_RUT = [
+    ("Giao thức TLS là cơ chế bảo vệ cơ bản nhất",
+     "Giao thức TLS bảo vệ kênh truyền giữa ứng dụng và máy chủ bằng ba tính chất: bí mật, toàn vẹn và xác thực máy chủ "
+     "qua chứng chỉ số; TLS 1.3 được chuẩn hoá trong RFC 8446 [8]. Từ Android 9 (API 28), hệ điều hành mặc định chặn lưu "
+     "lượng HTTP không mã hoá; ứng dụng muốn dùng HTTP phải khai báo usesCleartextTraffic hoặc cấu hình Network Security "
+     "Configuration [6], và trên thực tế nhiều ứng dụng vẫn khai báo ngoại lệ hoặc tắt kiểm tra chứng chỉ."),
+    ("Certificate Pinning đặt ra một nghịch lý",
+     "Certificate Pinning vì vậy vừa là biện pháp phòng thủ được khuyến nghị, vừa ngăn người kiểm thử hợp pháp quan sát "
+     "lưu lượng API qua máy chủ uỷ nhiệm. Các công cụ can thiệp thời gian chạy như Frida và objection được dùng để tạm vô "
+     "hiệu hoá cơ chế ghim chứng chỉ và khôi phục khả năng quan sát [13], [14]; trong thực nghiệm của đồ án, Frida và "
+     "objection chưa được chạy (mục 3.9)."),
+    ("Điểm mạnh của phân tích tĩnh nằm ở độ phủ",
+     "Phân tích tĩnh quét được toàn bộ mã, kể cả nhánh hiếm khi chạy, không cần thiết bị và có thể chạy tự động trong quy "
+     "trình tích hợp liên tục. Hạn chế của nó là không quan sát được hành vi thực tế nên tỉ lệ báo nhầm thường cao, kém "
+     "hiệu quả với mã bị làm rối hoặc tải động, và về nguyên tắc không thấy lỗ hổng phía máy chủ vì mã máy chủ không nằm "
+     "trong tệp APK."),
+    ("Giá trị lớn nhất của phương pháp này không nằm ở việc quan sát thụ động",
+     "Giá trị lớn nhất của phương pháp này là khả năng sửa và gửi lại yêu cầu — kỹ thuật duy nhất phát hiện được lỗ hổng "
+     "phân quyền: đổi tham số định danh của tài khoản A sang giá trị của tài khoản B, nếu máy chủ trả dữ liệu của B thì "
+     "API1 được xác nhận. Cùng cách đó kiểm tra được API2 (bỏ tiêu đề xác thực), API5 (gọi điểm cuối quản trị bằng token "
+     "người dùng thường), API4 (gửi dồn yêu cầu), API3 (phản hồi lộ trường thừa) và API8 (thiếu tiêu đề bảo mật)."),
+    ("Hạn chế của phương pháp này gồm ba điểm.",
+     "Hạn chế của phương pháp là độ phủ phụ thuộc vào việc người kiểm thử kích hoạt đủ điểm cuối, bị chặn khi ứng dụng "
+     "dùng Certificate Pinning, và phần lớn công việc là bán thủ công."),
+    ("Trong bài toán bảo mật API, phương pháp này có ba ứng dụng chính.",
+     "Trong bảo mật API, phương pháp này chủ yếu dùng để vô hiệu hoá Certificate Pinning cho công cụ uỷ nhiệm, đọc khoá "
+     "và dữ liệu rõ ngay trước khi mã hoá (M10), và quan sát dữ liệu nhạy cảm được ghi xuống thiết bị (M9); objection đóng "
+     "gói các kịch bản này thành lệnh dòng lệnh [14]."),
+    ("Điểm hạn chế của phương pháp này là yêu cầu môi trường khắt khe",
+     "Hạn chế là yêu cầu môi trường có quyền quản trị cao nhất, kiến trúc khớp với thiết bị, dễ bị ứng dụng có cơ chế "
+     "chống can thiệp phát hiện, và kết luận có lỗ hổng hay không vẫn do người kiểm thử."),
+    ("Bảng 1.3 là đánh giá tổng hợp của đồ án",
+     "Bảng 1.3 là đánh giá tổng hợp của đồ án dựa trên các mục 1.3.1–1.3.3 và quy trình kiểm thử của MASTG [3], không "
+     "phải số đo. Phân tích tĩnh mạnh với lỗ hổng phía ứng dụng, phân tích động qua máy chủ uỷ nhiệm mạnh với lỗ hổng phía "
+     "máy chủ, còn can thiệp thời gian chạy đảm nhiệm phần hai phương pháp kia không với tới. Vì vậy công cụ của đồ án có "
+     "phần lõi phân tích tĩnh kèm một lệnh quét động tuỳ chọn."),
+    ("MobSF là khung kiểm thử bảo mật ứng dụng di động mã nguồn mở",
+     "MobSF là khung kiểm thử mã nguồn mở cho Android và iOS, là công cụ duy nhất trong nhóm khảo sát kết hợp cả phân tích "
+     "tĩnh lẫn động [10]. Ở chế độ tĩnh, MobSF giải nén APK, phân tích tệp kê khai, dịch ngược và quét mã bằng bộ luật, "
+     "phân loại kết quả theo mức nguy hiểm, CWE và OWASP Mobile Top 10; ở chế độ động, nó cần thiết bị hoặc máy ảo để ghi "
+     "lưu lượng và theo dõi thao tác tệp."),
+    ("Đặc điểm khiến MobSF đặc biệt phù hợp với đề tài",
+     "MobSF có REST API để tải tệp, quét và lấy kết quả JSON tự động, chạy được bằng Docker trên ARM64; đây là lý do MobSF "
+     "được chọn làm công cụ đối chứng cho apiscan ở mục 3.5."),
+    ("Burp Suite của PortSwigger là công cụ được sử dụng rộng rãi nhất",
+     "Burp Suite của PortSwigger là công cụ uỷ nhiệm phổ biến trong kiểm thử ứng dụng web và API [11]. Khi trỏ lưu lượng "
+     "của máy ảo Android qua Burp và cài chứng chỉ của Burp, mọi yêu cầu HTTPS hiện ra ở dạng rõ; Proxy Intercept, "
+     "Repeater và Intruder cho phép sửa, gửi lại và thử nhiều giá trị tham số. Bản Community không có bộ quét chủ động "
+     "nên phần lớn công việc là thủ công."),
+    ("OWASP ZAP là công cụ uỷ nhiệm mã nguồn mở do chính OWASP phát triển",
+     "OWASP ZAP là công cụ uỷ nhiệm mã nguồn mở của OWASP [12], có Active Scan tự động sinh yêu cầu tấn công tới các điểm "
+     "cuối đã biết, Passive Scan chạy nền, REST API và chạy được trong Docker. Vì vậy ZAP phù hợp để điều khiển tự động và "
+     "nhận danh sách điểm cuối từ phân tích tĩnh, đúng cách đồ án sử dụng ở mục 3.9."),
+    ("Frida là bộ công cụ can thiệp thời gian chạy đa nền tảng",
+     "Frida chèn mã JavaScript vào tiến trình đang chạy để móc hàm, đọc và sửa tham số cũng như giá trị trả về [13]; trên "
+     "Android cần chạy frida-server với quyền quản trị, điều máy ảo Android Studio đáp ứng qua adb root."),
+    ("Ứng dụng quan trọng nhất của Frida trong đề tài",
+     "Ứng dụng chính của Frida trong kiểm thử API là vô hiệu hoá Certificate Pinning bằng cách móc vào lớp quản lý tin cậy "
+     "hoặc CertificatePinner của OkHttp; trong bốn nhóm kỹ thuật vượt qua kiểm tra chứng chỉ, nhóm can thiệp thời gian chạy "
+     "linh hoạt nhất vì không phải sửa và ký lại APK [21]. objection đóng gói kỹ thuật này thành một lệnh [14]."),
+    ("JADX là công cụ dịch ngược chuyển bytecode Dalvik",
+     "JADX dịch bytecode Dalvik sang mã Java hoặc Kotlin đọc được, có giao diện đồ hoạ và dòng lệnh [15]; người kiểm thử "
+     "dùng nó để lập bản đồ điểm cuối API, tìm khoá và mật khẩu cố định, và đọc logic xác thực, dù kết quả có thể sai với "
+     "mã bị làm rối. apktool giải nén APK thành mã smali cùng tài nguyên và tệp kê khai dạng XML [16]: khó đọc hơn nhưng "
+     "phản ánh chính xác tệp nhị phân và cho phép đóng gói lại. Hai công cụ thường được dùng bổ trợ cho nhau."),
+]
+CH1_BO_RUT = [
+    "Hạn chế của phương pháp này cũng bắt nguồn từ chính bản chất",
+    "apktool làm việc ở mức thấp hơn",
+]
+
 CH1_BO = [
     "Nhóm công trình thứ ba đề xuất các khung kiểm thử kết hợp",
     "Cuối cùng, chương đã khảo sát tổng quan bảy công cụ",
@@ -502,6 +564,11 @@ def sua_chuong_1(doc):
     viết lại khoảng trống nghiên cứu và các câu nối theo hướng công cụ apiscan, bỏ các công trình không có nguồn."""
     for prefix, text in CH1_THAY:
         replace_starting(doc, prefix, text)
+    for prefix, text in CH1_RUT:
+        replace_starting(doc, prefix, text)
+    for prefix in CH1_BO_RUT:
+        el = body_elements(doc)[find(doc, lambda t, el: t.startswith(prefix))]
+        el.getparent().remove(el)
     for prefix in CH1_BO:
         el = body_elements(doc)[find(doc, lambda t, el: t.startswith(prefix))]
         el.getparent().remove(el)
@@ -850,9 +917,9 @@ PHU_LUC_E_MO_DAU = (
     "quả và các mối đe doạ tới tính hợp lệ của phép đo.")
 PHU_LUC_E_DOAN_CU = "Chương 1 đã kết luận rằng không một phương pháp kiểm tra đơn lẻ nào"
 PHU_LUC_E_DOAN_MOI = (
-    "Phần khảo sát và chuẩn bị trong phụ lục này được thực hiện ở giai đoạn đầu của đồ án, khi mục tiêu còn là đo và so "
-    "sánh bảy công cụ theo một ma trận kiểm thử cố định. Sau khi đồ án chuyển trọng tâm sang xây dựng công cụ apiscan, "
-    "các kết quả của giai đoạn này vẫn được dùng ở Chương 3: bộ đáp án InsecureBankv2 để đo recall, quy ước gán nhãn để "
+    "Phần khảo sát và chuẩn bị trong phụ lục này là cơ sở lựa chọn kỹ thuật và đối chứng cho công cụ apiscan; ma trận "
+    "kiểm thử bảy công cụ mới được chạy một phần (JADX, apktool, MobSF và OWASP ZAP). Các kết quả của phụ lục được dùng ở "
+    "Chương 3: bộ đáp án InsecureBankv2 để đo recall, quy ước gán nhãn để "
     "gán nhãn cảnh báo trên ứng dụng thật, và phân tích ranh giới năng lực để chọn kỹ thuật cho công cụ.")
 HEADING_HA_CAP = {"Heading1": "Heading2", "Heading2": "Heading3", "Heading3": "Heading4"}
 
