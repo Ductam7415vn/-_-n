@@ -523,13 +523,13 @@ pres.addSection({ title: PH.c3 });
   const s = trang("Chương 3 · Kết quả", "3.5. Đối chứng với công cụ sẵn có (RQ2)", PH.c3);
   bang(s, [
     ["Chỉ số (cùng định nghĩa nhãn)", "apiscan", "MobSF 4.5.4"],
-    ["Recall tĩnh InsecureBankv2", "6/6", "2/6"],
     ["Số cảnh báo trên 19 ứng dụng", "331", "1.182"],
     ["Precision mọi cảnh báo", "17,2%", "5,0% (mẫu 100)"],
     ["Hiệu precision (KTC 95% theo ứng dụng)", "+12,2 điểm %", "(+5,0 … +28,3)"],
+    ["Precision, chỉ nhóm luật hai bên cùng có", "18,3%", "7,5% (5/67)"],
     ["Thời gian cả quy trình, gồm giải nén", "14 s (InsecureBankv2)", "84 s (trung vị)"],
   ], M, Y0, [3.9, 1.65, 1.85], { hl: 1, rowH: 0.56 });
-  the(s, M, 5.1, 7.4, 1.7, { fill: P.mist, border: P.line, fs: 14, title: "Nhận xét", tfs: 15, body: "apiscan đưa ra ít cảnh báo hơn khoảng **3,6 lần**. Số lỗ hổng thật không phân biệt được: MobSF ước lượng 59 (KTC 26–132), apiscan 57. MobSF mặc định bỏ qua mã của InsecureBankv2 do SKIP_CLASS_PATH." });
+  the(s, M, 5.1, 7.4, 1.7, { fill: P.mist, border: P.line, fs: 14, title: "Nhận xét", tfs: 15, body: "Ít cảnh báo hơn khoảng **3,6 lần**. 33/100 cảnh báo MobSF thuộc nhóm luật apiscan không có và đều sai; tính trên nhóm luật chung, chênh lệch nhỏ hơn và hai KTC chạm nhau (phân tích làm sau). Số lỗ hổng thật không phân biệt được." });
   const x = M + 7.75, w = W - M - x;
   the(s, x, Y0, w, 2.55, { fill: P.navy, fs: 13.5, title: "So với mobsfscan (111 lỗ hổng)", tfs: 15, body: "- Trên 111 lỗ hổng, mobsfscan tìm nhiều hơn: 23 so với 18\n- Chỉ trùng 5 lỗ hổng: bổ sung cho nhau, gộp 36/111\n- Bản đã sửa của Ghera: mobsfscan còn cảnh báo 10/13, apiscan 1/7" });
   the(s, x, Y0 + 2.8, w, 2.45, { fill: P.ice, fs: 13.5, title: "MobSF bỏ sót 16/57 TP của apiscan", tfs: 15, body: "- 9 URL http:// ghép chuỗi trong mã\n- 5 cầu nối JavaScript ở tệp khác lời bật JS\n- 2 lệnh log dữ liệu nhạy cảm (MobSF xếp mức info)" });

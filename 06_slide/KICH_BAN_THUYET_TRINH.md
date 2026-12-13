@@ -248,6 +248,11 @@ Câu hỏi dễ gặp: HOI_DAP 4, 7, 8.
 > quá rộng nên không phân biệt được hai công cụ; lợi thế đo được là người kiểm thử đọc ít hơn nhiều. MobSF còn bỏ sót 16
 > trên 57 lỗ hổng thật mà apiscan tìm thấy.
 >
+> Hai công cụ không có cùng tập luật, nên em tách thêm: 33 trên 100 cảnh báo của MobSF thuộc các nhóm luật apiscan không có,
+> như Random không an toàn hay lộ địa chỉ IP, và cả 33 đều sai. Chỉ tính các nhóm luật hai bên cùng có, apiscan đạt 18,3%,
+> MobSF 7,5%: vẫn cùng chiều nhưng khoảng tin cậy chạm nhau, nên em không nói quá. Đây là phân tích em làm sau, không ghi
+> trước.
+>
 > Với mobsfscan trên 111 lỗ hổng: mobsfscan tìm được nhiều hơn, 23 so với 18, nhưng hai công cụ chỉ trùng 5 lỗ hổng, nên
 > chúng bổ sung cho nhau. Trên bản đã sửa của Ghera, mobsfscan vẫn cảnh báo ở 10 trên 13 benchmark, apiscan chỉ 1 trên 7.
 
