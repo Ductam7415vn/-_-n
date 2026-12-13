@@ -89,6 +89,12 @@ REFS_MOI = [
     "https://github.com/jellyfin/jellyfin [Truy cập: 12/12/2026].",
     "[41]. Jellyfin Project. Collection of potential security issues in Jellyfin, issue #5415, 2021. GitHub. Online: "
     "https://github.com/jellyfin/jellyfin/issues/5415 [Truy cập: 12/12/2026].",
+    "[42]. Mendoza, A., Gu, G. Mobile Application Web API Reconnaissance: Web-to-Mobile Inconsistencies & "
+    "Vulnerabilities. 2018 IEEE Symposium on Security and Privacy (SP), IEEE, 2018, pp. 756–769. "
+    "DOI: 10.1109/SP.2018.00039.",
+    "[43]. Kim, J., Choi, H., Namkung, H., Choi, W., Choi, B., Hong, H., Kim, Y., Lee, J., Han, D. Enabling Automatic "
+    "Protocol Behavior Analysis for Android Applications. Proceedings of the 12th International Conference on emerging "
+    "Networking EXperiments and Technologies (CoNEXT '16), ACM, 2016, pp. 281–295. DOI: 10.1145/2999572.2999596.",
 ]
 
 KY_HIEU_MOI = [
@@ -384,7 +390,12 @@ CH1_THAY = [
      "Nhóm công trình thứ hai tập trung riêng vào MobSF. Khan và cộng sự (hội nghị ICECT của IEEE, 2024) phân tích lỗ hổng ứng dụng "
      "Android bằng MobSF và ghi nhận khả năng phát hiện của công cụ đối với các lỗ hổng như Janus, tiêm nhiễm câu lệnh "
      "truy vấn và các sai sót trong cài đặt mật mã, đồng thời chỉ ra hạn chế của phần phân tích động khi ứng dụng có cơ "
-     "chế phát hiện thiết bị đã root [20]. Bảng 1.5 tổng hợp các công trình tiêu biểu đã khảo sát."),
+     "chế phát hiện thiết bị đã root [20]. Nhóm công trình thứ ba dùng phân tích tĩnh tệp APK để hiểu tầng API mà ứng "
+     "dụng gọi tới. Extractocol của Kim và cộng sự (CoNEXT 2016) chỉ dùng mã nhị phân của ứng dụng để dựng lại các cặp "
+     "yêu cầu – phản hồi HTTP cùng định dạng thông điệp [43]. WARDroid của Mendoza và Gu (IEEE S&P 2018) trích logic kiểm "
+     "tra dữ liệu đầu vào của ứng dụng bằng phân tích tĩnh rồi đối chiếu với cách web API phía máy chủ kiểm tra, để tìm "
+     "những chỗ máy chủ kiểm tra lỏng hơn ứng dụng [42]. Hai công trình này cho thấy ý tưởng dùng phân tích tĩnh để hiểu "
+     "và kiểm thử tầng API đã có tiền lệ. Bảng 1.5 tổng hợp các công trình tiêu biểu đã khảo sát."),
     ("Từ tổng quan trên, có thể xác định ba khoảng trống",
      "Từ tổng quan trên, có thể xác định ba khoảng trống nghiên cứu mà đồ án hướng tới. Khoảng trống thứ nhất là độ chính "
      "xác của công cụ trên ứng dụng thực tế. Các đánh giá đã khảo sát đo khả năng phát hiện trên tập chuẩn có lỗ hổng biết "
@@ -392,8 +403,10 @@ CH1_THAY = [
      "cụ trên ứng dụng thật, chưa từng dùng để chỉnh luật, ít được báo cáo. Một công cụ phát hiện tốt trên tập chuẩn nhưng "
      "báo nhiều cảnh báo nhầm trên ứng dụng thật sẽ khó được dùng trong thực tế. Khoảng trống thứ hai là góc nhìn tầng API: "
      "phần lớn đánh giá dừng ở OWASP Mobile Top 10, trong khi nhóm lỗ hổng nguy hiểm nhất với dữ liệu người dùng nằm ở tầng "
-     "API, và trong bảy công cụ đã khảo sát (Bảng 1.4), kết quả phân tích tĩnh — như danh sách điểm cuối API có trong mã "
-     "— chưa được dùng để dẫn đường cho công cụ kiểm thử động. Khoảng trống thứ ba là mức chắc chắn của từng cảnh báo: "
+     "API. Việc dùng phân tích tĩnh để dựng lại yêu cầu API [43] hay để dẫn kiểm thử phía máy chủ [42] đã có tiền lệ, nhưng "
+     "trong bảy công cụ đã khảo sát (Bảng 1.4) chưa công cụ nào đưa danh sách điểm cuối API trích từ mã vào một công cụ "
+     "quét động sẵn có như OWASP ZAP, và chưa có phép đo cho biết danh sách đó giúp công cụ quét động chạm tới được bao "
+     "nhiêu API, trên ứng dụng có chủ đích cũng như trên máy chủ thật. Khoảng trống thứ ba là mức chắc chắn của từng cảnh báo: "
      "các công cụ đã khảo sát xếp cảnh báo theo mức nghiêm trọng, chưa kèm độ chắc chắn của bằng chứng. Một số công cụ "
      "phân tích mã tổng quát có gắn độ chính xác, ví dụ CodeQL gắn thuộc tính precision (low, medium, high, very-high) cho "
      "mỗi truy vấn [35], nhưng giá trị này thuộc về luật, giống nhau cho mọi kết quả của cùng một luật. Độ chắc chắn theo "
@@ -450,6 +463,19 @@ def sua_chuong_1(doc):
     if len(o) != 1:
         raise LookupError("không thấy dòng nghiên cứu MobSF trong Bảng 1.5")
     set_text(o[0].paragraphs[0]._p, "Khan và cộng sự [20]")
+    mau = o[0]._tc.getparent()
+    for o_moi in (
+        ("Kim và cộng sự (Extractocol) [43]", "2016", "Phân tích tĩnh mã nhị phân ứng dụng Android",
+         "Dựng lại các cặp yêu cầu – phản hồi HTTP và định dạng thông điệp từ APK",
+         "Không phát hiện lỗ hổng; không dẫn đường cho công cụ quét động"),
+        ("Mendoza & Gu (WARDroid) [42]", "2018", "Kiểm tra đầu vào của ứng dụng so với web API phía máy chủ",
+         "Tìm chỗ máy chủ kiểm tra dữ liệu lỏng hơn ứng dụng",
+         "Công cụ nghiên cứu riêng; không đo mức bao phủ API khi dẫn đường cho công cụ quét động sẵn có"),
+    ):
+        tr = copy.deepcopy(mau)
+        for tc, chu in zip(tr.findall(qn("w:tc")), o_moi):
+            set_text(tc.find(qn("w:p")), chu)
+        bang._tbl.append(tr)
 
 
 def build_front_and_ch1(path):

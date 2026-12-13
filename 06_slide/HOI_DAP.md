@@ -260,7 +260,9 @@ có tiêu chí ghi trước, thay vì báo precision trên chính tập dùng đ
 đánh giá công cụ khác.
 
 **Bổ sung:** MobSF em đã so trực tiếp bằng số (câu 6). FlowDroid theo dõi luồng dữ liệu giữa các hàm, là hướng em chưa làm:
-apiscan chỉ theo dõi trong một tệp. Em không tự nhận là tốt hơn mọi công cụ, mà nói rõ phạm vi đã đo.
+apiscan chỉ theo dõi trong một tệp. Ở tầng API, Extractocol [43] và WARDroid [42] đã dùng phân tích tĩnh để dựng yêu
+cầu và đối chiếu với máy chủ; phần mới của em hẹp hơn: đưa bản đồ endpoint vào ZAP sẵn có và đo nó chạm tới bao nhiêu API
+(InsecureBankv2 0/6 → 6/6; Jellyfin chỉ 11–22/314 đường dẫn, phản hồi hợp lệ 4 → 5). Em không tự nhận là tốt hơn mọi công cụ, mà nói rõ phạm vi đã đo.
 
 ### 25. Trong thực tế, một nhóm phát triển dùng apiscan thế nào?
 

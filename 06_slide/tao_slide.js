@@ -342,7 +342,7 @@ pres.addSection({ title: PH.c1 });
   chiSo(s, M, Y0, 3.3, 5.25, "30/42", "lỗ hổng của Ghera được phát hiện khi gộp **14 công cụ** (Ranganath & Mitra)", { fill: P.navy, nfs: 44, nh: 2.6 });
   const gaps = [
     ["Độ chính xác trên ứng dụng thật", "Các đánh giá đo trên tập chuẩn; số cảnh báo nhầm trên ứng dụng chưa dùng để chỉnh luật ít được báo cáo."],
-    ["Liên kết tĩnh – tầng API", "Danh sách endpoint có trong mã chưa được dùng để dẫn đường cho công cụ kiểm thử động."],
+    ["Liên kết tĩnh – tầng API", "Extractocol, WARDroid đã dùng phân tích tĩnh cho tầng API; chưa có phép đo bản đồ endpoint giúp máy quét sẵn có (ZAP) chạm tới bao nhiêu API."],
     ["Độ chắc chắn của từng cảnh báo", "Công cụ xếp theo mức nghiêm trọng; CodeQL gắn precision cho cả luật, không cho từng cảnh báo."],
   ];
   const x = M + 3.6, w = W - M - x;

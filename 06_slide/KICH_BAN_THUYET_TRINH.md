@@ -131,7 +131,9 @@ Nhấn mạnh câu cuối: trả lời trước câu hỏi "chữ API trong tên
 > dụng chưa dùng để chỉnh luật ít được báo cáo. Ngay cả trên tập chuẩn Ghera, Ranganath và Mitra ghi nhận gộp 14 công cụ cũng
 > chỉ phát hiện 30 trên 42 lỗ hổng.
 >
-> Hai: danh sách endpoint có trong mã chưa được dùng để dẫn đường cho công cụ kiểm thử động.
+> Hai: dùng phân tích tĩnh cho tầng API đã có tiền lệ — Extractocol dựng lại yêu cầu HTTP từ APK, WARDroid đối chiếu kiểm tra
+> đầu vào của ứng dụng với máy chủ. Nhưng chưa có phép đo cho biết bản đồ endpoint trích từ mã giúp một công cụ quét động sẵn
+> có như ZAP chạm tới được bao nhiêu API.
 >
 > Ba: các công cụ xếp cảnh báo theo mức nghiêm trọng; CodeQL có gắn precision nhưng cho cả luật, không cho từng cảnh báo.
 >
