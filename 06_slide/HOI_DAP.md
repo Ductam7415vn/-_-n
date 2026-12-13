@@ -16,7 +16,7 @@ precision 17,2% so với 5,0%, tức là người kiểm thử đọc ít hơn k
 
 **Bổ sung:** Lọc ≥ medium: 331 → 138 cảnh báo (−58,3%), chỉ mất 3/57 TP. Kết quả "không đạt" cũng là một phát hiện: nó
 cho thấy precision báo trên tập phát triển (39–63% ở ≥ medium) là con số lạc quan giả.
-*Minh chứng:* Bảng 3.6, 3.7; `03_benchmark/ket-qua-test/final/summary.txt`.
+*Minh chứng:* Bảng 3.12, 3.7; `03_benchmark/ket-qua-test/final/summary.txt`.
 
 ### 2. Tại sao precision trên tập phát triển cao mà holdout lại thấp?
 
@@ -34,7 +34,7 @@ Hình 3.3.
 hoặc sao lưu ở cấp toàn ứng dụng. Nếu coi nhóm này là hành vi có chủ đích (FP) thì tầng high chỉ còn 9,7%.
 
 **Bổ sung:** Vì vậy mọi so sánh với MobSF đều tính lại theo cả quy ước nhạy: apiscan 9,7% so với MobSF 3,0% — vẫn cao hơn.
-*Minh chứng:* Bảng 3.7, mục 3.8 "Ảnh hưởng của quy ước gán nhãn".
+*Minh chứng:* Bảng 3.7, mục 3.11 "Ảnh hưởng của quy ước gán nhãn".
 
 ### 4. Công cụ bỏ sót bao nhiêu lỗ hổng trên app thật?
 
@@ -47,7 +47,7 @@ logic (kiểm tra host deep link bằng `endsWith`, URI lạ vào WebView, path 
 công cụ chỉ dẫn người rà soát tới đúng thành phần trong mục "bề mặt tiếp nhận intent". Em không dùng 2 phát hiện của chính
 apiscan để tránh thiên lệch. Có một sai lệch so với tiêu chí ghi trước (CVE-2021-41166 chấm trên Nextcloud 3.17.0 vì bản
 3.18.0 đã sửa), và việc loại 3 lỗ hổng OsmAnd (so mã dịch ngược 5.3.10 với mã lỗi trích trong advisory), đều đã ghi rõ.
-*Minh chứng:* Bảng 3.12, `03_benchmark/recall_cve/TIEU_CHI.md`, `KET_QUA.md` (mục đính chính).
+*Minh chứng:* Bảng 3.10, `03_benchmark/recall_cve/TIEU_CHI.md`, `KET_QUA.md` (mục đính chính).
 
 **Nếu hỏi "đã sửa luật để bắt 2 CVE bị lọt chưa?":** Em cài 2 quy tắc rút ra từ phép đo này thành bộ luật v2 (tuỳ chọn,
 không đổi mặc định) và đo bằng holdout đợt 10 trên 4 app mới, tiêu chí kết luận ghi trước. Trên 4 app đó, quy tắc 1 không
@@ -82,10 +82,16 @@ tính bằng bootstrap theo ứng dụng (cảnh báo cùng app không độc l�
 tin cậy 95% từ +5,0 đến +28,3 điểm %, dương ở cả 10.000 mẫu. Không nói "hai khoảng không chồng nhau": theo ứng dụng, hai
 khoảng chạm nhau ở biên (apiscan 9,1–34,7%, MobSF 1,0–9,2%).
 
-**Bổ sung:** Số TP tương đương (MobSF ước lượng ~59, KTC 26–132; apiscan 57) — khác biệt là chi phí kiểm tra. Trên
+**Nếu hỏi "hai công cụ có cùng tập luật không":** Không. 33/100 cảnh báo trong mẫu MobSF thuộc nhóm luật apiscan không có
+(Random, lộ IP, SQL thô, tệp tạm…) và đều sai. Chỉ tính nhóm luật hai bên cùng có: MobSF 7,5% (5/67, KTC 3,2–16,3%), apiscan
+18,3% (46/252, KTC 14,0–23,5%) — vẫn cùng chiều nhưng hai khoảng chạm nhau, nên em không nói quá. Đây là phân tích làm sau,
+không ghi trước (`04_code/scripts/mobsf_cung_pham_vi.py`, mục 3.5.1). Ở luật khoá viết cứng cả hai đều kém (0/36 và 2/36).
+apiscan không dùng MobSF bên trong; MobSF chỉ là công cụ đối chứng.
+
+**Bổ sung:** Số TP không phân biệt được (MobSF ước lượng ~59, KTC 26–132; apiscan 57) — khác biệt đo được là chi phí kiểm tra. Trên
 InsecureBankv2 MobSF mặc định chỉ 2/6 vì `SKIP_CLASS_PATH` chứa `com/android/` trùng package của app; chỉnh lại thì 3/6 +
-1 một phần. MobSF cũng bắt được 1 TP mà apiscan bỏ sót (mã bị R8 dời sang `defpackage`). *Minh chứng:* Bảng 3.11,
-`03_benchmark/ket-qua-test/doi_chung_mobsf.md`.
+1 một phần. MobSF cũng bắt được 1 TP mà apiscan bỏ sót (mã bị R8 dời sang `defpackage`). *Minh chứng:* Bảng 3.5,
+`03_benchmark/ket-qua-test/doi_chung_mobsf.md` (mục 6 cho phép so cùng phạm vi luật).
 
 ### 7. InsecureBankv2 là app cố ý có lỗi — đo recall trên đó có ý nghĩa gì?
 
@@ -133,7 +139,7 @@ và dời mã vào package `defpackage` nằm ngoài phạm vi tự suy — chí
 
 **Ngắn:** Phân tích trung vị 0,82 s/app (chậm nhất 6,92 s với Gadgetbridge, 4.918 tệp Java); cả quy trình một lệnh trên
 InsecureBankv2 kể cả giải nén và JADX là 14 s. MobSF trung vị 84 s/app. Lệnh `batch` chạy 20 APK ra báo cáo từng app và
-`index.html`/`summary.csv`; chạy lại cho đúng 331 cảnh báo như phiên bản cuối. *Minh chứng:* mục 3.4.7,
+`index.html`/`summary.csv`; chạy lại cho đúng 331 cảnh báo như phiên bản cuối. *Minh chứng:* mục 3.2.6,
 `03_benchmark/ket-qua-test/batch_20apk/`.
 
 ### 13. Phần quét động đóng góp gì, khi ZAP không tự tìm được lỗi nghiệp vụ?
@@ -146,11 +152,11 @@ phản xạ ở `/login` và `/devlogin` — ngoài đáp án, đã xác minh ta
 **Bổ sung:** V07, V08 (BOLA), V09, V12 ZAP không tự phát hiện; em kiểm chứng thủ công bằng yêu cầu có chủ đích dựa trên bản
 đồ endpoint, chỉ trên container cục bộ. Kết luận: lỗi phân quyền — trọng tâm của OWASP API Top 10 — cần yêu cầu có chủ
 đích mà phân tích tĩnh giúp xác định. Hạn chế: một app, ZAP cấu hình mặc định; giá trị tham số (kể cả mật khẩu hợp lệ) không trích được
-từ mã tĩnh; bộ trích hỗ trợ HttpClient, Retrofit, OkHttp nhưng chưa đọc được mã bị R8 làm rối (Tusky) và URL chỉ biết lúc chạy. *Minh chứng:* Bảng 3.17, `03_benchmark/ket-qua-test/dynamic_ib/KET_QUA.md`.
+từ mã tĩnh; bộ trích hỗ trợ HttpClient, Retrofit, OkHttp nhưng chưa đọc được mã bị R8 làm rối (Tusky) và URL chỉ biết lúc chạy. *Minh chứng:* Bảng 3.15, `03_benchmark/ket-qua-test/dynamic_ib/KET_QUA.md`.
 
 **Trên máy chủ thật (Jellyfin 10.11.11, tự dựng):** bản đồ tăng đường dẫn API ZAP gửi từ 4 lên 17 nhưng phản hồi 2xx chỉ 4 lên
 5, vì thiếu id thật; không có cảnh báo high. Hai lỗi phân quyền chỉ lộ ra khi kiểm thủ công bằng hai tài khoản (câu 30).
-*Minh chứng:* Bảng 3.18, 3.19, `03_benchmark/dynamic_jellyfin/KET_QUA.md`.
+*Minh chứng:* Bảng 3.16, 3.17, `03_benchmark/dynamic_jellyfin/KET_QUA.md`.
 
 ### 14. Sao benchmark 7 công cụ ở Phụ lục E chưa chạy đủ?
 
@@ -199,7 +205,7 @@ có cache giải nén. Mỗi APK có SHA-256 ghi trong `04_code/target-app/APK_S
 tụt recall thì test hỏng. Hai, `test_groundtruth.py` so với 695 nhãn và báo riêng nếu một TP đã gán nhãn biến mất.
 
 **Bổ sung:** Ở ngưỡng khuyến nghị ≥ medium, công cụ mất 3/57 TP trên 19 app, và em công bố con số này chứ không giấu. Ràng
-buộc này đã từng loại một quy tắc làm recall ở ≥ medium tụt còn 5/6 (câu 7). *Minh chứng:* `04_code/tests/`, Bảng 3.6.
+buộc này đã từng loại một quy tắc làm recall ở ≥ medium tụt còn 5/6 (câu 7). *Minh chứng:* `04_code/tests/`, Bảng 3.12.
 
 ### 19. 19 app đều là mã nguồn mở trên F-Droid, có đại diện cho app thương mại không?
 
@@ -317,7 +323,7 @@ làm lệnh trả mã 3. Dấu vân tay không chứa số dòng (tính chất P
 2025 với lý do trùng lặp); em tái lập được trên bản 10.11.11. Vì đã công khai nên không cần công bố có trách nhiệm riêng.
 
 **Bổ sung:** Ý nghĩa của kết quả này nằm ở phép so sánh: ZAP ở cả bốn cấu hình, kể cả khi có token và bản đồ endpoint, không
-phát hiện được nó. Ba ca ghi (đánh dấu đã xem, yêu thích, nâng quyền quản trị) đều bị chặn 403. *Minh chứng:* Bảng 3.19,
+phát hiện được nó. Ba ca ghi (đánh dấu đã xem, yêu thích, nâng quyền quản trị) đều bị chặn 403. *Minh chứng:* Bảng 3.17,
 `03_benchmark/dynamic_jellyfin/e3/cham_tay.md`.
 
 ## Câu chốt khi bị dồn về hạn chế

@@ -33,7 +33,8 @@ hoặc có văn bản cho phép.
   báo 2/6. Ngoài bộ đáp án, recall trong phạm vi luật là 62,1% (18/29), nhưng chỉ 26% lỗ hổng được công bố có luật tương
   ứng; trên 7 lỗ hổng đã công bố còn tồn tại trong bản được đo, công cụ đúng cơ chế 3/7 và chỉ trỏ tới thành phần cho 4/7.
 - *So với công cụ sẵn có (RQ2).* Trên 19 ứng dụng thật, precision cao hơn MobSF 12,2 điểm % (khoảng tin cậy 95% +5,0 …
-  +28,3) với số cảnh báo phải đọc ít hơn khoảng 3,6 lần. So với mobsfscan, `apiscan` phát hiện ít hơn (18 so với 23 trên
+  +28,3) với số cảnh báo phải đọc ít hơn khoảng 3,6 lần; chỉ tính các nhóm luật hai công cụ cùng có, chênh lệch nhỏ hơn
+  (18,3% so với 7,5%, hai khoảng tin cậy chạm nhau). So với mobsfscan, `apiscan` phát hiện ít hơn (18 so với 23 trên
   111 lỗ hổng) nhưng hai công cụ chỉ trùng 5 lỗ hổng, và trên bản đã sửa của Ghera, `apiscan` còn cảnh báo ở 1/7
   benchmark so với 10/13 của mobsfscan.
 - *Cơ chế (RQ3).* Lọc ở ngưỡng ≥ medium bỏ 69,3% số báo nhầm mà chỉ mất 3/57 lỗ hổng thật; tầng low gần như không chứa lỗ

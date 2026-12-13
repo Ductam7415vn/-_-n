@@ -94,6 +94,22 @@ vi apiscan tự suy. Đây là minh chứng cho hạn chế "phạm vi mã" củ
 - **Số TP tuyệt đối.** Ước lượng tổng TP của MobSF là 5% × 1.182 ≈ 59, KTC khoảng 26–132, tương đương 57 TP của apiscan.
   Khác biệt chính là apiscan cần kiểm tra ít hơn khoảng 3,6 lần số cảnh báo cho cùng số lỗ hổng thật.
 
+## 6. Phân tích làm sau: chỉ so trên nhóm luật cả hai cùng có (2026-12-13)
+
+Không nằm trong tiêu chí ghi trước. Lệnh: `python3 04_code/scripts/mobsf_cung_pham_vi.py` (ánh xạ luật MobSF → luật apiscan
+ghi trong script).
+
+| Tập | TP/tổng | Precision | KTC 95% (Wilson) |
+|---|---|---|---|
+| MobSF, toàn bộ mẫu | 5/100 | 5,0% | 2,2–11,2% |
+| MobSF, nhóm luật apiscan không có (random, lộ IP, SQL thô, tệp tạm, CBC, task affinity, thuật toán chứng chỉ) | 0/33 | 0% | 0–10,4% |
+| MobSF, nhóm luật apiscan cũng có | 5/67 | 7,5% | 3,2–16,3% |
+| apiscan, mọi luật | 57/331 | 17,2% | 13,5–21,7% |
+| apiscan, bỏ NET-HTTP và LOG-SENS (MobSF không báo ở mức high/warning) | 46/252 | 18,3% | 14,0–23,5% |
+
+Trên phạm vi chung, chênh lệch cùng chiều nhưng nhỏ hơn và hai khoảng tin cậy chạm nhau (mẫu MobSF chỉ có 5 TP). 47/100
+cảnh báo của mẫu MobSF nằm trong mã thư viện, ngoài phạm vi apiscan tự suy.
+
 ## Hạn chế của phép đối chứng
 
 - Precision MobSF là ước lượng từ mẫu 100, không gán nhãn toàn bộ 1.182 cảnh báo.

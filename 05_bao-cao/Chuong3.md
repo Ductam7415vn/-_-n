@@ -422,6 +422,19 @@ mật khẩu cố định của định dạng backup của một ứng dụng k
 lớp báo nhầm mà kỹ thuật nhận diện hằng số tên khoá ở mục 3.2.3 loại bỏ. Các cảnh báo về Random không an toàn, lộ địa chỉ
 IP và truy vấn SQL thô (27 cảnh báo, không có luật tương ứng trong `apiscan`) cũng đều sai.
 
+**So trên cùng phạm vi luật.** Hai công cụ không có cùng tập luật, nên một phần chênh lệch đến từ việc chọn luật chứ không
+từ cách phát hiện. Một phân tích làm sau khi đã có kết quả trên, không nằm trong tiêu chí ghi trước
+(`04_code/scripts/mobsf_cung_pham_vi.py`), tách mẫu của MobSF theo việc `apiscan` có luật tương ứng hay không. 33 cảnh báo
+thuộc các nhóm luật mà `apiscan` không có — Random không an toàn, lộ địa chỉ IP, truy vấn SQL thô, tệp tạm, CBC, task
+affinity, thuật toán chứng chỉ — đều là báo nhầm (0/33). Trên 67 cảnh báo thuộc các nhóm luật cả hai cùng có, precision
+của MobSF là 7,5% (5/67, KTC 95% Wilson 3,2–16,3%). Bỏ khỏi `apiscan` hai luật mà MobSF không báo ở mức high/warning
+(NET-HTTP, LOG-SENS), precision của `apiscan` là 18,3% (46/252, KTC 14,0–23,5%). Chênh lệch vẫn cùng chiều nhưng nhỏ hơn,
+hai khoảng tin cậy chạm nhau, và phía MobSF chỉ dựa trên 5 TP, nên trên phạm vi chung kết luận yếu hơn phép so trên toàn
+bộ cảnh báo. Một phần lợi thế của `apiscan` vì vậy đến từ việc không đưa vào báo cáo các nhóm luật toàn báo nhầm; phần
+còn lại có thể đến từ phạm vi mã (47/100 cảnh báo của mẫu MobSF nằm trong mã thư viện) và các điều kiện ngữ cảnh, nhưng
+phép đo hiện có chưa tách riêng được hai yếu tố này. Ở luật khoá viết cứng, cả hai công cụ đều kém: MobSF 0/36, CRY-KEYLIT
+của `apiscan` 2/36.
+
 Về số lỗ hổng thật, ước lượng cho MobSF là khoảng 59 TP với khoảng tin cậy rất rộng (26–132), bao cả 57 TP của `apiscan`,
 nên dữ liệu không phân biệt được hai công cụ về số lỗ hổng tìm được. Khác biệt đo được nằm ở chi phí kiểm tra: với 1.182
 so với 331 cảnh báo, người kiểm thử dùng MobSF phải đọc nhiều gấp khoảng 3,6 lần. Phép đối chứng có ba hạn chế:
@@ -464,6 +477,7 @@ dựa trên luật, dù của công cụ nào, vẫn bỏ sót phần lớn lỗ
 
 Như vậy, với RQ2: so với MobSF trên 19 ứng dụng thật, `apiscan` có precision cao hơn 12,2 điểm % (khoảng tin cậy 95% theo
 ứng dụng +5,0 … +28,3) và số cảnh báo phải đọc ít hơn khoảng 3,6 lần, còn số lỗ hổng thật tìm được không phân biệt được.
+Chỉ so trên các nhóm luật hai công cụ cùng có, chênh lệch nhỏ hơn: 18,3% so với 7,5%, hai khoảng tin cậy chạm nhau.
 So với mobsfscan, `apiscan` tìm được ít lỗ hổng hơn nhưng bổ sung cho nhau, và gần như không còn cảnh báo trên mã đã sửa.
 
 ## 3.6. Điểm tin cậy và đóng góp của từng kỹ thuật giảm báo nhầm (RQ3)
@@ -996,7 +1010,8 @@ nguồn mở tự dựng.
 - *Hiệu lực cấu trúc* (phép đo có đo đúng khái niệm không). Precision được đo bằng nhãn của một người gán, chưa có độ đồng
   thuận giữa người gán. Nhãn TP nghĩa là "điểm yếu có thật", chưa được xác nhận là khai thác được trên ứng dụng thật. Kết quả
   phụ thuộc quy ước gán nhãn: precision tầng high đổi từ 80,6% xuống 9,7% khi đổi quy ước về cấu hình mạng. Với MobSF, đơn vị
-  "một cảnh báo" (cặp luật–tệp) do đồ án chọn, nên tỉ lệ "ít cảnh báo hơn khoảng 3,6 lần" phụ thuộc cách đếm này. Precision
+  "một cảnh báo" (cặp luật–tệp) do đồ án chọn, nên tỉ lệ "ít cảnh báo hơn khoảng 3,6 lần" phụ thuộc cách đếm này. Hai
+  công cụ có tập luật khác nhau; phép so trên nhóm luật chung ở mục 3.5.1 là phân tích làm sau, không ghi trước. Precision
   được dùng làm thước đo thay cho tính dùng được, nhưng chưa có thực nghiệm với người kiểm thử (thời gian rà soát, số phát
   hiện được xử lý), nên lợi ích của việc đọc theo thứ tự tầng tin cậy mới là suy luận từ số cảnh báo. Bộ phiếu
   gán nhãn ẩn nhãn gốc (80 cảnh báo lấy mẫu phân tầng: 30 TP, 50 FP) và script tính Cohen's kappa [30] đã được chuẩn bị ở
@@ -1036,8 +1051,8 @@ Ghera, nhưng chỉ 29/111 lỗ hổng (26%) có luật tương ứng; trên 7 l
 đúng cơ chế 3/7 và chỉ trỏ tới thành phần cho 4/7.
 
 **RQ2 – So với công cụ sẵn có.** Trên 19 ứng dụng thật, cùng định nghĩa nhãn, precision của `apiscan` cao hơn MobSF 12,2
-điểm % (khoảng tin cậy 95% theo ứng dụng +5,0 … +28,3) với số cảnh báo ít hơn khoảng 3,6 lần (331 so với 1.182). So với
-mobsfscan trên 111 lỗ hổng, `apiscan` phát hiện ít hơn (18 so với 23) nhưng hai công cụ chỉ trùng 5 lỗ hổng, và trên bản đã
+điểm % (khoảng tin cậy 95% theo ứng dụng +5,0 … +28,3) với số cảnh báo ít hơn khoảng 3,6 lần (331 so với 1.182); chỉ tính các nhóm luật hai công cụ cùng
+có, chênh lệch còn 18,3% so với 7,5% với hai khoảng tin cậy chạm nhau. So với mobsfscan trên 111 lỗ hổng, `apiscan` phát hiện ít hơn (18 so với 23) nhưng hai công cụ chỉ trùng 5 lỗ hổng, và trên bản đã
 sửa của Ghera, `apiscan` chỉ còn cảnh báo ở 1/7 benchmark so với 10/13 của mobsfscan.
 
 **RQ3 – Cơ chế.** Lọc ở ngưỡng tin cậy ≥ medium bỏ 58,3% số cảnh báo, 69,3% số báo nhầm, chỉ mất 3/57 lỗ hổng thật; tầng
