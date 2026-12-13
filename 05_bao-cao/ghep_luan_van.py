@@ -530,6 +530,25 @@ def sua_chuong_1(doc):
         bang._tbl.append(tr)
 
 
+
+def chen_logo_bia(doc):
+    from docx.enum.text import WD_ALIGN_PARAGRAPH
+    from docx.text.paragraph import Paragraph
+    logo = os.path.join(HERE, "hinh", "logo_kma_bia.png")
+    els = body_elements(doc)
+    het_bia = find(doc, lambda t, el: t == "MỤC LỤC")
+    vach = [el for el in els[:het_bia] if el.tag == qn("w:p") and text_of(el).strip().startswith("¯")]
+    if len(vach) != 2:
+        raise LookupError(f"cần 2 dòng kẻ trên hai trang bìa, thấy {len(vach)}")
+    for el in vach:
+        p_el = OxmlElement("w:p")
+        el.addnext(p_el)
+        para = Paragraph(p_el, doc._body)
+        para.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        para.paragraph_format.space_before = Pt(12)
+        para.paragraph_format.space_after = Pt(12)
+        para.add_run().add_picture(logo, height=Cm(4.2))
+
 def build_front_and_ch1(path):
     doc = Document(path)
     els = body_elements(doc)
@@ -602,6 +621,7 @@ def build_front_and_ch1(path):
 
     i = find(doc, lambda t, el: t == "Tài liệu tham khảo")
     remove_range(doc, i, len(body_elements(doc)))
+    chen_logo_bia(doc)
     return doc
 
 
