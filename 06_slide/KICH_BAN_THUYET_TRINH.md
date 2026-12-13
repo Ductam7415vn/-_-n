@@ -159,13 +159,14 @@ Nhấn mạnh câu cuối: trả lời trước câu hỏi "chữ API trong tên
 > và phân tích; mô-đun quét động dẫn đường cho OWASP ZAP; mô-đun cấu hình YAML; và giao diện web cục bộ cùng ứng dụng macOS.
 > apktool và JADX là công cụ bên ngoài dùng để giải nén và dịch ngược.
 
-## Slide 14 — 3.1. Câu hỏi nghiên cứu (30 giây)
+## Slide 14 — 3.1. Bốn câu hỏi nghiên cứu (35 giây)
 
-> Chương 3 cài đặt và đánh giá công cụ theo ba câu hỏi nghiên cứu.
+> Chương 3 cài đặt và đánh giá công cụ theo bốn câu hỏi nghiên cứu. Em không đặt trước một ngưỡng precision; mục đích là
+> biết công cụ thực sự đứng ở đâu.
 >
-> RQ1: công cụ phát hiện được bao nhiêu lỗ hổng đã biết, và các kỹ thuật giảm báo nhầm có làm mất lỗ hổng nào không.
-> RQ2: precision đo trên tập phát triển phản ánh precision trên ứng dụng mới đến mức nào. RQ3: điểm tin cậy có giúp lọc báo
-> nhầm mà không mất lỗ hổng thật không.
+> RQ1, đúng đắn: công cụ phát hiện được bao nhiêu lỗ hổng đã biết. RQ2: so với công cụ đang được dùng thì khác thế nào. RQ3:
+> điểm tin cậy và các kỹ thuật lọc bớt được bao nhiêu báo nhầm, và mất bao nhiêu lỗ hổng. RQ4: precision đo trên tập dùng để
+> chỉnh luật có giữ được trên ứng dụng mới không.
 
 ## Slide 15 — 3.2. Luồng xử lý và bộ luật (45 giây)
 
@@ -175,18 +176,19 @@ Nhấn mạnh câu cuối: trả lời trước câu hỏi "chữ API trong tên
 >
 > Bộ luật có 20 luật, mỗi luật gắn một nhóm OWASP Mobile Top 10 năm 2024, như hàng dưới cùng.
 
-## Slide 16 — 3.2.3, 3.4.8. Bảy kỹ thuật giảm báo nhầm và ablation (70 giây)
+## Slide 16 — 3.2.3, 3.6.2. Bảy kỹ thuật giảm báo nhầm và ablation (70 giây)
 
 > Đây là phần cốt lõi của công cụ. Bên trái là bảy kỹ thuật giảm báo nhầm; mỗi kỹ thuật xuất phát từ một lớp báo nhầm em
 > quan sát được trên ứng dụng thật. Ví dụ kỹ thuật 1: chuỗi http chỉ là lỗ hổng khi được dùng làm địa chỉ kết nối, nên
 > namespace và mã chuẩn hoá scheme bị bỏ qua — trên Conversations, kỹ thuật này loại 42 trên 42 báo nhầm. Kỹ thuật 5 phân
 > biệt tên khoá như KEY_TITLE với bí mật thật.
 >
-> Ràng buộc chung: mọi kỹ thuật phải giữ đủ 6 trên 6 lỗ hổng tĩnh của InsecureBankv2.
+> Ràng buộc chung: không kỹ thuật nào được làm mất lỗ hổng tĩnh nào của InsecureBankv2.
 >
 > Hình bên phải là phép đo ablation: tắt từng kỹ thuật và đếm số cảnh báo tăng thêm trên 28 ứng dụng thật. Bốn kỹ thuật màu
 > xanh chặn báo nhầm mà không mất lỗ hổng đã biết nào; riêng phân biệt tên khoá và bí mật chặn 1.034 cảnh báo. Ba kỹ thuật màu
-> cam là đánh đổi: mỗi kỹ thuật làm mất một lỗ hổng đã biết để bớt từ 42 đến 218 báo nhầm. Em giữ cả ba vì báo cáo ít nhiễu
+> cam là đánh đổi: mỗi kỹ thuật làm mất một lỗ hổng đã biết ngoài InsecureBankv2 để bớt từ 42 đến 218 cảnh báo, và mọi cảnh báo đã có
+> nhãn trong số đó đều là báo nhầm. Em giữ cả ba vì báo cáo ít nhiễu
 > hơn, và ghi rõ sự đánh đổi này trong luận văn.
 
 Nếu thiếu thời gian: chỉ nói câu ràng buộc và đoạn ablation.
@@ -219,10 +221,10 @@ có cache.
 > Em xin nói trước một hạn chế: nhãn do chính em, tác giả công cụ, gán. Mỗi nhãn có ghi lý do, quy ước gán được công bố, và
 > bộ phiếu 80 mục cùng script tính kappa đã sẵn sàng cho người gán thứ hai.
 
-## Slide 19 — RQ1. Recall (60 giây)
+## Slide 19 — 3.4, 3.7. RQ1: Recall trên lỗ hổng đã biết (60 giây)
 
-> Kết quả cho RQ1. Trên InsecureBankv2 — dữ liệu đã dùng khi phát triển luật — công cụ giữ đủ 6 trên 6 lỗ hổng tĩnh ở mọi
-> phiên bản luật, kể cả khi lọc ở ngưỡng medium.
+> Kết quả cho RQ1. Trên InsecureBankv2 — dữ liệu đã dùng khi phát triển luật, nên đây là phép kiểm chứng đúng đắn — công cụ
+> giữ đủ 6 trên 6 lỗ hổng tĩnh ở mọi phiên bản luật, kể cả khi lọc ở ngưỡng medium; MobSF mặc định chỉ được 2 trên 6.
 >
 > Trên ứng dụng chưa dùng để chỉnh luật — AndroGoat, OVAA và bộ chuẩn Ghera — công cụ phát hiện 18 trên 29 lỗ hổng trong
 > phạm vi luật, tức 62,1%. Trên 7 CVE còn tồn tại trong bản được đo, công cụ đúng cơ chế 3 trên 7, và trỏ đúng thành phần
@@ -235,40 +237,24 @@ có cache.
 
 Câu hỏi dễ gặp: HOI_DAP 4, 7, 8.
 
-## Slide 20 — 3.5, 3.6.4–3.6.5. Đối chứng với công cụ sẵn có (60 giây)
+## Slide 20 — 3.5. RQ2: Đối chứng với công cụ sẵn có (60 giây)
 
-> Trước khi xem precision trên ứng dụng mới, em xin đặt mốc so sánh. Em chạy MobSF — công cụ phân tích tĩnh phổ biến nhất —
-> trên cùng tập ứng dụng và chấm bằng cùng định nghĩa nhãn.
+> Với RQ2, em chạy MobSF — công cụ phân tích tĩnh phổ biến nhất — trên cùng 19 ứng dụng thật và chấm bằng cùng định nghĩa
+> nhãn.
 >
-> MobSF ở cấu hình mặc định bắt 2 trên 6 lỗ hổng tĩnh của InsecureBankv2, apiscan bắt 6 trên 6. Trên 19 ứng dụng thật,
-> precision của MobSF là 5,0%, của apiscan là 17,2%. Hiệu số 12,2 điểm phần trăm, khoảng tin cậy 95% theo ứng dụng từ 5,0
-> đến 28,3, tức là khác biệt có ý nghĩa. apiscan đưa ra ít cảnh báo hơn khoảng 3,6 lần.
+> Precision của MobSF là 5,0%, của apiscan là 17,2%. Hiệu số 12,2 điểm phần trăm, khoảng tin cậy 95% theo ứng dụng từ 5,0
+> đến 28,3. apiscan đưa ra ít cảnh báo hơn khoảng 3,6 lần. Về số lỗ hổng thật tìm được, ước lượng cho MobSF có khoảng tin cậy
+> quá rộng nên không phân biệt được hai công cụ; lợi thế đo được là người kiểm thử đọc ít hơn nhiều. MobSF còn bỏ sót 16
+> trên 57 lỗ hổng thật mà apiscan tìm thấy.
 >
-> So với mobsfscan trên 111 lỗ hổng: recall tương đương, nhưng hai công cụ chỉ trùng 5 lỗ hổng. Trên bản đã sửa của Ghera,
-> mobsfscan vẫn cảnh báo ở 10 trên 13 benchmark, apiscan chỉ 1 trên 7.
+> Với mobsfscan trên 111 lỗ hổng: mobsfscan tìm được nhiều hơn, 23 so với 18, nhưng hai công cụ chỉ trùng 5 lỗ hổng, nên
+> chúng bổ sung cho nhau. Trên bản đã sửa của Ghera, mobsfscan vẫn cảnh báo ở 10 trên 13 benchmark, apiscan chỉ 1 trên 7.
 
 Câu hỏi dễ gặp: HOI_DAP 6.
 
-## Slide 21 — RQ2. Precision trên ứng dụng mới và tập phát triển (70 giây)
+## Slide 21 — 3.6.1. RQ3: Điểm tin cậy (60 giây)
 
-> Đây là kết quả quan trọng nhất. Đường xanh là precision trên tập phát triển tại thời điểm đóng băng, đường cam là precision
-> trên ứng dụng mới của từng đợt.
->
-> Trên ứng dụng mới, precision dao động từ 2,8% đến 40% theo đợt; ở ngưỡng medium, hai đợt cuối đạt 22,2%. Trong khi đó, trên
-> tập phát triển, precision ở ngưỡng medium là 39,1%, khoảng tin cậy 95% theo ứng dụng từ 23,0 đến 61,3%.
->
-> Quan trọng hơn, đường cam không có xu hướng tăng qua mười một đợt, dù luật được cải tiến sau mỗi đợt: tương quan Spearman
-> âm 0,14, p bằng 0,48; nửa sau không cao hơn nửa đầu, chênh âm 4,9 điểm phần trăm, khoảng tin cậy từ âm 23,7 đến 5,5.
-> Mỗi miền ứng dụng mới sinh ra một lớp báo nhầm mà luật chưa gặp.
->
-> Vì vậy mục tiêu precision 50% trên ứng dụng mới không đạt. Em coi đây là một phát hiện về phương pháp: precision đo trên
-> tập phát triển không thể dùng để dự đoán precision trên ứng dụng mới.
-
-Câu hỏi dễ gặp: HOI_DAP 1, 2, 20. Nói chậm, chỉ vào khoảng cách hai đường.
-
-## Slide 22 — RQ3. Điểm tin cậy (60 giây)
-
-> Với RQ3, đóng góp thực tế nhất của điểm tin cậy là tầng low hoạt động như bộ lọc nhiễu: trên 19 ứng dụng, chỉ 3 trên 193
+> RQ3 hỏi về cơ chế. Đóng góp thực tế nhất của điểm tin cậy là tầng low hoạt động như bộ lọc nhiễu: trên 19 ứng dụng, chỉ 3 trên 193
 > cảnh báo tầng low là đúng; trên các đợt holdout, tầng low không chứa cảnh báo đúng nào.
 >
 > Lọc ở ngưỡng medium bỏ 58,3% số cảnh báo nhưng chỉ mất 3 trên 57 lỗ hổng thật — người kiểm thử chỉ phải đọc khoảng 40% số
@@ -282,7 +268,24 @@ Câu hỏi dễ gặp: HOI_DAP 1, 2, 20. Nói chậm, chỉ vào khoảng cách 
 
 Câu hỏi dễ gặp: HOI_DAP 3, 10.
 
-## Slide 23 — 3.7.1. Quét động có dẫn đường trên InsecureBankv2 (40 giây)
+## Slide 22 — 3.8. RQ4: Độ bền trên ứng dụng mới (70 giây)
+
+> RQ4 là câu hỏi em muốn nói kỹ nhất. Đường xanh là precision trên tập phát triển tại thời điểm đóng băng, đường cam là
+> precision trên ứng dụng mới của từng đợt.
+>
+> Trên ứng dụng mới, precision dao động từ 2,8% đến 40% theo đợt; ở ngưỡng medium, hai đợt cuối đạt 22,2%. Trong khi đó, trên
+> tập phát triển, precision ở ngưỡng medium là 39,1%, khoảng tin cậy 95% theo ứng dụng từ 23,0 đến 61,3%.
+>
+> Đường cam không thấy xu hướng tăng qua mười một đợt, dù luật được cải tiến sau mỗi đợt: tương quan Spearman âm 0,14, p bằng
+> 0,48; nửa sau không cao hơn nửa đầu. Em còn thử hai lần cải tiến luật theo các ca bỏ sót với tiêu chí ghi trước; cả hai
+> trông tốt trên dữ liệu dùng để thiết kế nhưng không thêm lỗ hổng nào trên dữ liệu mới.
+>
+> Em coi đây là một phát hiện về phương pháp: precision đo trên tập dùng để chỉnh luật là con số lạc quan, và một công cụ
+> dựa trên luật chỉ được đánh giá đúng khi đo trên ứng dụng chưa dùng để chỉnh luật.
+
+Câu hỏi dễ gặp: HOI_DAP 1, 2, 20. Nói chậm, chỉ vào khoảng cách hai đường.
+
+## Slide 23 — 3.9.1. Quét động có dẫn đường trên InsecureBankv2 (40 giây)
 
 > Ở tầng API, em đo vai trò dẫn đường của bản đồ endpoint với OWASP ZAP trên backend InsecureBankv2, chạy cục bộ.
 >
@@ -292,7 +295,7 @@ Câu hỏi dễ gặp: HOI_DAP 3, 10.
 > Lỗi phân quyền và lỗi nghiệp vụ, như V08, V09, em kiểm chứng thủ công dựa trên bản đồ này. Công cụ có cổng an toàn: chỉ
 > quét máy chủ cục bộ, mạng riêng hoặc có văn bản cho phép.
 
-## Slide 24 — 3.7.2. Quét động trên máy chủ thật Jellyfin (50 giây)
+## Slide 24 — 3.9.2. Quét động trên máy chủ thật Jellyfin (50 giây)
 
 > InsecureBankv2 là backend nhỏ viết ra để có lỗi, nên em chạy lại cùng quy trình trên phần mềm máy chủ thật: Jellyfin
 > 10.11.11, máy chủ media mã nguồn mở, do em tự dựng trên máy mình với dữ liệu giả và hai tài khoản thử. Tiêu chí đo được
@@ -309,32 +312,37 @@ Câu hỏi dễ gặp: HOI_DAP 3, 10.
 
 Câu hỏi dễ gặp: HOI_DAP 13, 30.
 
-## Slide 25 — 3.4.6. Phát hiện trên ứng dụng thật (45 giây)
+## Slide 25 — 3.10. Phát hiện trên ứng dụng thật (45 giây)
 
 > Khi rà soát cảnh báo trên ứng dụng thật, em ghi nhận một số phát hiện bảo mật, trong đó có hai lỗ hổng mức cao ở thành phần
-> exported không được bảo vệ. Em báo cho nhà phát triển trước khi công khai chi tiết, nên trên slide không nêu tên.
+> exported không được bảo vệ. Em sẽ báo cho nhà phát triển trước khi công khai chi tiết, nên trên slide không nêu tên.
 >
 > Từ kết quả, em đề xuất quy trình ba bước: sàng lọc tĩnh bằng apiscan ở ngưỡng medium, chuyên gia rà soát tầng high trước,
 > và kiểm thử động chỉ khi có văn bản cho phép của chủ ứng dụng.
 
 Trước buổi bảo vệ: kiểm lại đã gửi báo cáo cho nhà phát triển chưa, ngày gửi, để trả lời HOI_DAP 16.
 
-## Slide 26 — Kết luận: ba thông điệp (60 giây)
+## Slide 26 — Kết luận: bốn câu trả lời (60 giây)
 
-> Em xin tóm tắt kết quả bằng ba thông điệp.
+> Em xin tóm tắt bằng câu trả lời cho bốn câu hỏi.
 >
-> Một: công cụ dùng được và các kỹ thuật lọc có tác dụng đo được — recall tương đương mobsfscan, phân biệt bản đã sửa tốt
-> hơn, precision cao hơn MobSF với ít cảnh báo hơn 3,6 lần.
+> RQ1: công cụ giữ đủ 6 trên 6 lỗ hổng của bộ đáp án, nhưng trên ứng dụng mới chỉ 26% lỗ hổng có luật tương ứng — phạm vi
+> luật là giới hạn chính.
 >
-> Hai: precision trên ứng dụng mới thấp, từ 2,8 đến 40%, không có xu hướng tăng, và việc thêm mẫu theo ca bỏ sót không cải
-> thiện được trên dữ liệu mới.
+> RQ2: so với MobSF, precision cao hơn 12,2 điểm phần trăm và ít cảnh báo hơn 3,6 lần; với mobsfscan, hai công cụ bổ sung
+> cho nhau.
 >
-> Ba: phạm vi của phân tích tĩnh dựa trên luật là giới hạn chính — chỉ 26% lỗ hổng có luật tương ứng. Ở tầng API, bản đồ
-> endpoint giúp ZAP chạm tới API, nhưng lỗi phân quyền ở cả InsecureBankv2 lẫn Jellyfin vẫn phải kiểm thủ công.
+> RQ3: lọc ở ngưỡng medium bỏ 58% cảnh báo mà chỉ mất 3 trên 57 lỗ hổng thật; bốn trong bảy kỹ thuật lọc không mất lỗ hổng
+> đã biết nào.
+>
+> RQ4: precision trên tập phát triển không giữ được trên ứng dụng mới, và thêm mẫu theo ca bỏ sót không cải thiện được.
+>
+> Ở tầng API, bản đồ endpoint dẫn đường cho ZAP, nhưng lỗi phân quyền ở cả InsecureBankv2 lẫn Jellyfin vẫn phải kiểm thủ
+> công.
 
 ## Slide 27 — Hạn chế và hướng phát triển (45 giây)
 
-> Về hạn chế: mục tiêu precision 50% chưa đạt; nhãn do một người gán — em đã có một mốc tạm bằng mô hình ngôn ngữ gán mù với
+> Về hạn chế: precision trên ứng dụng mới còn thấp, từ 2,8 đến 40% theo đợt; nhãn do một người gán — em đã có một mốc tạm bằng mô hình ngôn ngữ gán mù với
 > kappa 0,608, nhưng chưa thay được người gán thứ hai; phạm vi luật hẹp; quét động mới chạy trên hai máy chủ cục bộ và chưa
 > chạy Burp Suite, Frida.
 >

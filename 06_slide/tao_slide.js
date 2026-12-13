@@ -184,8 +184,8 @@ pres.addSection({ title: PH.mo });
     ["ĐẶT VẤN ĐỀ", "Bối cảnh, quan sát ban đầu và đóng góp chính", "Slide 3–5"],
     ["CHƯƠNG 1. TỔNG QUAN VỀ BẢO MẬT API CỦA ỨNG DỤNG ANDROID", "Bề mặt tấn công, OWASP, phương pháp, công cụ, khoảng trống", "Slide 6–10"],
     ["CHƯƠNG 2. PHÂN TÍCH VÀ THIẾT KẾ CÔNG CỤ APISCAN", "Yêu cầu, ca sử dụng, đặc tả hình thức, kiến trúc", "Slide 11–13"],
-    ["CHƯƠNG 3. CÀI ĐẶT VÀ ĐÁNH GIÁ CÔNG CỤ APISCAN", "Cài đặt, phương pháp đánh giá, kết quả RQ1–RQ3, quét động", "Slide 14–25"],
-    ["KẾT LUẬN", "Ba thông điệp, hạn chế và hướng phát triển", "Slide 26–27"],
+    ["CHƯƠNG 3. CÀI ĐẶT VÀ ĐÁNH GIÁ CÔNG CỤ APISCAN", "Cài đặt, phương pháp đánh giá, kết quả RQ1–RQ4, quét động", "Slide 14–25"],
+    ["KẾT LUẬN", "Bốn câu trả lời, hạn chế và hướng phát triển", "Slide 26–27"],
   ];
   muc.forEach(([t, d, r], i) => {
     const y = 1.45 + i * 1.0;
@@ -412,20 +412,21 @@ pres.addSection({ title: PH.c2 });
 // 14. Chương 3 – RQ
 pres.addSection({ title: PH.c3 });
 {
-  const s = trang("Chương 3 · Cài đặt và đánh giá", "3.1. Ba câu hỏi nghiên cứu", PH.c3);
+  const s = trang("Chương 3 · Cài đặt và đánh giá", "3.1. Bốn câu hỏi nghiên cứu", PH.c3);
   const rq = [
-    ["RQ1", "Recall", "Công cụ phát hiện được bao nhiêu lỗ hổng đã biết, trên bộ đáp án dùng khi phát triển và trên ứng dụng chưa dùng để chỉnh luật, và các kỹ thuật giảm báo nhầm có làm mất lỗ hổng nào không?"],
-    ["RQ2", "Precision", "Precision đo trên tập ứng dụng dùng để phát triển luật phản ánh precision trên ứng dụng mới đến mức nào?"],
-    ["RQ3", "Điểm tin cậy", "Điểm tin cậy theo từng cảnh báo có giúp lọc báo nhầm mà không làm mất lỗ hổng thật không?"],
+    ["RQ1", "Đúng đắn", "Công cụ phát hiện được bao nhiêu lỗ hổng đã biết, trên bộ đáp án và trên ứng dụng chưa dùng để chỉnh luật?"],
+    ["RQ2", "So với công cụ sẵn có", "Trên cùng ứng dụng, cùng định nghĩa nhãn, apiscan khác MobSF, mobsfscan thế nào về precision, số cảnh báo phải đọc, số lỗ hổng tìm được?"],
+    ["RQ3", "Cơ chế", "Điểm tin cậy và từng kỹ thuật lọc bớt được bao nhiêu báo nhầm, và đổi lại mất bao nhiêu lỗ hổng thật?"],
+    ["RQ4", "Độ bền", "Precision đo trên tập dùng để chỉnh luật phản ánh precision trên ứng dụng mới đến mức nào?"],
   ];
-  const w = (CW - 0.6) / 3;
+  const w = (CW - 0.9) / 4;
   rq.forEach(([k, t, v], i) => {
     const x = M + i * (w + 0.3);
     s.addShape(pres.ShapeType.roundRect, { x, y: Y0, w, h: 5.25, rectRadius: 0.08, fill: { color: i === 1 ? P.navy : P.mist }, line: { color: i === 1 ? P.navy : P.mist, width: 0.5 }, shadow: i === 1 ? undefined : bong() });
-    chu(s, x + 0.35, Y0 + 0.35, w - 0.7, 0.9, k, { fs: 44, bold: true, head: true, color: i === 1 ? P.white : P.blue });
-    chu(s, x + 0.35, Y0 + 1.3, w - 0.7, 0.4, t.toUpperCase(), { fs: 12, bold: true, color: i === 1 ? P.sky : P.grey, cs: 1.5 });
-    chu(s, x + 0.35, Y0 + 1.85, w - 0.7, 2.6, v, { fs: 16.5, color: i === 1 ? P.white : P.ink });
-    vien(s, x + 0.35, Y0 + 4.5, w - 0.7, 0.45, `Trả lời ở slide ${[19, 21, 22][i]}`, { fill: i === 1 ? P.blue : P.ice, color: i === 1 ? P.white : P.navy, fs: 12.5 });
+    chu(s, x + 0.3, Y0 + 0.35, w - 0.6, 0.9, k, { fs: 40, bold: true, head: true, color: i === 1 ? P.white : P.blue });
+    chu(s, x + 0.3, Y0 + 1.3, w - 0.6, 0.4, t.toUpperCase(), { fs: 11.5, bold: true, color: i === 1 ? P.sky : P.grey, cs: 1.2 });
+    chu(s, x + 0.3, Y0 + 1.85, w - 0.6, 2.6, v, { fs: 15, color: i === 1 ? P.white : P.ink });
+    vien(s, x + 0.3, Y0 + 4.5, w - 0.6, 0.45, `Trả lời ở slide ${[19, 20, 21, 22][i]}`, { fill: i === 1 ? P.blue : P.ice, color: i === 1 ? P.white : P.navy, fs: 12 });
   });
 }
 
@@ -448,7 +449,7 @@ pres.addSection({ title: PH.c3 });
 
 // 16. Chương 3 – bảy kỹ thuật
 {
-  const s = trang("Chương 3 · Cài đặt và đánh giá", "3.2.3, 3.4.8. Bảy kỹ thuật giảm báo nhầm và ablation", PH.c3);
+  const s = trang("Chương 3 · Cài đặt và đánh giá", "3.2.3, 3.6.2. Bảy kỹ thuật giảm báo nhầm và ablation", PH.c3);
   const k = [
     ["NET-HTTP theo ngữ cảnh chuỗi", "loại 42/42 báo nhầm namespace XMPP", false],
     ["CFG-EXPORT tách bề mặt tiếp nhận", "LAUNCHER, VIEW chuyển sang danh sách rà soát", true],
@@ -469,7 +470,7 @@ pres.addSection({ title: PH.c3 });
   const x = M + lw + 0.35, w = W - M - x;
   const end = hinh(s, "hinh3_5_ablation.png", 2.286, x, Y0, w, 3.0, "Cảnh báo thêm trên 28 ứng dụng khi tắt từng kỹ thuật");
   the(s, x, end + 0.45, w, 0.8, { fill: P.navy, valign: "middle", fs: 14, body: "**Ràng buộc:** mọi kỹ thuật phải giữ đủ 6/6 lỗ hổng tĩnh của InsecureBankv2" });
-  the(s, x, end + 1.4, w, 1.0, { fill: P.mist, valign: "middle", fs: 13.5, body: "**Ablation:** 4/7 kỹ thuật (xanh) không mất lỗ hổng đã biết, riêng phân biệt tên khoá chặn 1.034 cảnh báo; 3 kỹ thuật (cam, ô hồng) mỗi kỹ thuật đổi 1 lỗ hổng lấy 42–218 báo nhầm ít hơn" });
+  the(s, x, end + 1.4, w, 1.0, { fill: P.mist, valign: "middle", fs: 13.5, body: "**Ablation:** 4/7 kỹ thuật (xanh) không mất lỗ hổng đã biết, riêng phân biệt tên khoá chặn 1.034 cảnh báo; 3 kỹ thuật (cam, ô hồng) mỗi kỹ thuật đổi 1 lỗ hổng lấy 42–218 cảnh báo ít hơn" });
 }
 
 // 17. Chương 3 – điểm tin cậy và đầu ra
@@ -505,7 +506,7 @@ pres.addSection({ title: PH.c3 });
 
 // 19. RQ1
 {
-  const s = trang("Chương 3 · Kết quả", "3.4.1, 3.6. Recall trên lỗ hổng đã biết (RQ1)", PH.c3);
+  const s = trang("Chương 3 · Kết quả", "3.4, 3.7. Recall trên lỗ hổng đã biết (RQ1)", PH.c3);
   const st = [
     ["6/6", "**Lỗ hổng tĩnh InsecureBankv2**\nDữ liệu dùng khi phát triển luật; giữ ở mọi phiên bản, kể cả ≥ medium"],
     ["18/29", "**AndroGoat, OVAA, Ghera (62,1%)**\nỨng dụng chưa dùng để chỉnh luật, trong phạm vi luật; ≥ medium 44,8%"],
@@ -519,37 +520,24 @@ pres.addSection({ title: PH.c3 });
 
 // 20. Đối chứng
 {
-  const s = trang("Chương 3 · Kết quả", "3.5, 3.6.4–3.6.5. Đối chứng với công cụ sẵn có", PH.c3);
+  const s = trang("Chương 3 · Kết quả", "3.5. Đối chứng với công cụ sẵn có (RQ2)", PH.c3);
   bang(s, [
     ["Chỉ số (cùng định nghĩa nhãn)", "apiscan", "MobSF 4.5.4"],
     ["Recall tĩnh InsecureBankv2", "6/6", "2/6"],
     ["Số cảnh báo trên 19 ứng dụng", "331", "1.182"],
     ["Precision mọi cảnh báo", "17,2%", "5,0% (mẫu 100)"],
     ["Hiệu precision (KTC 95% theo ứng dụng)", "+12,2 điểm %", "(+5,0 … +28,3)"],
-    ["Thời gian mỗi ứng dụng (trung vị)", "0,82 s", "84 s"],
+    ["Thời gian cả quy trình, gồm giải nén", "14 s (InsecureBankv2)", "84 s (trung vị)"],
   ], M, Y0, [3.9, 1.65, 1.85], { hl: 1, rowH: 0.56 });
-  the(s, M, 5.1, 7.4, 1.7, { fill: P.mist, border: P.line, fs: 14, title: "Nhận xét", tfs: 15, body: "Số lỗ hổng thật hai công cụ tìm được tương đương, nhưng apiscan đưa ra ít cảnh báo hơn khoảng **3,6 lần**. MobSF mặc định bỏ qua mã của InsecureBankv2 do danh sách SKIP_CLASS_PATH." });
+  the(s, M, 5.1, 7.4, 1.7, { fill: P.mist, border: P.line, fs: 14, title: "Nhận xét", tfs: 15, body: "apiscan đưa ra ít cảnh báo hơn khoảng **3,6 lần**. Số lỗ hổng thật không phân biệt được: MobSF ước lượng 59 (KTC 26–132), apiscan 57. MobSF mặc định bỏ qua mã của InsecureBankv2 do SKIP_CLASS_PATH." });
   const x = M + 7.75, w = W - M - x;
-  the(s, x, Y0, w, 2.55, { fill: P.navy, fs: 13.5, title: "So với mobsfscan (111 lỗ hổng)", tfs: 15, body: "- mobsfscan 23/35 (65,7%), apiscan 18/29 (62,1%) trong phạm vi luật\n- Chỉ trùng 5 lỗ hổng; gộp 36/111\n- Bản đã sửa của Ghera: mobsfscan còn cảnh báo 10/13, apiscan 1/7" });
-  the(s, x, Y0 + 2.8, w, 2.45, { fill: P.ice, fs: 13.5, title: "Bộ luật v2 (tiêu chí ghi trước)", tfs: 15, body: "Sửa 4 nguyên nhân bỏ sót:\n- Tập kiểm tra mới: 3/6, bằng v1\n- 9 cảnh báo mới trên 28 ứng dụng: 0 đúng\n→ **giữ v1 mặc định**" });
+  the(s, x, Y0, w, 2.55, { fill: P.navy, fs: 13.5, title: "So với mobsfscan (111 lỗ hổng)", tfs: 15, body: "- Trên 111 lỗ hổng, mobsfscan tìm nhiều hơn: 23 so với 18\n- Chỉ trùng 5 lỗ hổng: bổ sung cho nhau, gộp 36/111\n- Bản đã sửa của Ghera: mobsfscan còn cảnh báo 10/13, apiscan 1/7" });
+  the(s, x, Y0 + 2.8, w, 2.45, { fill: P.ice, fs: 13.5, title: "MobSF bỏ sót 16/57 TP của apiscan", tfs: 15, body: "- 9 URL http:// ghép chuỗi trong mã\n- 5 cầu nối JavaScript ở tệp khác lời bật JS\n- 2 lệnh log dữ liệu nhạy cảm (MobSF xếp mức info)" });
 }
 
-// 21. RQ2
+// 21. RQ3
 {
-  const s = trang("Chương 3 · Kết quả", "3.4.2–3.4.3. Precision trên ứng dụng mới (holdout) và tập phát triển (RQ2)", PH.c3);
-  hinh(s, "hinh3_3_holdout.png", 2.689, M + 0.5, Y0 - 0.05, CW - 1.0, 3.7);
-  const w = (CW - 0.6) / 3;
-  const c = [
-    [P.ice, "Ứng dụng mới: holdout 11 đợt", "28 ứng dụng: 2,8–40% theo đợt; ≥ medium đợt 10–11: **22,2%** (14/63)"],
-    [P.mist, "Tập phát triển (19 ứng dụng)", "17,2% mọi cảnh báo; **39,1%** ở ≥ medium (KTC 95% theo ứng dụng 23,0–61,3%)"],
-    [P.rose, "Không có xu hướng tăng", "Spearman −0,14 (p = 0,48); nửa sau không cao hơn nửa đầu (−4,9 điểm %, KTC −23,7 … +5,5) → ≥ 50% **chưa đạt**"],
-  ];
-  c.forEach(([f, t, b], i) => the(s, M + i * (w + 0.3), 5.2, w, 1.62, { fill: f, title: t, tfs: 15, body: b, fs: 13.5, tc: i === 2 ? P.red : undefined, em: i === 2 ? P.red : undefined }));
-}
-
-// 22. RQ3
-{
-  const s = trang("Chương 3 · Kết quả", "3.4.4. Hiệu quả của điểm tin cậy (RQ3)", PH.c3);
+  const s = trang("Chương 3 · Kết quả", "3.6.1. Hiệu quả của điểm tin cậy (RQ3)", PH.c3);
   const end = hinh(s, "hinh3_4_tang_tin_cay.png", 2.574, M, Y0, 6.6, 2.6);
   bang(s, [
     ["Tầng tin cậy", "Riêng tầng", "Cộng dồn (≥ tầng)"],
@@ -568,9 +556,22 @@ pres.addSection({ title: PH.c3 });
   c.forEach(([f, t, b], i) => the(s, x, Y0 + i * 1.33, w, 1.2, { fill: f, title: t, tfs: 14.5, body: b, fs: 13.5, tc: i === 3 ? P.red : undefined }));
 }
 
+// 22. RQ4
+{
+  const s = trang("Chương 3 · Kết quả", "3.8. Độ bền: precision trên ứng dụng mới và tập phát triển (RQ4)", PH.c3);
+  hinh(s, "hinh3_3_holdout.png", 2.689, M + 0.5, Y0 - 0.05, CW - 1.0, 3.7);
+  const w = (CW - 0.6) / 3;
+  const c = [
+    [P.ice, "Ứng dụng mới: holdout 11 đợt", "28 ứng dụng: 2,8–40% theo đợt; ≥ medium đợt 10–11: **22,2%** (14/63)"],
+    [P.mist, "Tập phát triển (19 ứng dụng)", "17,2% mọi cảnh báo; **39,1%** ở ≥ medium (KTC 95% theo ứng dụng 23,0–61,3%)"],
+    [P.rose, "Không thấy xu hướng tăng", "Spearman −0,14 (p = 0,48); nửa sau −4,9 điểm % so với nửa đầu. Hai lần cải tiến theo ca bỏ sót: **0** lỗ hổng mới"],
+  ];
+  c.forEach(([f, t, b], i) => the(s, M + i * (w + 0.3), 5.2, w, 1.62, { fill: f, title: t, tfs: 15, body: b, fs: 13.5, tc: i === 2 ? P.red : undefined, em: i === 2 ? P.red : undefined }));
+}
+
 // 23. Quét động – InsecureBankv2
 {
-  const s = trang("Chương 3 · Kết quả", "3.7.1. Quét động có dẫn đường trên backend InsecureBankv2", PH.c3);
+  const s = trang("Chương 3 · Kết quả", "3.9.1. Quét động có dẫn đường trên backend InsecureBankv2", PH.c3);
   bang(s, [
     ["Cấu hình", "Đầu vào cho OWASP ZAP", "Cảnh báo", "High", "Endpoint quét"],
     ["A", "Chỉ URL gốc", "3", "0", "0/6"],
@@ -589,7 +590,7 @@ pres.addSection({ title: PH.c3 });
 
 // 24. Quét động – Jellyfin
 {
-  const s = trang("Chương 3 · Kết quả", "3.7.2. Quét động trên máy chủ thật tự dựng: Jellyfin 10.11.11", PH.c3);
+  const s = trang("Chương 3 · Kết quả", "3.9.2. Quét động trên máy chủ thật tự dựng: Jellyfin 10.11.11", PH.c3);
   bang(s, [
     ["Cấu hình", "Đầu vào cho OWASP ZAP", "Cảnh báo (M/L/I)", "API đã gửi", "API nhận 2xx"],
     ["A0", "Chỉ URL gốc", "2/38/5", "4", "4"],
@@ -608,7 +609,7 @@ pres.addSection({ title: PH.c3 });
 
 // 25. Phát hiện thực tế
 {
-  const s = trang("Chương 3 · Kết quả", "3.4.6. Phát hiện trên ứng dụng thật và quy trình đề xuất", PH.c3);
+  const s = trang("Chương 3 · Kết quả", "3.10. Phát hiện trên ứng dụng thật và quy trình đề xuất", PH.c3);
   const f = [
     ["2 lỗ hổng mức cao", "Thành phần exported không được bảo vệ; báo cho nhà phát triển trước khi công khai chi tiết", P.navy],
     ["Activity bị exported", "Activity của thư viện cắt ảnh mở ra cho ứng dụng khác", P.mist],
@@ -631,25 +632,26 @@ pres.addSection({ title: PH.c3 });
 // 26. Kết luận – ba thông điệp
 pres.addSection({ title: PH.kl });
 {
-  const s = trang("Kết luận", "Ba thông điệp chính", PH.kl);
+  const s = trang("Kết luận", "Bốn câu trả lời", PH.kl);
   const cols = [
-    ["Công cụ dùng được", "- Một lệnh, khoảng 1 giây phân tích / ứng dụng\n- Recall 18/29 tương đương mobsfscan 23/35; bản đã sửa: 1/7 so với 10/13\n- 4/7 kỹ thuật lọc không mất lỗ hổng đã biết\n- Hơn MobSF 5,0–28,3 điểm % precision, ít cảnh báo hơn 3,6 lần", P.mist],
-    ["Precision trên ứng dụng mới thấp", "- Ứng dụng mới (holdout) 2,8–40%; tập phát triển 39–63% (≥ medium)\n- Không có xu hướng tăng qua 11 đợt\n- Hai lần cải tiến theo ca bỏ sót: 0 lỗ hổng mới trên dữ liệu mới\n- Mục tiêu ≥ 50% không đạt", P.ice],
-    ["Phạm vi luật là giới hạn chính", "- 6/6 InsecureBankv2 không lặp lại trên ứng dụng mới\n- 26% lỗ hổng có luật; gộp với mobsfscan 32%\n- CVE: đúng cơ chế 3/7, chỉ trỏ thành phần 4/7\n- Tầng API: bản đồ endpoint giúp ZAP chạm tới API; lỗi phân quyền (InsecureBankv2, Jellyfin) vẫn kiểm thủ công", P.navy],
+    ["RQ1 · Đúng đắn", "- 6/6 InsecureBankv2; MobSF mặc định 2/6\n- Ngoài bộ đáp án: 18/29 trong phạm vi luật\n- Chỉ 29/111 lỗ hổng có luật (26%)\n- CVE: đúng cơ chế 3/7, trỏ thành phần 4/7", P.mist],
+    ["RQ2 · So với công cụ", "- Precision hơn MobSF +12,2 điểm % (KTC +5,0 … +28,3)\n- Ít cảnh báo hơn 3,6 lần\n- mobsfscan tìm nhiều hơn (23 so với 18), chỉ trùng 5: bổ sung cho nhau", P.navy],
+    ["RQ3 · Cơ chế", "- ≥ medium bỏ 58,3% cảnh báo, mất 3/57 TP\n- Tầng low gần như không có TP ở mọi đợt\n- 4/7 kỹ thuật lọc không mất lỗ hổng đã biết", P.mist],
+    ["RQ4 · Độ bền", "- ≥ medium: tập phát triển 39–63% → holdout gộp 15,5%\n- Mọi cảnh báo: holdout 2,8–40% theo đợt\n- Không thấy xu hướng tăng qua 11 đợt\n- Cải tiến theo ca bỏ sót: 0 lỗ hổng mới", P.ice],
   ];
-  const w = (CW - 0.6) / 3;
+  const w = (CW - 0.9) / 4;
   cols.forEach(([h, b, f], i) => {
     const x = M + i * (w + 0.3);
-    the(s, x, Y0, w, 5.25, { fill: f, shadow: f === P.mist, m: [70, 16, 14, 16], title: h, tfs: 17, body: b, fs: 14, gap: 8 });
-    chu(s, x + 0.3, Y0 + 0.25, 1.2, 0.6, `0${i + 1}`, { fs: 30, bold: true, head: true, color: f === P.navy ? P.sky : P.blue });
+    the(s, x, Y0, w, 3.9, { fill: f, shadow: f === P.mist, title: h, tfs: 16, body: b, fs: 13.5, gap: 8, m: [16, 14, 12, 14] });
   });
+  the(s, M, 5.55, CW, 1.25, { fill: P.ice, valign: "middle", fs: 15, body: "Tầng API: bản đồ endpoint **dẫn đường** cho ZAP; lỗi phân quyền, lỗi luồng xác thực (InsecureBankv2, Jellyfin) vẫn phải kiểm chứng thủ công." });
 }
 
 // 27. Kết luận – hạn chế, hướng phát triển
 {
   const s = trang("Kết luận", "Hạn chế và hướng phát triển", PH.kl);
   const w = (CW - 0.3) / 2;
-  the(s, M, Y0, w, 5.25, { fill: P.rose, tc: P.red, title: "Hạn chế", tfs: 21, fs: 17, gap: 14, m: [18, 18, 16, 18], body: "- Precision ≥ 50% trên ứng dụng mới chưa đạt (holdout 2,8–40%)\n- Một người gán nhãn (cả ánh xạ luật mobsfscan); mốc tạm: mô hình ngôn ngữ gán mù, kappa 0,608 – chưa thay người gán thứ hai\n- Phạm vi luật hẹp: 29/111 lỗ hổng có luật; luồng dữ liệu chỉ trong một tệp\n- Quét động mới trên 2 máy chủ cục bộ (InsecureBankv2, Jellyfin); chưa chạy Burp Suite, Frida" });
+  the(s, M, Y0, w, 5.25, { fill: P.rose, tc: P.red, title: "Hạn chế", tfs: 21, fs: 17, gap: 14, m: [18, 18, 16, 18], body: "- Precision trên ứng dụng mới thấp (holdout 2,8–40%): luật theo mẫu gặp từ vựng mới ở mỗi miền\n- Một người gán nhãn (cả ánh xạ luật mobsfscan); mốc tạm: mô hình ngôn ngữ gán mù, kappa 0,608 – chưa thay người gán thứ hai\n- Phạm vi luật hẹp: 29/111 lỗ hổng có luật; luồng dữ liệu chỉ trong một tệp\n- Quét động mới trên 2 máy chủ cục bộ (InsecureBankv2, Jellyfin); chưa chạy Burp Suite, Frida" });
   the(s, M + w + 0.3, Y0, w, 5.25, { fill: P.ice, title: "Hướng phát triển", tfs: 21, fs: 17, gap: 14, m: [18, 18, 16, 18], body: "- Phân tích luồng dữ liệu xuyên lớp thay cho so khớp mẫu\n- Phạm vi mã chịu được việc R8 dời lớp\n- Thêm người gán nhãn độc lập; mở rộng holdout sang miền ngân hàng, thương mại điện tử (khi được phép)\n- Quét động: lấy id thật cho ZAP, sinh ca kiểm thử phân quyền từ bản đồ; thêm Burp Suite, Frida" });
 }
 

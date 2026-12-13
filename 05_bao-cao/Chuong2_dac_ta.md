@@ -72,7 +72,7 @@ năng còn lại; NFR-02 và NFR-03 là điều kiện để các tính chất h
 | NFR-02 | Tái lập | Cùng APK, cùng phiên bản luật, cùng cấu hình cho cùng kết quả. Thư mục làm việc đặt theo SHA-256 của APK |
 | NFR-03 | Ổn định định danh | Định danh cảnh báo không đổi khi mã xung quanh dịch dòng, để cấu hình bỏ qua vẫn khớp ở bản build sau (2.3.6) |
 | NFR-04 | Truy vết | Mỗi cảnh báo có vị trí `tệp:dòng` hoặc thành phần Manifest, kèm trích đoạn bằng chứng |
-| NFR-05 | Hiệu năng | Thời gian quét một APK phải đủ nhanh để chạy trong CI; số đo thực tế trình bày ở mục 3.4.7 |
+| NFR-05 | Hiệu năng | Thời gian quét một APK phải đủ nhanh để chạy trong CI; số đo thực tế trình bày ở mục 3.2.6 |
 | NFR-06 | Khả chuyển | Chạy trên macOS/Linux với Python 3 và JDK; cài đặt bằng `pip install`; báo cáo SARIF đọc được bởi GitHub Code Scanning và các IDE |
 | NFR-07 | Khả dụng | Một lệnh duy nhất từ APK tới báo cáo; báo cáo HTML đọc được không cần công cụ khác |
 | NFR-08 | Nhất quán | Giao diện web chạy đúng lệnh `apiscan.py` dưới dạng tiến trình con, nên kết quả giống hệt dòng lệnh; cổng an toàn của quét động vẫn do `apiscan.py` kiểm tra |
@@ -369,7 +369,7 @@ thức trên mã nguồn, mà được kiểm bằng ca kiểm thử hồi quy (
 - **(P3) Lọc ngữ cảnh chỉ thu hẹp.** Gọi `I_J^raw(a)` là tập cảnh báo khi đặt `ctx_r ≡ true` với mọi `r`. Khi đó
   `I_J(a) ⊆ I_J^raw(a)`. Hệ quả: một lỗ hổng `v` mà bộ luật thô bắt được sẽ vẫn được bắt sau khi thêm lọc ngữ cảnh
   nếu và chỉ nếu `ctx_r` đúng tại dòng của `v`. Recall vì vậy được kiểm bằng cách chạy lại bộ đáp án sau *mỗi* thay
-  đổi `ctx_r` (mục 3.4.1), không thể suy ra từ precision.
+  đổi `ctx_r` (mục 3.4), không thể suy ra từ precision.
 - **(P4) Tất định.** `analyze` là hàm của `(a, D, Σ, θ)` và phiên bản luật; không phụ thuộc thời điểm chạy hay mạng (NFR-02).
 
 **Mã thoát cho CI.** Với ngưỡng chặn `φ ∈ Conf ∪ {⊥}` (tham số `--fail-on`), lệnh `scan` kết thúc bình thường với

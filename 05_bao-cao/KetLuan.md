@@ -11,7 +11,7 @@ một công cụ phân tích tĩnh có đầu ra dùng được cùng một phư
 2. Một giao thức đánh giá và bộ dữ liệu để tái lập: mười một đợt holdout với luật đóng băng, các thực nghiệm có tiêu chí
    ghi trước (Phụ lục F), cùng 695 nhãn có lý do trên InsecureBankv2 và 28 ứng dụng thật.
 3. Một kết quả âm được đo cẩn thận: precision đo trên ứng dụng đã dùng để chỉnh luật (39–63% ở ngưỡng ≥ medium) không phản
-   ánh precision trên ứng dụng mới (2,8–40% theo đợt, không có xu hướng tăng), và cải tiến luật theo các ca bỏ sót không
+   ánh precision trên ứng dụng mới (2,8–40% theo đợt, không thấy xu hướng tăng), và cải tiến luật theo các ca bỏ sót không
    đứng vững trên dữ liệu mới.
 
 **Về tổng quan và đặc tả.** Chương 1 hệ thống hoá cơ chế giao tiếp API của ứng dụng Android, hai bộ tiêu chuẩn OWASP
@@ -23,25 +23,28 @@ không phải DES) và hiệu chỉnh trước khi dùng để chấm công cụ
 
 **Về công cụ.** `apiscan` đi từ một tệp APK tới báo cáo HTML, JSON và SARIF bằng một lệnh: tự giải nén, tự suy phạm vi mã
 của ứng dụng, áp dụng 20 luật gắn nhãn OWASP với bảy kỹ thuật giảm báo nhầm theo ngữ cảnh, kèm bằng chứng `tệp:dòng`, mức
-nghiêm trọng, độ tin cậy, bản đồ endpoint và danh sách bề mặt tiếp nhận intent, trong khoảng một giây phân tích cho mỗi
-ứng dụng. Công cụ chỉ đọc tệp APK. Các lệnh phụ trợ gồm quét hàng loạt, cấu hình YAML và danh sách bỏ qua, và quét động
+nghiêm trọng, độ tin cậy, bản đồ endpoint và danh sách bề mặt tiếp nhận intent, với phần phân tích mất khoảng một giây
+mỗi ứng dụng (cả quy trình kể cả giải nén mất 14 giây trên InsecureBankv2). Công cụ chỉ đọc tệp APK. Các lệnh phụ trợ gồm quét hàng loạt, cấu hình YAML và danh sách bỏ qua, và quét động
 dẫn đường cho OWASP ZAP bằng bản đồ endpoint cùng tham số tự trích từ mã, có cổng an toàn chỉ cho phép quét máy chủ cục bộ
 hoặc có văn bản cho phép.
 
-**Về kết quả đánh giá.** Kết quả gom thành ba thông điệp (mục 3.9):
-- *Công cụ dùng được và các kỹ thuật lọc có tác dụng đo được.* Trên 111 lỗ hổng đã biết chưa dùng để chỉnh luật, recall
-  trong phạm vi luật của `apiscan` (62,1%) tương đương mobsfscan (65,7%), nhưng trên bản đã sửa của Ghera, `apiscan` còn
-  cảnh báo ở 1/7 benchmark so với 10/13 của mobsfscan. Bốn trong bảy kỹ thuật giảm báo nhầm chặn được báo nhầm mà không
-  làm mất lỗ hổng đã biết nào. Trên 19 ứng dụng đã dùng để chỉnh luật, precision cao hơn MobSF 5,0–28,3 điểm % với số
-  cảnh báo ít hơn khoảng 3,6 lần, và lọc ở ngưỡng ≥ medium bỏ 69,3% số báo nhầm mà chỉ mất 3/57 lỗ hổng thật.
-- *Precision trên ứng dụng mới thấp.* Trên holdout, precision là 2,8–40% theo đợt với mọi cảnh báo và 3,8–30,8% ở ngưỡng
-  ≥ medium (đợt 6–11, gộp 15,5%). Mục tiêu ≥ 50% không đạt; hai lần cải tiến luật đều không thêm lỗ hổng nào trên dữ liệu
-  mới.
-- *Phạm vi phân tích tĩnh dựa trên luật là giới hạn chính.* Recall 6/6 trên InsecureBankv2 không lặp lại trên ứng dụng mới;
-  chỉ 26% lỗ hổng được công bố có luật tương ứng, và hai công cụ gộp lại phát hiện 32%. Ở tầng API, bản đồ endpoint tĩnh là
-  điều kiện để ZAP quét được API của InsecureBankv2, nhưng lỗi phân quyền và lỗi luồng xác thực vẫn phải kiểm chứng thủ công.
-  Trên máy chủ thật Jellyfin, bản đồ tăng số đường dẫn API được quét từ 4 lên 17 nhưng gần như không tăng phản hồi hợp lệ
-  vì thiếu mã định danh thật; hai lỗ hổng phân quyền (đã biết công khai) chỉ lộ ra khi kiểm thử thủ công bằng hai tài khoản.
+**Về kết quả đánh giá.** Kết quả trả lời bốn câu hỏi nghiên cứu (mục 3.12):
+- *Đúng đắn (RQ1).* Công cụ giữ đủ 6/6 lỗ hổng tĩnh của InsecureBankv2 ở mọi phiên bản luật, trong khi MobSF mặc định chỉ
+  báo 2/6. Ngoài bộ đáp án, recall trong phạm vi luật là 62,1% (18/29), nhưng chỉ 26% lỗ hổng được công bố có luật tương
+  ứng; trên 7 lỗ hổng đã công bố còn tồn tại trong bản được đo, công cụ đúng cơ chế 3/7 và chỉ trỏ tới thành phần cho 4/7.
+- *So với công cụ sẵn có (RQ2).* Trên 19 ứng dụng thật, precision cao hơn MobSF 12,2 điểm % (khoảng tin cậy 95% +5,0 …
+  +28,3) với số cảnh báo phải đọc ít hơn khoảng 3,6 lần. So với mobsfscan, `apiscan` phát hiện ít hơn (18 so với 23 trên
+  111 lỗ hổng) nhưng hai công cụ chỉ trùng 5 lỗ hổng, và trên bản đã sửa của Ghera, `apiscan` còn cảnh báo ở 1/7
+  benchmark so với 10/13 của mobsfscan.
+- *Cơ chế (RQ3).* Lọc ở ngưỡng ≥ medium bỏ 69,3% số báo nhầm mà chỉ mất 3/57 lỗ hổng thật; tầng low gần như không chứa lỗ
+  hổng thật ở mọi đợt holdout. Bốn trong bảy kỹ thuật giảm báo nhầm không làm mất lỗ hổng đã biết nào.
+- *Độ bền (RQ4).* Precision đo trên tập phát triển (39–63% ở ngưỡng ≥ medium) không giữ được trên ứng dụng mới: trên
+  holdout, precision là 2,8–40% theo đợt với mọi cảnh báo và gộp 15,5% ở ngưỡng ≥ medium (đợt 6–11), không thấy xu hướng
+  tăng; hai lần cải tiến luật theo ca bỏ sót không thêm lỗ hổng nào trên dữ liệu mới.
+- *Tầng API.* Bản đồ endpoint tĩnh là điều kiện để ZAP quét được API của InsecureBankv2, nhưng lỗi phân quyền và lỗi luồng
+  xác thực vẫn phải kiểm chứng thủ công. Trên máy chủ thật Jellyfin, bản đồ tăng số đường dẫn API được quét từ 4 lên 17
+  nhưng gần như không tăng phản hồi hợp lệ vì thiếu mã định danh thật; hai lỗ hổng phân quyền (đã biết công khai) chỉ lộ ra
+  khi kiểm thử thủ công bằng hai tài khoản.
 
 **Về giá trị thực tế.** Khi rà soát cảnh báo trên ứng dụng thật, đồ án ghi nhận hai lỗ hổng mức nghiêm trọng cao ở thành
 phần exported không được bảo vệ (đang được công bố có trách nhiệm cho nhà phát triển), activity của thư viện cắt ảnh bị
@@ -51,8 +54,10 @@ văn bản cho phép của chủ ứng dụng.
 
 ## Hạn chế
 
-Các hạn chế được phân tích kèm số liệu ở mục 3.8; phần này chỉ tóm tắt.
+Các hạn chế được phân tích kèm số liệu ở mục 3.11; phần này chỉ tóm tắt.
 
+- **Precision trên ứng dụng mới thấp** (2,8–40% theo đợt holdout): luật dựa trên mẫu gặp từ vựng mới ở mỗi miền ứng
+  dụng, và precision đo trên ứng dụng đã dùng để chỉnh luật là con số lạc quan.
 - **Một người gán nhãn**, chưa đo độ đồng thuận với người gán thứ hai (bộ phiếu và script tính kappa đã chuẩn bị sẵn; đồng
   thuận với một mô hình ngôn ngữ gán nhãn mù là kappa 0,608, chỉ dùng làm mốc tạm thời); kết quả
   precision còn phụ thuộc quy ước gán nhãn, ví dụ precision tầng high đổi từ 80,6% xuống 9,7% khi coi cấu hình cleartext
