@@ -14,8 +14,12 @@ kết luận chương (3.12).
 
 ## 3.1. Bối cảnh, mục tiêu và câu hỏi nghiên cứu
 
-Công cụ phân tích tĩnh phổ biến nhất cho Android là MobSF. Chạy MobSF 4.5.4 ở cấu hình mặc định trên 19 ứng dụng mã
-nguồn mở thật, đồ án thu được 1.182 cảnh báo mức high/warning. Trong mẫu ngẫu nhiên 100 cảnh báo được gán nhãn tay, chỉ 5
+Khi chạy thử một bộ luật phân tích tĩnh đơn giản ở giai đoạn đầu, đồ án thấy bộ luật bắt đúng các lỗ hổng của
+InsecureBankv2 nhưng phần lớn cảnh báo trên ứng dụng mã nguồn mở thật là báo nhầm; quan sát này dẫn tới việc đổi trọng
+tâm sang xây dựng công cụ. Để biết vấn đề có riêng ở bộ luật thử nghiệm hay không, đồ án đo trên MobSF, một trong những
+khung phân tích mã nguồn mở được dùng rộng rãi nhất cho Android và có trong danh mục công cụ của OWASP MASTG [3]. Chạy
+MobSF 4.5.4 ở cấu hình mặc định trên 19 ứng dụng mã nguồn mở thật, đồ án thu được 1.182 cảnh báo mức high/warning (đếm
+theo cặp luật–tệp, mục 3.5.1). Trong mẫu ngẫu nhiên 100 cảnh báo được gán nhãn tay, chỉ 5
 cảnh báo là lỗ hổng thật (precision 5,0%, khoảng tin cậy 95% 2,2–11,2%); riêng phần mã nguồn chỉ 1/75. Các báo nhầm lặp
 lại theo khuôn: tên khoá preference bị coi là mật khẩu cứng, số phiên bản bị coi là địa chỉ IP, truy vấn hằng số bị coi
 là SQL injection. Cùng lúc, trên ứng dụng có lỗ hổng có chủ đích InsecureBankv2, MobSF chỉ báo được 2/6 lỗ hổng tĩnh, vì
@@ -374,7 +378,7 @@ Mục này đặt `apiscan` cạnh hai công cụ: MobSF trên 19 ứng dụng t
 
 ### 3.5.1. MobSF trên 19 ứng dụng thật
 
-Để so sánh với công cụ phân tích tĩnh phổ biến nhất hiện nay, đồ án chạy MobSF v4.5.4 [10] (Docker, cấu hình mặc định, chỉ
+Để so sánh với một công cụ phân tích tĩnh được dùng rộng rãi, đồ án chạy MobSF v4.5.4 [10] (Docker, cấu hình mặc định, chỉ
 phân tích tĩnh) trên đúng 20 tệp APK đã dùng và chấm bằng cùng định nghĩa nhãn. Với MobSF, một cảnh báo là một cặp
 (luật, tệp) ở phần mã, hoặc một mục manifest, network security config hay chứng chỉ ở mức high/warning. Mức info và danh
 sách "secrets" không được tính. Vì MobSF đưa ra quá nhiều cảnh báo để gán nhãn hết, precision của MobSF được ước lượng

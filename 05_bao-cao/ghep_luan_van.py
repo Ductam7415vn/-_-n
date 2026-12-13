@@ -139,12 +139,14 @@ LOI_NOI_DAU = [
     "phát hiện chúng. Tuy nhiên, khi áp dụng lên ứng dụng thực tế, công cụ phân tích tĩnh sinh hàng chục cảnh báo cho "
     "mỗi ứng dụng, phần lớn là báo nhầm, buộc người kiểm thử phải rà soát thủ công.",
     "Đồ án ban đầu được định hướng như một nghiên cứu so sánh bảy công cụ tự động trên ứng dụng mẫu InsecureBankv2. "
-    "Trong quá trình thực nghiệm, một quan sát đã làm thay đổi trọng tâm: MobSF, công cụ phân tích tĩnh phổ biến nhất, "
-    "ở cấu hình mặc định đưa ra 1.182 cảnh báo trên 19 ứng dụng mã nguồn mở nhưng chỉ khoảng 5 trên 100 cảnh báo là lỗ "
-    "hổng thật, đồng thời chỉ báo được 2/6 lỗ hổng tĩnh của InsecureBankv2. Với sự đồng ý của "
-    "giáo viên hướng dẫn, đồ án chuyển sang xây dựng một công cụ phân tích tĩnh có đầu ra dùng được — công cụ apiscan — "
-    "và một phương pháp đánh giá công cụ trung thực trên ứng dụng thực tế; phần khảo sát và benchmark công cụ được giữ "
-    "lại làm cơ sở lựa chọn kỹ thuật và đối chứng.",
+    "Khi chạy thử một bộ luật phân tích tĩnh đơn giản, đồ án ghi nhận một khoảng cách lớn: bộ luật bắt đúng các lỗ hổng "
+    "của ứng dụng có lỗ hổng cố ý, nhưng trên một ứng dụng mã nguồn mở thật, phần lớn cảnh báo là báo nhầm. Quan sát này "
+    "làm thay đổi trọng tâm: với sự đồng ý của giáo viên hướng dẫn, đồ án chuyển sang xây dựng một công cụ phân tích tĩnh "
+    "có đầu ra dùng được — công cụ apiscan — và một phương pháp đánh giá công cụ trung thực trên ứng dụng thực tế; phần "
+    "khảo sát và benchmark công cụ được giữ lại làm cơ sở lựa chọn kỹ thuật và đối chứng. Phép đo sau đó trên MobSF, một "
+    "trong những khung phân tích mã nguồn mở được dùng rộng rãi nhất, cho thấy vấn đề không riêng gì bộ luật thử nghiệm: "
+    "ở cấu hình mặc định, MobSF đưa ra 1.182 cảnh báo high/warning (đếm theo cặp luật–tệp) trên 19 ứng dụng mã nguồn mở "
+    "nhưng chỉ khoảng 5 trên 100 cảnh báo là lỗ hổng thật, đồng thời chỉ báo được 2/6 lỗ hổng tĩnh của InsecureBankv2.",
     "Ngoài phần mở đầu và kết luận, đồ án gồm ba chương:",
     "Chương 1 trình bày tổng quan về bảo mật API của ứng dụng Android: kiến trúc giao tiếp, cơ chế bảo vệ tầng vận "
     "chuyển, bề mặt tấn công, hai bộ tiêu chuẩn OWASP, ba phương pháp kiểm tra bảo mật và tổng quan các công cụ tự "
@@ -160,8 +162,8 @@ LOI_NOI_DAU = [
     "Công cụ được đánh giá trên hai nhóm ứng dụng: ứng dụng có lỗ hổng có chủ đích (InsecureBankv2, AndroGoat, OVAA, "
     "bộ chuẩn Ghera) để đo khả năng phát hiện trên đáp án biết trước, và 29 ứng dụng mã nguồn mở đang được phát hành "
     "thật trên F-Droid để đo độ chính xác trong điều kiện thực tế. Với ứng dụng của bên thứ ba, đồ án chỉ phân tích "
-    "tĩnh tệp APK, không gửi yêu cầu tới máy chủ của nhà phát triển; quét động chỉ chạy trên máy chủ InsecureBankv2 "
-    "dựng trong môi trường thử nghiệm. Mọi con số đều từ lần chạy thật và có tệp minh chứng đi kèm "
+    "tĩnh tệp APK, không gửi yêu cầu tới máy chủ của nhà phát triển; quét động chỉ chạy trên các máy chủ dựng "
+    "cục bộ trong môi trường thử nghiệm (backend InsecureBankv2 và máy chủ Jellyfin do sinh viên tự cài). Mọi con số đều từ lần chạy thật và có tệp minh chứng đi kèm "
     "mã nguồn của công cụ. Do thời gian thực hiện có hạn và lĩnh vực an toàn ứng dụng di động thay đổi rất nhanh, đồ án "
     "chắc chắn còn nhiều thiếu sót. Em rất mong nhận được sự góp ý của các thầy cô để đồ án được hoàn thiện hơn.",
 ]

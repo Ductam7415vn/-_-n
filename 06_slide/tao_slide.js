@@ -212,15 +212,15 @@ pres.addSection({ title: PH.mo });
     chu(s, x + 0.25, Y0 + 0.95, w - 0.5, 0.75, t, { fs: 17, bold: true, head: true, color: P.navy });
     chu(s, x + 0.25, Y0 + 1.7, w - 0.5, 1.75, b, { fs: 14 });
   });
-  the(s, M, 5.4, CW, 1.4, { fill: P.navy, valign: "middle", fs: 15, title: "Hướng đồ án", body: "Ban đầu so sánh 7 công cụ trên InsecureBankv2 → chuyển sang xây công cụ **apiscan** (giáo viên hướng dẫn đồng ý); phần benchmark giữ lại để chọn kỹ thuật và đối chứng." });
+  the(s, M, 5.4, CW, 1.4, { fill: P.navy, valign: "middle", fs: 15, title: "Hướng đồ án", body: "Ban đầu so sánh 7 công cụ. Bộ luật tĩnh thử nghiệm bắt đúng lỗi của ứng dụng cố ý có lỗi nhưng báo nhầm phần lớn trên ứng dụng thật → chuyển sang xây công cụ **apiscan** (giáo viên hướng dẫn đồng ý); benchmark giữ lại để chọn kỹ thuật và đối chứng." });
 }
 
 // 4. Đặt vấn đề – quan sát
 {
-  const s = trang("Đặt vấn đề", "Công cụ phổ biến trên ứng dụng thật: báo nhầm nhiều mà vẫn bỏ sót", PH.mo);
+  const s = trang("Đặt vấn đề", "MobSF trên ứng dụng thật: báo nhầm nhiều mà vẫn bỏ sót", PH.mo);
   const w = (CW - 0.3) / 2;
   const panel = [
-    ["Báo nhầm – 19 ứng dụng mã nguồn mở", "MobSF 4.5.4, cấu hình mặc định", "5/100", "cảnh báo đúng trong mẫu ngẫu nhiên\n**từ 1.182 cảnh báo high/warning**", "Phần mã nguồn chỉ 1/75 đúng: tên khoá preference bị coi là mật khẩu cứng, số phiên bản bị coi là địa chỉ IP, truy vấn hằng số bị coi là SQL injection", P.red],
+    ["Báo nhầm – 19 ứng dụng mã nguồn mở", "MobSF 4.5.4, cấu hình mặc định", "5/100", "cảnh báo đúng trong mẫu ngẫu nhiên\n**từ 1.182 cảnh báo high/warning** (đếm theo luật–tệp)", "Phần mã nguồn chỉ 1/75 đúng: tên khoá preference bị coi là mật khẩu cứng, số phiên bản bị coi là địa chỉ IP, truy vấn hằng số bị coi là SQL injection", P.red],
     ["Bỏ sót – ứng dụng có lỗ hổng cố ý", "MobSF trên InsecureBankv2", "2/6", "lỗ hổng tĩnh được báo\n**mã của ứng dụng bị bỏ qua**", "Cấu hình mặc định bỏ qua mọi lớp dưới com/android/, trùng package của ứng dụng; khoá AES cứng, IV tĩnh, URL http, cửa hậu /devlogin đều không được báo", P.red],
   ];
   panel.forEach(([k, app, n, sub, note, nc], i) => {
@@ -234,7 +234,7 @@ pres.addSection({ title: PH.mo });
   });
   the(s, M, 5.3, w - 0.3, 1.5, { fill: P.rose, fs: 14, title: "Vấn đề", tc: P.red, body: "Người kiểm thử phải tự loại khoảng 95 trên 100 cảnh báo, trong khi lỗ hổng thật vẫn có thể lọt; báo cáo không dùng trực tiếp được." });
   muiTen(s, M + w - 0.22, 6.05, 0.45);
-  the(s, M + w + 0.3, 5.3, w, 1.5, { fill: P.ice, fs: 14, title: "Mục tiêu", body: "Xây dựng **apiscan** – một lệnh từ tệp APK ra báo cáo gắn nhãn OWASP, bản đồ endpoint và điểm tin cậy; giảm báo nhầm mà không bỏ sót, đánh giá trung thực trên ứng dụng mới." });
+  the(s, M + w + 0.3, 5.3, w, 1.5, { fill: P.ice, fs: 14, title: "Mục tiêu", body: "Xây dựng **apiscan**: một lệnh từ APK ra báo cáo gắn nhãn OWASP, bản đồ endpoint, điểm tin cậy; giảm báo nhầm mà không mất lỗ hổng của bộ đáp án; đánh giá trung thực trên ứng dụng mới." });
 }
 
 // 5. Đóng góp chính

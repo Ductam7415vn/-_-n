@@ -51,15 +51,17 @@ ràng buộc và ablation), ở slide 24 chỉ nói câu cuối (hai lỗ hổng
 > Vấn đề là trên ứng dụng thật, công cụ phân tích tĩnh sinh hàng chục cảnh báo cho mỗi ứng dụng, phần lớn là báo nhầm, và
 > người kiểm thử phải tự rà lại từng cảnh báo.
 >
-> Đồ án ban đầu định hướng so sánh bảy công cụ. Khi đo thật công cụ phổ biến nhất, em thấy vấn đề này rõ đến mức đổi trọng
-> tâm đồ án, em xin trình bày ở slide sau.
+> Đồ án ban đầu định hướng so sánh bảy công cụ. Khi chạy thử một bộ luật tĩnh đơn giản, em thấy nó bắt đúng lỗi của ứng
+> dụng cố ý có lỗi, nhưng trên ứng dụng thật phần lớn cảnh báo là báo nhầm. Em đổi trọng tâm sang xây công cụ, và thầy hướng
+> dẫn đồng ý. Slide sau cho thấy vấn đề này không riêng gì bộ luật của em.
 
 Chuyển tiếp: chỉ vào ô cuối "Hướng đồ án".
 
 ## Slide 4 — Đặt vấn đề: quan sát (60 giây)
 
-> Em chạy MobSF — công cụ phân tích tĩnh phổ biến nhất — ở cấu hình mặc định trên 19 ứng dụng Android mã nguồn mở. MobSF
-> đưa ra 1.182 cảnh báo mức high và warning. Em lấy ngẫu nhiên 100 cảnh báo và gán nhãn tay: chỉ 5 cảnh báo là lỗ hổng
+> Để kiểm tra vấn đề này có riêng ở bộ luật của em không, em chạy MobSF — một trong những công cụ phân tích mã nguồn mở được
+> dùng rộng rãi nhất — ở cấu hình mặc định trên 19 ứng dụng Android mã nguồn mở. MobSF đưa ra 1.182 cảnh báo mức high và
+> warning, đếm theo từng luật trên từng tệp. Em lấy ngẫu nhiên 100 cảnh báo và gán nhãn tay: chỉ 5 cảnh báo là lỗ hổng
 > thật. Riêng phần mã nguồn, 75 cảnh báo chỉ có 1 cảnh báo đúng. Tên khoá preference bị coi là mật khẩu cứng, số phiên bản
 > bị coi là địa chỉ IP, truy vấn hằng số bị coi là SQL injection.
 >
@@ -67,9 +69,8 @@ Chuyển tiếp: chỉ vào ô cuối "Hướng đồ án".
 > hình mặc định bỏ qua mọi lớp dưới com/android, trùng đúng package của ứng dụng, nên toàn bộ mã của ứng dụng không được
 > quét.
 >
-> Như vậy người kiểm thử vừa phải loại khoảng 95 trên 100 cảnh báo, vừa không chắc lỗ hổng thật đã được báo. Vì vậy, với sự
-> đồng ý của thầy hướng dẫn, đồ án chuyển sang xây dựng công cụ apiscan: giảm báo nhầm mà không bỏ sót, và đánh giá trung
-> thực trên ứng dụng mới. Phép đối chứng đầy đủ với MobSF em trình bày ở slide 20.
+> Như vậy người kiểm thử vừa phải loại khoảng 95 trên 100 cảnh báo, vừa không chắc lỗ hổng thật đã được báo. Mục tiêu của
+> apiscan là giảm báo nhầm mà không làm mất lỗ hổng nào của bộ đáp án, và đánh giá trung thực trên ứng dụng mới. Phép đối chứng đầy đủ với MobSF em trình bày ở slide 20.
 
 Câu hỏi dễ gặp: precision 5,0% là ước lượng từ mẫu 100 (khoảng tin cậy 95% từ 2,2 đến 11,2%), cùng một người gán nhãn cho cả
 hai công cụ — xem HOI_DAP 6.
@@ -239,7 +240,7 @@ Câu hỏi dễ gặp: HOI_DAP 4, 7, 8.
 
 ## Slide 20 — 3.5. RQ2: Đối chứng với công cụ sẵn có (60 giây)
 
-> Với RQ2, em chạy MobSF — công cụ phân tích tĩnh phổ biến nhất — trên cùng 19 ứng dụng thật và chấm bằng cùng định nghĩa
+> Với RQ2, em chạy MobSF trên cùng 19 ứng dụng thật và chấm bằng cùng định nghĩa
 > nhãn.
 >
 > Precision của MobSF là 5,0%, của apiscan là 17,2%. Hiệu số 12,2 điểm phần trăm, khoảng tin cậy 95% theo ứng dụng từ 5,0
