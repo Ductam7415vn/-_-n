@@ -14,20 +14,20 @@ kết luận chương (3.12).
 
 ## 3.1. Bối cảnh, mục tiêu và câu hỏi nghiên cứu
 
-Khi chạy thử một bộ luật phân tích tĩnh đơn giản ở giai đoạn đầu, đồ án thấy bộ luật bắt đúng các lỗ hổng của
-InsecureBankv2 nhưng phần lớn cảnh báo trên ứng dụng mã nguồn mở thật là báo nhầm; quan sát này dẫn tới việc đổi trọng
-tâm sang xây dựng công cụ. Để biết vấn đề có riêng ở bộ luật thử nghiệm hay không, đồ án đo trên MobSF, một trong những
-khung phân tích mã nguồn mở được dùng rộng rãi nhất cho Android và có trong danh mục công cụ của OWASP MASTG [3]. Chạy
-MobSF 4.5.4 ở cấu hình mặc định trên 19 ứng dụng mã nguồn mở thật, đồ án thu được 1.182 cảnh báo mức high/warning (đếm
-theo cặp luật–tệp, mục 3.5.1). Trong mẫu ngẫu nhiên 100 cảnh báo được gán nhãn tay, chỉ 5
-cảnh báo là lỗ hổng thật (precision 5,0%, khoảng tin cậy 95% 2,2–11,2%); riêng phần mã nguồn chỉ 1/75. Các báo nhầm lặp
-lại theo khuôn: tên khoá preference bị coi là mật khẩu cứng, số phiên bản bị coi là địa chỉ IP, truy vấn hằng số bị coi
-là SQL injection. Cùng lúc, trên ứng dụng có lỗ hổng có chủ đích InsecureBankv2, MobSF chỉ báo được 2/6 lỗ hổng tĩnh, vì
-cấu hình mặc định bỏ qua mọi lớp dưới `com/android/` — trùng package của ứng dụng. Người kiểm thử vì vậy vừa phải tự loại
-khoảng 95/100 cảnh báo, vừa không chắc lỗ hổng thật đã được báo. Thiết lập và kết quả đầy đủ của phép đo này ở mục 3.5.
+Dấu vết của lỗ hổng ở lớp giao tiếp API — khoá viết cứng, địa chỉ http, cấu hình mạng, thành phần exported, điểm cuối
+API cùng tham số của từng yêu cầu — nằm trong tệp APK, nhưng các công cụ người kiểm thử thường dùng đứng ở hai đầu quy
+trình. Ở một đầu, công cụ dịch ngược đưa ra mã mà không chỉ ra lỗ hổng: trên InsecureBankv2, JADX làm lộ bằng chứng cho
+6/12 lỗ hổng của đáp án và apktool cho 2/12, nhưng người kiểm thử phải tự đọc mã để thấy (mục 3.4). Ở đầu kia, công cụ
+kiểm thử động không biết ứng dụng gọi API nào: OWASP ZAP khi chỉ có địa chỉ máy chủ không quét được điểm cuối API nào của
+backend InsecureBankv2 (0/6), vì backend không có trang liên kết để spider lần theo; trên máy chủ thật Jellyfin, spider
+chỉ chạm tới 4 điểm cuối công khai (mục 3.9). Các khung quét tĩnh tự động như MobSF lấp một phần khoảng giữa nhưng báo
+rộng để người kiểm thử tự lọc (mục 3.5.1). Khi chạy thử một bộ luật tĩnh đơn giản cho phần ở giữa này, đồ án cũng gặp
+đúng khó khăn đó: bộ luật bắt đúng các lỗ hổng của InsecureBankv2 nhưng phần lớn cảnh báo trên ứng dụng mã nguồn mở thật
+là báo nhầm; quan sát này dẫn tới việc đổi trọng tâm sang xây dựng công cụ.
 
-Từ quan sát đó, đồ án đặt ra ba mục tiêu cho công cụ và cho cách đánh giá nó: (1) đầu ra dùng được — một lệnh từ tệp
-APK tới báo cáo gắn nhãn OWASP, bản đồ endpoint và độ tin cậy cho từng cảnh báo; (2) không làm mất lỗ hổng tĩnh nào của
+Từ đó, đồ án đặt ra ba mục tiêu cho công cụ và cho cách đánh giá nó: (1) đầu ra dùng được — một lệnh từ tệp
+APK tới báo cáo gắn nhãn OWASP, độ tin cậy cho từng cảnh báo và bản đồ endpoint dùng được để dẫn đường cho công cụ kiểm
+thử động; (2) không làm mất lỗ hổng tĩnh nào của
 bộ đáp án InsecureBankv2 khi thêm kỹ thuật giảm báo nhầm; (3) đánh giá trung thực trên ứng dụng thật — so với công cụ đang
 được dùng trên cùng ứng dụng và cùng định nghĩa nhãn, và đo theo giao thức holdout với luật đóng băng trước khi gặp ứng
 dụng mới. Mục tiêu (3) không đặt trước một ngưỡng precision: mục đích là biết công cụ thực sự đứng ở đâu, kể cả khi con số
@@ -378,7 +378,8 @@ Mục này đặt `apiscan` cạnh hai công cụ: MobSF trên 19 ứng dụng t
 
 ### 3.5.1. MobSF trên 19 ứng dụng thật
 
-Để so sánh với một công cụ phân tích tĩnh được dùng rộng rãi, đồ án chạy MobSF v4.5.4 [10] (Docker, cấu hình mặc định, chỉ
+Để so sánh với một công cụ phân tích tĩnh được dùng rộng rãi, có trong danh mục công cụ của OWASP MASTG [3], đồ án chạy
+MobSF v4.5.4 [10] (Docker, cấu hình mặc định, chỉ
 phân tích tĩnh) trên đúng 20 tệp APK đã dùng và chấm bằng cùng định nghĩa nhãn. Với MobSF, một cảnh báo là một cặp
 (luật, tệp) ở phần mã, hoặc một mục manifest, network security config hay chứng chỉ ở mức high/warning. Mức info và danh
 sách "secrets" không được tính. Vì MobSF đưa ra quá nhiều cảnh báo để gán nhãn hết, precision của MobSF được ước lượng

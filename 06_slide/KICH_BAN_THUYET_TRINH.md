@@ -42,38 +42,35 @@ ràng buộc và ablation), ở slide 24 chỉ nói câu cuối (hai lỗ hổng
 
 ## Slide 3 — Đặt vấn đề: bối cảnh (50 giây)
 
-> Ứng dụng Android hầu như đều giao tiếp với máy chủ qua API, và phần lớn rủi ro bảo mật nằm ở lớp giao tiếp đó: thông tin
-> xác thực lưu và truyền không an toàn, kết nối không mã hoá, thành phần mở cho ứng dụng khác gọi tới mà không kiểm soát.
+> Ứng dụng Android giao tiếp với máy chủ qua API, và phần lớn dấu vết của lỗ hổng ở lớp này nằm sẵn trong tệp APK: khoá
+> viết cứng, URL http, cấu hình mạng, thành phần exported, cùng danh sách endpoint và tham số của từng yêu cầu.
 >
-> Các nhóm lỗ hổng này đã được OWASP hệ thống hoá trong hai bộ Mobile Top 10 năm 2024 và API Security Top 10 năm 2023, và
-> đã có nhiều công cụ hỗ trợ như MobSF, Burp Suite, ZAP, Frida.
+> Người kiểm thử có sẵn công cụ, nhưng chúng đứng ở hai đầu. Một đầu là JADX, apktool: cho ra mã nguồn nhưng không chỉ ra
+> lỗi nào. Đầu kia là ZAP, Burp: quét được máy chủ nhưng không biết ứng dụng gọi những API nào. Phần ở giữa — đọc mã để chỉ
+> ra chỗ cần xem, biết cảnh báo nào đáng tin, và đưa danh sách API cho công cụ quét động — vẫn làm tay.
 >
-> Vấn đề là trên ứng dụng thật, công cụ phân tích tĩnh sinh hàng chục cảnh báo cho mỗi ứng dụng, phần lớn là báo nhầm, và
-> người kiểm thử phải tự rà lại từng cảnh báo.
->
-> Đồ án ban đầu định hướng so sánh bảy công cụ. Khi chạy thử một bộ luật tĩnh đơn giản, em thấy nó bắt đúng lỗi của ứng
-> dụng cố ý có lỗi, nhưng trên ứng dụng thật phần lớn cảnh báo là báo nhầm. Em đổi trọng tâm sang xây công cụ, và thầy hướng
-> dẫn đồng ý. Slide sau cho thấy vấn đề này không riêng gì bộ luật của em.
+> Đồ án ban đầu định hướng so sánh bảy công cụ. Khi em chạy thử một bộ luật tĩnh đơn giản cho phần ở giữa, nó bắt đúng lỗi
+> của ứng dụng cố ý có lỗi nhưng trên ứng dụng thật phần lớn cảnh báo là nhầm. Em đổi trọng tâm sang xây công cụ, thầy
+> hướng dẫn đồng ý.
 
 Chuyển tiếp: chỉ vào ô cuối "Hướng đồ án".
 
-## Slide 4 — Đặt vấn đề: quan sát (60 giây)
+## Slide 4 — Đặt vấn đề: hai đầu chưa nối với nhau (60 giây)
 
-> Để kiểm tra vấn đề này có riêng ở bộ luật của em không, em chạy MobSF — một trong những công cụ phân tích mã nguồn mở được
-> dùng rộng rãi nhất — ở cấu hình mặc định trên 19 ứng dụng Android mã nguồn mở. MobSF đưa ra 1.182 cảnh báo mức high và
-> warning, đếm theo từng luật trên từng tệp. Em lấy ngẫu nhiên 100 cảnh báo và gán nhãn tay: chỉ 5 cảnh báo là lỗ hổng
-> thật. Riêng phần mã nguồn, 75 cảnh báo chỉ có 1 cảnh báo đúng. Tên khoá preference bị coi là mật khẩu cứng, số phiên bản
-> bị coi là địa chỉ IP, truy vấn hằng số bị coi là SQL injection.
+> Em đo khoảng trống này trên InsecureBankv2, ứng dụng ngân hàng cố ý có lỗi.
 >
-> Ngược lại, trên InsecureBankv2 — ứng dụng ngân hàng cố ý có lỗi — MobSF chỉ báo được 2 trên 6 lỗ hổng tĩnh. Lý do là cấu
-> hình mặc định bỏ qua mọi lớp dưới com/android, trùng đúng package của ứng dụng, nên toàn bộ mã của ứng dụng không được
-> quét.
+> Ở đầu dịch ngược: JADX làm lộ bằng chứng cho 6 trên 12 lỗ hổng — khoá AES cứng, IV tĩnh, cửa hậu devlogin, log lộ mật
+> khẩu đều nằm trong mã. Nhưng JADX không chỉ ra lỗi nào; người kiểm thử phải tự đọc từng tệp mới thấy.
 >
-> Như vậy người kiểm thử vừa phải loại khoảng 95 trên 100 cảnh báo, vừa không chắc lỗ hổng thật đã được báo. Mục tiêu của
-> apiscan là giảm báo nhầm mà không làm mất lỗ hổng nào của bộ đáp án, và đánh giá trung thực trên ứng dụng mới. Phép đối chứng đầy đủ với MobSF em trình bày ở slide 20.
+> Ở đầu quét động: chỉ đưa cho OWASP ZAP địa chỉ máy chủ thì ZAP không quét được endpoint API nào, 0 trên 6, vì backend không
+> có trang liên kết để lần theo. Trên máy chủ thật Jellyfin, ZAP cũng chỉ chạm 4 endpoint công khai.
+>
+> Vậy dấu vết có sẵn trong APK nhưng không tự đến được tay người kiểm thử hay công cụ quét động. Mục tiêu của apiscan là lấp
+> phần ở giữa: một lệnh từ APK ra cảnh báo gắn nhãn OWASP có độ tin cậy, và bản đồ API dẫn đường cho ZAP; không làm mất lỗ
+> hổng của bộ đáp án; và đánh giá trung thực trên ứng dụng mới. So sánh với các công cụ quét tĩnh có sẵn như MobSF em trình
+> bày ở slide 20.
 
-Câu hỏi dễ gặp: precision 5,0% là ước lượng từ mẫu 100 (khoảng tin cậy 95% từ 2,2 đến 11,2%), cùng một người gán nhãn cho cả
-hai công cụ — xem HOI_DAP 6.
+Câu hỏi dễ gặp: vì sao không chỉ dùng MobSF — xem HOI_DAP 6 và 9.
 
 ## Slide 5 — Đóng góp chính (50 giây)
 

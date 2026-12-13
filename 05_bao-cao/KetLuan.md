@@ -14,6 +14,14 @@ một công cụ phân tích tĩnh có đầu ra dùng được cùng một phư
    ánh precision trên ứng dụng mới (2,8–40% theo đợt, không thấy xu hướng tăng), và cải tiến luật theo các ca bỏ sót không
    đứng vững trên dữ liệu mới.
 
+**Đối chiếu với mục tiêu.** Ba mục tiêu nêu ở Lời nói đầu đều đạt, với giới hạn được nói rõ. Mục tiêu thứ nhất đạt:
+`apiscan` đi từ một tệp APK tới báo cáo gắn nhãn OWASP, độ tin cậy cho từng cảnh báo và bản đồ điểm cuối API, và bản đồ
+này giúp OWASP ZAP quét được 6/6 điểm cuối của backend InsecureBankv2 thay vì 0/6. Mục tiêu thứ hai đạt trên bộ đáp án:
+6/6 lỗ hổng tĩnh của InsecureBankv2 được giữ ở mọi phiên bản luật; ngoài bộ đáp án, ba trong bảy kỹ thuật giảm báo nhầm là
+đánh đổi có đo. Mục tiêu thứ ba đạt: công cụ được đối chứng với MobSF và mobsfscan trên cùng định nghĩa nhãn và được đo qua
+mười một đợt holdout; kết quả cho thấy precision trên ứng dụng mới còn thấp. Riêng phần benchmark động với Burp Suite và
+Frida trong đề cương mới thực hiện một phần (OWASP ZAP).
+
 **Về tổng quan và đặc tả.** Chương 1 hệ thống hoá cơ chế giao tiếp API của ứng dụng Android, hai bộ tiêu chuẩn OWASP
 Mobile Top 10 (2024) và API Security Top 10 (2023), ba phương pháp kiểm tra bảo mật và bảy công cụ tự động tiêu biểu.
 Chương 2 đặc tả công cụ trước khi cài đặt: mười lăm yêu cầu chức năng, tám yêu cầu phi chức năng, sáu use case và đặc tả

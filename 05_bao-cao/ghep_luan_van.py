@@ -138,21 +138,29 @@ LOI_CAM_ON = [
 ]
 
 LOI_NOI_DAU = [
-    "Ứng dụng Android giao tiếp với máy chủ qua API, và phần lớn rủi ro bảo mật của ứng dụng di động hiện nay nằm ở "
-    "lớp giao tiếp đó: lưu và truyền thông tin xác thực không an toàn, cấu hình mạng cho phép kết nối không mã hoá, "
-    "thành phần được mở cho ứng dụng khác gọi tới mà không có kiểm soát. Hai bộ tiêu chuẩn OWASP Mobile Top 10 (2024) "
-    "và OWASP API Security Top 10 (2023) đã hệ thống hoá các nhóm lỗ hổng này, và nhiều công cụ tự động đã ra đời để "
-    "phát hiện chúng. Tuy nhiên, khi áp dụng lên ứng dụng thực tế, công cụ phân tích tĩnh sinh hàng chục cảnh báo cho "
-    "mỗi ứng dụng, phần lớn là báo nhầm, buộc người kiểm thử phải rà soát thủ công.",
+    "Ứng dụng Android giao tiếp với máy chủ qua API, và phần lớn dấu vết của lỗ hổng ở lớp giao tiếp này nằm sẵn "
+    "trong tệp cài đặt APK: khoá API và khoá mã hoá viết cứng, địa chỉ http không mã hoá, cấu hình mạng cho phép kết "
+    "nối không an toàn, thành phần mở cho ứng dụng khác gọi tới, cùng danh sách điểm cuối API và tên tham số của từng "
+    "yêu cầu. Hai bộ tiêu chuẩn OWASP Mobile Top 10 (2024) và OWASP API Security Top 10 (2023) đã hệ thống hoá các "
+    "nhóm lỗ hổng này, và người kiểm thử có sẵn nhiều công cụ. Tuy nhiên các công cụ đó đứng ở hai đầu của quy trình. "
+    "Công cụ dịch ngược như JADX, apktool đưa ra mã nguồn nhưng không chỉ ra lỗ hổng nào; công cụ kiểm thử động như "
+    "OWASP ZAP, Burp Suite quét được máy chủ nhưng không biết ứng dụng gọi những API nào; các khung quét tĩnh tự động "
+    "như MobSF báo rộng để người kiểm thử tự lọc. Phần ở giữa — đọc mã dịch ngược để chỉ ra chỗ cần xem, cho biết cảnh "
+    "báo nào đáng tin hơn, và chuyển danh sách API có trong mã thành đầu vào cho công cụ kiểm thử động — vẫn do người "
+    "kiểm thử làm tay. Trên ứng dụng mẫu InsecureBankv2, JADX làm lộ bằng chứng cho 6 trong 12 lỗ hổng nhưng người kiểm "
+    "thử phải tự đọc mã mới thấy, còn OWASP ZAP khi chỉ có địa chỉ máy chủ không quét được điểm cuối API nào (0/6).",
     "Đồ án ban đầu được định hướng như một nghiên cứu so sánh bảy công cụ tự động trên ứng dụng mẫu InsecureBankv2. "
-    "Khi chạy thử một bộ luật phân tích tĩnh đơn giản, đồ án ghi nhận một khoảng cách lớn: bộ luật bắt đúng các lỗ hổng "
-    "của ứng dụng có lỗ hổng cố ý, nhưng trên một ứng dụng mã nguồn mở thật, phần lớn cảnh báo là báo nhầm. Quan sát này "
-    "làm thay đổi trọng tâm: với sự đồng ý của giáo viên hướng dẫn, đồ án chuyển sang xây dựng một công cụ phân tích tĩnh "
-    "có đầu ra dùng được — công cụ apiscan — và một phương pháp đánh giá công cụ trung thực trên ứng dụng thực tế; phần "
-    "khảo sát và benchmark công cụ được giữ lại làm cơ sở lựa chọn kỹ thuật và đối chứng. Phép đo sau đó trên MobSF, một "
-    "trong những khung phân tích mã nguồn mở được dùng rộng rãi nhất, cho thấy vấn đề không riêng gì bộ luật thử nghiệm: "
-    "ở cấu hình mặc định, MobSF đưa ra 1.182 cảnh báo high/warning (đếm theo cặp luật–tệp) trên 19 ứng dụng mã nguồn mở "
-    "nhưng chỉ khoảng 5 trên 100 cảnh báo là lỗ hổng thật, đồng thời chỉ báo được 2/6 lỗ hổng tĩnh của InsecureBankv2.",
+    "Khi chạy thử một bộ luật phân tích tĩnh đơn giản cho phần ở giữa này, đồ án ghi nhận thêm một khó khăn: bộ luật "
+    "bắt đúng các lỗ hổng của ứng dụng có lỗ hổng cố ý, nhưng trên một ứng dụng mã nguồn mở thật, phần lớn cảnh báo là "
+    "báo nhầm. Từ đó, với sự đồng ý của giáo viên hướng dẫn, đồ án chuyển trọng tâm sang xây dựng một công cụ phân tích "
+    "tĩnh có đầu ra dùng được — công cụ apiscan — cùng một phương pháp đánh giá công cụ trung thực trên ứng dụng thực tế; "
+    "phần khảo sát và benchmark công cụ được giữ lại làm cơ sở lựa chọn kỹ thuật và đối chứng.",
+    "Mục tiêu đặt ra khi thực hiện đồ án là:",
+    "– Xây dựng công cụ apiscan: một lệnh từ tệp APK tới báo cáo gắn nhãn OWASP, có độ tin cậy cho từng cảnh báo và "
+    "bản đồ điểm cuối API dùng được để dẫn đường cho công cụ kiểm thử động.",
+    "– Không làm mất lỗ hổng tĩnh nào của bộ đáp án InsecureBankv2 khi thêm các kỹ thuật giảm báo nhầm.",
+    "– Đánh giá công cụ trung thực trên ứng dụng thật: so với công cụ sẵn có trên cùng ứng dụng và cùng định nghĩa "
+    "nhãn, và đo theo giao thức holdout, trong đó luật được đóng băng trước khi gặp ứng dụng mới.",
     "Ngoài phần mở đầu và kết luận, đồ án gồm ba chương:",
     "Chương 1 trình bày tổng quan về bảo mật API của ứng dụng Android: kiến trúc giao tiếp, cơ chế bảo vệ tầng vận "
     "chuyển, bề mặt tấn công, hai bộ tiêu chuẩn OWASP, ba phương pháp kiểm tra bảo mật và tổng quan các công cụ tự "
