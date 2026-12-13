@@ -126,7 +126,7 @@ NGUOI_HUONG_DAN_MOI = "ThS. Trần Quang Kỳ"
 LOI_CAM_ON = [
     "Em xin bày tỏ lòng biết ơn sâu sắc tới Ban Giám đốc Học viện Kỹ thuật mật mã và các thầy cô trong Khoa An toàn "
     "thông tin đã tận tình giảng dạy, trang bị cho em nền tảng kiến thức chuyên ngành trong suốt những năm học vừa qua.",
-    "Em xin gửi lời cảm ơn chân thành và sâu sắc nhất tới thầy ThS. Trần Quang Kỳ — người hướng dẫn đồ án — đã tận tình "
+    "Em xin gửi lời cảm ơn chân thành và sâu sắc nhất tới ThS. Trần Quang Kỳ — người hướng dẫn đồ án — đã tận tình "
     "chỉ bảo và góp ý cho em trong suốt quá trình thực hiện và hoàn thiện đồ án.",
     "Em cũng xin cảm ơn cộng đồng mã nguồn mở OWASP, các nhóm phát triển MobSF, OWASP ZAP, Frida, objection, JADX, "
     "apktool, tác giả Dinesh Shetty và những người đóng góp cho dự án InsecureBankv2, cùng các nhà phát triển của 19 "
@@ -597,6 +597,23 @@ def chuan_hoa_cau_truc(doc):
         raise LookupError("còn tham chiếu cũ: " + " | ".join(c[:80] for c in sot[:5]))
 
 
+MSSV = "AT190147"
+
+
+def them_mssv_bia(doc):
+    dong = [p for p in doc.paragraphs[:80] if p.text.startswith("Sinh viên thực hiện:")]
+    if len(dong) != 2:
+        raise LookupError(f"cần 2 dòng 'Sinh viên thực hiện' trên bìa, thấy {len(dong)}")
+    for p in dong:
+        moi = copy.deepcopy(p._p)
+        p._p.addnext(moi)
+        ts = [t for t in moi.iter(qn("w:t"))]
+        ts[0].text = "Mã sinh viên: "
+        ts[1].text = MSSV
+        for t in ts[2:]:
+            t.text = ""
+
+
 def chen_logo_bia(doc):
     from docx.enum.text import WD_ALIGN_PARAGRAPH
     from docx.text.paragraph import Paragraph
@@ -688,6 +705,7 @@ def build_front_and_ch1(path):
     i = find(doc, lambda t, el: t == "Tài liệu tham khảo")
     remove_range(doc, i, len(body_elements(doc)))
     chen_logo_bia(doc)
+    them_mssv_bia(doc)
     return doc
 
 

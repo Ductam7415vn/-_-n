@@ -169,8 +169,8 @@ pres.addSection({ title: PH.mo });
   s.addImage({ path: A("logo_kma.png"), x: 12.08, y: 0.05, w: 1.21, h: 1.16 });
   s.addImage({ path: A("chu_kma.png"), x: 8.79, y: 0.34, w: 3.29, h: 0.5 });
   chu(s, 3.3, 1.17, 9.4, 2.5, "ĐỀ TÀI\nNGHIÊN CỨU CÔNG CỤ TỰ ĐỘNG PHÁT HIỆN LỖ HỔNG BẢO MẬT API CỦA ỨNG DỤNG ANDROID", { fs: 27, bold: true, head: true, color: "3F3F3F", align: "center", valign: "middle", gap: 8 });
-  chu(s, 5.07, 4.0, 3.07, 1.2, "Sinh viên thực hiện:\nNgười hướng dẫn:", { fs: 21, bold: true, gap: 12 });
-  chu(s, 8.2, 4.0, 4.8, 1.2, "Nguyễn Đức Tâm – AT19A\nThS. Trần Quang Kỳ", { fs: 21, gap: 12 });
+  chu(s, 5.07, 4.0, 3.07, 1.8, "Sinh viên thực hiện:\nMã sinh viên:\nNgười hướng dẫn:", { fs: 21, bold: true, gap: 12 });
+  chu(s, 8.2, 4.0, 4.8, 1.8, "Nguyễn Đức Tâm – AT19A\nAT190147\nThS. Trần Quang Kỳ", { fs: 21, gap: 12 });
   s.slideNumber = SO_TRANG;
 }
 
