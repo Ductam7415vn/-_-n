@@ -83,7 +83,7 @@ Bên cạnh các yêu cầu trên, công cụ chịu bốn ràng buộc sau; ch�
 
 - Phân tích tĩnh làm việc trên mã Java do JADX dịch ngược; mã native (`.so`), mã nạp động và mã bị làm rối mạnh nằm ngoài phạm vi.
 - Luật mã nguồn xét từng dòng và luồng dữ liệu trong phạm vi một tệp; luồng dữ liệu liên tệp không được phân tích.
-- Với ứng dụng của bên thứ ba, chỉ phân tích tĩnh. Quét động chỉ thực hiện trên InsecureBankv2 trong lab.
+- Với ứng dụng của bên thứ ba, chỉ phân tích tĩnh. Quét động chỉ thực hiện trên máy chủ dựng cục bộ trong lab (backend InsecureBankv2, máy chủ Jellyfin tự cài).
 - Công cụ báo *dấu hiệu* lỗ hổng; kết luận lỗ hổng có thật cần người kiểm thử xác nhận.
 
 ## 2.2. Mô hình ca sử dụng

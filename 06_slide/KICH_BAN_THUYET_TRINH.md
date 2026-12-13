@@ -210,7 +210,7 @@ có cache.
 ## Slide 18 — 3.3. Phương pháp đánh giá (50 giây)
 
 > Để đánh giá trung thực, em dùng bốn nguồn dữ liệu: 695 nhãn đúng sai có ghi lý do, 19 ứng dụng thật trong tập phát triển,
-> mười một đợt holdout trên 28 ứng dụng mới, và 111 lỗ hổng đã công bố để đo recall.
+> mười một đợt holdout trên 28 ứng dụng mới, và 111 lỗ hổng đã biết của AndroGoat, OVAA và Ghera để đo recall.
 >
 > Giao thức holdout như hàng giữa: đóng băng luật, quét ứng dụng mới, gán nhãn, tính precision, rồi mới được sửa luật cho
 > đợt sau. Số liệu của mỗi đợt vì vậy là số đo trên ứng dụng công cụ chưa từng gặp.
@@ -230,16 +230,17 @@ có cache.
 > phạm vi luật, tức 62,1%. Trên 7 CVE còn tồn tại trong bản được đo, công cụ đúng cơ chế 3 trên 7, và trỏ đúng thành phần
 > cho 4 trường hợp còn lại qua danh sách bề mặt tiếp nhận 6 đến 10 mục mỗi ứng dụng. Ba CVE của OsmAnd em loại vì bản được
 > đo đã chứa bản sửa. Với hai CVE tiêm SQL, luật nêu điều kiện tiếp cận — provider exported không có permission — chứ không
-> nêu chính lỗi tiêm SQL. Mã advisory của năm CVE năm 2026 là GHSL-2026-101, 103, 106, 108 và 109, ghi ở Phụ lục F.
+> nêu chính lỗi tiêm SQL. Hai CVE năm 2026 còn tồn tại trong bản được đo có mã advisory GHSL-2026-101 và 103, ghi ở Phụ lục F.
 >
-> Giới hạn chính em xin nói thẳng: chỉ 29 trên 111 lỗ hổng đã công bố có luật tương ứng. Gộp cả mobsfscan cũng chỉ phát
+> Giới hạn chính em xin nói thẳng: chỉ 29 trên 111 lỗ hổng đã biết có luật tương ứng. Gộp cả mobsfscan cũng chỉ phát
 > hiện được 36 trên 111. Đây là giới hạn của phân tích tĩnh dựa trên luật.
 
 Câu hỏi dễ gặp: HOI_DAP 4, 7, 8.
 
 ## Slide 20 — 3.5. RQ2: Đối chứng với công cụ sẵn có (60 giây)
 
-> Với RQ2, em chạy MobSF trên cùng 19 ứng dụng thật và chấm bằng cùng định nghĩa
+> Với RQ2, em chạy MobSF trên cùng 19 ứng dụng thật — cũng là tập em đã dùng để chỉnh luật, nên điều kiện này có lợi cho
+> apiscan — và chấm bằng cùng định nghĩa
 > nhãn.
 >
 > Precision của MobSF là 5,0%, của apiscan là 17,2%. Hiệu số 12,2 điểm phần trăm, khoảng tin cậy 95% theo ứng dụng từ 5,0
@@ -263,7 +264,8 @@ Câu hỏi dễ gặp: HOI_DAP 6.
 > cảnh báo tầng low là đúng; trên các đợt holdout, tầng low không chứa cảnh báo đúng nào.
 >
 > Lọc ở ngưỡng medium bỏ 58,3% số cảnh báo nhưng chỉ mất 3 trên 57 lỗ hổng thật — người kiểm thử chỉ phải đọc khoảng 40% số
-> cảnh báo.
+> cảnh báo. Nhưng 3 trên 57 chỉ tính trên cảnh báo công cụ đã đưa ra; trên ứng dụng cố ý có lỗi, lọc ở medium
+> mất 5 trên 21 phát hiện đúng.
 >
 > Em cũng so với cách đơn giản hơn là tắt hẳn 8 luật kém: precision tương đương, 22,2% so với 23,2% trên holdout đợt 10
 > và 11, nhưng lọc theo độ tin cậy không mất lỗ hổng thật nào, còn tắt luật mất 1.
@@ -278,8 +280,8 @@ Câu hỏi dễ gặp: HOI_DAP 3, 10.
 > RQ4 là câu hỏi em muốn nói kỹ nhất. Đường xanh là precision trên tập phát triển tại thời điểm đóng băng, đường cam là
 > precision trên ứng dụng mới của từng đợt.
 >
-> Trên ứng dụng mới, precision dao động từ 2,8% đến 40% theo đợt; ở ngưỡng medium, hai đợt cuối đạt 22,2%. Trong khi đó, trên
-> tập phát triển, precision ở ngưỡng medium là 39,1%, khoảng tin cậy 95% theo ứng dụng từ 23,0 đến 61,3%.
+> Trên ứng dụng mới, precision dao động từ 2,8% đến 40% theo đợt; ở ngưỡng medium, gộp các đợt 6 đến 11 chỉ đạt 15,5%. Trong khi đó,
+> ở cùng ngưỡng medium, tập phát triển đạt 39 đến 63% tại thời điểm đóng băng; bản cuối trên 19 ứng dụng là 39,1%, khoảng tin cậy 95% theo ứng dụng từ 23,0 đến 61,3%.
 >
 > Đường cam không thấy xu hướng tăng qua mười một đợt, dù luật được cải tiến sau mỗi đợt: tương quan Spearman âm 0,14, p bằng
 > 0,48; nửa sau không cao hơn nửa đầu. Em còn thử hai lần cải tiến luật theo các ca bỏ sót với tiêu chí ghi trước; cả hai
@@ -334,10 +336,11 @@ Trước buổi bảo vệ: kiểm lại đã gửi báo cáo cho nhà phát tri
 > RQ1: công cụ giữ đủ 6 trên 6 lỗ hổng của bộ đáp án, nhưng trên ứng dụng mới chỉ 26% lỗ hổng có luật tương ứng — phạm vi
 > luật là giới hạn chính.
 >
-> RQ2: so với MobSF, precision cao hơn 12,2 điểm phần trăm và ít cảnh báo hơn 3,6 lần; với mobsfscan, hai công cụ bổ sung
+> RQ2: trên tập em đã dùng để chỉnh luật, so với MobSF precision cao hơn 12,2 điểm phần trăm và ít cảnh báo hơn 3,6 lần; với mobsfscan, hai công cụ bổ sung
 > cho nhau.
 >
-> RQ3: lọc ở ngưỡng medium bỏ 58% cảnh báo mà chỉ mất 3 trên 57 lỗ hổng thật; bốn trong bảy kỹ thuật lọc không mất lỗ hổng
+> RQ3: lọc ở ngưỡng medium bỏ 58% cảnh báo, mất 3 trên 57 lỗ hổng thật đã gán nhãn nhưng 5 trên 21 phát hiện đúng trên
+> ứng dụng cố ý có lỗi; bốn trong bảy kỹ thuật lọc không mất lỗ hổng
 > đã biết nào.
 >
 > RQ4: precision trên tập phát triển không giữ được trên ứng dụng mới, và thêm mẫu theo ca bỏ sót không cải thiện được.
@@ -347,8 +350,8 @@ Trước buổi bảo vệ: kiểm lại đã gửi báo cáo cho nhà phát tri
 
 ## Slide 27 — Hạn chế và hướng phát triển (45 giây)
 
-> Về hạn chế: precision trên ứng dụng mới còn thấp, từ 2,8 đến 40% theo đợt; nhãn do một người gán — em đã có một mốc tạm bằng mô hình ngôn ngữ gán mù với
-> kappa 0,608, nhưng chưa thay được người gán thứ hai; phạm vi luật hẹp; quét động mới chạy trên hai máy chủ cục bộ và chưa
+> Về hạn chế: precision trên ứng dụng mới còn thấp, từ 2,8 đến 40% theo đợt; nhãn do một người gán — em mới có một phép kiểm tra nhất quán với mô hình ngôn ngữ gán mù,
+> kappa 0,608, chưa thay được người gán thứ hai; phạm vi luật hẹp; quét động mới chạy trên hai máy chủ cục bộ và chưa
 > chạy Burp Suite, Frida.
 >
 > Hướng phát triển ưu tiên là phân tích luồng dữ liệu xuyên lớp thay cho so khớp mẫu, mời người gán nhãn độc lập và mở rộng

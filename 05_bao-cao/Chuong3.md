@@ -471,12 +471,12 @@ Tính trong phạm vi của từng công cụ, tỉ lệ phát hiện gần nhau
 hiện nhiều hơn (23 so với 18), và phạm vi hai công cụ gần như không giao nhau: chỉ 5 lỗ hổng được cả hai phát hiện. mobsfscan bắt được kiểm tra chứng chỉ TLS tự viết, cài đặt WebView, PendingIntent, chuyển hướng intent và SQL
 injection; apiscan bắt được cấu hình Manifest và network security config, ghi ra bộ nhớ ngoài, URL http:// và cầu nối
 JavaScript. Khác biệt rõ nhất nằm ở bản đã sửa của Ghera: trong các benchmark mỗi công cụ phát hiện, mobsfscan vẫn cảnh báo
-cùng luật ở 10/13 bản đã sửa, apiscan chỉ 1/7. Nghĩa là các kỹ thuật lọc theo ngữ cảnh giúp apiscan phân biệt được mã đã sửa,
+cùng luật ở 10/13 bản đã sửa, apiscan chỉ 1/7 (tính trên 10 benchmark trong phạm vi luật là 1/10, Bảng 3.14). Nghĩa là các kỹ thuật lọc theo ngữ cảnh giúp apiscan phân biệt được mã đã sửa,
 còn mobsfscan báo theo sự xuất hiện của API. Gộp cả hai công cụ cũng chỉ phát hiện 36/111 lỗ hổng (32%), nên phân tích tĩnh
 dựa trên luật, dù của công cụ nào, vẫn bỏ sót phần lớn lỗ hổng mà các ứng dụng này minh hoạ. Số liệu ở
 `03_benchmark/recall_vuln/mobsfscan/`.
 
-Như vậy, với RQ2: so với MobSF trên 19 ứng dụng thật, `apiscan` có precision cao hơn 12,2 điểm % (khoảng tin cậy 95% theo
+Như vậy, với RQ2: so với MobSF trên 19 ứng dụng thật — cũng là tập đã dùng để chỉnh luật của `apiscan` — `apiscan` có precision cao hơn 12,2 điểm % (khoảng tin cậy 95% theo
 ứng dụng +5,0 … +28,3) và số cảnh báo phải đọc ít hơn khoảng 3,6 lần, còn số lỗ hổng thật tìm được không phân biệt được.
 Chỉ so trên các nhóm luật hai công cụ cùng có, chênh lệch nhỏ hơn: 18,3% so với 7,5%, hai khoảng tin cậy chạm nhau.
 So với mobsfscan, `apiscan` tìm được ít lỗ hổng hơn nhưng bổ sung cho nhau, và gần như không còn cảnh báo trên mã đã sửa.
@@ -505,10 +505,11 @@ Bảng 3.7 và Hình 3.3 trình bày precision theo tầng tin cậy của phiê
 
 Bốn nhận xét rút ra:
 
-- **Tầng low là bộ lọc nhiễu đáng tin cậy.** Chỉ 3/193 cảnh báo tầng low là TP. Lọc ở ngưỡng ≥ medium giảm số cảnh báo
+- **Tầng low chứa phần lớn nhiễu.** Chỉ 3/193 cảnh báo tầng low là TP. Lọc ở ngưỡng ≥ medium giảm số cảnh báo
   từ 331 xuống 138 (−58,3%) và chỉ mất 3/57 TP. Trên holdout đợt 7–9 (đo khi điểm tin cậy đã đóng băng), tầng low không
-  chứa TP nào (0/71); holdout đợt 10 và đợt 11 cho kết quả cùng chiều (0/4 và 0/34). Đây là đóng góp thực tế nhất của điểm tin cậy: người kiểm thử chỉ cần đọc khoảng 40% số cảnh báo mà
-  gần như không bỏ sót lỗ hổng thật.
+  chứa TP nào (0/71); holdout đợt 10 và đợt 11 cho kết quả cùng chiều (0/4 và 0/34). Đây là đóng góp thực tế nhất của điểm tin cậy: người kiểm thử chỉ cần đọc khoảng 40% số cảnh báo. Con số
+  3/57 chỉ tính trên cảnh báo mà công cụ đưa ra; trên lỗ hổng đã biết của ứng dụng có lỗ hổng cố ý, lọc ở ≥ medium mất
+  5/21 phát hiện đúng (cuối mục này), nên cái giá của việc lọc không nhỏ như 3/57 gợi ý.
 - **Tầng high có precision cao (80,6%) nhưng phụ thuộc mạnh vào quy ước gán nhãn.** 22/25 TP của tầng high là cấu hình
   mạng hoặc sao lưu ở cấp toàn ứng dụng. Nếu hội đồng coi nhóm này là hành vi có chủ đích (FP), precision tầng high chỉ
   còn 9,7%. Các FP còn lại của tầng high đều là trường hợp ứng dụng buộc phải dùng giá trị cố định: IV và khoá theo giao
@@ -600,8 +601,9 @@ namespace; ứng dụng quản lý mật khẩu sinh báo nhầm từ khoá; ứ
 lớn có nhiều thành phần cấu hình exported. Precision theo ứng dụng vì vậy dao động từ 0% (Aegis, Wikipedia, Briar, Termux)
 tới 70% (Jellyfin), với trung bình theo ứng dụng 26,4% và gộp 17,2%.
 
-Như vậy, với RQ3: lọc ở ngưỡng ≥ medium bỏ 58,3% số cảnh báo mà chỉ mất 3/57 lỗ hổng thật, và tầng low gần như không chứa
-lỗ hổng thật ở mọi đợt holdout; về precision, điểm tin cậy chỉ ngang việc tắt hẳn các luật kém. Bốn trong bảy kỹ thuật giảm
+Như vậy, với RQ3: lọc ở ngưỡng ≥ medium bỏ 58,3% số cảnh báo, mất 3/57 lỗ hổng thật trên nhãn gán tay nhưng 5/21 phát hiện
+đúng trên ứng dụng có lỗ hổng cố ý, và tầng low gần như không chứa lỗ hổng thật trong các cảnh báo được gán nhãn ở mọi đợt
+holdout; về precision, điểm tin cậy chỉ ngang việc tắt hẳn các luật kém. Bốn trong bảy kỹ thuật giảm
 báo nhầm không làm mất lỗ hổng đã biết nào; ba kỹ thuật còn lại mỗi kỹ thuật đổi một lỗ hổng lấy 42–218 cảnh báo ít hơn.
 
 ## 3.7. Recall trên lỗ hổng đã biết ngoài bộ đáp án (RQ1)
@@ -953,7 +955,7 @@ Ngoài các phép đo, công cụ đã dẫn tới một số phát hiện có g
 
 | Lớp phát hiện | Ứng dụng | Ghi chú |
 |---|---|---|
-| Hai lỗ hổng mức nghiêm trọng cao ở thành phần exported không được bảo vệ (một liên quan kho chứng chỉ tin cậy, một liên quan dữ liệu tài chính) | Hai ứng dụng trong tập đánh giá | Ẩn danh cho tới khi công bố có trách nhiệm cho nhà phát triển |
+| Hai lỗ hổng mức nghiêm trọng cao ở thành phần exported không được bảo vệ | Hai ứng dụng trong tập đánh giá | Ẩn danh; sẽ báo riêng cho nhà phát triển trước khi công khai chi tiết |
 | Activity cắt/sửa ảnh exported trả dữ liệu ảnh đã giải mã cho ứng dụng gọi | Tusky, Conversations (thư viện CanHub cropper), Gadgetbridge | Rủi ro chuỗi cung ứng (M2) |
 | `PreviewActivity` của công cụ debug Compose lọt vào bản phát hành | Feeder, RedReader, Breezy Weather | Cấu hình build sai |
 | Provider exported bỏ kiểm tra người gọi cho bảng metadata tệp | Nextcloud | Độ tin cậy trung bình |
@@ -962,7 +964,8 @@ Ngoài các phép đo, công cụ đã dẫn tới một số phát hiện có g
 | Ghi log mật khẩu ICE | Conversations | Mức nhẹ |
 
 Từ các kết quả của chương, đồ án đề xuất quy trình ba bước khi kiểm thử bảo mật API của một ứng dụng Android: (1) sàng lọc
-tự động bằng `apiscan` ở ngưỡng ≥ medium, bỏ khoảng 58% số cảnh báo mà gần như không mất lỗ hổng thật (mục 3.6.1); (2)
+tự động bằng `apiscan` ở ngưỡng ≥ medium, bỏ khoảng 58% số cảnh báo, chấp nhận mất một phần phát hiện đúng ở tầng low (3/57 trên nhãn gán tay, 5/21 trên
+ứng dụng có lỗ hổng cố ý, mục 3.6.1); (2)
 chuyên gia rà soát theo thứ tự tầng tin cậy, high trước medium, và đọc danh sách bề mặt tiếp nhận intent để tìm lỗi logic
 mà luật không bắt được (mục 3.7.1); (3) kiểm thử động dẫn đường bằng bản đồ endpoint, kèm kiểm thử phân quyền thủ công,
 chỉ khi có văn bản cho phép của chủ ứng dụng (mục 3.9).
@@ -971,8 +974,8 @@ chỉ khi có văn bản cho phép của chủ ứng dụng (mục 3.9).
 
 **Bài học về phương pháp đánh giá.** Kết quả quan trọng nhất của chương không phải một con số precision cụ thể, mà là
 khoảng cách giữa tập phát triển và holdout. Nếu chỉ đo trên các ứng dụng đã dùng để chỉnh luật, đồ án có thể báo cáo
-precision 39–63% ở ngưỡng ≥ medium. Giao thức holdout nhiều đợt cho thấy con số thật trên ứng dụng mới thấp hơn
-nhiều và phụ thuộc mạnh vào miền ứng dụng. Đồ án đề xuất rằng việc đánh giá công cụ phân tích tĩnh nên kết hợp một bộ đáp
+precision 39–63% ở ngưỡng ≥ medium. Giao thức holdout nhiều đợt cho thấy con số thật trên ứng dụng mới, ở cùng ngưỡng,
+chỉ là 15,5% gộp (đợt 6–11), thấp hơn nhiều và phụ thuộc mạnh vào miền ứng dụng. Đồ án đề xuất rằng việc đánh giá công cụ phân tích tĩnh nên kết hợp một bộ đáp
 án có chủ đích (để đo recall) với nhiều đợt holdout trên ứng dụng thật (để đo precision).
 
 **Giới hạn của luật dựa trên mẫu.** Các kỹ thuật ngữ cảnh giảm mạnh từng lớp báo nhầm đã biết, nhưng mỗi miền ứng dụng mới
@@ -1016,7 +1019,7 @@ nguồn mở tự dựng.
   được dùng làm thước đo thay cho tính dùng được, nhưng chưa có thực nghiệm với người kiểm thử (thời gian rà soát, số phát
   hiện được xử lý), nên lợi ích của việc đọc theo thứ tự tầng tin cậy mới là suy luận từ số cảnh báo. Bộ phiếu
   gán nhãn ẩn nhãn gốc (80 cảnh báo lấy mẫu phân tầng: 30 TP, 50 FP) và script tính Cohen's kappa [30] đã được chuẩn bị ở
-  `03_benchmark/ground-truth/dong_thuan/` cho người gán thứ hai nhưng chưa có người gán thứ hai. Để có một mốc tạm thời, phiếu
+  `03_benchmark/ground-truth/dong_thuan/` cho người gán thứ hai nhưng chưa có người gán thứ hai. Để có một phép kiểm tra nhất quán tạm thời, phiếu
   được giao cho một mô hình ngôn ngữ (Claude) chạy trong môi trường cách ly, chỉ nhận hướng dẫn gán nhãn và phiếu, không biết
   nhãn gốc. Mức đồng ý là 65/80 (81,2%), Cohen's kappa 0,608 (khoảng tin cậy 95% bootstrap 0,424–0,772), và 0,752 khi coi
   các mục borderline là FP ở cả hai phía. Trong 15 mục bất đồng, 8 mục do một quy ước chưa được viết vào hướng dẫn (tệp
@@ -1039,8 +1042,8 @@ nguồn mở tự dựng.
   Recall trên 19 ứng dụng của tập đánh giá vẫn chưa biết, vì nhãn chỉ gán cho cảnh báo công cụ đưa ra.
 
 **Đạo đức.** Thực nghiệm chỉ dùng ứng dụng có lỗ hổng có chủ đích và ứng dụng mã nguồn mở, chỉ phân tích tĩnh, không gửi
-yêu cầu tới máy chủ của bên thứ ba. Hai phát hiện mức nghiêm trọng cao được ẩn danh trong báo cáo cho tới khi nhà phát
-triển được thông báo theo quy trình công bố có trách nhiệm.
+yêu cầu tới máy chủ của bên thứ ba. Hai phát hiện mức nghiêm trọng cao được ẩn danh trong báo cáo, kể cả lĩnh vực của ứng
+dụng, và sẽ được báo riêng cho nhà phát triển trước khi công khai chi tiết.
 
 ## 3.12. Kết luận chương 3
 
@@ -1051,13 +1054,15 @@ trong khi MobSF mặc định chỉ báo 2/6. Ngoài bộ đáp án, recall tron
 Ghera, nhưng chỉ 29/111 lỗ hổng (26%) có luật tương ứng; trên 7 lỗ hổng đã công bố còn tồn tại trong bản được đo, công cụ
 đúng cơ chế 3/7 và chỉ trỏ tới thành phần cho 4/7.
 
-**RQ2 – So với công cụ sẵn có.** Trên 19 ứng dụng thật, cùng định nghĩa nhãn, precision của `apiscan` cao hơn MobSF 12,2
+**RQ2 – So với công cụ sẵn có.** Trên 19 ứng dụng thật — tập đã dùng để chỉnh luật của `apiscan` — cùng định nghĩa nhãn, precision của `apiscan` cao hơn MobSF 12,2
 điểm % (khoảng tin cậy 95% theo ứng dụng +5,0 … +28,3) với số cảnh báo ít hơn khoảng 3,6 lần (331 so với 1.182); chỉ tính các nhóm luật hai công cụ cùng
 có, chênh lệch còn 18,3% so với 7,5% với hai khoảng tin cậy chạm nhau. So với mobsfscan trên 111 lỗ hổng, `apiscan` phát hiện ít hơn (18 so với 23) nhưng hai công cụ chỉ trùng 5 lỗ hổng, và trên bản đã
-sửa của Ghera, `apiscan` chỉ còn cảnh báo ở 1/7 benchmark so với 10/13 của mobsfscan.
+sửa của Ghera, `apiscan` chỉ còn cảnh báo ở 1/7 benchmark so với 10/13 của mobsfscan. MobSF mặc định chỉ báo 2/6 lỗ hổng
+tĩnh của InsecureBankv2 do lỗi cấu hình `SKIP_CLASS_PATH`; khi chỉnh lại được 3/6 và thêm V05 một phần.
 
-**RQ3 – Cơ chế.** Lọc ở ngưỡng tin cậy ≥ medium bỏ 58,3% số cảnh báo, 69,3% số báo nhầm, chỉ mất 3/57 lỗ hổng thật; tầng
-low gần như không chứa lỗ hổng thật ở mọi đợt holdout. Về precision, điểm tin cậy chỉ ngang việc tắt hẳn các luật kém,
+**RQ3 – Cơ chế.** Lọc ở ngưỡng tin cậy ≥ medium bỏ 58,3% số cảnh báo, 69,3% số báo nhầm, mất 3/57 lỗ hổng thật trên nhãn
+gán tay nhưng 5/21 phát hiện đúng trên ứng dụng có lỗ hổng cố ý; trong các cảnh báo được gán nhãn, tầng low gần như không
+chứa lỗ hổng thật ở mọi đợt holdout. Về precision, điểm tin cậy chỉ ngang việc tắt hẳn các luật kém,
 nhưng giữ được lỗ hổng của các luật đó. Bốn trong bảy kỹ thuật giảm báo nhầm không làm mất lỗ hổng đã biết nào (riêng phân
 biệt tên khoá và bí mật chặn 1.034 cảnh báo trên 28 ứng dụng thật); ba kỹ thuật còn lại là đánh đổi có đo.
 

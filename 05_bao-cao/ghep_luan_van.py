@@ -283,6 +283,50 @@ def remove_range(doc, i, j):
         el.getparent().remove(el)
 
 
+THAY_CAU = [
+    ("cùng các nhà phát triển của 19 ứng dụng mã nguồn mở", "cùng các nhà phát triển của 29 ứng dụng mã nguồn mở"),
+    ("Quan hệ bổ trợ giữa hai nhóm công cụ này là một trong những nội dung sẽ được đo lường trong phần thực nghiệm của đồ án.",
+     "Trong phần thực nghiệm, đồ án mới chạy nhóm công cụ uỷ nhiệm với OWASP ZAP (mục 3.9); Frida và objection chưa được "
+     "chạy, nên quan hệ bổ trợ giữa hai nhóm này chưa được đo."),
+    ("khi thiết kế các trường hợp kiểm thử ở chương sau.", "khi thiết kế các trường hợp kiểm thử ở Phụ lục E."),
+    ("để giải thích kết quả benchmark ở chương sau:", "để giải thích kết quả thực nghiệm ở Chương 3:"),
+    ("Hai đặc điểm này khiến ZAP trở thành công cụ động phù hợp nhất để ghép nối với MobSF trong một quy trình tự động hoá "
+     "thống nhất.",
+     "Hai đặc điểm này khiến ZAP phù hợp để điều khiển tự động và nhận danh sách điểm cuối từ phân tích tĩnh, đúng cách đồ "
+     "án sử dụng ở mục 3.9."),
+    ("một giả thuyết sẽ được kiểm chứng bằng số liệu ở chương sau;",
+     "một giả thuyết mà ma trận được thiết kế để kiểm chứng; phần đã đo ở mục 3.9 (ZAP chỉ tự phát hiện lỗi chèn mã và lỗi "
+     "cấu hình, lỗi phân quyền phải kiểm thử thủ công) phù hợp với giả thuyết này;"),
+    ("Nếu thực nghiệm ở chương sau cho ra một con số vượt các cận này, điều đó có nghĩa là hoặc việc gán nhãn đã sai, hoặc "
+     "phân loại trong Bảng E.4 cần xem lại — nói cách khác, dự đoán này đồng thời đóng vai trò một phép kiểm tra tính nhất "
+     "quán cho chính quy trình đo.",
+     "Thực nghiệm ở Chương 3 vượt cận của công cụ tĩnh: apiscan còn thấy dấu hiệu của V04 (SharedPreferences ở chế độ "
+     "world-readable) và V10 (ghi log tên đăng nhập và mật khẩu), vốn được xếp vào nhóm động, vì chính mã nguồn đã để lộ "
+     "dấu hiệu (mục 3.4). Phân loại trong Bảng E.4 vì vậy phản ánh cách lỗ hổng được khai thác, không phải giới hạn tuyệt "
+     "đối của phân tích tĩnh; recall ở Chương 3 vẫn tính trên sáu mục tĩnh để giữ nguyên tiêu chí đã đặt trước."),
+    ("Kết quả gắn với một ứng dụng đích duy nhất",
+     "Ma trận benchmark gắn với một ứng dụng đích duy nhất; Chương 3 mở rộng sang 29 ứng dụng mã nguồn mở, AndroGoat, OVAA "
+     "và Ghera"),
+    ("Kết quả thu được gắn với một ứng dụng đích duy nhất, nên chỉ có thể kết luận về năng lực của công cụ trên chính ứng "
+     "dụng đó, chứ chưa thể suy rộng thành năng lực chung. Việc mở rộng tập ứng dụng đích sang một vài ứng dụng có lỗ hổng "
+     "có chủ đích khác là hướng cải thiện trực tiếp nhất cho tính hợp lệ ngoại tại, và được ghi lại trong phần kết luận như "
+     "một hướng phát triển của đề tài.",
+     "Ma trận benchmark gắn với một ứng dụng đích duy nhất, nên chỉ cho phép kết luận về năng lực của công cụ trên chính "
+     "ứng dụng đó. Chương 3 đã mở rộng phép đo sang 29 ứng dụng mã nguồn mở, hai ứng dụng có lỗ hổng cố ý (AndroGoat, OVAA) "
+     "và bộ chuẩn Ghera; các mối đe doạ còn lại tới tính hợp lệ ngoại tại được nêu ở mục 3.11."),
+]
+
+
+def thay_cau(doc):
+    for cu, moi in THAY_CAU:
+        khop = [p for p in doc.element.body.iter(qn("w:p"))
+                if cu in "".join(t.text or "" for t in p.iter(qn("w:t")))]
+        if len(khop) != 1:
+            raise LookupError(f"câu cần thay xuất hiện {len(khop)} lần: {cu[:60]}")
+        p = khop[0]
+        set_text(p, "".join(t.text or "" for t in p.iter(qn("w:t"))).replace(cu, moi))
+
+
 def set_text(p_el, text):
     runs = p_el.findall(qn("w:r"))
     keep = next((r for r in runs if r.find(qn("w:t")) is not None), runs[0])
@@ -921,6 +965,7 @@ def main():
         composer.append(build_appendix(d2))
         composer.append(build_phu_luc_e(d2))
         composer.append(from_markdown(os.path.join(HERE, "PhuLucF.md"), tmp))
+        thay_cau(composer.doc)
         to_a4(composer.doc)
         phan_trang_theo_mau(composer.doc)
         tieu_de_chuong_theo_mau(composer.doc)

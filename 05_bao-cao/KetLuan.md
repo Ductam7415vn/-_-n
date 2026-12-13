@@ -10,17 +10,25 @@ một công cụ phân tích tĩnh có đầu ra dùng được cùng một phư
    báo, xuất bản đồ endpoint và dùng bản đồ này để dẫn đường cho quét động.
 2. Một giao thức đánh giá và bộ dữ liệu để tái lập: mười một đợt holdout với luật đóng băng, các thực nghiệm có tiêu chí
    ghi trước (Phụ lục F), cùng 695 nhãn có lý do trên InsecureBankv2 và 28 ứng dụng thật.
-3. Một kết quả âm được đo cẩn thận: precision đo trên ứng dụng đã dùng để chỉnh luật (39–63% ở ngưỡng ≥ medium) không phản
-   ánh precision trên ứng dụng mới (2,8–40% theo đợt, không thấy xu hướng tăng), và cải tiến luật theo các ca bỏ sót không
+3. Một kết quả âm được đo cẩn thận: ở cùng ngưỡng ≥ medium, precision đo trên ứng dụng đã dùng để chỉnh luật (39–63%)
+   không phản ánh precision trên ứng dụng mới (gộp 15,5% ở các đợt 6–11; theo đợt, không thấy xu hướng tăng), và cải tiến luật theo các ca bỏ sót không
    đứng vững trên dữ liệu mới.
 
-**Đối chiếu với mục tiêu.** Ba mục tiêu nêu ở Lời nói đầu đều đạt, với giới hạn được nói rõ. Mục tiêu thứ nhất đạt:
-`apiscan` đi từ một tệp APK tới báo cáo gắn nhãn OWASP, độ tin cậy cho từng cảnh báo và bản đồ điểm cuối API, và bản đồ
-này giúp OWASP ZAP quét được 6/6 điểm cuối của backend InsecureBankv2 thay vì 0/6. Mục tiêu thứ hai đạt trên bộ đáp án:
-6/6 lỗ hổng tĩnh của InsecureBankv2 được giữ ở mọi phiên bản luật; ngoài bộ đáp án, ba trong bảy kỹ thuật giảm báo nhầm là
-đánh đổi có đo. Mục tiêu thứ ba đạt: công cụ được đối chứng với MobSF và mobsfscan trên cùng định nghĩa nhãn và được đo qua
-mười một đợt holdout; kết quả cho thấy precision trên ứng dụng mới còn thấp. Riêng phần benchmark động với Burp Suite và
-Frida trong đề cương mới thực hiện một phần (OWASP ZAP).
+**Đối chiếu với mục tiêu.** So với năm kết quả cam kết trong đề cương:
+1. *Tổng quan công cụ, môi trường thực nghiệm và bộ đáp án InsecureBankv2* — đạt một phần: Chương 1 và Phụ lục E khảo sát
+   bảy công cụ, dựng môi trường lab và bộ đáp án (đã hiệu chỉnh bốn mục, Bảng 3.3); trong ma trận benchmark, JADX, apktool,
+   MobSF và OWASP ZAP đã chạy thật, Burp Suite và Frida chưa chạy.
+2. *Công cụ apiscan* — đạt: một lệnh từ tệp APK tới báo cáo HTML/JSON/SARIF có bằng chứng `tệp:dòng`, nhãn OWASP Mobile
+   Top 10, độ tin cậy cho từng cảnh báo, bản đồ điểm cuối API và bề mặt tiếp nhận intent; nhãn OWASP API Security Top 10
+   chỉ được gắn cho cảnh báo của lệnh quét động.
+3. *Đánh giá định lượng* — đạt: recall trên bộ đáp án (6/6) và trên 111 lỗ hổng chưa dùng để chỉnh luật, precision qua
+   mười một đợt holdout, đối chứng với MobSF và mobsfscan; kết quả cho thấy precision trên ứng dụng mới còn thấp.
+4. *Bộ dữ liệu tái lập* — đạt: 695 nhãn có lý do trên InsecureBankv2 và 28 ứng dụng thật, kèm tiêu chí ghi trước.
+5. *Quy trình sử dụng đề xuất* — đạt: sàng lọc tĩnh, rà soát theo tầng tin cậy, kiểm thử động khi có phép (mục 3.10).
+
+Ba mục tiêu cụ thể nêu ở Lời nói đầu cũng đạt, với giới hạn đã nói: bản đồ điểm cuối giúp OWASP ZAP quét được 6/6 điểm
+cuối của backend InsecureBankv2 thay vì 0/6; không kỹ thuật lọc nào làm mất lỗ hổng của bộ đáp án, nhưng ngoài bộ đáp án ba
+trong bảy kỹ thuật là đánh đổi có đo; tính dùng được mới được suy ra từ số cảnh báo, chưa đo với người kiểm thử.
 
 **Về tổng quan và đặc tả.** Chương 1 hệ thống hoá cơ chế giao tiếp API của ứng dụng Android, hai bộ tiêu chuẩn OWASP
 Mobile Top 10 (2024) và API Security Top 10 (2023), ba phương pháp kiểm tra bảo mật và bảy công cụ tự động tiêu biểu.
@@ -40,13 +48,13 @@ hoặc có văn bản cho phép.
 - *Đúng đắn (RQ1).* Công cụ giữ đủ 6/6 lỗ hổng tĩnh của InsecureBankv2 ở mọi phiên bản luật, trong khi MobSF mặc định chỉ
   báo 2/6. Ngoài bộ đáp án, recall trong phạm vi luật là 62,1% (18/29), nhưng chỉ 26% lỗ hổng được công bố có luật tương
   ứng; trên 7 lỗ hổng đã công bố còn tồn tại trong bản được đo, công cụ đúng cơ chế 3/7 và chỉ trỏ tới thành phần cho 4/7.
-- *So với công cụ sẵn có (RQ2).* Trên 19 ứng dụng thật, precision cao hơn MobSF 12,2 điểm % (khoảng tin cậy 95% +5,0 …
+- *So với công cụ sẵn có (RQ2).* Trên 19 ứng dụng thật, cũng là tập đã dùng để chỉnh luật của `apiscan`, precision cao hơn MobSF 12,2 điểm % (khoảng tin cậy 95% +5,0 …
   +28,3) với số cảnh báo phải đọc ít hơn khoảng 3,6 lần; chỉ tính các nhóm luật hai công cụ cùng có, chênh lệch nhỏ hơn
   (18,3% so với 7,5%, hai khoảng tin cậy chạm nhau). So với mobsfscan, `apiscan` phát hiện ít hơn (18 so với 23 trên
   111 lỗ hổng) nhưng hai công cụ chỉ trùng 5 lỗ hổng, và trên bản đã sửa của Ghera, `apiscan` còn cảnh báo ở 1/7
   benchmark so với 10/13 của mobsfscan.
-- *Cơ chế (RQ3).* Lọc ở ngưỡng ≥ medium bỏ 69,3% số báo nhầm mà chỉ mất 3/57 lỗ hổng thật; tầng low gần như không chứa lỗ
-  hổng thật ở mọi đợt holdout. Bốn trong bảy kỹ thuật giảm báo nhầm không làm mất lỗ hổng đã biết nào.
+- *Cơ chế (RQ3).* Lọc ở ngưỡng ≥ medium bỏ 69,3% số báo nhầm, mất 3/57 lỗ hổng thật trên nhãn gán tay nhưng 5/21 phát
+  hiện đúng trên ứng dụng có lỗ hổng cố ý; trong các cảnh báo được gán nhãn, tầng low gần như không chứa lỗ hổng thật. Bốn trong bảy kỹ thuật giảm báo nhầm không làm mất lỗ hổng đã biết nào.
 - *Độ bền (RQ4).* Precision đo trên tập phát triển (39–63% ở ngưỡng ≥ medium) không giữ được trên ứng dụng mới: trên
   holdout, precision là 2,8–40% theo đợt với mọi cảnh báo và gộp 15,5% ở ngưỡng ≥ medium (đợt 6–11), không thấy xu hướng
   tăng; hai lần cải tiến luật theo ca bỏ sót không thêm lỗ hổng nào trên dữ liệu mới.
@@ -56,7 +64,7 @@ hoặc có văn bản cho phép.
   khi kiểm thử thủ công bằng hai tài khoản.
 
 **Về giá trị thực tế.** Khi rà soát cảnh báo trên ứng dụng thật, đồ án ghi nhận hai lỗ hổng mức nghiêm trọng cao ở thành
-phần exported không được bảo vệ (đang được công bố có trách nhiệm cho nhà phát triển), activity của thư viện cắt ảnh bị
+phần exported không được bảo vệ (được ẩn danh và sẽ báo riêng cho nhà phát triển trước khi công khai), activity của thư viện cắt ảnh bị
 exported, công cụ debug lọt vào bản phát hành và khoá API nhúng cứng. Từ đó, đồ án đề xuất quy trình ba bước: sàng lọc tự
 động bằng `apiscan` ở ngưỡng ≥ medium; chuyên gia rà soát theo thứ tự tầng tin cậy; kiểm thử động để xác nhận, chỉ khi có
 văn bản cho phép của chủ ứng dụng.
@@ -67,8 +75,8 @@ Các hạn chế được phân tích kèm số liệu ở mục 3.11; phần n�
 
 - **Precision trên ứng dụng mới thấp** (2,8–40% theo đợt holdout): luật dựa trên mẫu gặp từ vựng mới ở mỗi miền ứng
   dụng, và precision đo trên ứng dụng đã dùng để chỉnh luật là con số lạc quan.
-- **Một người gán nhãn**, chưa đo độ đồng thuận với người gán thứ hai (bộ phiếu và script tính kappa đã chuẩn bị sẵn; đồng
-  thuận với một mô hình ngôn ngữ gán nhãn mù là kappa 0,608, chỉ dùng làm mốc tạm thời); kết quả
+- **Một người gán nhãn**, chưa đo độ đồng thuận với người gán thứ hai (bộ phiếu và script tính kappa đã chuẩn bị sẵn; phép
+  kiểm tra nhất quán với một mô hình ngôn ngữ gán nhãn mù cho kappa 0,608, không thay được người gán thứ hai); kết quả
   precision còn phụ thuộc quy ước gán nhãn, ví dụ precision tầng high đổi từ 80,6% xuống 9,7% khi coi cấu hình cleartext
   ở cấp toàn ứng dụng là hành vi có chủ đích.
 - **Chưa đo với người dùng**: precision được dùng thay cho tính dùng được; thời gian rà soát và lợi ích của việc đọc theo
