@@ -21,6 +21,7 @@ import sys
 import tempfile
 
 from docx import Document
+from lxml import etree
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 from docx.shared import Cm, Pt
@@ -162,18 +163,16 @@ LOI_NOI_DAU = [
     "động, qua đó xác định khoảng trống nghiên cứu.",
     "Chương 2 phân tích yêu cầu, mô hình hoá use case, đặc tả hình thức phần lõi phân tích (cảnh báo, phạm vi mã, luật "
     "phát hiện, hàm độ tin cậy, cơ chế bỏ qua cảnh báo) và thiết kế hệ thống của công cụ apiscan bằng UML.",
-    "Chương 3 trình bày cài đặt công cụ apiscan, các kỹ thuật giảm báo nhầm theo ngữ cảnh, điểm tin cậy "
-    "theo từng cảnh báo; đánh giá công cụ trên InsecureBankv2 và 29 ứng dụng mã nguồn mở theo giao thức holdout nhiều "
-    "đợt, đo recall trên 111 lỗ hổng đã biết của AndroGoat, OVAA và bộ chuẩn Ghera, đo đóng góp của từng kỹ thuật giảm "
-    "báo nhầm, đối chứng với MobSF và mobsfscan, và thảo luận các hạn chế. Phụ lục ghi giao thức ghi trước và các sai lệch của từng "
-    "thực nghiệm.",
+    "Chương 3 trình bày cài đặt công cụ apiscan và đánh giá công cụ trên InsecureBankv2, trên 29 ứng dụng mã nguồn mở "
+    "theo giao thức holdout và trên 111 lỗ hổng đã biết, đo đóng góp của từng kỹ thuật giảm báo nhầm và đối chứng với "
+    "MobSF, mobsfscan. Phụ lục ghi giao thức ghi trước và các sai lệch của từng thực nghiệm.",
     "Công cụ được đánh giá trên hai nhóm ứng dụng: ứng dụng có lỗ hổng có chủ đích (InsecureBankv2, AndroGoat, OVAA, "
     "bộ chuẩn Ghera) để đo khả năng phát hiện trên đáp án biết trước, và 29 ứng dụng mã nguồn mở đang được phát hành "
     "thật trên F-Droid để đo độ chính xác trong điều kiện thực tế. Với ứng dụng của bên thứ ba, đồ án chỉ phân tích "
     "tĩnh tệp APK, không gửi yêu cầu tới máy chủ của nhà phát triển; quét động chỉ chạy trên các máy chủ dựng "
-    "cục bộ trong môi trường thử nghiệm (backend InsecureBankv2 và máy chủ Jellyfin do sinh viên tự cài). Mọi con số đều từ lần chạy thật và có tệp minh chứng đi kèm "
-    "mã nguồn của công cụ. Do thời gian thực hiện có hạn và lĩnh vực an toàn ứng dụng di động thay đổi rất nhanh, đồ án "
-    "chắc chắn còn nhiều thiếu sót. Em rất mong nhận được sự góp ý của các thầy cô để đồ án được hoàn thiện hơn.",
+    "cục bộ trong môi trường thử nghiệm (máy chủ InsecureBankv2 và Jellyfin do sinh viên tự cài). Mọi con số đều từ lần chạy thật và có tệp minh chứng đi kèm "
+    "mã nguồn của công cụ. Đồ án chắc chắn còn nhiều thiếu sót, em rất mong nhận được sự góp ý của các thầy cô để đồ "
+    "án được hoàn thiện hơn.",
 ]
 
 HINH_CH2_MAP = {3: None, 4: 3, 5: 4, 6: None, 7: 5, 8: None, 9: None, 10: None}
@@ -617,8 +616,8 @@ def sua_chuong_1(doc):
 PHU_LUC_SO = {"A": "1", "B": "2", "C": "3", "D": "4", "E": "5", "F": "6"}
 TIEU_DE_DOI = {
     "1.1. Tổng quan về ứng dụng Android và cơ chế giao tiếp API": "1.1. Ứng dụng Android và cơ chế giao tiếp API",
-    "DANH MỤC KÍ HIỆU VÀ VIẾT TẮT": "DANH MỤC KÝ HIỆU VÀ VIẾT TẮT",
-    "Kí hiệu": "Ký hiệu",
+    "DANH MỤC KÍ HIỆU VÀ VIẾT TẮT": "DANH MỤC TỪ VIẾT TẮT",
+    "Kí hiệu": "Từ viết tắt",
 }
 TIEU_DE_HOA = {"Tài liệu tham khảo": "TÀI LIỆU THAM KHẢO", "Phụ lục": "PHỤ LỤC"}
 
@@ -660,37 +659,60 @@ def chuan_hoa_cau_truc(doc):
 MSSV = "AT190147"
 
 
-def them_mssv_bia(doc):
-    dong = [p for p in doc.paragraphs[:80] if p.text.startswith("Sinh viên thực hiện:")]
-    if len(dong) != 2:
-        raise LookupError(f"cần 2 dòng 'Sinh viên thực hiện' trên bìa, thấy {len(dong)}")
-    for p in dong:
-        moi = copy.deepcopy(p._p)
-        p._p.addnext(moi)
-        ts = [t for t in moi.iter(qn("w:t"))]
-        ts[0].text = "Mã sinh viên: "
-        ts[1].text = MSSV
-        for t in ts[2:]:
-            t.text = ""
+TEN_DE_TAI_BIA = ("NGHIÊN CỨU CÔNG CỤ TỰ ĐỘNG PHÁT HIỆN", "LỖ HỔNG BẢO MẬT API CỦA ỨNG DỤNG ANDROID")
+KHUNG_BIA = ('<w:pgBorders xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
+             '<w:top w:val="thinThickSmallGap" w:sz="24" w:space="1" w:color="000000"/>'
+             '<w:left w:val="thinThickSmallGap" w:sz="24" w:space="4" w:color="000000"/>'
+             '<w:bottom w:val="thickThinSmallGap" w:sz="24" w:space="1" w:color="000000"/>'
+             '<w:right w:val="thickThinSmallGap" w:sz="24" w:space="4" w:color="000000"/></w:pgBorders>')
 
 
-def chen_logo_bia(doc):
-    from docx.enum.text import WD_ALIGN_PARAGRAPH
+def bia_theo_mau(doc):
+    """Hai trang bìa (bìa chính, bìa phụ) theo bố cục bìa đồ án khoá AT19: khối sinh viên và người hướng dẫn căn trái,
+    nhãn nghiêng, tên đậm; "Hà Nội, 2026" ở chân trang. Khung viền đôi được gắn vào section bìa ở phan_trang_theo_mau."""
+    from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK
     from docx.text.paragraph import Paragraph
     logo = os.path.join(HERE, "hinh", "logo_kma_bia.png")
     els = body_elements(doc)
     het_bia = find(doc, lambda t, el: t == "MỤC LỤC")
-    vach = [el for el in els[:het_bia] if el.tag == qn("w:p") and text_of(el).strip().startswith("¯")]
-    if len(vach) != 2:
-        raise LookupError(f"cần 2 dòng kẻ trên hai trang bìa, thấy {len(vach)}")
-    for el in vach:
+    if not is_page_break_only(els[het_bia - 1]):
+        raise LookupError("không thấy ngắt trang trước MỤC LỤC")
+    for el in els[:het_bia - 1]:
+        el.getparent().remove(el)
+    moc = els[het_bia - 1]
+
+    def dong(text="", size=14, bold=False, italic=False, center=True, left=0, before=0, after=0, line=1.0):
         p_el = OxmlElement("w:p")
-        el.addnext(p_el)
+        moc.addprevious(p_el)
         para = Paragraph(p_el, doc._body)
-        para.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        para.paragraph_format.space_before = Pt(12)
-        para.paragraph_format.space_after = Pt(12)
-        para.add_run().add_picture(logo, height=Cm(4.2))
+        para.alignment = WD_ALIGN_PARAGRAPH.CENTER if center else WD_ALIGN_PARAGRAPH.LEFT
+        fmt = para.paragraph_format
+        fmt.first_line_indent = Cm(0)
+        fmt.left_indent = Cm(left)
+        fmt.space_before, fmt.space_after, fmt.line_spacing = Pt(before), Pt(after), line
+        if text:
+            r = para.add_run(text)
+            r.font.size, r.font.bold, r.font.italic, r.font.name = Pt(size), bold, italic, "Times New Roman"
+        return para
+
+    for trang in range(2):
+        dong("BAN CƠ YẾU CHÍNH PHỦ", 13)
+        dong("HỌC VIỆN KỸ THUẬT MẬT MÃ", 13, bold=True)
+        dong("¯" * 16, 13)
+        dong(before=30).add_run().add_picture(logo, height=Cm(4.2))
+        dong("ĐỒ ÁN TỐT NGHIỆP", 14, before=36, after=24)
+        for t in TEN_DE_TAI_BIA:
+            dong(t, 16, bold=True, line=1.15)
+        dong("Khoa: An toàn thông tin", 14, before=24)
+        dong("Sinh viên thực hiện:", 14, italic=True, center=False, left=1.0, before=96)
+        dong("Nguyễn Đức Tâm", 14, bold=True, center=False, left=1.5, before=3)
+        dong("Mã sinh viên: " + MSSV, 14, bold=True, center=False, left=1.5, before=3)
+        dong("Người hướng dẫn:", 14, italic=True, center=False, left=1.0, before=24)
+        dong(NGUOI_HUONG_DAN_MOI, 14, bold=True, center=False, left=1.5, before=3)
+        dong("Hà Nội, 2026", 14, bold=True, before=100)
+        if trang == 0:
+            dong().add_run().add_break(WD_BREAK.PAGE)
+
 
 def build_front_and_ch1(path):
     doc = Document(path)
@@ -764,8 +786,7 @@ def build_front_and_ch1(path):
 
     i = find(doc, lambda t, el: t == "Tài liệu tham khảo")
     remove_range(doc, i, len(body_elements(doc)))
-    chen_logo_bia(doc)
-    them_mssv_bia(doc)
+    bia_theo_mau(doc)
     return doc
 
 
@@ -1066,6 +1087,8 @@ def phan_trang_theo_mau(doc):
     if not (is_page_break_only(els[muc_luc - 1]) and is_page_break_only(els[ch1 - 1])):
         raise LookupError("không thấy ngắt trang trước MỤC LỤC hoặc trước Chương 1")
     section_break(els[muc_luc - 1], roman=False)
+    sect_bia = els[muc_luc - 2].find(qn("w:pPr")).find(qn("w:sectPr"))
+    sect_bia.find(qn("w:pgMar")).addnext(etree.fromstring(KHUNG_BIA))
     cuoi_phan_dau = els[ch1 - 1].getprevious()
     section_break(els[ch1 - 1], roman=True)
     pg = OxmlElement("w:pgNumType")
