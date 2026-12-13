@@ -403,7 +403,7 @@ CH1_THAY = [
      "ở mục 3.5. Ảnh Docker chính thức của MobSF hỗ trợ nhiều kiến trúc bộ xử lý, trong đó có ARM64 — điều kiện cần thiết "
      "để công cụ chạy được trên môi trường lab của đồ án."),
     ("Hướng nghiên cứu đánh giá hiệu quả",
-     "Hướng nghiên cứu đánh giá hiệu quả của công cụ phân tích bảo mật Android đã được đặt ra từ khá sớm. Công trình có tính nền tảng là nghiên cứu của Ranganath và Mitra công bố năm 2018 và sau đó đăng trên tạp chí Empirical Software Engineering, trong đó nhóm tác giả đánh giá một loạt công cụ phân tích tĩnh miễn phí trên tập chuẩn Ghera gồm các lỗ hổng đã biết [19]. Kết luận đáng chú ý nhất của nghiên cứu là ngay cả khi gộp kết quả của cả mười bốn công cụ phát hiện lỗ hổng được khảo sát, các công cụ cũng chỉ phát hiện được 30 trong 42 lỗ hổng đã biết của tập chuẩn, cho thấy khoảng cách lớn giữa năng lực được quảng bá và năng lực thực tế của công cụ. Tập chuẩn Ghera do Mitra và Ranganath xây dựng [18] — ban đầu gồm 25 lỗ hổng, đến thời điểm đánh giá ở [19] đã mở rộng lên 42 — cũng chính là mô hình phương pháp luận mà đồ án tham khảo khi thiết kế ma trận kiểm thử: mỗi lỗ hổng phải được tái hiện một cách xác định, có thể lặp lại và có kết quả kỳ vọng rõ ràng thì phép đo mới có ý nghĩa."),
+     "Hướng nghiên cứu đánh giá hiệu quả của công cụ phân tích bảo mật Android đã được đặt ra từ khá sớm. Công trình có tính nền tảng là nghiên cứu của Ranganath và Mitra công bố năm 2018 và sau đó đăng trên tạp chí Empirical Software Engineering, trong đó nhóm tác giả đánh giá một loạt công cụ phân tích tĩnh miễn phí trên tập chuẩn Ghera gồm các lỗ hổng đã biết [19]. Kết luận đáng chú ý nhất của nghiên cứu là ngay cả khi gộp kết quả của cả mười bốn công cụ phát hiện lỗ hổng được khảo sát, các công cụ cũng chỉ phát hiện được 30 trong 42 lỗ hổng đã biết của tập chuẩn, cho thấy khoảng cách lớn giữa năng lực được quảng bá và năng lực thực tế của công cụ. Tập chuẩn Ghera do Mitra và Ranganath xây dựng [18] — ban đầu gồm 25 lỗ hổng, đến thời điểm đánh giá ở [19] đã mở rộng lên 42 — cũng là mô hình mà đồ án tham khảo: mỗi lỗ hổng phải tái hiện được và có kết quả kỳ vọng rõ ràng."),
     ("Nhóm công trình thứ hai tập trung riêng vào MobSF",
      "Nhóm công trình thứ hai tập trung riêng vào MobSF. Khan và cộng sự (hội nghị ICECT của IEEE, 2024) phân tích lỗ hổng ứng dụng "
      "Android bằng MobSF và ghi nhận khả năng phát hiện của công cụ đối với các lỗ hổng như Janus, tiêm nhiễm câu lệnh "
@@ -415,34 +415,22 @@ CH1_THAY = [
      "những chỗ máy chủ kiểm tra lỏng hơn ứng dụng [42]. Hai công trình này cho thấy ý tưởng dùng phân tích tĩnh để hiểu "
      "và kiểm thử tầng API đã có tiền lệ. Bảng 1.5 tổng hợp các công trình tiêu biểu đã khảo sát."),
     ("Từ tổng quan trên, có thể xác định ba khoảng trống",
-     "Từ tổng quan trên, có thể xác định ba khoảng trống nghiên cứu mà đồ án hướng tới. Khoảng trống thứ nhất là độ chính "
-     "xác của công cụ trên ứng dụng thực tế. Các đánh giá đã khảo sát đo khả năng phát hiện trên tập chuẩn có lỗ hổng biết "
-     "trước [19] hoặc mô tả những gì công cụ phát hiện được [20]; số cảnh báo nhầm mà người kiểm thử phải đọc khi chạy công "
-     "cụ trên ứng dụng thật, chưa từng dùng để chỉnh luật, ít được báo cáo. Một công cụ phát hiện tốt trên tập chuẩn nhưng "
-     "báo nhiều cảnh báo nhầm trên ứng dụng thật sẽ khó được dùng trong thực tế. Khoảng trống thứ hai là góc nhìn tầng API: "
-     "phần lớn đánh giá dừng ở OWASP Mobile Top 10, trong khi nhóm lỗ hổng nguy hiểm nhất với dữ liệu người dùng nằm ở tầng "
-     "API. Việc dùng phân tích tĩnh để dựng lại yêu cầu API [43] hay để dẫn kiểm thử phía máy chủ [42] đã có tiền lệ, nhưng "
-     "trong bảy công cụ đã khảo sát (Bảng 1.4) chưa công cụ nào đưa danh sách điểm cuối API trích từ mã vào một công cụ "
-     "quét động sẵn có như OWASP ZAP, và chưa có phép đo cho biết danh sách đó giúp công cụ quét động chạm tới được bao "
-     "nhiêu API, trên ứng dụng có chủ đích cũng như trên máy chủ thật. Khoảng trống thứ ba là mức chắc chắn của từng cảnh báo: "
-     "các công cụ đã khảo sát xếp cảnh báo theo mức nghiêm trọng, chưa kèm độ chắc chắn của bằng chứng. Một số công cụ "
-     "phân tích mã tổng quát có gắn độ chính xác, ví dụ CodeQL gắn thuộc tính precision (low, medium, high, very-high) cho "
-     "mỗi truy vấn [35], nhưng giá trị này thuộc về luật, giống nhau cho mọi kết quả của cùng một luật. Độ chắc chắn theo "
-     "từng cảnh báo, dựa trên tín hiệu ngữ cảnh của chính cảnh báo đó, chưa có trong các công cụ đã khảo sát, nên người "
-     "kiểm thử không có căn cứ để đọc cảnh báo nào trước. Ba khoảng trống này định hướng các yêu cầu của công cụ apiscan "
-     "ở Chương 2."),
+     "Từ tổng quan trên, có thể xác định ba khoảng trống nghiên cứu mà đồ án hướng tới. Thứ nhất là độ chính xác của công cụ "
+     "trên ứng dụng thực tế: các đánh giá đã khảo sát đo khả năng phát hiện trên tập chuẩn [19] hoặc mô tả những gì công cụ "
+     "phát hiện được [20], còn số cảnh báo nhầm trên ứng dụng thật, chưa từng dùng để chỉnh luật, ít được báo cáo. Thứ hai "
+     "là góc nhìn tầng API: dùng phân tích tĩnh để dựng lại yêu cầu API [43] hay dẫn kiểm thử phía máy chủ [42] đã có tiền "
+     "lệ, nhưng trong bảy công cụ đã khảo sát (Bảng 1.4) chưa công cụ nào đưa danh sách điểm cuối API trích từ mã vào một "
+     "công cụ quét động sẵn có như OWASP ZAP, và chưa có phép đo cho biết danh sách đó giúp quét động chạm tới bao nhiêu API. "
+     "Thứ ba là mức chắc chắn của từng cảnh báo: các công cụ đã khảo sát chỉ xếp theo mức nghiêm trọng; CodeQL gắn thuộc "
+     "tính precision cho mỗi truy vấn [35], nhưng giá trị này thuộc về luật, giống nhau cho mọi kết quả của luật đó, nên "
+     "người kiểm thử không có căn cứ để đọc cảnh báo nào trước. Ba khoảng trống này định hướng các yêu cầu của apiscan ở "
+     "Chương 2."),
     ("Chương 1 đã trình bày toàn bộ",
-     "Chương 1 đã trình bày nền tảng lý thuyết của đề tài: kiến trúc giao tiếp API của ứng dụng Android và sự bất đối xứng "
-     "trong khả năng kiểm soát giữa phía ứng dụng và phía máy chủ; vai trò của TLS và Certificate Pinning; bề mặt tấn công "
-     "API theo ba tầng; hai bộ tiêu chuẩn OWASP Mobile Top 10 – 2024 và OWASP API Security Top 10 – 2023; và ba phương pháp "
-     "kiểm tra bảo mật cùng ranh giới năng lực của từng phương pháp (Bảng 1.3). Kết luận chính là không một phương pháp "
-     "đơn lẻ nào bao phủ được mọi loại lỗ hổng: phân tích tĩnh mạnh với rủi ro phía ứng dụng, còn rủi ro phía máy chủ cần "
-     "kiểm thử động."),
-    ("Trên nền đó, chương đã hệ thống hoá",
-     "Khảo sát bảy công cụ tự động và các công trình liên quan chỉ ra ba khoảng trống: độ chính xác của công cụ trên ứng "
-     "dụng thật, liên kết giữa phân tích tĩnh và kiểm thử tầng API, và mức chắc chắn của từng cảnh báo. Trên cơ sở đó, "
-     "Chương 2 phân tích và thiết kế công cụ apiscan, Chương 3 trình bày cài đặt và đánh giá công cụ trên ứng dụng có lỗ "
-     "hổng có chủ đích InsecureBankv2 [17] và các ứng dụng mã nguồn mở."),
+     "Chương 1 đã trình bày kiến trúc giao tiếp API của ứng dụng Android, bề mặt tấn công ba tầng, hai bộ tiêu chuẩn OWASP "
+     "và ba phương pháp kiểm tra (Bảng 1.3): không phương pháp đơn lẻ nào bao phủ mọi loại lỗ hổng. Khảo sát bảy công cụ và "
+     "các công trình liên quan chỉ ra ba khoảng trống — độ chính xác trên ứng dụng thật, liên kết giữa phân tích tĩnh và "
+     "kiểm thử tầng API, mức chắc chắn của từng cảnh báo — làm cơ sở cho việc thiết kế apiscan ở Chương 2 và đánh giá trên "
+     "InsecureBankv2 [17] cùng các ứng dụng mã nguồn mở ở Chương 3."),
 ]
 
 CH1_RUT = [
@@ -559,6 +547,7 @@ CH1_RUT = [
 CH1_BO_RUT = [
     "Hạn chế của phương pháp này cũng bắt nguồn từ chính bản chất",
     "apktool làm việc ở mức thấp hơn",
+    "Trên nền đó, chương đã hệ thống hoá",
 ]
 
 CH1_BO = [

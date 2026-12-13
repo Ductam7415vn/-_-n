@@ -457,9 +457,7 @@ hoạch (P1) ở mục 2.3.7.
 
 ## 2.5. Kết luận chương 2
 
-Chương 2 đã xác định mười lăm yêu cầu chức năng và tám yêu cầu phi chức năng của `apiscan`, mô hình hoá sáu ca sử dụng
-và đặc tả tóm tắt bốn ca sử dụng chính (Bảng 2.4). Phần lõi phân tích được đặc tả hình thức: cảnh báo là bộ bảy có ràng buộc, phạm vi
-mã là hàm của Manifest và cây mã dịch ngược, mỗi luật mã nguồn là tích của mẫu cú pháp và điều kiện ngữ cảnh, độ tin cậy là hàm hai tầng,
-và cơ chế bỏ qua là phép phân hoạch theo mục khớp đầu tiên. Từ đặc tả rút ra bốn tính chất, được kiểm trên mã cài đặt bằng ca kiểm thử hồi quy, trong đó
-(P3) chỉ ra rằng lọc ngữ cảnh luôn thu hẹp tập cảnh báo nên recall phải được kiểm lại sau mỗi thay đổi luật. Chương 3
-trình bày cài đặt các đặc tả này và đánh giá công cụ trên InsecureBankv2 cùng 29 ứng dụng mã nguồn mở.
+Chương 2 đã xác định mười lăm yêu cầu chức năng, tám yêu cầu phi chức năng và sáu ca sử dụng của `apiscan`, đặc tả hình
+thức phần lõi phân tích (cảnh báo, phạm vi mã, luật, độ tin cậy, cơ chế bỏ qua) và rút ra bốn tính chất được kiểm bằng ca
+kiểm thử hồi quy; (P3) cho thấy lọc ngữ cảnh luôn thu hẹp tập cảnh báo nên recall phải được kiểm lại sau mỗi thay đổi luật.
+Chương 3 trình bày cài đặt các đặc tả này và đánh giá công cụ.

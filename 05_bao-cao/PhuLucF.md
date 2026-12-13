@@ -16,7 +16,7 @@ Với mỗi thực nghiệm có kết luận phụ thuộc vào dữ liệu mớ
 Các thực nghiệm theo giao thức này: các đợt holdout 1–11 (mục 3.3.4), recall trên lỗ hổng đã công bố (mục 3.7.1,
 `03_benchmark/recall_cve/`), CFG-EXPORT v2/v3 (mục 3.8.2, `m3_holdout10/`, `m3_holdout11/`), recall trên ứng dụng có lỗ hổng
 cố ý và Ghera (mục 3.7.2, `03_benchmark/recall_vuln/`), đối chứng mobsfscan (mục 3.5.2, `recall_vuln/mobsfscan/`), bộ luật
-v2 (mục 3.8.3, `recall_vuln/v2/`), ablation (mục 3.6.2, `03_benchmark/ablation/`) và quét động trên máy chủ Jellyfin
+v2 (mục 3.8.2, `recall_vuln/v2/`), ablation (mục 3.6.2, `03_benchmark/ablation/`) và quét động trên máy chủ Jellyfin
 (mục 3.9.2, `03_benchmark/dynamic_jellyfin/`, tệp khoá `KHOA_TRUOC_DO.txt`).
 
 ## PL.2. Nhật ký sai lệch
@@ -69,7 +69,7 @@ luật, vị trí và tầng tin cậy không đổi.
 kết quả có lỗi "semgrep not found" và không có cảnh báo nào. Lượt này bị bỏ; lượt chạy lại với PATH đúng cho 121/121 kết quả
 không lỗi. Bảng ánh xạ luật không đổi giữa hai lượt.
 
-**Bộ luật v2 (mục 3.8.3).** (1) Trong lúc phát triển, bản đầu của thay đổi RES sinh một báo nhầm trên InsecureBankv2 (nhãn
+**Bộ luật v2 (mục 3.8.2).** (1) Trong lúc phát triển, bản đầu của thay đổi RES sinh một báo nhầm trên InsecureBankv2 (nhãn
 giao diện `loginscreen_password = "Password:"`); điều kiện được siết lại (chuỗi tài nguyên chỉ coi là bí mật khi có chữ số
 hoặc tiền tố khoá đã biết) trước khi đóng băng v2 và trước khi quét tập kiểm tra. (2) Điều kiện ngữ cảnh của khoá và IV lấy
 từ tài nguyên được cài là "dòng có SecretKeySpec, IvParameterSpec, Cipher, encrypt hoặc decrypt", rộng hơn câu chữ "đưa vào

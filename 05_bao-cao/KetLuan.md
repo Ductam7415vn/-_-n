@@ -15,32 +15,22 @@ tích tĩnh có đầu ra dùng được và một phương pháp đánh giá c�
    không phản ánh precision trên ứng dụng mới (gộp 15,5% ở các đợt 6–11; theo đợt, không thấy xu hướng tăng), và cải tiến luật theo các ca bỏ sót không
    đứng vững trên dữ liệu mới.
 
-**Đối chiếu với mục tiêu.** So với năm kết quả cam kết trong đề cương:
-
-1. *Tổng quan công cụ, môi trường thực nghiệm và bộ đáp án InsecureBankv2* — đạt một phần: Chương 1 khảo sát bảy công cụ, mục 3.3 mô tả môi trường lab và bộ đáp án (đã hiệu chỉnh bốn mục, Bảng 3.3); trong ma trận benchmark, JADX, apktool,
-   MobSF và OWASP ZAP đã chạy thật, Burp Suite và Frida chưa chạy.
-2. *Công cụ apiscan* — đạt: một lệnh từ tệp APK tới báo cáo HTML/JSON/SARIF có bằng chứng `tệp:dòng`, nhãn OWASP Mobile
-   Top 10, độ tin cậy cho từng cảnh báo, bản đồ điểm cuối API và bề mặt tiếp nhận intent; nhãn OWASP API Security Top 10
-   chỉ được gắn cho cảnh báo của lệnh quét động.
-3. *Đánh giá định lượng* — đạt: recall trên bộ đáp án (6/6) và trên 111 lỗ hổng chưa dùng để chỉnh luật, precision qua
-   mười một đợt holdout, đối chứng với MobSF và mobsfscan; kết quả cho thấy precision trên ứng dụng mới còn thấp.
-4. *Bộ dữ liệu tái lập* — đạt: 695 nhãn có lý do trên InsecureBankv2 và 28 ứng dụng thật, kèm tiêu chí ghi trước.
-5. *Quy trình sử dụng đề xuất* — đạt: sàng lọc tĩnh, rà soát theo tầng tin cậy, kiểm thử động khi có phép (mục 3.10).
-
-Ba mục tiêu cụ thể nêu ở Lời nói đầu cũng đạt, với giới hạn đã nói: (1) công cụ đi từ tệp APK tới báo cáo bằng một
-lệnh, và bản đồ điểm cuối giúp OWASP ZAP quét được 6/6 điểm cuối của máy chủ InsecureBankv2 thay vì 0/6, dù tính dùng được
-mới được suy ra từ số cảnh báo, chưa đo với người kiểm thử; (2) không kỹ thuật lọc nào làm mất lỗ hổng của bộ đáp án,
-nhưng ngoài bộ đáp án ba trong bảy kỹ thuật là đánh đổi có đo; (3) công cụ được so với MobSF trên cùng ứng dụng và cùng
-định nghĩa nhãn, và được đo qua mười một đợt holdout với luật đóng băng.
+**Đối chiếu với mục tiêu.** So với năm kết quả cam kết trong đề cương, bốn kết quả đạt: công cụ `apiscan` (một lệnh từ
+tệp APK tới báo cáo HTML/JSON/SARIF có bằng chứng `tệp:dòng`, nhãn OWASP Mobile Top 10, độ tin cậy, bản đồ điểm cuối;
+nhãn OWASP API Security Top 10 chỉ gắn cho cảnh báo quét động), đánh giá định lượng (recall 6/6 và trên 111 lỗ hổng,
+precision qua mười một đợt holdout, đối chứng với MobSF và mobsfscan), bộ dữ liệu tái lập (695 nhãn có lý do kèm tiêu chí
+ghi trước) và quy trình sử dụng (mục 3.10). Kết quả về tổng quan công cụ, môi trường và bộ đáp án đạt một phần: Chương 1
+khảo sát bảy công cụ, mục 3.3 mô tả môi trường và bộ đáp án đã hiệu chỉnh bốn mục (Bảng 3.3), nhưng trong ma trận
+benchmark Burp Suite và Frida chưa chạy. Ba mục tiêu của Lời nói đầu cũng đạt, với giới hạn: tính dùng được mới suy ra từ
+số cảnh báo, chưa đo với người kiểm thử, và ngoài bộ đáp án ba trong bảy kỹ thuật lọc là đánh đổi có đo.
 
 **Về tổng quan, đặc tả và công cụ.** Chương 1 hệ thống hoá cơ chế giao tiếp API của ứng dụng Android, hai bộ tiêu chuẩn
 OWASP, ba phương pháp kiểm tra và bảy công cụ tiêu biểu. Chương 2 đặc tả công cụ trước khi cài đặt: mười lăm yêu cầu chức
-năng, tám yêu cầu phi chức năng, sáu ca sử dụng và đặc tả hình thức phần lõi, cùng bốn tính chất được kiểm bằng ca kiểm thử hồi quy. `apiscan` đi từ một tệp APK tới báo
-cáo HTML, JSON và SARIF bằng một lệnh, với 20 luật gắn nhãn OWASP, bảy kỹ thuật giảm báo nhầm, độ tin cậy cho từng cảnh báo,
-bản đồ endpoint và bề mặt tiếp nhận intent; công cụ chỉ đọc tệp APK, và lệnh quét động dẫn đường cho OWASP ZAP có cổng an
-toàn chỉ cho phép quét máy chủ cục bộ hoặc có văn bản cho phép.
+năng, tám yêu cầu phi chức năng, sáu ca sử dụng, đặc tả hình thức phần lõi và bốn tính chất được kiểm bằng ca kiểm thử hồi
+quy. `apiscan` có 20 luật gắn nhãn OWASP và bảy kỹ thuật giảm báo nhầm; công cụ chỉ đọc tệp APK, và lệnh quét động có cổng
+an toàn chỉ cho phép quét máy chủ cục bộ hoặc có văn bản cho phép.
 
-**Về kết quả đánh giá.** Kết quả trả lời bốn câu hỏi nghiên cứu (chi tiết ở mục 3.12):
+**Về kết quả đánh giá.** Kết quả trả lời bốn câu hỏi nghiên cứu (chi tiết ở mục 3.4–3.9):
 
 - *Đúng đắn (RQ1):* 6/6 lỗ hổng tĩnh của InsecureBankv2 ở mọi phiên bản luật; ngoài bộ đáp án, recall trong phạm vi luật
   62,1% nhưng chỉ 26% lỗ hổng có luật tương ứng.
@@ -52,11 +42,9 @@ toàn chỉ cho phép quét máy chủ cục bộ hoặc có văn bản cho phé
   thấy xu hướng tăng.
 - *Tầng API:* bản đồ endpoint giúp ZAP quét được API, nhưng lỗi phân quyền vẫn phải kiểm chứng thủ công.
 
-**Về giá trị thực tế.** Khi rà soát cảnh báo trên ứng dụng thật, đồ án ghi nhận hai lỗ hổng mức nghiêm trọng cao ở thành
-phần exported không được bảo vệ (được ẩn danh và sẽ báo riêng cho nhà phát triển trước khi công khai), activity của thư viện cắt ảnh bị
-exported, công cụ debug lọt vào bản phát hành và khoá API nhúng cứng. Từ đó, đồ án đề xuất quy trình ba bước: sàng lọc tự
-động bằng `apiscan` ở ngưỡng ≥ medium; chuyên gia rà soát theo thứ tự tầng tin cậy; kiểm thử động để xác nhận, chỉ khi có
-văn bản cho phép của chủ ứng dụng.
+**Về giá trị thực tế.** Khi rà soát cảnh báo trên ứng dụng thật, đồ án ghi nhận hai lỗ hổng mức cao ở thành phần
+exported không được bảo vệ (ẩn danh, sẽ báo riêng cho nhà phát triển), activity cắt ảnh bị exported, công cụ debug lọt vào
+bản phát hành và khoá API nhúng cứng; từ đó đề xuất quy trình ba bước ở mục 3.10.
 
 ## Hạn chế
 
@@ -80,14 +68,10 @@ Các hạn chế được phân tích kèm số liệu ở mục 3.11; phần n�
 
 ## Hướng phát triển
 
-- Thay so khớp tên biến bằng phân tích luồng dữ liệu thật, xuyên lớp (nguồn nhạy cảm → lời gọi log, khoá → `SecretKeySpec`),
-  và cho bộ suy phạm vi mã nhận ra mã bị R8 dời ra ngoài package; mỗi thay đổi đo lại bằng holdout và tập ứng dụng mới.
-- Phân tích nội dung bước kiểm tra bên gọi của thành phần exported, thay cho việc chỉ xét sự có mặt của lời gọi kiểm tra.
+- Thay so khớp tên biến bằng phân tích luồng dữ liệu xuyên lớp, cho bộ suy phạm vi nhận ra mã bị R8 dời ra ngoài package,
+  và phân tích nội dung bước kiểm tra bên gọi của thành phần exported; mỗi thay đổi đo lại bằng holdout.
 - Kết hợp `apiscan` với một công cụ có phạm vi bổ sung như mobsfscan, vì hai công cụ gần như không trùng lỗ hổng phát hiện.
-- Cho lệnh `dynamic` lấy mã định danh thật từ phản hồi của các endpoint liệt kê (danh sách mục, danh sách thư viện) rồi mới
-  điền vào đường dẫn có tham số, và sinh ca kiểm thử phân quyền hai tài khoản từ bản đồ endpoint, vì đây là hai bước mà quét
-  động trên Jellyfin cho thấy còn phải làm tay.
-- Mở rộng bộ trích yêu cầu HTTP sang mã bị làm rối và URL ghép từ nhiều đoạn, thực hiện phần Burp Suite và Frida, và đưa
-  kiểm thử động vào quy trình với ứng dụng có sự cho phép của chủ sở hữu.
-- Mời người gán nhãn độc lập để đo độ đồng thuận, và mở rộng tập đánh giá sang các miền ứng dụng chưa có (ngân hàng, thương
-  mại điện tử) với ứng dụng được phép phân tích.
+- Cho lệnh `dynamic` lấy mã định danh thật từ phản hồi của các endpoint liệt kê và sinh ca kiểm thử phân quyền hai tài
+  khoản từ bản đồ endpoint — hai bước mà thực nghiệm trên Jellyfin còn phải làm tay; thực hiện phần Burp Suite và Frida.
+- Mời người gán nhãn độc lập để đo độ đồng thuận, và mở rộng tập đánh giá sang ngân hàng, thương mại điện tử với ứng dụng
+  được phép phân tích.

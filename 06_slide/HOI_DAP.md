@@ -26,7 +26,7 @@ XMPP, đợt 6 là ứng dụng quản lý mật khẩu có từ vựng trùng �
 
 **Bổ sung:** Giao thức holdout: đóng băng luật (ghi mã commit) → chạy trên 2 app mới → gán nhãn → đo → chỉ sau đó mới sửa
 luật. Đây là đóng góp về phương pháp mà em đề xuất cho việc đánh giá công cụ phân tích tĩnh. *Minh chứng:* mục 3.3.4,
-Bảng 3.12, Hình 3.5.
+Bảng 3.12, Hình 3.4.
 
 ### 3. Precision tầng high 80,6% có phải là con số đẹp quá không?
 
