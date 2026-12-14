@@ -669,8 +669,12 @@ pres.addSection({ title: PH.kl });
 const kichBan = require("fs").readFileSync(path.join(__dirname, "KICH_BAN_THUYET_TRINH.md"), "utf8");
 for (const part of kichBan.split(/^## Slide /m).slice(1)) {
   const n = parseInt(part, 10);
-  const loi = part.split("\n").filter((l) => l.startsWith(">")).map((l) => l.replace(/^> ?/, "")).join("\n").replace(/\n{3,}/g, "\n\n").trim();
-  if (loi && pres.slides[n - 1]) pres.slides[n - 1].addNotes(loi);
+  const dong = part.split(/\n---/)[0].split("\n");
+  const thoiGian = (dong[0].match(/\(([^)]*)\)\s*$/) || [])[1];
+  const loi = dong.filter((l) => l.startsWith(">")).map((l) => l.replace(/^> ?/, "")).join("\n").replace(/\n{3,}/g, "\n\n").replace(/([^\n])\n(?=[^\n])/g, "$1 ").trim();
+  const nhac = dong.slice(1).filter((l) => l.trim() && !l.startsWith(">") && !l.startsWith("---")).join("\n").trim();
+  const ghiChu = [thoiGian && `[${thoiGian}]`, loi, nhac && `— Nhắc: ${nhac}`].filter(Boolean).join("\n\n");
+  if (loi && pres.slides[n - 1]) pres.slides[n - 1].addNotes(ghiChu);
 }
 
 pres.writeFile({ fileName: OUT }).then((f) => console.log(f, pres.slides.length, "slide"));
